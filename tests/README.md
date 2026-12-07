@@ -1,34 +1,94 @@
 # Tests
 
-## `ingame.sh` — slice 1 in game
+The in-game suites drive a real Sunrise (Dev 2026-12-02 `814d486`) through `sunrise-ctl`. Each slice has one suite,
+and every suite sources the shared harness `tests/lib/ingame-common.sh`:
 
-Drives a real Sunrise (Dev 2026-12-02 `814d486`) through `sunrise-ctl`, reproduces the Horizon e2e
-(`docs/horizon/VALIDATION.md` §3), and adds give/place/drop, placement aim, the commands and a save/reload phase.
+| Suite | Slice | PARITY section | Log |
+|---|---|---|---|
+| `tests/ingame.sh` | 1, the mana loop | `## Slice 1:` | `tests/results/ingame-<commit>.log` |
+| `tests/ingame-sN.sh` | N ≥ 2 | `## Slice N:` | `tests/results/ingame-sN-<commit>.log` |
 
 ```
-cargo sunrise-mod build            # the suite launches the game with `cargo sunrise-mod run`
+cargo sunrise-mod build            # a suite launches the game with `cargo sunrise-mod run`
 tests/ingame.sh                    # exit 1 if any check FAILs
 BOTANIA_SHOW_WINDOW=1 tests/ingame.sh   # show the window (default: --offscreen, no window, no focus)
 ```
 
-It launches its own game twice (phase 1, then the same world again for phase 2) and needs the socket and the game dir
-to itself; it refuses to start if something already answers on the socket. It never touches another game.
+A suite launches its own game (twice when it checks save and reload) and needs the socket and the game dir to itself;
+it refuses to start if something already answers on the socket. It never touches another game, and it drives one
+singleplayer game only: no dedicated server, no second client. Run one suite at a time.
 
-| Variable | Default |
+| Variable | Default (N is the slice) |
 |---|---|
-| `SOCK` | `$XDG_RUNTIME_DIR/botania-s1.sock` |
-| `GAME_DIR` | `~/code/botania-port/run/game-s1` |
-| `WORLD` | `BotaniaIngame` (deleted and recreated on every run) |
+| `SOCK` | `$XDG_RUNTIME_DIR/botania-sN.sock` |
+| `GAME_DIR` | `~/code/botania-port/run/game-sN` |
+| `WORLD` | `BotaniaIngame` for slice 1, `BotaniaIngameSN` after (deleted and recreated on every run) |
 | `CTL` | the pinned SDK's `sunrise-ctl` |
 | `RESOURCES` | the pinned SDK's prepared 26.3 resources |
 | `BOTANIA_SHOW_WINDOW` | unset; `1` shows the window |
 
-The log goes to `tests/results/ingame-<short commit>.log` (`-dirty` when `src`, `data` or `assets` have uncommitted
-changes). Each check prints `PASS`, `FAIL` or `SKIP` followed by its **PARITY row id** and what it checked, for example
-`PASS E4 one coal burns 800 ticks: ...`. Lines that start with two spaces are measurements (the value Horizon recorded
-as 771-778, the 1197 total mana from one coal, and so on). The run ends with one `ROW` line per `PARITY.md` row
-(`ok`, `FAIL`, `skipped` or `no check`) and `RESULT pass=N fail=N skip=N`. **A row is "Same" only when its ROW line says
-`ok` and the log is cited in the Evidence column**; a `SKIP` is never a pass.
+The log name gets `-dirty` when `src`, `data`, `assets` or `content` have uncommitted changes. **Everything a suite
+prints passes through one filter that writes `$HOME` as `~`** (the header's game dir, `SETUP` lines, the socket, any
+error text), so a committed log never holds a home path.
+
+Each check prints `PASS`, `FAIL` or `SKIP` followed by its **PARITY row id** and what it checked, for example
+`PASS E4 one coal burns 800 ticks: ...` or `PASS 2S1 ...`. Lines that start with two spaces are measurements. The run
+ends with one `ROW` line per row of the suite's own PARITY section (`ok`, `FAIL`, `skipped` or `no check`) and
+`RESULT pass=N fail=N skip=N`. **A row is "Same" only when its ROW line says `ok` and the log is cited in the Evidence
+column**; a `SKIP` is never a pass. `SETUP` lines are not PARITY rows: they report a lane that could not be built or a
+game that did not start.
+
+## The shared harness: `tests/lib/ingame-common.sh`
+
+A new slice suite is:
+
+```bash
+#!/bin/bash
+# shellcheck source=tests/lib/ingame-common.sh
+source "$(dirname "$0")/lib/ingame-common.sh"
+ingame_init 2                              # slice 2: defaults, log, header, busy-socket refusal, fresh world
+launch fresh
+ingame_platform -2 -2 40 110 36 56         # dirt at y=99, air above, the player parked at 36 56
+put botania:mana_spreader 4 16; ...        # build lanes, then checks tagged 2<letter><n>
+save_and_relaunch                          # optional phase 2 on the same world
+shutdown
+ingame_finish                              # ROW lines for "## Slice 2:", RESULT, exit 1 on any FAIL
+```
+
+Sourcing it `cd`s to the repo root and sets `set -u`, `Y=100` (the level the blocks stand on) and the counters.
+
+| Group | Function | What it does |
+|---|---|---|
+| run | `ingame_init N` | sets `SLICE`, `CTL`, `SOCK`, `GAME_DIR`, `RESOURCES`, `WORLD`, `COMMIT`, `LOG`, `GAMELOG`; opens the `~`-filtered log; prints the header; exits on a busy socket; deletes the world; traps `shutdown` on exit |
+| | `launch fresh\|again` | starts the game and waits until it is ready; `fresh` also sets day, no daylight cycle, clear weather, peaceful, tile drops |
+| | `shutdown` | quits the game this suite started (by its socket only) |
+| | `save_and_relaunch` | `save`, `shutdown`, prints `== phase 2`, `launch again` |
+| | `ingame_platform X0 Z0 X1 Z1 PX PZ` | forceloads the area, parks the player, lays dirt at `Y-1`, clears air to `Y+8`, kills dropped items |
+| | `ingame_rows` / `ingame_finish` | the row ids of `## Slice $SLICE:` / the ROW report, `RESULT` and the exit status |
+| checks | `ok L`, `no L DETAIL`, `skip L` | count a result against the row id that is `L`'s first word |
+| | `check L TEXT RE`, `nocheck L TEXT RE` | TEXT matches / does not match the grep pattern |
+| | `same L GOT WANT`, `between L V LO HI`, `isnum V` | exact value, inclusive range, integer test |
+| control | `c ARGS` | `sunrise-ctl --socket $SOCK --timeout 90 ARGS` |
+| | `cmd LINE`, `say LINE` | a console command, quiet / with its JSON answer |
+| | `w TICKS` | wait that many game ticks |
+| | `hand ITEM [N]` | put ITEM in the main hand and select it |
+| readouts | `bt SUB ARGS` | `/botania SUB ARGS` on the console, typed as the player if the console path did not run it |
+| | `info X Z` | the raw `/botania info X Y Z` answer |
+| | `parse KEY TEXT` | `mana cap burn aim flight left arrival t` from a readout; nothing when absent |
+| | `mana X Z`, `burn X Z`, `now X Z` | one key read at X Z; `now` is the game time (`t=`, else `time query gametime`) |
+| | `bmana X Z N`, `baim X Z AXIS` | `/botania mana` and `/botania aim` |
+| world | `put BLOCK X Z` | `setblock`, a `FAIL SETUP` only when it did not take |
+| | `drop_at ITEM X Z [DX] [COUNT]` | summon an item entity over X Z (DX blocks east) |
+| | `dropped ITEM [RADIUS]` | how many of ITEM lie within RADIUS of the player |
+| | `stand X Z` | tp the player 4 blocks south of X Z |
+
+New readout keys go into `parse` (the one function that knows the format); a helper only one slice needs stays in
+that slice's suite.
+
+## `ingame.sh` — slice 1 in game
+
+Reproduces the Horizon e2e (`docs/horizon/VALIDATION.md` §3) and adds give/place/drop, placement aim, the commands
+and a save/reload phase.
 
 ### How state is read
 
@@ -38,8 +98,17 @@ typing the line as the player (`sunrise-ctl chat`) and reading the chat:
 - `/botania info <x> <y> <z>`: mana, capacity, burn, aim, burst in flight, game time
 - `/botania mana <x> <y> <z> <n>` and `/botania aim <x> <y> <z> <axis>`: set state
 
-The reading is parsed loosely, by key name (`N/CAP mana`, `burn N`, `aim [x, y, z]`, `in flight true|false`, `ticks left N`, `arrival N`, `t=N`), in the one
-function `parse` in `ingame.sh`. If the Rust lane's output changes shape, change only that function.
+`/botania info` answers one line per query, for example:
+
+```
+Endoflame at [x, y, z]: 12/300 mana, burn 788 ticks, t=2203
+Mana Spreader at [x, y, z]: 0/1000 mana, aim [1, 0, 0], in flight true, ticks left 9, arrival 160, t=2203
+Mana Pool at [x, y, z]: 160/1000000 mana, t=2203
+```
+
+A position that is no mana block answers `[x, y, z] is not a Botania mana block.` The reading is parsed loosely, by
+key name (`N/CAP mana`, `burn N`, `aim [x, y, z]`, `in flight true|false`, `ticks left N`, `arrival N`, `t=N`), in
+the one function `parse` in `tests/lib/ingame-common.sh`. If the Rust output changes shape, change only that function.
 
 ### Layout
 
@@ -96,8 +165,6 @@ Items are put on the ground with `summon minecraft:item` (the player stays away 
 | H1 | `/botania info` answers on the console, typed as the player, and says so for a block that is not a mana block |
 | H2 | `/botania mana` and `/botania aim` (all six axes) change state; an unknown axis and a plain block change nothing |
 | H3 | SKIP: a dedicated server with a joined client needs a second game |
-
-`SETUP` lines are not PARITY rows: they report a lane that could not be built or a game that did not start.
 
 ### Phase 2
 
