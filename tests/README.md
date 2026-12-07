@@ -38,7 +38,7 @@ typing the line as the player (`sunrise-ctl chat`) and reading the chat:
 - `/botania info <x> <y> <z>`: mana, capacity, burn, aim, burst in flight, game time
 - `/botania mana <x> <y> <z> <n>` and `/botania aim <x> <y> <z> <axis>`: set state
 
-The reading is parsed loosely, by key name (`N/CAP mana`, `burn N`, `aim [x, y, z]`, `in flight N`, `t=N`), in the one
+The reading is parsed loosely, by key name (`N/CAP mana`, `burn N`, `aim [x, y, z]`, `in flight true|false`, `ticks left N`, `arrival N`, `t=N`), in the one
 function `parse` in `ingame.sh`. If the Rust lane's output changes shape, change only that function.
 
 ### Layout
