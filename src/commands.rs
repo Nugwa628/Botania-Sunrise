@@ -1,9 +1,10 @@
-//! `/botania info|mana|aim`: the harness reads and sets any mana block without a lexicon (precedent: `/powah`).
+//! `/botania info|mana|aim|trail`: the harness reads and sets any mana block without a lexicon (precedent: `/powah`).
 use mod_api::{
     Command, CommandArgumentValue, CommandInvocation, CommandSource, LevelRef,
     RegisterCommandsEvent, ServerHost, Text,
 };
 
+use crate::client::fx;
 use crate::content::spreader;
 use crate::mana;
 use crate::module::BotaniaModule;
@@ -23,6 +24,9 @@ impl BotaniaModule for Commands {
         event
             .commands
             .push(Command::op("botania aim <pos:block_pos> <axis:word>", 2).executes(run_aim));
+        event
+            .commands
+            .push(Command::new("botania trail").executes(run_trail));
     }
 }
 
@@ -96,7 +100,21 @@ fn run_aim(
     Ok(1)
 }
 
-/// The level the command executes in and its `pos` argument.
+/// `/botania trail`: the client burst trail's totals in this process, so a single-player run can see why no wisp drew.
+fn run_trail(host: &mut dyn ServerHost, _: &CommandSource, _: &CommandInvocation) -> CommandResult {
+    let s = fx::trail_stats();
+    feedback(
+        host,
+        format!(
+            "Burst trail (client, this process): ticks {}, unreadable {}, bursts {}, no state {}, no seed {}, no motion {}, wisps {}, refused {}.",
+            s.ticks, s.unreadable, s.bursts, s.no_state, s.no_seed, s.no_motion, s.wisps, s.refused
+        ),
+        false,
+    );
+    Ok(i32::try_from(s.wisps).unwrap_or(i32::MAX))
+}
+
+/// The level the command executes in and its loaded `pos` argument.
 fn target(
     host: &dyn ServerHost,
     invocation: &CommandInvocation,
@@ -110,6 +128,9 @@ fn target(
         .id(host)
         .and_then(|id| host.level(id))
         .ok_or_else(|| failure(format!("{pos:?}: the command's level is not loaded.")))?;
+    if !level.is_loaded(host, pos) {
+        return Err(failure(format!("{pos:?} is not loaded.")));
+    }
     Ok((level, pos))
 }
 

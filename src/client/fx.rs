@@ -1,14 +1,13 @@
 //! Burst particles: the wisp trail (`ManaBurstEntity` client tick) and the impact wisps and sparkle.
-use std::collections::HashMap;
 use std::ops::ControlFlow;
 use std::sync::{LazyLock, Mutex, OnceLock};
 
 use mod_api::{
-    ClientHost, ClientTickPostEvent, Compound, CustomParticle, EntityRef, Holder, Host,
-    LegacyRandomSource, LevelRef, ParticleBlend, ParticleExtractView, ParticleLevelView,
-    ParticleMapCodec, ParticleProvider, ParticleQuad, ParticleRegistryView, ParticleSpawn,
-    ParticleStreamCodec, ParticleTickView, ParticleType, ParticleView, QuadParticleRenderState,
-    RandomSource, RegisterParticleProvidersEvent, Registrar, RegistrationContext, ServerHost, Tag,
+    ClientHost, ClientTickPostEvent, Compound, CustomParticle, Holder, Host, LegacyRandomSource,
+    LevelRef, ParticleBlend, ParticleExtractView, ParticleLevelView, ParticleMapCodec,
+    ParticleProvider, ParticleQuad, ParticleRegistryView, ParticleSpawn, ParticleStreamCodec,
+    ParticleTickView, ParticleType, ParticleView, QuadParticleRenderState, RandomSource,
+    RegisterParticleProvidersEvent, Registrar, RegistrationContext, ServerHost, Tag,
 };
 
 use crate::content::burst::{self, BurstState};
@@ -48,9 +47,6 @@ static MATH_RANDOM: LazyLock<Mutex<LegacyRandomSource>> = LazyLock::new(|| {
     Mutex::new(LegacyRandomSource::new(nanos as i64))
 });
 
-/// Each burst's trail seed by entity id, kept while the burst is in view.
-static SEEDS: LazyLock<Mutex<HashMap<u32, i32>>> = LazyLock::new(Mutex::default);
-
 /// How far from the local player the trail looks for bursts; unforced particles beyond 32 blocks are dropped anyway.
 const TRAIL_RANGE: f64 = 64.0;
 const FULL_BRIGHT: u32 = 0x00F0_00F0;
@@ -72,6 +68,12 @@ fn rgb(color: u32) -> [f32; 3] {
 #[must_use]
 pub fn trail_seed(uuid_msb: i64) -> i32 {
     LegacyRandomSource::new(uuid_msb).next_int_bound(9001)
+}
+
+/// [`trail_seed`] of an entity UUID as `EntityRef::uuid` gives it (most significant half high).
+#[must_use]
+pub fn trail_seed_for(uuid: u128) -> i32 {
+    trail_seed((uuid >> 64) as u64 as i64)
 }
 
 /// One wisp the trail adds: where, its options, its motion.
@@ -389,81 +391,120 @@ impl ParticleProvider<SparkleData> for SparkleProvider {
     }
 }
 
-fn is_burst(host: &dyn Host, entity: EntityRef) -> bool {
-    entity
-        .kind(host)
-        .and_then(|kind| kind.id(host))
-        .is_some_and(|id| id == burst::KIND)
+/// What the client trail did, summed over its ticks; `/botania trail` shows it.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct TrailStats {
+    /// Client ticks with a local player in a level.
+    pub ticks: u64,
+    /// Ticks whose entity visit the level refused.
+    pub unreadable: u64,
+    /// Bursts found in range, once per tick each.
+    pub bursts: u64,
+    /// Bursts skipped for want of their synced state.
+    pub no_state: u64,
+    /// Bursts skipped for want of their synced trail seed.
+    pub no_seed: u64,
+    /// Bursts skipped for want of a position, previous position or velocity.
+    pub no_motion: u64,
+    /// Wisps submitted, and those the client refused.
+    pub wisps: u64,
+    pub refused: u64,
 }
 
-/// The UUID's most significant half from the client replica's saved `UUID` (four ints, high first).
-fn uuid_msb(host: &dyn ClientHost, entity: EntityRef) -> Option<i64> {
-    match entity.client_nbt(host)?.get(&key("UUID")) {
-        Some(Tag::IntArray(ints)) if ints.len() == 4 => {
-            Some(i64::from(ints[0]) << 32 | i64::from(ints[1].cast_unsigned()))
-        }
-        _ => None,
+impl TrailStats {
+    fn add(&mut self, other: &Self) {
+        self.ticks += other.ticks;
+        self.unreadable += other.unreadable;
+        self.bursts += other.bursts;
+        self.no_state += other.no_state;
+        self.no_seed += other.no_seed;
+        self.no_motion += other.no_motion;
+        self.wisps += other.wisps;
+        self.refused += other.refused;
     }
 }
 
+static TRAIL_STATS: Mutex<TrailStats> = Mutex::new(TrailStats {
+    ticks: 0,
+    unreadable: 0,
+    bursts: 0,
+    no_state: 0,
+    no_seed: 0,
+    no_motion: 0,
+    wisps: 0,
+    refused: 0,
+});
+
+/// The client trail's totals so far in this process (a single-player game shares it with its server).
+#[must_use]
+pub fn trail_stats() -> TrailStats {
+    TRAIL_STATS
+        .lock()
+        .map_or_else(|poisoned| *poisoned.into_inner(), |stats| *stats)
+}
+
 fn emit_trails(host: &mut dyn ClientHost, wisp: ParticleType<WispData>) {
-    let Some(state_key) = burst::STATE.get() else {
+    let (Some(state_key), Some(seed_key)) = (burst::STATE.get(), burst::TRAIL_SEED.get()) else {
         return;
     };
-    let mut seeds = match SEEDS.lock() {
-        Ok(seeds) => seeds,
-        Err(poisoned) => poisoned.into_inner(),
-    };
     let Some(player) = host.local_player().map(|p| p.entity()) else {
-        seeds.clear();
         return;
     };
     let (Some(level), Some(centre)) = (player.level(&*host), player.position(&*host)) else {
         return;
     };
+    let mut stats = TrailStats {
+        ticks: 1,
+        ..TrailStats::default()
+    };
     let mut bursts = Vec::new();
     let reader: &dyn Host = &*host;
-    let _ = level.visit_entities_in(
+    let visit = level.visit_entities_in(
         reader,
         centre.map(|c| c - TRAIL_RANGE),
         centre.map(|c| c + TRAIL_RANGE),
         &mut |entity| {
-            if is_burst(reader, entity) {
+            if burst::is_burst(reader, entity) {
                 bursts.push(entity);
             }
             ControlFlow::Continue(())
         },
     );
-    seeds.retain(|id, _| bursts.iter().any(|b| b.id() == *id));
+    if visit.is_err() {
+        stats.unreadable += 1;
+    }
+    stats.bursts = bursts.len() as u64;
     for entity in bursts {
-        let state = state_key.get_existing(
-            &mut *host as &mut dyn Host,
-            Holder::Entity(entity.id()),
-            |s| s.copied(),
-        );
-        let Ok(Some(state)) = state else { continue };
+        let holder = Holder::Entity(entity.id());
+        let store: &mut dyn Host = &mut *host;
+        let state = state_key.get_existing(store, holder, |s| s.copied());
+        let Ok(Some(state)) = state.map(|s| s.filter(|s| s.starting_mana > 0)) else {
+            stats.no_state += 1;
+            continue;
+        };
+        let Ok(Some(seed)) = seed_key.get_existing(store, holder, |s| s.copied()) else {
+            stats.no_seed += 1;
+            continue;
+        };
         let (Some(now), Some(previous), Some(velocity)) = (
             entity.position(&*host),
             entity.previous_position(&*host),
             entity.delta_movement(&*host),
         ) else {
+            stats.no_motion += 1;
             continue;
-        };
-        if state.starting_mana <= 0 {
-            continue;
-        }
-        let seed = match seeds.get(&entity.id()) {
-            Some(seed) => *seed,
-            None => {
-                let Some(msb) = uuid_msb(&*host, entity) else {
-                    continue;
-                };
-                *seeds.entry(entity.id()).or_insert(trail_seed(msb))
-            }
         };
         for w in trail(now, previous, velocity, &state, seed, math_random) {
-            host.add_particle(&wisp.options(w.data), w.at, w.motion);
+            if host.add_particle(&wisp.options(w.data), w.at, w.motion) {
+                stats.wisps += 1;
+            } else {
+                stats.refused += 1;
+            }
         }
+    }
+    match TRAIL_STATS.lock() {
+        Ok(mut total) => total.add(&stats),
+        Err(poisoned) => poisoned.into_inner().add(&stats),
     }
 }
 
@@ -532,6 +573,45 @@ mod tests {
         assert_eq!(trail_seed(0), 2964);
         assert_eq!(trail_seed(0x1234_5678_9abc_def0), 7335);
         assert_eq!(trail_seed(-1), 748);
+    }
+
+    #[test]
+    fn the_seed_comes_from_the_uuid_s_most_significant_half() {
+        assert_eq!(
+            trail_seed_for(0x1234_5678_9abc_def0_0000_0000_0000_0001),
+            7335
+        );
+        assert_eq!(trail_seed_for(u128::MAX), 748);
+        assert_eq!(trail_seed_for(0xFFFF_FFFF_FFFF_FFFF), 2964);
+    }
+
+    #[test]
+    fn trail_stats_add_every_counter() {
+        let one = TrailStats {
+            ticks: 1,
+            unreadable: 2,
+            bursts: 3,
+            no_state: 4,
+            no_seed: 5,
+            no_motion: 6,
+            wisps: 7,
+            refused: 8,
+        };
+        let mut total = one;
+        total.add(&one);
+        assert_eq!(
+            total,
+            TrailStats {
+                ticks: 2,
+                unreadable: 4,
+                bursts: 6,
+                no_state: 8,
+                no_seed: 10,
+                no_motion: 12,
+                wisps: 14,
+                refused: 16,
+            }
+        );
     }
 
     #[test]
