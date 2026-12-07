@@ -101,20 +101,170 @@ pub fn receiver_at(
         .filter(|receiver| receiver.can_receive_from_bursts())
 }
 
+/// Upstream's wand HUD primitives (`HUDHandler`, `RenderHelper`), shared by every mana block's `WandHudBlock::draw`.
+pub mod hud {
+    use mod_api::{DrawContext, GuiBlitRegion, Identifier, ItemKey, Text};
+
+    /// `HUDHandler.manaBar`, a 256×256 sheet.
+    pub const MANA_HUD: &str = "botania:textures/gui/mana_hud.png";
+    const SHEET: [i32; 2] = [256, 256];
+    const FONT: &str = "minecraft:default";
+    const BOX: u32 = 0x4000_0000;
+
+    /// `Font.drawString` makes a colour with no alpha bits opaque.
+    #[must_use]
+    pub const fn opaque(rgb: u32) -> u32 {
+        if rgb & 0xFC00_0000 == 0 {
+            rgb | 0xFF00_0000
+        } else {
+            rgb
+        }
+    }
+
+    /// The GUI's integer centre, `getGuiScaledWidth() / 2` and `getGuiScaledHeight() / 2`.
+    #[must_use]
+    pub fn centre(draw: &dyn DrawContext) -> [i32; 2] {
+        draw.size().map(|side| side as i32 / 2)
+    }
+
+    /// `Font.width` of `text`, whole pixels as Java's `int`.
+    #[must_use]
+    pub fn width(draw: &dyn DrawContext, text: &Text) -> i32 {
+        draw.text_width_styled(text) as i32
+    }
+
+    /// `GuiGraphics.drawString(font, text, x, y, colour)`: with a shadow.
+    pub fn text(draw: &mut dyn DrawContext, text: &Text, at: [i32; 2], rgb: u32) {
+        let Ok(font) = Identifier::parse(FONT) else {
+            return;
+        };
+        let _ = draw.text_with_font(&font, text, at.map(|c| c as f32), opaque(rgb), true);
+    }
+
+    /// `RenderHelper.renderHUDBox`: two fills of `0x40000000`, the second 2 pixels wider all round.
+    pub fn hud_box(draw: &mut dyn DrawContext, [x0, y0, x1, y1]: [i32; 4]) {
+        for grow in [0, 2] {
+            let (x, y) = (x0 - grow, y0 - grow);
+            let (w, h) = (x1 + grow - x, y1 + grow - y);
+            draw.fill([x, y, w, h].map(|c| c as f32), BOX);
+        }
+    }
+
+    /// `drawTexturedModalRect` from [`MANA_HUD`]: `src` at `uv`, drawn the same size at `at`, tinted `argb`.
+    pub fn blit(draw: &mut dyn DrawContext, at: [i32; 2], uv: [i32; 2], src: [i32; 2], argb: u32) {
+        let Ok(texture) = Identifier::parse(MANA_HUD) else {
+            return;
+        };
+        let dst = [at[0], at[1], src[0], src[1]].map(|c| c as f32);
+        let region = GuiBlitRegion::new(uv.map(|c| c as f32), src, SHEET);
+        let _ = draw.draw_gui(&mut |canvas| canvas.texture(&texture, dst, region, argb));
+    }
+
+    /// `renderManaBar`'s filled width: `max(0, (int) (mana / max × 100))`, at least 1 while any mana is held.
+    #[must_use]
+    pub fn bar_fill(mana: i32, max: i32) -> i32 {
+        let pct = ((f64::from(mana) / f64::from(max) * 100.0) as i32).max(0);
+        if pct == 0 && mana > 0 { 1 } else { pct }
+    }
+
+    /// `renderManaBar` (`HUD:363–375`): the 102×5 frame, the 100×3 strip, then the strip tinted `rgb` to [`bar_fill`].
+    pub fn mana_bar(draw: &mut dyn DrawContext, [x, y]: [i32; 2], rgb: u32, mana: i32, max: i32) {
+        blit(draw, [x, y], [0, 0], [102, 5], 0xFFFF_FFFF);
+        blit(draw, [x + 1, y + 1], [0, 5], [100, 3], 0xFFFF_FFFF);
+        let fill = bar_fill(mana, max).min(100);
+        if fill > 0 {
+            blit(draw, [x + 1, y + 1], [0, 5], [fill, 3], 0xFF00_0000 | rgb);
+        }
+    }
+
+    /// `drawSimpleManaHUD` (`HUD:317–331`): the name centred at `h/2 + 10`, the bar at `(w/2 − 51, h/2 + 20)`.
+    pub fn simple_mana_hud(draw: &mut dyn DrawContext, rgb: u32, mana: i32, max: i32, name: &Text) {
+        let [cx, cy] = centre(draw);
+        let half = width(draw, name) / 2;
+        text(draw, name, [cx - half, cy + 10], rgb);
+        mana_bar(draw, [cx - 51, cy + 20], rgb, mana, max);
+    }
+
+    /// `drawComplexManaHUD` (`HUD:337–360`): the simple HUD, then `icon` and a ✔ or ✘ beside the bar.
+    pub fn complex_mana_hud(
+        draw: &mut dyn DrawContext,
+        rgb: u32,
+        mana: i32,
+        max: i32,
+        name: &Text,
+        icon: Option<ItemKey>,
+        valid: bool,
+    ) {
+        simple_mana_hud(draw, rgb, mana, max, name);
+        let [cx, cy] = centre(draw);
+        let x = cx + 51.max(width(draw, name) / 2) + 4;
+        let y = cy + 12;
+        if let Some(icon) = icon {
+            draw.item(icon, [x as f32, y as f32], 16.0);
+        }
+        let (mark, shadow, colour) = if valid {
+            ("✔", 0x004C00, 0x0BD20D)
+        } else {
+            ("✘", 0x4C0000, 0xD2080D)
+        };
+        let mark = Text::literal(mark);
+        text(draw, &mark, [x + 10, y + 9], shadow);
+        text(draw, &mark, [x + 10, y + 8], colour);
+    }
+
+    /// `RenderHelper.itemWithNameWidth`: the 16-pixel icon, a gap, then the name.
+    #[must_use]
+    pub fn item_with_name_width(draw: &dyn DrawContext, name: &Text) -> i32 {
+        20 + width(draw, name)
+    }
+
+    /// `renderItemWithNameCentered`: `item` and its name, centred on the GUI, at `y`, the name in `rgb`.
+    pub fn item_with_name_centered(
+        draw: &mut dyn DrawContext,
+        item: ItemKey,
+        name: &Text,
+        y: i32,
+        rgb: u32,
+    ) {
+        let [cx, _] = centre(draw);
+        let x = cx - item_with_name_width(draw, name) / 2;
+        text(draw, name, [x + 20, y + 4], rgb);
+        draw.item(item, [x as f32, y as f32], 16.0);
+    }
+
+    /// A block's name as its item shows it (`new ItemStack(block).getHoverName()`), from its id.
+    #[must_use]
+    pub fn block_name(id: &str) -> Text {
+        let (namespace, path) = id.split_once(':').unwrap_or(("minecraft", id));
+        Text::translate(format!("block.{namespace}.{path}"), Vec::new())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use mod_api::Tag;
 
+    use super::hud;
+    use crate::content::flowers::GeneratingFlower;
     use crate::content::{endoflame, pool, spreader};
-    use crate::runtime::{Endoflame, Pool, Spreader};
+    use crate::runtime::{ENDOFLAME_MAX_MANA, Pool, Spreader};
     use crate::state::{KEY_MANA, compound, mana_field};
 
     #[test]
     fn an_empty_compound_is_a_fresh_block() {
         let empty = compound(Vec::new());
-        assert_eq!(endoflame::read(&empty), Endoflame::new());
+        let flower = endoflame::read(&empty);
+        assert_eq!(
+            flower.flower,
+            GeneratingFlower {
+                max_mana: ENDOFLAME_MAX_MANA,
+                ..GeneratingFlower::default()
+            }
+        );
+        assert_eq!(flower.burn_time, 0);
         assert_eq!(spreader::read(&empty).spreader, Spreader::new());
-        assert_eq!(pool::read(&empty), Pool::new());
+        assert_eq!(pool::read(&empty).pool, Pool::new());
+        assert!(!pool::read(&empty).outputting);
         // A spreader nobody aimed fires west, upstream's (0, 0) rotation.
         assert_eq!(spreader::read(&empty).aim(), [-1, 0, 0]);
     }
@@ -125,24 +275,37 @@ mod tests {
             (KEY_MANA, Tag::Int(5_000_000)),
             (endoflame::KEY_BURN_TIME, Tag::Int(-4)),
         ]);
-        assert_eq!(endoflame::read(&nbt).mana, 300);
+        assert_eq!(endoflame::read(&nbt).flower.mana, 300);
         assert_eq!(endoflame::read(&nbt).burn_time, 0);
         assert_eq!(spreader::read(&nbt).spreader.mana, 1000);
-        assert_eq!(pool::read(&nbt).mana, 1_000_000);
-        assert_eq!(pool::read(&mana_field(-1)).mana, 0);
+        assert_eq!(pool::read(&nbt).pool.mana, 1_000_000);
+        assert_eq!(pool::read(&mana_field(-1)).pool.mana, 0);
     }
 
     #[test]
     fn readouts_have_the_harness_format() {
         let pos = [1, 64, -3];
-        let flower = compound(endoflame::fields(&Endoflame {
-            mana: 12,
+        let mut flower = endoflame::SavedEndoflame {
+            flower: GeneratingFlower {
+                mana: 12,
+                max_mana: ENDOFLAME_MAX_MANA,
+                binding: None,
+                ticks_existed: 3,
+            },
             burn_time: 800,
-            age: 0,
-        }));
+        };
         assert_eq!(
-            endoflame::BLOCK.load(&flower).readout(pos, 7),
-            "Endoflame at [1, 64, -3]: 12/300 mana, burn 800 ticks, t=7"
+            endoflame::BLOCK
+                .load(&compound(endoflame::fields(&flower)))
+                .readout(pos, 7),
+            "Endoflame at [1, 64, -3]: 12/300 mana, burn 800 ticks, binding none, t=7"
+        );
+        flower.flower.binding = Some([4, 64, -3]);
+        assert_eq!(
+            endoflame::BLOCK
+                .load(&compound(endoflame::fields(&flower)))
+                .readout(pos, 7),
+            "Endoflame at [1, 64, -3]: 12/300 mana, burn 800 ticks, binding [4, 64, -3], t=7"
         );
         let mut aimed = compound(spreader::fields(&Spreader {
             mana: 40,
@@ -156,11 +319,21 @@ mod tests {
         }
         assert_eq!(
             spreader::BLOCK.load(&aimed).readout(pos, 7),
-            "Mana Spreader at [1, 64, -3]: 40/1000 mana, aim [0, 0, 1], in flight true, receiver none, t=7"
+            "Mana Spreader at [1, 64, -3]: 40/1000 mana, aim [0, 0, 1], in flight true, receiver none, rotation [90.0, 0.0], t=7"
         );
         assert_eq!(
             pool::BLOCK.load(&mana_field(320)).readout(pos, 7),
-            "Mana Pool at [1, 64, -3]: 320/1000000 mana, t=7"
+            "Mana Pool at [1, 64, -3]: 320/1000000 mana, outputting false, t=7"
         );
+    }
+
+    #[test]
+    fn the_hud_bar_fills_as_upstream_rounds() {
+        assert_eq!(hud::bar_fill(0, 1_000_000), 0);
+        assert_eq!(hud::bar_fill(1, 1_000_000), 1);
+        assert_eq!(hud::bar_fill(42_420, 1_000_000), 4);
+        assert_eq!(hud::bar_fill(300, 300), 100);
+        assert_eq!(hud::opaque(0x0095FF), 0xFF00_95FF);
+        assert_eq!(hud::opaque(0x4000_0000), 0x4000_0000);
     }
 }
