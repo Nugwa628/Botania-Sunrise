@@ -1,0 +1,350 @@
+# Slice 4, lane s4-lexicon: the Lexica Botania and its built-in book (docs/slices/s4.md §4, D1 simple); format docs/assets.md.
+# Pages are converted from the jar's Patchouli entries (assets/botania/patchouli_books/lexicon/, Botania License) and
+# read by src/content/lexicon.rs from assets/botania/lexicon/. Only shipped content is described: a `.port` lang key
+# is the jar's text with the sentences about unshipped features taken out; pages wholly about them are left out.
+description = "s4-lexicon: Lexica Botania item, recipe, sounds and book pages for slices 1-4"
+
+item_models = [{ name = "lexicon", transform = "drop_overrides" }]
+items = ["lexicon"]
+textures = [
+  "item/lexicon", "gui/lexicon", "gui/entries/flowers", "gui/entries/apothecary", "gui/entries/pure_daisy",
+  "gui/entries/spreader",
+]
+recipes = ["lexicon"]
+sounds = ["lexicon_open", "lexicon_page"]
+lang = [
+  "item.botania.lexicon", "botania.subtitle.lexiconOpen", "botania.subtitle.lexiconPage", "botania.landing",
+  "botania.category.basics", "botania.category.basics.description", "botania.category.mana",
+  "botania.category.mana.description", "botania.category.generationFlowers",
+  "botania.category.generationFlowers.description",
+  "botania.entry.welcome", "botania.page.welcome0", "botania.page.welcome1", "botania.page.welcome2",
+  "botania.page.welcome5", "botania.page.welcome6",
+  "botania.entry.lexicon", "botania.page.lexicon3", "botania.page.lexicon1",
+  "botania.entry.flowers", "botania.page.flowers0", "botania.page.flowers1", "botania.page.flowers3",
+  "botania.page.flowers14", "botania.page.flowers17", "botania.page.flowers5", "botania.page.flowers15",
+  "botania.page.flowers8", "botania.page.flowers18", "botania.page.flowers11", "botania.page.flowers9",
+  "botania.page.flowers16", "botania.page.flowers13",
+  "botania.entry.apothecary", "botania.page.apothecary0", "botania.page.apothecary1", "botania.page.apothecary2",
+  "botania.page.apothecary4", "botania.page.apothecary7", "botania.page.apothecary6",
+  "botania.entry.pureDaisy", "botania.page.pureDaisy0", "botania.page.pureDaisy1", "botania.page.pureDaisy2",
+  "botania.page.pureDaisy3",
+  "botania.entry.wand", "botania.page.wand0", "botania.page.wand1", "botania.page.wand3",
+  "botania.entry.mIntro", "botania.page.mIntro0",
+  "botania.entry.spreader", "botania.page.spreader0", "botania.page.spreader1", "botania.page.spreader2",
+  "botania.page.spreader5",
+  "botania.entry.pool", "botania.page.pool1", "botania.page.pool2", "botania.page.pool3", "botania.page.pool16",
+  "botania.page.pool4", "botania.page.pool5", "botania.page.pool6",
+  "botania.entry.gIntro", "botania.page.gIntro0", "botania.page.gIntro1", "botania.page.gIntro4",
+  "botania.entry.endoflame", "botania.page.endoflame0", "botania.page.endoflame1", "botania.page.endoflame2",
+]
+
+[lang_authored]
+"botania.lexicon.index" = "Entry Index"
+"botania.lexicon.index.description" = "Every entry in the book in one place."
+"botania.page.lexicon0.port" = "The $(item)Lexica Botania$(0) is the repository of all knowledge for all botanical matters. (But you probably knew that already.)$(p)All well-known botanical knowledge is stored within these pages."
+"botania.page.flowers2.port" = "These flowers can be plucked for $(item)Mystical Petals$(0), which are used in the creation of magical instruments and plants.$(p)Right-clicking a petal upon the ground will $(thing)bury it$(0)."
+"botania.page.flowers6.port" = "By mixing $(item)Dye$(0) with some $(item)Bone Meal$(0), you'll create a different type of fertilizer. This $(item)Floral Fertilizer$(0) will grow a few $(item)Mystical Flowers$(0) in the nearby vicinity, if you ever run low on those."
+"botania.page.apothecary3.port" = "All $(thing)Generating Flora$(0) are made here (for more information, read through the respective section in this lexicon).$(p)Right clicking the $(item)Petal Apothecary$(0) with an empty hand will remove the last item thrown in."
+"botania.page.pureDaisy4.port" = "A few other blocks can also be purified by placing them around the flower. While not as unique and essential as the living blocks, these recipes still can come in handy.$(p)$(item)Netherrack$(0) purifies into $(item)Cobblestone$(0), $(item)Soul Sand$(0) into $(item)Sand$(0), $(item)Water$(0) into $(item)Snow$(0), $(item)Ice$(0) into $(item)Packed Ice$(0), $(item)Packed Ice$(0) into $(item)Blue Ice$(0), and $(item)End Stone$(0) into $(item)Cobbled Deepslate$(0)."
+"botania.page.wand2.port" = "Sneak-right clicking a block in $(thing)Function Mode$(0) rotates the block around the axis of the side it was clicked on-- for example, using the wand on the top of a $(item)Chest$(0) will change the direction it faces. Most blocks with orientations can be reoriented this way."
+"botania.page.mIntro1.port" = "$(thing)Generating Flora$(0) are used to create $(thing)Mana$(0) (read the corresponding section for more details). $(thing)Mana$(0) so generated can be extracted and transferred with $(l:mana/spreader)$(item)Mana Spreaders$(0)$(/l) and stored in $(l:mana/pool)$(item)Mana Pools$(0)$(/l)."
+"botania.page.mIntro2.port" = "To get started on mastering $(thing)Mana$(0), learn to use $(l:generating_flowers/endoflame)$(item)Endoflames$(0)$(/l), $(l:mana/spreader)$(item)Mana Spreaders$(0)$(/l), and $(l:mana/pool)$(item)Mana Pools$(0)$(/l).$(p)These form a basic infrastructure for mana generation."
+"botania.page.spreader3.port" = "As long as the target of the spreader can accept $(thing)Mana$(0) (that is, can contain $(thing)Mana$(0) and isn't full), the spreader will repeatedly fire $(thing)Mana Bursts$(0), which travel to their destination and transfer their $(thing)Mana$(0) to it."
+"botania.page.spreader4.port" = "The spreader will only fire another burst when the last one hits its target.$(p)Furthermore, a $(thing)Mana Burst$(0) will start suffering $(thing)Mana Loss$(0) after a small amount of time."
+"botania.page.pool0.port" = "The $(item)Mana Pool$(0) is, simply put, a storage for $(thing)Mana$(0).$(p)It accepts mana from $(l:mana/spreader)$(item)Mana Spreaders$(0)$(/l), and any adjacent ones will fill from it automatically."
+"botania.page.pool8.port" = "$(item)Manasteel Ingots$(0) can be crafted into blocks or nuggets through the usual recipes."
+"botania.page.gIntro2.port" = "These flowers bind to one $(l:mana/spreader)$(item)Mana Spreader$(0)$(/l) at a time for $(thing)Mana$(0) output. They'll bind to the nearest spreader present at the time of their placement, and must be re-bound to another spreader with a wand in $(thing)Bind Mode$(0), if so desired."
+"botania.page.gIntro3.port" = "Choosing your first $(thing)Generating Flower$(0) is a pretty simple task; the simplest choice for any fledgling botanist is the $(l:generating_flowers/endoflame)$(item)Endoflame$(0)$(/l).$(p)It uses $(item)Coal$(0) or other fuel sources to generate $(thing)Mana$(0)."
+
+[authored."data/botania/sunrise/item/lexicon.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+
+[authored."assets/botania/lexicon/categories/basics.json"]
+name = "botania.category.basics"
+description = "botania.category.basics.description"
+icon = "botania:lexicon"
+sortnum = 0
+
+[authored."assets/botania/lexicon/categories/mana.json"]
+name = "botania.category.mana"
+description = "botania.category.mana.description"
+icon = "botania:mana_spreader"
+sortnum = 1
+
+[authored."assets/botania/lexicon/categories/generating_flowers.json"]
+name = "botania.category.generationFlowers"
+description = "botania.category.generationFlowers.description"
+icon = "botania:endoflame"
+sortnum = 2
+
+[authored."assets/botania/lexicon/entries/basics/welcome.json"]
+name = "botania.entry.welcome"
+category = "basics"
+priority = true
+sortnum = -10
+pages = [
+  { type = "text", text = "botania.page.welcome0" },
+  { type = "text", text = "botania.page.welcome1" },
+  { type = "text", text = "botania.page.welcome2" },
+  { type = "text", text = "botania.page.welcome5" },
+  { type = "text", text = "botania.page.welcome6" },
+]
+
+[authored."assets/botania/lexicon/entries/basics/lexicon.json"]
+name = "botania.entry.lexicon"
+category = "basics"
+icon = "botania:lexicon"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.lexicon0.port" },
+  { type = "text", text = "botania.page.lexicon3" },
+  { type = "crafting", text = "botania.page.lexicon1", recipes = ["botania:lexicon"] },
+]
+
+[authored."assets/botania/lexicon/entries/basics/flowers.json"]
+name = "botania.entry.flowers"
+category = "basics"
+icon = "botania:pink_mystical_flower"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.flowers0" },
+  { type = "image", text = "botania.page.flowers1", images = ["botania:textures/gui/entries/flowers.png"] },
+  { type = "text", text = "botania.page.flowers2.port" },
+  { type = "crafting_multi", title = "botania.page.flowers14", text = "botania.page.flowers3", recipes = [
+    "botania:petal_white", "botania:petal_orange", "botania:petal_magenta", "botania:petal_light_blue",
+    "botania:petal_yellow", "botania:petal_lime", "botania:petal_pink", "botania:petal_gray",
+    "botania:petal_light_gray", "botania:petal_cyan", "botania:petal_purple", "botania:petal_blue",
+    "botania:petal_brown", "botania:petal_green", "botania:petal_red", "botania:petal_black",
+  ] },
+  { type = "text", text = "botania.page.flowers17" },
+  { type = "crafting_multi", title = "botania.page.flowers15", text = "botania.page.flowers5", recipes = [
+    "botania:dye_white", "botania:dye_orange", "botania:dye_magenta", "botania:dye_light_blue", "botania:dye_yellow",
+    "botania:dye_lime", "botania:dye_pink", "botania:dye_gray", "botania:dye_light_gray", "botania:dye_cyan",
+    "botania:dye_purple", "botania:dye_blue", "botania:dye_brown", "botania:dye_green", "botania:dye_red",
+    "botania:dye_black",
+  ] },
+  { type = "text", text = "botania.page.flowers6.port" },
+  { type = "crafting", text = "botania.page.flowers8", recipes = ["botania:fertilizer_dye"] },
+  { type = "text", text = "botania.page.flowers18" },
+  { type = "crafting_multi", title = "botania.page.flowers14", text = "botania.page.flowers11", recipes = [
+    "botania:petal_white_double", "botania:petal_orange_double", "botania:petal_magenta_double",
+    "botania:petal_light_blue_double", "botania:petal_yellow_double", "botania:petal_lime_double",
+    "botania:petal_pink_double", "botania:petal_gray_double", "botania:petal_light_gray_double",
+    "botania:petal_cyan_double", "botania:petal_purple_double", "botania:petal_blue_double",
+    "botania:petal_brown_double", "botania:petal_green_double", "botania:petal_red_double",
+    "botania:petal_black_double",
+  ] },
+  { type = "crafting_multi", title = "botania.page.flowers16", text = "botania.page.flowers9", recipes = [
+    "botania:white_petal_block", "botania:orange_petal_block", "botania:magenta_petal_block",
+    "botania:light_blue_petal_block", "botania:yellow_petal_block", "botania:lime_petal_block",
+    "botania:pink_petal_block", "botania:gray_petal_block", "botania:light_gray_petal_block",
+    "botania:cyan_petal_block", "botania:purple_petal_block", "botania:blue_petal_block",
+    "botania:brown_petal_block", "botania:green_petal_block", "botania:red_petal_block", "botania:black_petal_block",
+  ] },
+  { type = "crafting_multi", title = "botania.page.flowers14", text = "botania.page.flowers13", recipes = [
+    "botania:conversions/white_petal_block_deconstruct", "botania:conversions/orange_petal_block_deconstruct",
+    "botania:conversions/magenta_petal_block_deconstruct", "botania:conversions/light_blue_petal_block_deconstruct",
+    "botania:conversions/yellow_petal_block_deconstruct", "botania:conversions/lime_petal_block_deconstruct",
+    "botania:conversions/pink_petal_block_deconstruct", "botania:conversions/gray_petal_block_deconstruct",
+    "botania:conversions/light_gray_petal_block_deconstruct", "botania:conversions/cyan_petal_block_deconstruct",
+    "botania:conversions/purple_petal_block_deconstruct", "botania:conversions/blue_petal_block_deconstruct",
+    "botania:conversions/brown_petal_block_deconstruct", "botania:conversions/green_petal_block_deconstruct",
+    "botania:conversions/red_petal_block_deconstruct", "botania:conversions/black_petal_block_deconstruct",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/basics/apothecary.json"]
+name = "botania.entry.apothecary"
+category = "basics"
+icon = "botania:apothecary_default"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.apothecary0" },
+  { type = "image", text = "botania.page.apothecary1", images = ["botania:textures/gui/entries/apothecary.png"] },
+  { type = "text", text = "botania.page.apothecary2" },
+  { type = "text", text = "botania.page.apothecary3.port" },
+  { type = "text", text = "botania.page.apothecary4" },
+  { type = "text", text = "botania.page.apothecary7" },
+  { type = "text", text = "botania.page.apothecary6" },
+  { type = "crafting", recipes = ["botania:apothecary_default"] },
+]
+
+[authored."assets/botania/lexicon/entries/basics/pure_daisy.json"]
+name = "botania.entry.pureDaisy"
+category = "basics"
+icon = "botania:pure_daisy"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.pureDaisy0" },
+  { type = "image", text = "botania.page.pureDaisy1", images = ["botania:textures/gui/entries/pure_daisy.png"] },
+  { type = "crafting", text = "botania.page.pureDaisy2", recipes = ["botania:livingwood_twig"] },
+  { type = "text", text = "botania.page.pureDaisy4.port" },
+  { type = "petal_apothecary", text = "botania.page.pureDaisy3", recipes = ["botania:petal_apothecary/pure_daisy"] },
+]
+
+[authored."assets/botania/lexicon/entries/basics/wand.json"]
+name = "botania.entry.wand"
+category = "basics"
+icon = "botania:twig_wand"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.wand0" },
+  { type = "text", text = "botania.page.wand1" },
+  { type = "text", text = "botania.page.wand2.port" },
+  { type = "crafting", title = "botania.entry.wand", text = "botania.page.wand3", recipes = ["botania:twig_wand"] },
+]
+
+[authored."assets/botania/lexicon/entries/mana/intro.json"]
+name = "botania.entry.mIntro"
+category = "mana"
+priority = true
+sortnum = -10
+pages = [
+  { type = "text", text = "botania.page.mIntro0" },
+  { type = "text", text = "botania.page.mIntro1.port" },
+  { type = "text", text = "botania.page.mIntro2.port" },
+]
+
+[authored."assets/botania/lexicon/entries/mana/spreader.json"]
+name = "botania.entry.spreader"
+category = "mana"
+icon = "botania:mana_spreader"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.spreader0" },
+  { type = "image", text = "botania.page.spreader1", images = ["botania:textures/gui/entries/spreader.png"] },
+  { type = "text", text = "botania.page.spreader2" },
+  { type = "text", text = "botania.page.spreader3.port" },
+  { type = "text", text = "botania.page.spreader4.port" },
+  { type = "crafting", text = "botania.page.spreader5", recipes = ["botania:mana_spreader"] },
+]
+
+[authored."assets/botania/lexicon/entries/mana/pool.json"]
+name = "botania.entry.pool"
+category = "mana"
+icon = "botania:mana_pool"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.pool0.port" },
+  { type = "crafting", text = "botania.page.pool1", recipes = ["botania:mana_pool"] },
+  { type = "text", text = "botania.page.pool2" },
+  { type = "text", text = "botania.page.pool8.port" },
+  { type = "mana_infusion", title = "botania.page.pool16", text = "botania.page.pool3", recipes = [
+    "botania:mana_infusion/manasteel", "botania:mana_infusion/manasteel_block",
+  ] },
+  { type = "mana_infusion", text = "botania.page.pool4", recipes = ["botania:mana_infusion/mana_pearl"] },
+  { type = "mana_infusion", text = "botania.page.pool5", recipes = [
+    "botania:mana_infusion/mana_diamond", "botania:mana_infusion/mana_diamond_block",
+  ] },
+  { type = "mana_infusion", text = "botania.page.pool6", recipes = [
+    "botania:mana_infusion/mana_powder_dust", "botania:mana_infusion/mana_powder_dye",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/generating_flowers/intro.json"]
+name = "botania.entry.gIntro"
+category = "generating_flowers"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.gIntro0" },
+  { type = "text", text = "botania.page.gIntro1" },
+  { type = "text", text = "botania.page.gIntro2.port" },
+  { type = "text", text = "botania.page.gIntro3.port" },
+  { type = "text", text = "botania.page.gIntro4" },
+]
+
+[authored."assets/botania/lexicon/entries/generating_flowers/endoflame.json"]
+name = "botania.entry.endoflame"
+category = "generating_flowers"
+icon = "botania:endoflame"
+pages = [
+  { type = "text", text = "botania.page.endoflame0" },
+  { type = "text", text = "botania.page.endoflame1" },
+  { type = "petal_apothecary", text = "botania.page.endoflame2", recipes = ["botania:petal_apothecary/endoflame"] },
+]
+
+# The client has no recipe list (s4.md §4.3): the book reads its own copies of the jar recipes its pages show.
+[[files]]
+from = "data/botania/recipes/lexicon.json"
+to = "assets/botania/lexicon/recipes/lexicon.json"
+
+[[files]]
+from = "data/botania/recipes/mana_spreader.json"
+to = "assets/botania/lexicon/recipes/mana_spreader.json"
+
+[[files]]
+from = "data/botania/recipes/mana_pool.json"
+to = "assets/botania/lexicon/recipes/mana_pool.json"
+
+[[files]]
+from = "data/botania/recipes/apothecary_default.json"
+to = "assets/botania/lexicon/recipes/apothecary_default.json"
+
+[[files]]
+from = "data/botania/recipes/fertilizer_dye.json"
+to = "assets/botania/lexicon/recipes/fertilizer_dye.json"
+
+[[files]]
+from = "data/botania/recipes/livingwood_twig.json"
+to = "assets/botania/lexicon/recipes/livingwood_twig.json"
+
+[[files]]
+from = "data/botania/recipes/twig_wand.json"
+to = "assets/botania/lexicon/recipes/twig_wand.json"
+
+[[files]]
+from = "data/botania/recipes/petal_{colour}.json"
+to = "assets/botania/lexicon/recipes/petal_{colour}.json"
+
+[[files]]
+from = "data/botania/recipes/petal_{colour}_double.json"
+to = "assets/botania/lexicon/recipes/petal_{colour}_double.json"
+
+[[files]]
+from = "data/botania/recipes/dye_{colour}.json"
+to = "assets/botania/lexicon/recipes/dye_{colour}.json"
+
+[[files]]
+from = "data/botania/recipes/{colour}_petal_block.json"
+to = "assets/botania/lexicon/recipes/{colour}_petal_block.json"
+
+[[files]]
+from = "data/botania/recipes/conversions/{colour}_petal_block_deconstruct.json"
+to = "assets/botania/lexicon/recipes/conversions/{colour}_petal_block_deconstruct.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/pure_daisy.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/pure_daisy.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/endoflame.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/endoflame.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/manasteel.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/manasteel.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/manasteel_block.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/manasteel_block.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/mana_pearl.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/mana_pearl.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/mana_diamond.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/mana_diamond.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/mana_diamond_block.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/mana_diamond_block.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/mana_powder_dust.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/mana_powder_dust.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/mana_powder_dye.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/mana_powder_dye.json"
