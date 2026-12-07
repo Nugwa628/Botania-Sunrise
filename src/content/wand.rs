@@ -486,10 +486,8 @@ fn next_valid<S: StateView>(
     let after = values[start.min(values.len())..].iter();
     let before = values.iter().take_while(|v| **v != current);
     for value in after.chain(before) {
-        if let Some(next) = state.with(name, value) {
-            if survives(&next) {
-                return next;
-            }
+        if let Some(next) = state.with(name, value).filter(|next| survives(next)) {
+            return next;
         }
     }
     state
