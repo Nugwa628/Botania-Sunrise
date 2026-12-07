@@ -1,6 +1,6 @@
 id = "botania"
 name = "Botania"
-version = "0.1.0-alpha.1"
+version = "0.2.0-alpha.1"
 description = "Botania on Sunrise (slice 2): Endoflame, Mana Spreader (traced 160-mana burst entities with trail and impact particles, fire sound, adjacent-pool pull and rotating core) and Mana Pool with comparator output. An alteration of Botania by Vazkii, ported from AdLf0208's Horizon port."
 authors = ["Sunrise port: nugwa", "Horizon port: AdLf0208", "Vazkii", "wiiv", "williewillus", "dylan4ever", "Hubry", "Alwinfy", "artemisSystem", "Falkory220", "Wormbo"]
 license = "LicenseRef-Botania-License"
