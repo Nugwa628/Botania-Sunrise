@@ -19,14 +19,17 @@
 #   Q/Q2 fuel rules                  G/H/I what phase 2 checks      S the blocks given, placed and broken
 #
 # ASSUMPTIONS about the `/botania` output (all parsing lives in `parse`, one place to change):
-#   `/botania info <x y z>` answers on the command source's feedback, one line per query, shaped like Horizon's
+#   `/botania info <x y z>` answers on the command source's feedback, one line per query (src/state.rs `readout`):
 #     Endoflame at [x, y, z]: 12/300 mana, burn 788 ticks, t=2203
-#     Mana Spreader at [x, y, z]: 0/1000 mana, aim [1, 0, 0], burst true left, in flight 0, t=2203
+#     Mana Spreader at [x, y, z]: 0/1000 mana, aim [1, 0, 0], in flight true, ticks left 9, arrival 160, t=2203
 #     Mana Pool at [x, y, z]: 160/1000000 mana, t=2203
 #   and the keys are found by name, in any order: `N/CAP mana` (mana, cap), `burn N` (burn), `aim [x, y, z]` (aim),
-#   `in flight N` (flight: ticks left of the burst in flight, 0 when none), `t=N` (the level's game time; without it
-#   `time query gametime` is read). A position that is no mana block answers with the word "not".
-#   `/botania mana <x y z> <n>` and `/botania aim <x y z> <axis>` change the block and answer with feedback.
+#   `in flight true|false` (flight), `ticks left N` (left), `arrival N` (arrival), `t=N` (the level's game time;
+#   without it `time query gametime` is read). A position that is no mana block answers
+#   `[x, y, z] is not a Botania mana block.` (`... is not a mana spreader.` for aim).
+#   `/botania mana <x y z> <n>` answers `<Name> at [..]: set to N mana.`, `/botania aim <x y z> <axis>` answers
+#   `Mana Spreader at [..]: aim set to [dx, dy, dz].` An empty-hand click on a pool shows `Mana Pool: M/1000000 mana`
+#   on the action bar.
 #   The commands are tried on the console path (`sunrise-ctl command`); if that does not answer they are typed as the
 #   player (`sunrise-ctl chat`) and read back from the chat.
 set -u
@@ -89,14 +92,16 @@ cleanup(){ shutdown; }
 trap cleanup EXIT
 
 # ---- Reading the Horizon command surface. `parse KEY TEXT` is the ONE place that knows the output format.
-parse(){ # KEY TEXT: mana cap burn aim flight t; prints the value, nothing when absent
+parse(){ # KEY TEXT: mana cap burn aim flight left arrival t; prints the value, nothing when absent
   local key=$1 text=$2
   case $key in
     mana)   echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/ *\\?\/.*//' ;;
     cap)    echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/^[0-9]+ *\\?\/ *([0-9]+).*/\1/' ;;
     burn)   echo "$text" | grep -oiE 'burn[ =:]+-?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+' ;;
     aim)    echo "$text" | grep -oiE 'aim[ =:]*[[(][^])]*[])]' | head -1 | tr -cd '0-9,-' ;;
-    flight) echo "$text" | grep -oiE 'in[ _]flight[ =:]+-?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+$' ;;
+    flight) echo "$text" | grep -oiE 'in flight (true|false)' | head -1 | grep -oE '(true|false)$' ;;
+    left)   echo "$text" | grep -oiE 'ticks left -?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+$' ;;
+    arrival) echo "$text" | grep -oiE 'arrival -?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+$' ;;
     t)      echo "$text" | grep -oE '(^|[^a-z_])t=[0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
   esac
 }
@@ -133,8 +138,13 @@ baim(){ bt aim "$1" $Y "$2" "$3" >/dev/null; w 1; }   # X Z AXIS
 mana(){ parse mana "$(info "$@")"; }
 burn(){ parse burn "$(info "$@")"; }
 put(){ # BLOCK X Z: setblock, and only complain when it did not take
+  local b
   c setblock "$2" $Y "$3" "$1" >/dev/null; w 2
-  c block "$2" $Y "$3" | grep -q "\"$1" || no "SETUP $1 at $2 $Y $3" "$(c block "$2" $Y "$3")"
+  b=$(c block "$2" $Y "$3")
+  # `sunrise-ctl block` reads the client's chunks: past the render distance it answers `"loaded":false`, so a
+  # botania block is then read on the server through `/botania info` instead.
+  if echo "$b" | grep -q '"loaded": *false' && [ "${1%%:*}" = botania ]; then b=$(info "$2" "$3"); fi
+  echo "$b" | grep -qE "\"$1|(Endoflame|Mana Spreader|Mana Pool) at \\[$2, $Y, $3\\]" || no "SETUP $1 at $2 $Y $3" "$b"
 }
 dropped(){ # ITEM [RADIUS]: how many of ITEM lie on the ground within RADIUS blocks of the player
   c entities "${2:-8}" item | python3 -c '
@@ -316,9 +326,8 @@ echo "== S4 lane C: one burst in flight at a time"
 bmana $CSX $CZ 1000; w 3
 IC=$(info $CSX $CZ)
 same "S4 a full spreader fired one burst (1000 - 160)" "$(parse mana "$IC")" 840
-fl=$(parse flight "$IC")
-if ! isnum "$fl"; then skip "S4 in-flight ticks not in the info reading"
-elif [ "$fl" -gt 0 ]; then ok "S4 and that burst is in flight (ticks left $fl)"
+fl=$(parse flight "$IC"); fleft=$(parse left "$IC")
+if [ "$fl" = true ] && isnum "$fleft" && [ "$fleft" -gt 0 ]; then ok "S4 and that burst is in flight (ticks left $fleft)"
 else no "S4 and that burst is in flight" "$IC"; fi
 w 30
 same "S4 30 ticks on, still one burst out: no second one fired" "$(mana $CSX $CZ)" 840
@@ -471,9 +480,9 @@ echo "  G: $G0"; echo "  H: $H_S | $H_P"; echo "  I: $I_S | $I_P"
 check "E10 setup: the flower is burning with mana at the save" "burn=$G_BURN mana=$G_MANA" "burn=[1-9]"
 same "S10 setup: the spreader is set to 700 mana, aim west" "$(parse mana "$H_S") $(parse aim "$H_S")" "700 -1,0,0"
 same "P6 setup: the pool holds 123456" "$(parse mana "$H_P")" 123456
-I_FL=$(parse flight "$I_S"); I_P0=$(parse mana "$I_P")
-if isnum "$I_FL" && [ "$I_FL" -gt 0 ] && [ "$I_P0" = 0 ]; then IN_FLIGHT=1; ok "S10 setup: a burst is in flight at the save ($I_FL ticks left, pool still 0)"
-else IN_FLIGHT=0; skip "S10 in-flight burst: none in flight at the save (flight=[$I_FL] pool=[$I_P0]; the in-flight check needs a frozen game)"; fi
+I_FL=$(parse flight "$I_S"); I_LEFT=$(parse left "$I_S"); I_P0=$(parse mana "$I_P")
+if [ "$I_FL" = true ] && isnum "$I_LEFT" && [ "$I_P0" = 0 ]; then IN_FLIGHT=1; ok "S10 setup: a burst is in flight at the save ($I_LEFT ticks left, pool still 0)"
+else IN_FLIGHT=0; skip "S10 in-flight burst: none in flight at the save (flight=[$I_FL] left=[$I_LEFT] pool=[$I_P0]; the in-flight check needs a frozen game)"; fi
 c save >/dev/null; sleep 3
 shutdown
 
