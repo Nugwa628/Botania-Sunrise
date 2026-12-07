@@ -1,14 +1,22 @@
-//! The mana pool (`ManaPoolBlockEntity`): it has no tick, receives bursts and answers a click.
+//! The mana pool (`ManaPoolBlockEntity`): receives bursts, infuses thrown items and answers a click.
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex, PoisonError};
+
 use mod_api::{
-    AnalogOutputEvent, BlockPart, Compound, Flow, Hand, HasAnalogOutputEvent, HostSide,
-    InteractionResult, LevelHost, LevelRandomHost, LevelRef, Registrar, RegistrationContext,
-    RightClickBlockEvent, ServerHost, Text,
+    AnalogOutputEvent, BlockEntityPart, BlockEntityTickEvent, BlockPart, Compound, Flow,
+    GameEventContext, Hand, HasAnalogOutputEvent, HostSide, InteractionResult, ItemEntityRef,
+    LegacyRandomSource, LevelHost, LevelRandomHost, LevelRef, RandomSource, Registrar,
+    RegistrationContext, RightClickBlockEvent, ServerHost, SoundSource, StatType, Tag, Text,
+    TransactionError,
 };
 
+use crate::client::fx::{SPARKLE, SparkleData};
 use crate::mana::{ManaBlock, ManaProvider, ManaReceiver};
 use crate::module::BotaniaModule;
+use crate::recipes::core::{self, InfusionRecipe, Machine};
+use crate::recipes::infusion;
 use crate::runtime::{POOL_CAPACITY, Pool};
-use crate::state::{self, KEY_MANA, mana_field, read_int};
+use crate::state::{self, KEY_MANA, key, mana_field, read_int};
 
 /// `BotaniaBlocks.MANA_POOL`.
 pub const ID: &str = "botania:mana_pool";
@@ -132,6 +140,233 @@ impl BlockPart for PoolComparatorPart {
     }
 }
 
+/// `BotaniaSounds.manaPoolCraft`.
+const CRAFT_SOUND: &str = "botania:mana_pool_craft";
+/// `GameEvent.f_223702_`, `BLOCK_ACTIVATE` in the 1.20.1 Mojang mappings, sent by `craftingEffect` (`PoolBE:215`).
+const CRAFT_GAME_EVENT: &str = "minecraft:block_activate";
+/// `craftingEffect` sets `soundTicks = 6` (`PoolBE:212`) and `serverTick` counts it down by one a tick (`PoolBE:357–358`).
+const CRAFT_SOUND_TICKS: i64 = 6;
+/// Block event 0 (`PoolBE:221–233`): 25 sparkles on the client.
+const CRAFT_SPARKLES: usize = 25;
+
+/// Per pool, the game time from which `craftingEffect` may play its sound again; upstream keeps `soundTicks` unsaved too.
+type QuietTimes = HashMap<(LevelRef, [i32; 3]), i64>;
+
+static SOUND_QUIET_UNTIL: LazyLock<Mutex<QuietTimes>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+/// The sparkles' `Math.random()`, a stream of its own as in `client::fx`, so the level's streams stay untouched.
+static MATH_RANDOM: LazyLock<Mutex<LegacyRandomSource>> = LazyLock::new(|| {
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    Mutex::new(LegacyRandomSource::new(nanos as i64))
+});
+
+fn math_random() -> f64 {
+    MATH_RANDOM.lock().map_or(0.5, |mut rng| rng.next_double())
+}
+
+/// Whether the craft sound plays now, starting its quiet time if so; finished quiet times are dropped.
+fn sound_ready<K: Eq + std::hash::Hash>(quiet: &mut HashMap<K, i64>, at: K, now: i64) -> bool {
+    quiet.retain(|_, until| *until > now);
+    if quiet.contains_key(&at) {
+        return false;
+    }
+    quiet.insert(at, now + CRAFT_SOUND_TICKS);
+    true
+}
+
+/// One block-event-0 sparkle (`PoolBE:224–229`): random size and colour, `m` 10, at the pool's centre ± 0.2, y + 0.75.
+fn craft_sparkle(pos: [i32; 3], mut random: impl FnMut() -> f64) -> ([f64; 3], SparkleData) {
+    let (r, g, b) = (random() as f32, random() as f32, random() as f32);
+    let size = random() as f32;
+    let [x, y, z] = pos.map(f64::from);
+    let x = x + 0.5 + random() * 0.4 - 0.2;
+    let z = z + 0.5 + random() * 0.4 - 0.2;
+    (
+        [x, y + 0.75, z],
+        SparkleData {
+            size,
+            r,
+            g,
+            b,
+            m: 10,
+        },
+    )
+}
+
+/// `craftingEffect(true)` (`PoolBE:210–216`): the sound unless still quiet, the game event, and the sparkles sent from the server.
+fn crafting_effect(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
+    let centre = pos.map(|c| f64::from(c) + 0.5);
+    let now = level.game_time(&*host).unwrap_or(0);
+    let ready = sound_ready(
+        &mut SOUND_QUIET_UNTIL
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner),
+        (level, pos),
+        now,
+    );
+    if ready {
+        level.play_sound(
+            host,
+            CRAFT_SOUND,
+            centre,
+            SoundSource::Blocks,
+            1.0,
+            1.0,
+            None,
+        );
+    }
+    level.game_event(host, CRAFT_GAME_EVENT, centre, GameEventContext::default());
+    let Some(sparkle) = SPARKLE.get() else {
+        return;
+    };
+    for _ in 0..CRAFT_SPARKLES {
+        let (at, data) = craft_sparkle(pos, math_random);
+        level.send_particles(host, &sparkle.options(data), None, at, [0.0; 3], 0.0, 0);
+    }
+}
+
+/// `collideEntityItem` (`PoolBE:168–202`) for one thrown `item`, up to the spawn: pick the recipe, pay its mana from
+/// `pool` and take one item from the stack. The caller writes `pool` back and spawns the output in the same transaction.
+pub fn infuse<'a>(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    pool: &mut Pool,
+    item: ItemEntityRef,
+    recipes: &'a [InfusionRecipe],
+) -> Option<&'a InfusionRecipe> {
+    if core::flags(host, item).infusion_spawned {
+        return None;
+    }
+    let stack = item.with_stack(&*host, |stack| stack.project()).flatten()?;
+    let below = level.block_state(&*host, state::add(pos, [0, -1, 0]));
+    let recipe = infusion::find(&*host, recipes, &stack, below)?;
+    if pool.mana < recipe.mana {
+        return None;
+    }
+    // EntityHelper.shrinkItem; the following `setOnGround(false)` (`m_6853_`) has no setter here.
+    if !item.set_stack(host, stack.shrink(1)).unwrap_or(false) {
+        return None;
+    }
+    pool.receive(-recipe.mana);
+    Some(recipe)
+}
+
+/// What a committed infusion leaves to do outside the transaction.
+struct Infused<'a> {
+    item: ItemEntityRef,
+    recipe: &'a InfusionRecipe,
+}
+
+/// Why an infusion's transaction rolled back.
+enum Refused {
+    NoPool,
+    NoOutput,
+}
+
+/// One thrown item's infusion: [`infuse`], the pool's mana write (which notifies comparators) and the output, atomically.
+fn infuse_one<'a>(
+    event: &mut BlockEntityTickEvent<'_>,
+    level: LevelRef,
+    pos: [i32; 3],
+    item: ItemEntityRef,
+    recipes: &'a [InfusionRecipe],
+) -> Option<Infused<'a>> {
+    let mut spawned = None;
+    let outcome = event.subject.transaction(|scope, _| {
+        let mut pool = scope
+            .with_view(|view| read(view.nbt()))
+            .ok_or(Refused::NoPool)?;
+        let Some(recipe) = infuse(scope.host(), level, pos, &mut pool, item, recipes) else {
+            return Ok::<_, Refused>(None);
+        };
+        let handle = scope
+            .with_view(|mut view| {
+                view.set_nbt(key(KEY_MANA), Some(Tag::Int(pool.mana)));
+                view.handle()
+            })
+            .ok_or(Refused::NoPool)?;
+        let _ = handle.set_changed(scope.host());
+        let output = core::spawn_output(
+            scope.host(),
+            level,
+            pos,
+            recipe.output.clone(),
+            Machine::Infusion,
+        )
+        .ok_or(Refused::NoOutput)?;
+        spawned = Some(output);
+        Ok(Some(Infused { item, recipe }))
+    });
+    match outcome {
+        Ok(done) => done,
+        Err(TransactionError::CommitRefused) => {
+            // A spawn is outside the item journal, so a refused commit must take the output back itself.
+            if let Some(output) = spawned {
+                output.entity().discard(event.subject.host());
+            }
+            None
+        }
+        Err(_) => None,
+    }
+}
+
+/// `ItemStack.onCraftedBy` for the thrower (`PoolBE:197`): the vanilla crafted-item statistic.
+fn count_crafted(host: &mut dyn ServerHost, item: ItemEntityRef, recipe: &InfusionRecipe) {
+    let player = item
+        .owner(&*host)
+        .and_then(|owner| host.living(owner))
+        .and_then(|living| living.player(&*host));
+    let id = recipe.output.item().id(&*host).map(str::to_owned);
+    if let (Some(player), Some(id)) = (player, id) {
+        let count = i32::try_from(recipe.output.count()).unwrap_or(i32::MAX);
+        player.award_stat(host, StatType::Crafted, &id, count);
+    }
+}
+
+/// Upstream reaches `collideEntityItem` through `ManaPoolBlock.entityInside` (`PoolBlock:184–185`). The port scans the
+/// pool's cell from a block-entity tick instead: an `entity_inside` callback is lent only the swept entity, so it can
+/// neither spawn the output, flag it, nor write the pool's mana in one transaction (s3.md §4.1, route a).
+struct PoolInfusionPart;
+
+#[mod_api::sunrise_part]
+impl BlockPart for PoolInfusionPart {}
+
+#[mod_api::sunrise_part]
+impl BlockEntityPart for PoolInfusionPart {
+    fn block_entity_tick(&self, event: &mut BlockEntityTickEvent<'_>) {
+        let recipes = core::infusion();
+        if recipes.is_empty() {
+            return;
+        }
+        let Some((level, pos)) = event
+            .subject
+            .with_view(|view| (view.level(), view.position()))
+        else {
+            return;
+        };
+        let [x, y, z] = pos.map(f64::from);
+        let items = core::thrown_items(
+            &*event.subject.host(),
+            level,
+            [x, y, z],
+            [x + 1.0, y + 1.0, z + 1.0],
+        );
+        for item in items {
+            let Some(done) = infuse_one(event, level, pos, item, &recipes) else {
+                continue;
+            };
+            let host = event.subject.host();
+            core::award(host, done.item, &done.recipe.id);
+            count_crafted(host, done.item, done.recipe);
+            crafting_effect(host, level, pos);
+        }
+    }
+}
+
 pub struct PoolModule;
 
 impl BotaniaModule for PoolModule {
@@ -139,10 +374,11 @@ impl BotaniaModule for PoolModule {
         Some(&BLOCK)
     }
 
-    /// A block entity of its own type, with no Part, so it saves its mana; the block answers comparators.
+    /// A block entity of its own type that saves its mana and ticks infusion; the block answers comparators.
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         BLOCK.register(r);
-        let _ = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        let _ = r.block_entity_part(&ty, PoolInfusionPart);
         let key = r.block_key(ID);
         r.block_part(key, PoolComparatorPart);
     }
@@ -222,6 +458,41 @@ mod tests {
         let order: Vec<_> = pull_candidates([0, 64, 0], Some([0, 64, 1])).collect();
         assert_eq!(order.len(), 5);
         assert!(!order.contains(&[0, 64, 1]));
+    }
+
+    #[test]
+    fn craft_sound_is_quiet_for_six_ticks() {
+        let (here, there) = ([0, 64, 0], [5, 64, 0]);
+        let mut quiet = HashMap::new();
+        assert!(sound_ready(&mut quiet, here, 100));
+        assert!(sound_ready(&mut quiet, there, 101));
+        for now in 101..106 {
+            assert!(!sound_ready(&mut quiet, here, now), "{now}");
+        }
+        assert!(sound_ready(&mut quiet, here, 106));
+        assert!(!sound_ready(&mut quiet, there, 106));
+        assert!(sound_ready(&mut quiet, there, 107));
+    }
+
+    #[test]
+    fn craft_sparkles_stay_over_the_pool() {
+        let mut draws = [0.25, 0.5, 0.75, 0.9, 0.0, 1.0].into_iter();
+        let (at, data) = craft_sparkle([10, 64, -3], || draws.next().unwrap());
+        let expected = [10.3, 64.75, -2.3];
+        assert!(
+            at.iter().zip(expected).all(|(a, e)| (a - e).abs() < 1e-9),
+            "{at:?}"
+        );
+        assert_eq!(
+            data,
+            SparkleData {
+                size: 0.9,
+                r: 0.25,
+                g: 0.5,
+                b: 0.75,
+                m: 10
+            }
+        );
     }
 
     #[test]

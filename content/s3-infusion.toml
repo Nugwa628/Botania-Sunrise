@@ -1,0 +1,103 @@
+# Slice 3, lane s3-infusion: Mana Pool infusion recipes, the materials it makes and their tags, the craft sound
+# (docs/slices/s3.md §4). Format: docs/assets.md. The storage-block crafting recipes are in s3-crafting.toml.
+description = "s3-infusion: manasteel, mana pearl, mana diamond, mana powder, their blocks, infusion recipes"
+
+blockstates = ["manasteel_block", "mana_diamond_block"]
+block_models = ["manasteel_block", "mana_diamond_block"]
+item_models = [
+  "manasteel_ingot", "manasteel_nugget", "mana_pearl", "mana_diamond", "mana_powder",
+  "manasteel_block", "mana_diamond_block",
+]
+items = [
+  "manasteel_ingot", "manasteel_nugget", "mana_pearl", "mana_diamond", "mana_powder",
+  "manasteel_block", "mana_diamond_block",
+]
+textures = [
+  "item/manasteel_ingot", "item/manasteel_nugget", "item/mana_pearl", "item/mana_diamond", "item/mana_powder",
+  "block/manasteel_block", "block/mana_diamond_block",
+]
+loot_blocks = ["manasteel_block", "mana_diamond_block"]
+# Copied: the recipe-core decoder reads upstream's spelling (s3.md §5).
+recipes = [
+  { name = "mana_infusion/manasteel", transform = "copy" },
+  { name = "mana_infusion/manasteel_block", transform = "copy" },
+  { name = "mana_infusion/mana_pearl", transform = "copy" },
+  { name = "mana_infusion/mana_diamond", transform = "copy" },
+  { name = "mana_infusion/mana_diamond_block", transform = "copy" },
+  { name = "mana_infusion/mana_powder_dust", transform = "copy" },
+  { name = "mana_infusion/mana_powder_dye", transform = "copy" },
+]
+
+sounds = ["mana_pool_craft"]
+lang = [
+  "item.botania.manasteel_ingot", "item.botania.manasteel_nugget", "item.botania.mana_pearl",
+  "item.botania.mana_diamond", "item.botania.mana_powder",
+  "block.botania.manasteel_block", "block.botania.mana_diamond_block",
+  "botania.subtitle.manaPoolCraft",
+]
+
+[[tags]]
+registry = "item"
+tag = "botania:manasteel_ingots"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:manasteel_nuggets"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:manasteel_blocks"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:manasteel_blocks"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:mana_diamond_gems"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:mana_dusts"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = ["botania:manasteel_block", "botania:mana_diamond_block"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:beacon_base_blocks"
+values = ["botania:manasteel_block", "botania:mana_diamond_block"]
+
+# BotaniaItems: each is a plain `new Item(defaultBuilder())`.
+[authored."data/botania/sunrise/item/manasteel_ingot.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/manasteel_nugget.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/mana_pearl.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/mana_diamond.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/mana_powder.json"]
+template = "minecraft:paper"
+
+# BotaniaBlocks: strength 3/10, LAPIS map colour (32), metal sound, iron xylophone, needs its tool.
+[authored."data/botania/sunrise/block/manasteel_block.json"]
+template = "minecraft:iron_block"
+properties = { explosion_resistance = 10.0, hardness = 3.0, instrument = "IRON_XYLOPHONE", map_color = 32, requires_tool = true, sounds = "minecraft:iron_block" }
+
+# A copy of the manasteel block with the DIAMOND map colour (31).
+[authored."data/botania/sunrise/block/mana_diamond_block.json"]
+template = "minecraft:iron_block"
+properties = { explosion_resistance = 10.0, hardness = 3.0, instrument = "IRON_XYLOPHONE", map_color = 31, requires_tool = true, sounds = "minecraft:iron_block" }
