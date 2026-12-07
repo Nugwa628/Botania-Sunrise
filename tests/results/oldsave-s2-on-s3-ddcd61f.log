@@ -1,0 +1,73 @@
+== slice-2 save loaded by the slice-3 build, driven through sunrise-ctl, offscreen, single player
+== game dir ~/code/botania-port/run/game-s2old, world BotaniaS2Old; phase A ran the 756a4c5 build (0.2.0-alpha.1), phase B the ddcd61f build on the same world
+== lanes: z=8 endoflame 0 -> spreader 2 (east) -> pool 4, one coal; z=16 spreader 4 (east) fires 13 blocks to pool 17 just before the save (frozen in flight); z=24 spreader 4 aimed west with 300 mana, lone pool 10 with 123456 and a comparator at 11; z=32 spreader 4 aimed north
+== A: slice-2 build 756a4c5, 2026-12-07T20:24:15Z
+== A state at the save (frozen)
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 458 ticks, t=435
+  [2 100 8] Mana Spreader at [2, 100, 8]: 33/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], t=435
+  [4 100 8] Mana Pool at [4, 100, 8]: 480/1000000 mana, t=435
+  [4 100 16] Mana Spreader at [4, 100, 16]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [17, 100, 16], t=435
+  [17 100 16] Mana Pool at [17, 100, 16]: 0/1000000 mana, t=435
+  [4 100 24] Mana Spreader at [4, 100, 24]: 300/1000 mana, aim [-1, 0, 0], in flight false, receiver none, t=435
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, t=435
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], t=435
+  comparator at [11 100 24]: 0
+  bursts: {"chat":["Test passed. Count: 1"],"ok":true,"result":1,"success":true}
+== A done
+== B: slice-3 build ddcd61f on the slice-2 save, 2026-12-07T20:24:48Z
+== B right after the load (still frozen)
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 442 ticks, t=452
+  [2 100 8] Mana Spreader at [2, 100, 8]: 57/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], t=452
+  [4 100 8] Mana Pool at [4, 100, 8]: 480/1000000 mana, t=452
+  [4 100 16] Mana Spreader at [4, 100, 16]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [17, 100, 16], t=452
+  [17 100 16] Mana Pool at [17, 100, 16]: 0/1000000 mana, t=452
+  [4 100 24] Mana Spreader at [4, 100, 24]: 300/1000 mana, aim [-1, 0, 0], in flight false, receiver none, t=452
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, t=452
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], t=452
+  comparator at [11 100 24]: 0
+  bursts: {"chat":["Test passed. Count: 1"],"ok":true,"result":1,"success":true}
+== B 1 tick after unfreeze
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 441 ticks, t=453
+  [2 100 8] Mana Spreader at [2, 100, 8]: 60/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], t=453
+  [4 100 8] Mana Pool at [4, 100, 8]: 480/1000000 mana, t=454
+  [4 100 16] Mana Spreader at [4, 100, 16]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [17, 100, 16], t=454
+  [17 100 16] Mana Pool at [17, 100, 16]: 0/1000000 mana, t=455
+  [4 100 24] Mana Spreader at [4, 100, 24]: 300/1000 mana, aim [-1, 0, 0], in flight false, receiver none, t=455
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, t=455
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], t=456
+  comparator at [11 100 24]: 0
+  bursts: {"chat":["Test passed. Count: 1"],"ok":true,"result":1,"success":true}
+== B 81 ticks
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 358 ticks, t=536
+  [2 100 8] Mana Spreader at [2, 100, 8]: 23/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], t=536
+  [4 100 8] Mana Pool at [4, 100, 8]: 640/1000000 mana, t=537
+  [4 100 16] Mana Spreader at [4, 100, 16]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [17, 100, 16], t=537
+  [17 100 16] Mana Pool at [17, 100, 16]: 148/1000000 mana, t=538
+  [4 100 24] Mana Spreader at [4, 100, 24]: 300/1000 mana, aim [-1, 0, 0], in flight false, receiver none, t=538
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, t=538
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], t=539
+  comparator at [11 100 24]: 0
+  bursts: {"chat":["Test failed"],"ok":true,"result":0,"success":false}
+== B: slice-3 infusion in the old pool (an iron ingot into pool [10 100 24])
+  [10 100 24] Mana Pool at [10, 100, 24]: 120456/1000000 mana, t=549
+  manasteel on the ground near the pool: 1
+  comparator at [11 100 24]: 1
+== B relaunch on the migrated save
+== B relaunch
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 266 ticks, t=629
+  [2 100 8] Mana Spreader at [2, 100, 8]: 1/1000 mana, aim [1, 0, 0], in flight true, receiver [4, 100, 8], t=629
+  [4 100 8] Mana Pool at [4, 100, 8]: 640/1000000 mana, t=629
+  [4 100 16] Mana Spreader at [4, 100, 16]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [17, 100, 16], t=630
+  [17 100 16] Mana Pool at [17, 100, 16]: 148/1000000 mana, t=630
+  [4 100 24] Mana Spreader at [4, 100, 24]: 300/1000 mana, aim [-1, 0, 0], in flight false, receiver none, t=631
+  [10 100 24] Mana Pool at [10, 100, 24]: 120456/1000000 mana, t=631
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], t=631
+  comparator at [11 100 24]: 1
+  bursts: {"chat":["Test passed. Count: 1"],"ok":true,"result":1,"success":true}
+  game log panic|error botania lines: 0
+== summary
+  survive the load: endoflame burn (458 at the save, 442 at load: the loaded world ran 17 ticks, t=435 -> 452, before this script froze it again), all four spreaders' mana and aims, pool mana 480 / 0 / 123456, the in-flight burst entity (count 1 before and after the load)
+  the frozen 13-block burst lands once after the unfreeze: pool [17 100 16] 0 -> 148, the burst entity gone, and 148 after the relaunch (no second delivery)
+  the coal loop keeps running on the new build: pool [4 100 8] 480 -> 640 in 81 ticks
+  slice 3 on the old pool: an iron ingot infuses to 1 manasteel for 3000 mana (123456 -> 120456), kept after the relaunch
+  comparator [11 100 24] read 0 at 123456 until the infusion changed the pool, then 1: it was placed with setblock after the pool's mana was set and got no update until then (tests/ingame-s2.sh 2P1 covers the comparator)

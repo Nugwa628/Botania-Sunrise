@@ -1,0 +1,161 @@
+== Botania in game: slice 2, commit ddcd61f, 2026-12-07T20:01Z, world BotaniaIngameS2 in ~/code/botania-port/run/game-s2
+== building the lanes
+== 2B4, 2B10, 2S5 lane L1: 2 blocks east on the same Y
+PASS 2B4 pool 2 blocks east got 160 (=160)
+PASS 2B10 spreader and half-height pool on the same Y: burst hits the pool (=160)
+PASS 2B4 spreader is empty after firing (=0)
+SKIP 2S5 audio: botania:spreader_fire cannot be verified offscreen (verify in game with sound on)
+== 2B1, 2B2, 2B3, 2B4, 2B8 lane L2: entity spawn, straight 0.2 b/t flight, 13 -> 148, /kill watchdog
+PASS 2B1 firing spawns exactly one botania:mana_burst entity (=1)
+  2B1/2B2 sample 1: t=156 pos=(4.9000000059604645 100.4990234375 16.5)
+PASS 2B1 burst spawns at spreader y + 0.499 (=100.4990234375, want 100.495..100.500)
+PASS 2B1 burst starts on spreader z centre (=16.5, want 16.45..16.55)
+PASS 2B1 burst starts at spreader x centre and heads east (=4.9000000059604645, want 4.5..6.5)
+  2B2 sample 2: t=192 pos=(12.100000113248825 100.4990234375 16.5)
+PASS 2B2 burst keeps y = 100.499 (no gravity) (=100.4990234375, want 100.495..100.500)
+PASS 2B2 burst flies straight along aim (z constant) (=16.5, want 16.45..16.55)
+PASS 2B2 burst speed is ~0.2 blocks/tick with no drag (=0.2000, want 0.18..0.22)
+PASS 2B4 pool 13 blocks east got 148 (=148)
+PASS 2B3 landing at tick 63 pays 3 loss ticks and no landing-tick loss (=148) (=148)
+PASS 2B8 firing lock releases on landing (=false)
+PASS 2B1 burst entity is discarded on landing (=0)
+PASS 2B8 setup: first burst of 320 is in flight (=true)
+PASS 2B8 setup: spreader holds 160 remaining (=160)
+PASS 2B8 killed burst entity is gone (=0)
+PASS 2B8 after /kill, the 20-tick watchdog frees the spreader to fire again (=0)
+PASS 2B8 only the replacement burst landed (pool = 2 x 148) (=296)
+== 2B3, 2B4, 2B8 lane L3: 20 blocks -> 8, decay death after tick 99, 21 blocks -> no fire
+PASS 2B4 pool 20 blocks east is traced as receiver (=24,100,24)
+PASS 2B4 pool 20 blocks east got 8 mana (=8)
+PASS 2B3 decay from tick 60 to tick 98 leaves 8 mana (=8)
+PASS 2B3 setup: burst in flight before removing target pool (=true)
+PASS 2B3 burst with no receiver in path dies after tick 99 (=0)
+PASS 2B8 decay death releases the firing lock (=false)
+PASS 2B4 pool 21 blocks east is out of range (receiver none) (=none)
+PASS 2B4 pool 21 blocks east: spreader does not fire (=160)
+PASS 2B4 pool 21 blocks east stays 0 (=0)
+== 2B2 lane L4: flowing water neither slows nor pushes the burst
+PASS SETUP L4 flowing water reached the burst path
+  2B2 after flowing water: t and pos=(654 10.100000083446503 100.4990234375 32.5)
+PASS 2B2 flowing water did not slow burst past x=8 (=10.100000083446503, want 8.5..11.8)
+PASS 2B2 flowing water did not push burst sideways (z constant) (=32.5, want 32.45..32.55)
+PASS 2B2 flowing water did not push burst vertically (y constant) (=100.4990234375, want 100.495..100.500)
+PASS 2B2 burst through flowing water lands full 160 (=160)
+== 2B5 lane L5: passes flower, grass, leaves, own spreader, player and mob
+PASS SETUP L5 passive mob is present in the path (=1)
+PASS 2B5 trace passes flower, grass and leaves to the pool (=12,100,40)
+PASS 2B5 burst passed flower, grass, leaves, player and mob and delivered 160 (=160)
+PASS 2B5 mob in the burst's path is still alive (=1)
+== 2B3, 2B6, 2B7 lane L6: 12 blocks -> 160, single delivery, stone stops burst, full-in-flight clamps
+PASS 2B3 pool 12 blocks east (tick 58 <= 60) gets full 160 (=160)
+PASS 2B7 single delivery: pool still holds 160 40 ticks later (=160)
+PASS 2B6 stone placed in flight stops burst: pool stays 0 (=0)
+PASS 2B6 burst entity is gone after hitting stone (=0)
+PASS 2B6 spreader lock is released after hitting stone (=false)
+PASS 2B6 once stone is cleared, spreader fires again and delivers 160 (=160)
+PASS 2B7 pool filled to 999900 in flight clamps to 1000000 on impact (=1000000)
+PASS 2B7 burst is discarded after clamped impact (=0)
+== 2B12, 2S3 lane L7: spreader accepts bursts and is a trace target
+PASS 2S3 trace target is the second spreader, not the pool behind it (=9,100,56)
+PASS 2B12 burst landing in another spreader fills it with 160 (=160)
+PASS 2B12 pool behind the second spreader got 0 (=0)
+PASS 2B12 source spreader is empty (=0)
+PASS 2S3 full target spreader receives no fire (source keeps 160) (=160)
+PASS 2B12 chained spreaders deliver the burst to the pool (=160)
+== 2S1, 2S2 lane L8: traced firing and immediate re-trace on block change
+PASS 2S1 wall in path clears traced receiver (=none)
+PASS 2S1 wall in path: spreader does not fire (=320)
+PASS 2S1 pool behind wall stays 0 (=0)
+PASS 2S2 removing wall re-traces at once (=10,100,64)
+PASS 2S2 and firing starts next tick (320 -> 160) (=160)
+PASS 2S2 both bursts delivered after clearing wall (=320)
+PASS 2S2 placing wall back re-traces to none at once (=none)
+PASS 2S2 and firing stops (spreader keeps 160) (=160)
+== 2S4 lane L9: adjacent-pool pull (skips receiver, down-up-north-south-west-east order)
+PASS 2S4 spreader does not pull from its own receiver pool (=0)
+PASS 2S4 receiver pool keeps its 500 (=500)
+PASS 2S4 spreader pulls 100 from adjacent non-receiver pool (=100)
+PASS 2S4 adjacent pool is drained to 0 (=0)
+PASS 2S4 pull and fire in same tick leaves spreader with 40 (=40)
+PASS 2S4 and delivers 160 to receiver pool (500 + 160) (=660)
+PASS 2S4 spreader fills to 1000 from adjacent pools (=1000)
+PASS 2S4 down pool drained first (=0)
+PASS 2S4 north pool drained second by remaining 200 (300 -> 100) (=100)
+PASS 2S4 south pool untouched when room ran out (=300)
+PASS 2S4 north pool finishes draining before south (=0)
+PASS 2S4 south pool gives the remaining 200 (300 -> 100) (=100)
+== 2P1 lane L10: pool comparator signal and updates on burst delivery and pull
+PASS SETUP L10 comparator placed east of pool
+PASS 2P1 empty pool gives comparator signal 0 (=0)
+PASS 2P1 pool with 1 mana gives comparator signal 1 (=1)
+PASS 2P1 quarter-full pool gives linear signal (=3, want 3..4)
+PASS 2P1 half-full pool gives linear signal (=7, want 7..8)
+PASS 2P1 three-quarter pool gives linear signal (=11, want 11..12)
+PASS 2P1 full pool gives comparator signal 15 (=15)
+PASS 2P1 drained back to 0 reads 0 (=0)
+PASS 2P1 burst delivery updates comparator from 0 to 1 (=1)
+PASS 2P1 adjacent-pool pull drains pool and updates comparator back to 0 (=0)
+== 2B9 lane U: burst in non-ticking / unloaded chunk freezes or releases, then resumes once on reload
+PASS 2B9 setup: burst is in flight across the chunk boundary (=true)
+PASS 2B9 setup: destination pool is still 0 (=0)
+  2B9 60 ticks after un-forceloading chunk 19, the player ~260 blocks away: spreader={"chat":["Mana Spreader at [302, 100, 8]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [312, 100, 8], t=1618"],"ok":true,"result":1,"success":true} | pool={"chat":["Mana Pool at [312, 100, 8]: 0/1000000 mana, t=1619"],"ok":true,"result":1,"success":true}
+PASS 2B9 burst in non-ticking chunk froze (pool still 0) (=0)
+PASS 2B9 and kept its spreader locked (=true)
+SKIP 2B9 unload frees the spreader: the server kept chunk 19 loaded (not ticking) for 1200 ticks after forceload remove, with the player ~260 blocks away and a save-all, so single player gave no way to unload it on demand
+PASS 2B9 on chunk reload, the burst resumed and delivered 160 (=160)
+PASS 2B9 and delivered only once (=160)
+PASS 2B9 and the spreader lock is released (=false)
+== 2R1, 2R2, 2R3 lane R: spreader BER screenshots and aim changes
+  screenshot: tests/results/s2-2r1-spreaders.png
+SKIP 2R1 visual: inspect tests/results/s2-2r1-spreaders.png (body turned to each aim, not in chunk mesh)
+  screenshot: tests/results/s2-2r2-core-a.png
+  screenshot: tests/results/s2-2r2-core-b.png
+SKIP 2R2 visual: inspect tests/results/s2-2r2-core-a.png and s2-2r2-core-b.png (core rotated ~40 deg and bobbed)
+PASS 2R3 placed spreader looking south reads aim 0,0,1 (=0,0,1)
+PASS 2R3 /botania aim north updates aim to 0,0,-1 (=0,0,-1)
+PASS 2R3 placed spreader looking east reads aim 1,0,0 (=1,0,0)
+== 2F1, 2F2 lane F: burst trail and impact screenshots
+  screenshot: tests/results/s2-2f1-trail.png
+  2F1 /botania trail before the flight: Burst trail (server, this process): bursts 804, wisps 2412, refused 0.
+  2F1 and 25 ticks into it: Burst trail (server, this process): bursts 836, wisps 2508, refused 0.
+PASS 2F1 the server sent trail wisps during the flight (=96)
+SKIP 2F1 visual: inspect tests/results/s2-2f1-trail.png (green wisp trail behind burst)
+  screenshot: tests/results/s2-2f2-impact.png
+SKIP 2F2 visual: inspect tests/results/s2-2f2-impact.png (impact wisps and sparkle)
+== 2B11, 2R3 phase 2: save an in-flight burst and aimed spreaders, then reload
+  F at save: {"chat":["Mana Spreader at [4, 100, 96]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [17, 100, 96], t=3224"],"ok":true,"result":1,"success":true} | {"chat":["Mana Pool at [17, 100, 96]: 0/1000000 mana, t=3224"],"ok":true,"result":1,"success":true} | bursts=1
+PASS 2B11 setup: one burst entity is in flight at the save (pool still 0)
+== phase 2: the same world relaunched
+  F right after reload: {"chat":["Mana Spreader at [4, 100, 96]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [17, 100, 96], t=3241"],"ok":true,"result":1,"success":true} | {"chat":["Mana Pool at [17, 100, 96]: 0/1000000 mana, t=3241"],"ok":true,"result":1,"success":true}
+PASS 2R3 /botania aim (north) survived reload (=0,0,-1)
+PASS 2R3 placed aim (east) survived reload (=1,0,0)
+  screenshot: tests/results/s2-2r3-reload.png
+PASS 2B11 burst in flight at the save landed after reload with 148 (=148)
+PASS 2B11 and it landed once (pool still 148) (=148)
+PASS 2B11 burst entity is gone after landing (=0)
+PASS 2B11 spreader lock is released (=false)
+== rows
+ROW 2B1  ok       pass=5 fail=0 skip=0
+ROW 2B2  ok       pass=7 fail=0 skip=0
+ROW 2B3  ok       pass=5 fail=0 skip=0
+ROW 2B4  ok       pass=8 fail=0 skip=0
+ROW 2B5  ok       pass=3 fail=0 skip=0
+ROW 2B6  ok       pass=4 fail=0 skip=0
+ROW 2B7  ok       pass=3 fail=0 skip=0
+ROW 2B8  ok       pass=7 fail=0 skip=0
+ROW 2B9  ok       pass=7 fail=0 skip=1
+ROW 2B10 ok       pass=1 fail=0 skip=0
+ROW 2B11 ok       pass=5 fail=0 skip=0
+ROW 2B12 ok       pass=4 fail=0 skip=0
+ROW 2S1  ok       pass=3 fail=0 skip=0
+ROW 2S2  ok       pass=5 fail=0 skip=0
+ROW 2S3  ok       pass=2 fail=0 skip=0
+ROW 2S4  ok       pass=12 fail=0 skip=0
+ROW 2S5  skipped  pass=0 fail=0 skip=1
+ROW 2P1  ok       pass=9 fail=0 skip=0
+ROW 2R1  skipped  pass=0 fail=0 skip=1
+ROW 2R2  skipped  pass=0 fail=0 skip=1
+ROW 2R3  ok       pass=5 fail=0 skip=0
+ROW 2F1  ok       pass=1 fail=0 skip=1
+ROW 2F2  skipped  pass=0 fail=0 skip=1
+RESULT pass=99 fail=0 skip=6
