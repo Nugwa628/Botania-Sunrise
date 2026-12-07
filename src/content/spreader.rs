@@ -1,11 +1,11 @@
 //! The mana spreader (`ManaSpreaderBlockEntity`): fires 160-mana bursts at the receiver its traced burst would reach.
 use std::collections::HashMap;
-use std::sync::{LazyLock, Mutex, PoisonError, OnceLock};
+use std::sync::{LazyLock, Mutex, OnceLock, PoisonError};
 
 use mod_api::{
     self, BlockEntityPart, BlockEntityTickEvent, BlockEntityUpdateTagEvent, BlockPart, BlockState,
-    Compound, EntityUuid, Host, ItemKey, ItemPart, LevelRef, OnBlockPlacedByEvent, Registrar,
-    RegistrationContext, ServerHost, SoundSource, Tag,
+    Compound, EntityUuid, Host, ItemKey, ItemPart, LevelRandomHost, LevelRef, OnBlockPlacedByEvent,
+    PreRemoveSideEffectsEvent, Registrar, RegistrationContext, ServerHost, SoundSource, Tag,
 };
 
 use crate::content::{burst, pool};
@@ -14,9 +14,7 @@ use crate::module::BotaniaModule;
 use crate::runtime::{
     self, BurstLock, SPREADER_CAPACITY, Spreader, Watchdog, aim_away_from, aim_direction,
 };
-use crate::state::{
-    self, KEY_MANA, compound, key, non_negative, read_bool, read_float, read_int,
-};
+use crate::state::{self, KEY_MANA, compound, key, non_negative, read_bool, read_float, read_int};
 
 /// `BotaniaBlocks.MANA_SPREADER`, the block and its item.
 pub const ID: &str = "botania:mana_spreader";
@@ -117,10 +115,9 @@ pub fn uuid_ints(uuid: u128) -> [i32; 4] {
 
 fn read_uuid(nbt: &Compound, name: &str) -> Option<u128> {
     match nbt.get(&key(name)) {
-        Some(Tag::IntArray(ints)) if ints.len() == 4 => Some(
-            ints.iter()
-                .fold(0, |uuid, int| (uuid << 32) | u128::from(int.cast_unsigned())),
-        ),
+        Some(Tag::IntArray(ints)) if ints.len() == 4 => Some(ints.iter().fold(0, |uuid, int| {
+            (uuid << 32) | u128::from(int.cast_unsigned())
+        })),
         _ => None,
     }
 }
@@ -252,7 +249,9 @@ impl BlockEntityPart for SpreaderPart {
             migrate_slice1_flight(host, level, &mut spreader, receiver);
         }
         if let Watchdog::Search(at) = spreader.watchdog(&mut lock) {
-            let found = lock.burst.and_then(|uuid| find_burst(&*host, level, at, uuid));
+            let found = lock
+                .burst
+                .and_then(|uuid| find_burst(&*host, level, at, uuid));
             spreader.watchdog_found(&mut lock, found);
         }
         let room = receiver
@@ -287,6 +286,21 @@ impl BlockEntityPart for SpreaderPart {
             read_float(nbt, KEY_ROTATION_Y),
         ))
     }
+
+    /// The broken spreader's trace goes with it, so a spreader placed there later traces afresh.
+    fn pre_remove_side_effects(
+        &self,
+        level: &mut dyn LevelRandomHost,
+        event: &mut PreRemoveSideEffectsEvent<'_>,
+    ) {
+        let pos = [event.pos.x, event.pos.y, event.pos.z];
+        let dimension = level.dimension();
+        let mut traces = TRACES.lock().unwrap_or_else(PoisonError::into_inner);
+        // A view with no dimension clears `pos` in every level: the cache only ever retraces.
+        forget_trace(&mut traces, pos, |at| {
+            dimension.is_none_or(|d| at.dimension() == d)
+        });
+    }
 }
 
 /// A slice-1 save's simulated burst in flight lands its `arrival` once, on the traced receiver.
@@ -316,9 +330,14 @@ struct CachedTrace {
     cells: Vec<([i32; 3], Option<BlockState>)>,
 }
 
-type TraceCache = HashMap<(LevelRef, [i32; 3]), CachedTrace>;
+type TraceCache<L = LevelRef> = HashMap<(L, [i32; 3]), CachedTrace>;
 
 static TRACES: LazyLock<Mutex<TraceCache>> = LazyLock::new(Mutex::default);
+
+/// Drop the trace of the spreader at `pos` in each level `in_level` accepts.
+fn forget_trace<L>(traces: &mut TraceCache<L>, pos: [i32; 3], in_level: impl Fn(&L) -> bool) {
+    traces.retain(|(level, at), _| *at != pos || !in_level(level));
+}
 
 /// `checkForReceiver`: the receiver a burst fired now would land in, re-traced only when its path changed.
 fn traced_receiver(
@@ -380,23 +399,44 @@ const PINGBACK_SEARCH: f64 = 0.5;
 
 /// Whether a zero-size burst at `burst` meets the watchdog's box around `at` (`AABB.inflate(0.5)`, strict as `intersects`).
 fn in_pingback_box(at: [f64; 3], burst: [f64; 3]) -> bool {
-    at.iter().zip(burst).all(|(a, b)| (b - a).abs() < PINGBACK_SEARCH)
+    at.iter()
+        .zip(burst)
+        .all(|(a, b)| (b - a).abs() < PINGBACK_SEARCH)
 }
 
 /// The watchdog's search (`SpreaderBE:194–212`) by the level's UUID index: its burst, still accessible, in the box.
-fn find_burst(host: &dyn ServerHost, level: LevelRef, at: [f64; 3], uuid: u128) -> Option<[f64; 3]> {
+fn find_burst(
+    host: &dyn ServerHost,
+    level: LevelRef,
+    at: [f64; 3],
+    uuid: u128,
+) -> Option<[f64; 3]> {
     let entity = level.entity_by_uuid(host, EntityUuid(uuid))?;
     if !burst::is_burst(host, entity) {
         return None;
     }
-    entity.position(host).filter(|pos| in_pingback_box(at, *pos))
+    entity
+        .position(host)
+        .filter(|pos| in_pingback_box(at, *pos))
 }
 
 /// The fire sound (`SpreaderBE:447–448`): blocks, volume 0.05, pitch 0.7–1.0.
 fn play_fire_sound(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
-    let pitch = 0.7 + 0.3 * level.with_random(host, |random| random.next_float()).unwrap_or(0.5);
+    let pitch = 0.7
+        + 0.3
+            * level
+                .with_random(host, |random| random.next_float())
+                .unwrap_or(0.5);
     let centre = pos.map(|c| f64::from(c) + 0.5);
-    level.play_sound(host, FIRE_SOUND, centre, SoundSource::Blocks, 0.05, pitch, None);
+    level.play_sound(
+        host,
+        FIRE_SOUND,
+        centre,
+        SoundSource::Blocks,
+        0.05,
+        pitch,
+        None,
+    );
 }
 
 /// The burst's ping (`Burst:175–176`): its spreader at `pos`, if loaded and still waiting for `burst`, stays locked.
@@ -408,7 +448,9 @@ pub fn ping(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], burst: u1
 
 /// The burst's `remove` (`Burst:615–638`): its spreader at `pos`, if loaded and waiting for `burst`, may fire again.
 pub fn release(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], burst: u128) {
-    update_lock(host, level, pos, |spreader, lock| spreader.release(lock, burst));
+    update_lock(host, level, pos, |spreader, lock| {
+        spreader.release(lock, burst)
+    });
 }
 
 fn update_lock(
@@ -478,7 +520,12 @@ mod tests {
         assert_eq!(saved.aim(), [1, 0, 0]);
         assert_eq!(
             uuid_ints(uuid),
-            [0x0123_4567, 0x89AB_CDEFu32 as i32, 0xFEDC_BA98u32 as i32, 0x7654_3210]
+            [
+                0x0123_4567,
+                0x89AB_CDEFu32 as i32,
+                0xFEDC_BA98u32 as i32,
+                0x7654_3210
+            ]
         );
     }
 
@@ -518,6 +565,24 @@ mod tests {
         assert!(in_pingback_box(at, [at[0] + 0.49, at[1] - 0.49, at[2]]));
         assert!(!in_pingback_box(at, [at[0] + 0.5, at[1], at[2]]));
         assert!(!in_pingback_box(at, [at[0], at[1], at[2] - 0.75]));
+    }
+
+    #[test]
+    fn breaking_a_spreader_forgets_only_its_own_trace() {
+        let cached = || CachedTrace {
+            aim: [1, 0, 0],
+            receiver: Some([5, 64, 0]),
+            valid: true,
+            cells: Vec::new(),
+        };
+        let mut traces: TraceCache<u8> = HashMap::new();
+        for key in [(0, [0, 64, 0]), (1, [0, 64, 0]), (0, [3, 64, 0])] {
+            traces.insert(key, cached());
+        }
+        forget_trace(&mut traces, [0, 64, 0], |level| *level == 0);
+        let mut left: Vec<_> = traces.into_keys().collect();
+        left.sort_unstable();
+        assert_eq!(left, [(0, [3, 64, 0]), (1, [0, 64, 0])]);
     }
 
     #[test]

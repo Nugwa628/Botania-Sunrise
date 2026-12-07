@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "R": "botania:livingrock_slab"
+  },
+  "pattern": [
+    "R",
+    "R"
+  ],
+  "result": {
+    "id": "botania:livingrock_slate"
+  },
+  "show_notification": true
+}

@@ -41,8 +41,6 @@ pub const SPREADER_BURST_MANA: i32 = 160;
 pub const BURST_PRE_LOSS_TICKS: u32 = 60;
 /// `ManaSpreaderBlock.Variant.MANA.lossPerTick`.
 pub const BURST_LOSS_PER_TICK: i32 = 4;
-/// `ManaBurstEntity.calculateBurstVelocity`'s `0.4F / 2D`: blocks a tick.
-pub const BURST_SPEED_PER_TICK: f64 = 0.2;
 /// `ManaPoolBlockEntity.MAX_MANA`.
 pub const POOL_CAPACITY: i32 = 1_000_000;
 /// `calculateBurstVelocity`'s `0.4F / 2D` as Java widens it: 0.20000000298023224 blocks a tick.
@@ -177,15 +175,6 @@ impl Default for Spreader {
     }
 }
 
-/// One spreader tick.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct SpreaderTick {
-    /// Mana that arrived at the receiver this tick (`0` unless a burst landed).
-    pub arrived: i32,
-    /// Whether a burst left the spreader this tick.
-    pub fired: bool,
-}
-
 impl Spreader {
     /// An empty spreader.
     #[must_use]
@@ -205,76 +194,6 @@ impl Spreader {
         self.mana = self.mana.saturating_add(mana).clamp(0, SPREADER_CAPACITY);
         self.mana - before
     }
-
-    /// One tick of `commonTick` + `tryShootBurst`: land the burst in flight, or
-    /// fire a new one at a receiver `distance` blocks away.
-    ///
-    /// A burst that lands gives its receiver `mana_at_arrival`; a burst cannot
-    /// be fired while another is in flight (`canShootBurst`) and needs a whole
-    /// `SPREADER_BURST_MANA` in the spreader and a receiver that is not full.
-    pub fn tick(&mut self, receiver: Option<BurstTarget>) -> SpreaderTick {
-        let mut tick = SpreaderTick::default();
-        if !self.can_shoot {
-            self.ticks_left = self.ticks_left.saturating_sub(1);
-            if self.ticks_left == 0 {
-                self.can_shoot = true;
-                tick.arrived = self.arrival;
-                self.arrival = 0;
-            }
-            return tick;
-        }
-        let Some(target) = receiver else {
-            return tick;
-        };
-        if target.full || self.mana < SPREADER_BURST_MANA {
-            return tick;
-        }
-        self.mana -= SPREADER_BURST_MANA;
-        self.can_shoot = false;
-        self.payload = SPREADER_BURST_MANA;
-        self.ticks_left = travel_ticks(target.distance);
-        self.arrival = mana_at_arrival(SPREADER_BURST_MANA, self.ticks_left);
-        tick.fired = true;
-        tick
-    }
-}
-
-/// The spreader's receiver, as the world found it.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct BurstTarget {
-    /// Blocks from the spreader's centre to the receiver.
-    pub distance: f64,
-    /// `ManaReceiver.isFull`: a full pool takes no burst.
-    pub full: bool,
-    /// Where the receiver stands, for the glue that hands it the mana. The
-    /// runtime never reads it: a pure test leaves it `None`.
-    pub pos: Option<[i32; 3]>,
-}
-
-/// `ManaBurstEntity.calculateBurstVelocity` at `BURST_SPEED_PER_TICK`: the
-/// flight ticks a burst needs for `distance` blocks (the burst moves a fixed
-/// step each tick and is tested at its position, so the last partial step still
-/// costs a tick).
-#[must_use]
-pub fn travel_ticks(distance: f64) -> u32 {
-    if !distance.is_finite() || distance <= 0.0 {
-        return 1;
-    }
-    let ticks = (distance / BURST_SPEED_PER_TICK).ceil();
-    ticks.clamp(1.0, f64::from(u32::MAX)) as u32
-}
-
-/// `ManaBurstEntity.tick`'s loss: from flight tick `BURST_PRE_LOSS_TICKS` on,
-/// `BURST_LOSS_PER_TICK` mana a tick, never below zero.
-#[must_use]
-pub fn mana_at_arrival(starting_mana: i32, flight_ticks: u32) -> i32 {
-    let losing_ticks = if flight_ticks >= BURST_PRE_LOSS_TICKS {
-        flight_ticks - BURST_PRE_LOSS_TICKS + 1
-    } else {
-        0
-    };
-    let lost = i32::try_from(losing_ticks).unwrap_or(i32::MAX) * BURST_LOSS_PER_TICK;
-    starting_mana.saturating_sub(lost).max(0)
 }
 
 /// `ManaSpreaderBlock.setPlacedBy`: a spreader fires the way its placer looked
@@ -492,7 +411,10 @@ pub fn burst_velocity(aim: [i32; 3]) -> [f64; 3] {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BlockClip {
     /// The first collider the ray enters (or starts inside), and the hit point.
-    Hit { block: [i32; 3], location: [f64; 3] },
+    Hit {
+        block: [i32; 3],
+        location: [f64; 3],
+    },
     Miss,
     /// The ray entered a column that is not loaded.
     Unloaded,
@@ -518,7 +440,11 @@ pub enum BurstStep {
     /// The move entered an unloaded column: no move, no decay this tick.
     Held,
     /// A block stopped it at `at`; a receiver there takes `mana`. The burst is gone.
-    Landed { at: [i32; 3], receiver: bool, mana: i32 },
+    Landed {
+        at: [i32; 3],
+        receiver: bool,
+        mana: i32,
+    },
     /// Its mana ran out in flight.
     Spent,
 }
@@ -615,6 +541,8 @@ pub fn trace_burst(world: &mut dyn BurstWorld, source: [i32; 3], aim: [i32; 3]) 
         let step = burst_step(world, &mut pos, velocity, &mut state);
         let cell = match step {
             BurstStep::Landed { at, .. } => at,
+            // The unloaded cell it would enter, so the cache sees the column load.
+            BurstStep::Held => block_of(std::array::from_fn(|i| pos[i] + velocity[i])),
             _ => block_of(pos),
         };
         if trace.cells.last() != Some(&cell) {
@@ -646,7 +574,10 @@ pub fn hit_tick(distance: f64) -> u32 {
 #[must_use]
 pub fn delivered(tick: u32) -> Option<i32> {
     let losing = tick.saturating_sub(BURST_PRE_LOSS_TICKS);
-    let mana = SPREADER_BURST_MANA - i32::try_from(losing).unwrap_or(i32::MAX).saturating_mul(BURST_LOSS_PER_TICK);
+    let mana = SPREADER_BURST_MANA
+        - i32::try_from(losing)
+            .unwrap_or(i32::MAX)
+            .saturating_mul(BURST_LOSS_PER_TICK);
     (mana > 0).then_some(mana)
 }
 
@@ -839,88 +770,6 @@ mod tests {
     }
 
     #[test]
-    fn a_burst_carries_160_mana_and_blocks_the_next_until_it_lands() {
-        let mut spreader = Spreader {
-            mana: 320,
-            ..Spreader::new()
-        };
-        let target = BurstTarget {
-            distance: 2.0,
-            full: false,
-            pos: None,
-        };
-        let fired = spreader.tick(Some(target));
-        assert!(fired.fired);
-        assert_eq!(spreader.mana, 160);
-        assert!(!spreader.can_shoot);
-        // 2 blocks at 0.2 a tick is 10 ticks, and nothing is lost in 10.
-        assert_eq!(spreader.ticks_left, 10);
-        for _ in 0..9 {
-            assert_eq!(spreader.tick(Some(target)).arrived, 0);
-        }
-        let landed = spreader.tick(Some(target));
-        assert_eq!(landed.arrived, 160);
-        assert!(spreader.can_shoot);
-    }
-
-    #[test]
-    fn a_burst_past_the_pre_loss_ticks_loses_four_a_tick() {
-        assert_eq!(mana_at_arrival(160, 10), 160);
-        assert_eq!(mana_at_arrival(160, 59), 160);
-        assert_eq!(mana_at_arrival(160, 60), 156);
-        assert_eq!(mana_at_arrival(160, 65), 136);
-        assert_eq!(mana_at_arrival(160, 100), 0);
-        // 13 blocks is 65 ticks: 5 losing ticks after the 60th.
-        assert_eq!(travel_ticks(13.0), 65);
-        assert_eq!(mana_at_arrival(160, travel_ticks(13.0)), 136);
-    }
-
-    #[test]
-    fn a_spreader_with_less_than_a_burst_fires_nothing() {
-        let mut spreader = Spreader {
-            mana: 159,
-            ..Spreader::new()
-        };
-        let tick = spreader.tick(Some(BurstTarget {
-            distance: 2.0,
-            full: false,
-            pos: None,
-        }));
-        assert!(!tick.fired);
-        assert_eq!(spreader.mana, 159);
-        assert!(spreader.can_shoot);
-    }
-
-    #[test]
-    fn a_full_or_absent_receiver_takes_no_burst() {
-        let mut spreader = Spreader {
-            mana: 1000,
-            ..Spreader::new()
-        };
-        assert!(!spreader.tick(None).fired);
-        assert!(
-            !spreader
-                .tick(Some(BurstTarget {
-                    distance: 2.0,
-                    full: true,
-                    pos: None,
-                }))
-                .fired
-        );
-        assert_eq!(spreader.mana, 1000);
-    }
-
-    #[test]
-    fn travel_ticks_are_five_a_block() {
-        assert_eq!(travel_ticks(0.0), 1);
-        assert_eq!(travel_ticks(0.1), 1);
-        assert_eq!(travel_ticks(0.2), 1);
-        assert_eq!(travel_ticks(1.0), 5);
-        assert_eq!(travel_ticks(2.0), 10);
-        assert_eq!(travel_ticks(12.0), 60);
-    }
-
-    #[test]
     fn the_aim_is_the_axis_away_from_the_player() {
         // Looking down the +z axis: the spreader aims -z.
         assert_eq!(aim_away_from(0.0, 0.0), [0, 0, 1]);
@@ -975,38 +824,6 @@ mod tests {
         assert!(!within_link_range([7, 0, 0]));
     }
 
-    #[test]
-    fn one_coal_reaches_the_pool_as_seven_bursts_and_a_half() {
-        // The loop's arithmetic end to end: 1200 mana from one coal, 160 a burst
-        // at 2 blocks, and the pool keeps every whole burst. The run is longer
-        // than the coal so the last burst has landed by the end.
-        let mut flower = Endoflame::new();
-        let mut spreader = Spreader::new();
-        let mut pool = Pool::new();
-        let mut fuel = FakeFuel::of(&[1600]);
-        let target = BurstTarget {
-            distance: 2.0,
-            full: false,
-            pos: None,
-        };
-        for _ in 0..1400 {
-            flower.tick(&mut fuel);
-            let moved = flower.empty_into(spreader.mana, SPREADER_CAPACITY);
-            spreader.receive(moved);
-            let tick = spreader.tick(Some(target));
-            if tick.arrived > 0 {
-                pool.receive(tick.arrived);
-            }
-        }
-        // The coal made 1197 mana (see `one_coal_is_800_burn_ticks_and_about_1200_mana`):
-        // 7 bursts of 160 delivered (1120), the remaining 77 still in the flower
-        // and the spreader, nothing in flight.
-        assert_eq!(pool.mana, 1120);
-        assert!(spreader.can_shoot);
-        assert_eq!(spreader.mana + flower.mana, 77);
-        assert_eq!(pool.mana + spreader.mana + flower.mana, 1197);
-    }
-
     #[derive(Clone, Copy, PartialEq)]
     enum Cell {
         Solid,
@@ -1059,10 +876,7 @@ mod tests {
 
     impl BurstWorld for FakeLevel {
         fn clip(&mut self, from: [f64; 3], to: [f64; 3]) -> BlockClip {
-            if self
-                .unloaded_from_x
-                .is_some_and(|x| block_of(to)[0] >= x)
-            {
+            if self.unloaded_from_x.is_some_and(|x| block_of(to)[0] >= x) {
                 return BlockClip::Unloaded;
             }
             let (lo, hi) = (block_of(from), block_of(to));
@@ -1198,7 +1012,14 @@ mod tests {
         assert_eq!(BURST_SPEED, 0.200_000_002_980_232_24);
         assert_eq!(burst_origin([3, 64, -7]), [3.5, 64.499_023_437_5, -6.5]);
         const { assert!(BURST_ORIGIN[1] < 0.5) };
-        for aim in [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] {
+        for aim in [
+            [1, 0, 0],
+            [-1, 0, 0],
+            [0, 1, 0],
+            [0, -1, 0],
+            [0, 0, 1],
+            [0, 0, -1],
+        ] {
             let [yaw, pitch] = burst_rotation(aim);
             assert_eq!(aim_away_from(yaw, pitch), aim, "aim {aim:?}");
         }
@@ -1292,6 +1113,15 @@ mod tests {
     }
 
     #[test]
+    fn a_held_trace_records_the_unloaded_cell_it_stopped_at() {
+        let mut level = FakeLevel::with(&[(12, Cell::Pool)]);
+        level.unloaded_from_x = Some(10);
+        let trace = trace(&mut level);
+        assert!(!trace.valid);
+        assert_eq!(trace.cells.last(), Some(&[10, 64, 0]));
+    }
+
+    #[test]
     fn the_firing_lock_answers_only_its_own_burst() {
         let mut spreader = Spreader {
             mana: 400,
@@ -1326,7 +1156,10 @@ mod tests {
         for _ in 0..PINGBACK_TICKS {
             assert_eq!(spreader.watchdog(&mut lock), Watchdog::Idle);
         }
-        assert_eq!(spreader.watchdog(&mut lock), Watchdog::Search([0.5, 64.5, 0.5]));
+        assert_eq!(
+            spreader.watchdog(&mut lock),
+            Watchdog::Search([0.5, 64.5, 0.5])
+        );
         // Still there (frozen in a loaded chunk): re-armed at its position.
         spreader.watchdog_found(&mut lock, Some([1.5, 64.5, 0.5]));
         assert!(!spreader.can_shoot);

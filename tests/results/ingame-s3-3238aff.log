@@ -1,0 +1,366 @@
+== Botania in game: slice 3, commit 3238aff, 2026-12-07T17:57Z, world BotaniaIngameS3 in ~/code/botania-port/run/game-s3
+== world 1 (default overworld): 3W2 mystical flower worldgen and mushroom fields
+PASS 3W2 no biome modifier skipped warning for botania
+  3W2 overworld scan: short=0 tall=0 patches_colours=0 first=@(,,)
+FAIL 3W2 default overworld chunks carry mystical flower patches: 0 flowers across 25 sampled chunks on seed 1
+PASS 3W2 mushroom fields carry no mystical flowers (=0)
+== world 2 (test terrain): survival path, slice-3 mechanics, all manifest recipes and phase 2
+PASS 3F1 no missing texture for botania: at load
+== 3F1: 16 colours of flowers, tall flowers, petals, petal blocks, buried petals and fertilizer
+PASS 3F1 all 16 mystical flowers register with jar English names
+PASS 3F1 all 16 tall mystical flowers register with jar English names
+PASS 3F1 all 16 mystical petals register with jar English names
+PASS 3F1 all 16 petal blocks register with jar English names
+PASS 3F1 all 16 buried petal blocks register
+PASS 3F1 floral fertilizer registers with jar name Floral Fertilizer
+== 3W1: /place feature botania:mystical_flowers makes one-colour patches
+  3W1 patch 1: short=4 tall=0 distinct_colours=1
+  3W1 patch 2: short=5 tall=0 distinct_colours=1
+  3W1 patch 3: short=5 tall=1 distinct_colours=1
+PASS 3W1 /place feature botania:mystical_flowers made 3 non-empty one-colour patches (short=14 tall=1) (=0)
+== 3F3, 3F4, 3F5, 3F6: bone meal, floral fertilizer (3-4 flowers), buried petals, stew effects
+PASS 3F3 bone meal on white mystical flower grows lower double flower
+PASS 3F3 and places upper half above
+PASS 3F3 bone meal consumed one (=3)
+PASS 3F3 with stone above, flower does not grow
+PASS 3F3 and stone above stays intact
+PASS 3F4 floral fertilizer consumes one from the stack (=1)
+FAIL 3F4 floral fertilizer places 3-4 mystical flowers inside x/z +-3: got 0, want 3..4
+PASS 3F4 no flowers placed outside x/z +-3 (=0)
+PASS 3F5 petal use places white_buried_petals
+PASS 3F5 placing buried petals consumes one petal (=1)
+PASS 3F5 breaking buried petals drops one white_petal (=1)
+FAIL 3F6 craft white mystical flower suspicious stew -> 1 x minecraft:suspicious_stew: got [0], want [1]
+FAIL 3F6 white mystical flower stew grants speed (<= 4 s): not a number: []
+PASS 3F6 white flower stew does not inherit poppy night_vision (=none)
+FAIL 3F6 craft orange mystical flower suspicious stew -> 1 x minecraft:suspicious_stew: got [0], want [1]
+FAIL 3F6 orange mystical flower stew grants fire_resistance (<= 4 s): not a number: []
+PASS 3F6 orange flower stew does not inherit poppy night_vision (=none)
+== survival path (1-6): fertilizer/petals -> apothecary -> daisy -> living -> spreader & pool -> loop -> manasteel
+FAIL 3K3 craft floral fertilizer (base: 1 from bone meal + 4 dyes) -> 1 x botania:fertilizer: got [0], want [1]
+  survival step 1: growing petals with floral fertilizer and bone meal
+PASS 3F2 craft 2 white petals from white mystical flower -> 2 x botania:white_petal (=2)
+PASS 3F2 craft 4 white petals from tall white flower -> 4 x botania:white_petal (=4)
+FAIL 3F2 craft white petal block from 9 petals -> 1 x botania:white_petal_block: got [0], want [1]
+PASS 3F2 deconstruct white petal block back to 9 petals -> 9 x botania:white_petal (=9)
+PASS 3F2 craft white dye from white petal -> 1 x minecraft:white_dye (=1)
+FAIL 3A1 craft petal apothecary from cobblestone + petal -> 1 x botania:apothecary_default: got [0], want [1]
+FAIL 3A1 crafted apothecary places in the survival lane: botania:white_buried_petals
+FAIL 3A2 survival apothecary filled with water by thrown bucket: got [], want [water]
+FAIL 3A4 survival apothecary crafted Pure Daisy: got [0], want [1]
+FAIL 3K4 apothecary craft awarded petal_apothecary/pure_daisy to thrower: {"chat":["No recipes could be forgotten"],"ok":true,"result":0,"success":false}
+FAIL 3K2 survival apothecary crafted Endoflame: got [0], want [1]
+FAIL 3A4 apothecary water emptied after Endoflame craft: got [], want [empty]
+== 3D1, 3D2, 3D4: Pure Daisy timing, 8-cell order, reset, vanilla conversions and screenshot
+  3D2 before ring: {"chat":["Pure Daisy at [24, 100, 56]: position 4, timers [-1, -1, -1, -1, -1, -1, -1, -1], t=2443"],"ok":true,"result":1,"success":true}
+PASS 3D2 position advances (p+1) mod 8 in one tick (=5)
+PASS 3D2 visited cell timer initialized and decremented to 149 (=149)
+PASS 3D2 second tick visits next cell in fixed 8-cell order (=6)
+PASS 3D2 second visited cell timer is 149 (=149)
+PASS 3D2 air resets cell 0 timer to -1 (=-1)
+PASS 3D2 non-matching dirt resets cell 1 timer to -1 (=-1)
+PASS 3D2 untouched stone cell 2 keeps counting down (=143)
+FAIL 3D1 no neighbour converted early at tick 1185 (< 1193): got [8], want [0]
+  screenshot: tests/results/s3-daisy-conversion.png
+PASS 3D1 stone (-1,-1) converted to livingrock by tick 1200+ (=botania:livingrock)
+PASS 3D1 stone (-1,0) converted to livingrock (=botania:livingrock)
+PASS 3D1 stone (-1,1) converted to livingrock (=botania:livingrock)
+PASS 3D1 stone (0,1) converted to livingrock (=botania:livingrock)
+PASS 3D1 oak_log[axis=x] converted to livingwood_log[axis=x]
+PASS 3D1 oak_log[axis=y] converted to livingwood_log[axis=y]
+PASS 3D1 oak_log[axis=z] converted to livingwood_log[axis=z]
+PASS 3D1 second oak_log[axis=x] converted to livingwood_log[axis=x]
+PASS 3D4 water converted to snow_block (=minecraft:snow_block)
+PASS 3D4 netherrack converted to cobblestone (=minecraft:cobblestone)
+PASS 3D4 soul_sand converted to sand (=minecraft:sand)
+FAIL 3D4 ice converted to packed_ice: got [minecraft:blue_ice], want [minecraft:packed_ice]
+PASS 3D4 packed_ice converted to blue_ice (=minecraft:blue_ice)
+PASS 3D4 end_stone converted to cobbled_deepslate (=minecraft:cobbled_deepslate)
+PASS 3K2 craft mana pool from 5 livingrock -> 1 x botania:mana_pool (=1)
+PASS 3K1 craft mana spreader from livingwood logs, copper ingot and petal (gog base) -> 1 x botania:mana_spreader (=1)
+  survival loop after 3 coals: pool=3520
+PASS 3K2 survival coal-fuelled loop filled the pool to 3520 mana (>= 3000)
+FAIL 3I1 survival pool infused iron into manasteel_ingot: got [0], want [1]
+FAIL 3I1 survival infusion cost exactly 3000 mana (3520 -> 3520): got [0], want [3000]
+FAIL 3K4 mana infusion awarded mana_infusion/manasteel to thrower: {"chat":["No recipes could be forgotten"],"ok":true,"result":0,"success":false}
+== 3A1-3A10: Petal Apothecary mechanics, comparator and renderer screenshot
+PASS 3A8 empty apothecary comparator signal is 0 (=0)
+PASS 3A2 new apothecary starts with fluid empty (=empty)
+PASS 3A2 thrown water bucket sets fluid=water (=water)
+FAIL 3A2 blockstate shows fluid=water: botania:apothecary_default[fluid=empty]
+PASS 3A2 water bucket returns as empty bucket (=1)
+PASS 3A2 original water_bucket is gone (=0)
+PASS 3A8 water apothecary comparator signal is 15 (=15)
+PASS 3A2 thrown lava bucket sets fluid=lava (=lava)
+FAIL 3A2 lava bucket returns as empty bucket: got [0], want [1]
+PASS 3A8 lava apothecary comparator signal is 0 (=0)
+PASS 3A6 lava apothecary accepts no items (=0)
+FAIL 3A6 petal thrown into lava apothecary burns up: got [1], want [0]
+FAIL 3A3 water apothecary takes at most 16 items: got [2], want [16]
+FAIL 3A3 excess 2 petals stay on the ground: got [17], want [2]
+PASS 3A3 full apothecary refuses additional petal (=1)
+PASS 3A1 setup: apothecary holds 2 petals before breaking (=2)
+PASS 3A1 breaking apothecary drops itself (=1)
+FAIL 3A1 and drops its stored petals: got [0], want [2]
+FAIL 3A3 4 petals entered apothecary: got [1], want [4]
+  3A4 pure_daisy spawn pos: ()
+FAIL 3A4 crafted flower spawns above bowl (~y + 1.5): empty value
+FAIL 3A4 apothecary inventory cleared after craft: got [6], want [0]
+FAIL 3A4 apothecary fluid emptied after craft: got [water], want [empty]
+FAIL 3A4 only 1 seed used from stack of 3: got [0], want [2]
+FAIL 3A8 comparator returns to 0 after water empties: got [15], want [0]
+FAIL 3A7 empty-hand click refills 4 petals from last recipe: got [5], want [4]
+FAIL 3A7 and takes those 4 petals from player inventory: got [4], want [0]
+FAIL 3A7 empty-hand click on non-empty apothecary returns last item: got [4], want [1]
+FAIL 3A7 leaving 3 petals in the apothecary: got [4], want [3]
+PASS 3A5 wrong petals (3 white) + seed produces no Pure Daisy (=0)
+PASS 3A5 fluid remains water (=water)
+PASS 3A5 seed is stored in the apothecary inventory
+  screenshot: tests/results/s3-3a10-apothecary.png
+SKIP 3A10 visual: inspect tests/results/s3-3a10-apothecary.png (water with orbiting petals and lava in bowl)
+SKIP 3A9 rain fill (~1/81920 per tick is probabilistic) and snow exclusion are not deterministically verifiable offscreen
+== 3I1-3I6: Mana Pool infusion recipes, stack rate, flag protection, comparator and sound cooldown
+PASS 3I2 pool with 2999 mana does not infuse iron_ingot (=2999)
+PASS 3I2 iron_ingot stays in the pool (=1)
+PASS 3I2 no manasteel_ingot created (=0)
+  3I1 manasteel spawn pos: (6.497687515087519 101.66 88.57005548845544)
+FAIL 3I1 infused output spawns at ~y + 1.5: got [101.66], want 100.7..101.6
+PASS 3I1 iron_ingot -> manasteel_ingot spends 3000 mana (=0)
+PASS 3I1 manasteel_ingot produced (=1)
+PASS 3I4 infused output is not infused again (pool mana untouched) (=100000)
+PASS 3I4 infused manasteel_ingot stays intact (=1)
+PASS 3I1 infuse minecraft:iron_block -> botania:manasteel_block costs 27000 mana (=0)
+PASS 3I1 infuse minecraft:iron_block produced botania:manasteel_block (=1)
+PASS 3I1 infuse minecraft:ender_pearl -> botania:mana_pearl costs 6000 mana (=0)
+PASS 3I1 infuse minecraft:ender_pearl produced botania:mana_pearl (=1)
+PASS 3I1 infuse minecraft:diamond -> botania:mana_diamond costs 10000 mana (=0)
+PASS 3I1 infuse minecraft:diamond produced botania:mana_diamond (=1)
+PASS 3I1 infuse minecraft:diamond_block -> botania:mana_diamond_block costs 90000 mana (=0)
+PASS 3I1 infuse minecraft:diamond_block produced botania:mana_diamond_block (=1)
+PASS 3I1 infuse minecraft:gunpowder -> botania:mana_powder costs 500 mana (=0)
+PASS 3I1 infuse minecraft:gunpowder produced botania:mana_powder (=1)
+PASS 3I1 infuse minecraft:white_dye -> botania:mana_powder costs 400 mana (=0)
+PASS 3I1 infuse minecraft:white_dye produced botania:mana_powder (=1)
+FAIL 3I3 stack of 4 in 10000 mana infuses 3 manasteel_ingot: got [2], want [3]
+FAIL 3I3 4th iron_ingot stays in the pool: got [3], want [1]
+PASS 3I3 1000 mana remains (=1000)
+PASS 3I6 3 consecutive-tick infusions played mana_pool_craft once (6-tick cooldown) (=1)
+FAIL 3I6 after >6 ticks cooldown, next infusion plays mana_pool_craft again: got [0], want [1]
+SKIP 3I6 audio subtitle/volume/pitch: not verifiable offscreen
+PASS 3I3 stack infuses at most one item per tick (after 2 ticks: mana=24000 of 30000)
+FAIL 3I3 all 5 iron ingots infused after unfreeze (30000 -> 15000): got [24000], want [15000]
+PASS 3I5 setup: pool with 90000 mana comparator signal (=1, want 1..3)
+PASS 3I5 diamond_block infusion drained pool to 0 (=0)
+FAIL 3I5 comparator signal dropped to 0 after infusion: got [1], want [0]
+== 3L1: livingrock/livingwood registration, double slab drops, double flower drop and axe stripping
+PASS 3L1 all 37 livingrock and livingwood blocks register
+PASS 3L1 double livingrock_slab drops 2 slabs (=2)
+FAIL 3L1 double livingwood_slab drops 2 slabs: got [0], want [2]
+PASS 3F1 breaking tall mystical flower drops 1 double_flower (=1)
+FAIL 3L1 iron axe strips livingwood_log to stripped_livingwood_log: botania:livingwood_log[axis=y]
+FAIL SETUP botania:livingwood at 6 100 104: {"block":"botania:stripped_livingwood_log","loaded":true,"pos":[6,100,104],"state":"botania:stripped_livingwood_log[axis=y]"}
+PASS 3L1 iron axe strips livingwood to stripped_livingwood
+== manifest recipe sweep: craft every recipe under data/botania/recipe/ once
+FAIL 3F2 manifest black_petal_block -> 1 x botania:black_petal_block: got [0], want [1]
+FAIL 3F2 manifest blue_petal_block -> 1 x botania:blue_petal_block: got [0], want [1]
+FAIL 3F2 manifest brown_petal_block -> 1 x botania:brown_petal_block: got [0], want [1]
+FAIL 3L1 manifest chiseled_livingrock_bricks -> 1 x botania:chiseled_livingrock_bricks: got [0], want [1]
+PASS 3F2 manifest conversions/black_petal_block_deconstruct -> 9 x botania:black_petal (=9)
+PASS 3F2 manifest conversions/blue_petal_block_deconstruct -> 9 x botania:blue_petal (=9)
+PASS 3F2 manifest conversions/brown_petal_block_deconstruct -> 9 x botania:brown_petal (=9)
+PASS 3F2 manifest conversions/cyan_petal_block_deconstruct -> 9 x botania:cyan_petal (=9)
+PASS 3F2 manifest conversions/gray_petal_block_deconstruct -> 9 x botania:gray_petal (=9)
+PASS 3F2 manifest conversions/green_petal_block_deconstruct -> 9 x botania:green_petal (=9)
+PASS 3F2 manifest conversions/light_blue_petal_block_deconstruct -> 9 x botania:light_blue_petal (=9)
+PASS 3F2 manifest conversions/light_gray_petal_block_deconstruct -> 9 x botania:light_gray_petal (=9)
+PASS 3F2 manifest conversions/lime_petal_block_deconstruct -> 9 x botania:lime_petal (=9)
+PASS 3F2 manifest conversions/magenta_petal_block_deconstruct -> 9 x botania:magenta_petal (=9)
+PASS 3I1 manifest conversions/manadiamond_block_deconstruct -> 9 x botania:mana_diamond (=9)
+PASS 3I1 manifest conversions/manasteel_block_deconstruct -> 9 x botania:manasteel_ingot (=9)
+FAIL 3I1 manifest conversions/manasteel_from_nuggets -> 1 x botania:manasteel_ingot: got [0], want [1]
+PASS 3I1 manifest conversions/manasteel_to_nuggets -> 9 x botania:manasteel_nugget (=9)
+PASS 3F2 manifest conversions/orange_petal_block_deconstruct -> 9 x botania:orange_petal (=9)
+PASS 3F2 manifest conversions/pink_petal_block_deconstruct -> 9 x botania:pink_petal (=9)
+PASS 3F2 manifest conversions/purple_petal_block_deconstruct -> 9 x botania:purple_petal (=9)
+PASS 3F2 manifest conversions/red_petal_block_deconstruct -> 9 x botania:red_petal (=9)
+PASS 3F2 manifest conversions/yellow_petal_block_deconstruct -> 9 x botania:yellow_petal (=9)
+FAIL 3F2 manifest cyan_petal_block -> 1 x botania:cyan_petal_block: got [0], want [1]
+PASS 3F2 manifest dye_black -> 1 x minecraft:black_dye (=1)
+PASS 3F2 manifest dye_blue -> 1 x minecraft:blue_dye (=1)
+PASS 3F2 manifest dye_brown -> 1 x minecraft:brown_dye (=1)
+PASS 3F2 manifest dye_cyan -> 1 x minecraft:cyan_dye (=1)
+PASS 3F2 manifest dye_gray -> 1 x minecraft:gray_dye (=1)
+PASS 3F2 manifest dye_green -> 1 x minecraft:green_dye (=1)
+PASS 3F2 manifest dye_light_blue -> 1 x minecraft:light_blue_dye (=1)
+PASS 3F2 manifest dye_light_gray -> 1 x minecraft:light_gray_dye (=1)
+PASS 3F2 manifest dye_lime -> 1 x minecraft:lime_dye (=1)
+PASS 3F2 manifest dye_magenta -> 1 x minecraft:magenta_dye (=1)
+PASS 3F2 manifest dye_orange -> 1 x minecraft:orange_dye (=1)
+PASS 3F2 manifest dye_pink -> 1 x minecraft:pink_dye (=1)
+PASS 3F2 manifest dye_purple -> 1 x minecraft:purple_dye (=1)
+PASS 3F2 manifest dye_red -> 1 x minecraft:red_dye (=1)
+PASS 3F2 manifest dye_yellow -> 1 x minecraft:yellow_dye (=1)
+FAIL 3L1 manifest framed_livingwood -> 4 x botania:framed_livingwood: got [0], want [4]
+FAIL 3F2 manifest gray_petal_block -> 1 x botania:gray_petal_block: got [0], want [1]
+FAIL 3F2 manifest green_petal_block -> 1 x botania:green_petal_block: got [0], want [1]
+FAIL 3F2 manifest light_blue_petal_block -> 1 x botania:light_blue_petal_block: got [0], want [1]
+FAIL 3F2 manifest light_gray_petal_block -> 1 x botania:light_gray_petal_block: got [0], want [1]
+FAIL 3F2 manifest lime_petal_block -> 1 x botania:lime_petal_block: got [0], want [1]
+FAIL 3L1 manifest livingrock_bricks -> 4 x botania:livingrock_bricks: got [0], want [4]
+FAIL 3L1 manifest livingrock_bricks_slab -> 6 x botania:livingrock_bricks_slab: got [0], want [6]
+FAIL 3L1 manifest livingrock_bricks_stairs -> 4 x botania:livingrock_bricks_stairs: got [0], want [4]
+FAIL 3L1 manifest livingrock_bricks_wall -> 6 x botania:livingrock_bricks_wall: got [0], want [6]
+FAIL 3L1 manifest livingrock_slab -> 6 x botania:livingrock_slab: got [0], want [6]
+FAIL 3L1 manifest livingrock_slate -> 1 x botania:livingrock_slate: got [0], want [1]
+FAIL 3L1 manifest livingrock_stairs -> 4 x botania:livingrock_stairs: got [0], want [4]
+FAIL 3L1 manifest livingrock_wall -> 6 x botania:livingrock_wall: got [0], want [6]
+FAIL 3L1 manifest livingwood_fence_gate -> 1 x botania:livingwood_fence_gate: got [0], want [1]
+FAIL 3L1 manifest livingwood_fence -> 3 x botania:livingwood_fence: got [0], want [3]
+FAIL 3L1 manifest livingwood -> 3 x botania:livingwood: got [0], want [3]
+PASS 3L1 manifest livingwood_planks -> 4 x botania:livingwood_planks (=4)
+FAIL 3L1 manifest livingwood_planks_slab -> 6 x botania:livingwood_planks_slab: got [0], want [6]
+FAIL 3L1 manifest livingwood_planks_stairs -> 4 x botania:livingwood_planks_stairs: got [0], want [4]
+FAIL 3L1 manifest livingwood_slab -> 6 x botania:livingwood_slab: got [0], want [6]
+FAIL 3L1 manifest livingwood_stairs -> 4 x botania:livingwood_stairs: got [0], want [4]
+FAIL 3L1 manifest livingwood_wall -> 6 x botania:livingwood_wall: got [0], want [6]
+FAIL 3F2 manifest magenta_petal_block -> 1 x botania:magenta_petal_block: got [0], want [1]
+FAIL 3I1 manifest mana_diamond_block -> 1 x botania:mana_diamond_block: got [0], want [1]
+FAIL 3I1 manifest manasteel_block -> 1 x botania:manasteel_block: got [0], want [1]
+PASS 3L1 manifest mossy_livingrock_bricks -> 1 x botania:mossy_livingrock_bricks (=1)
+FAIL 3L1 manifest mossy_livingrock_bricks_slab -> 6 x botania:mossy_livingrock_bricks_slab: got [0], want [6]
+FAIL 3L1 manifest mossy_livingrock_bricks_stairs -> 4 x botania:mossy_livingrock_bricks_stairs: got [0], want [4]
+PASS 3L1 manifest mossy_livingrock_bricks_vine -> 1 x botania:mossy_livingrock_bricks (=1)
+FAIL 3L1 manifest mossy_livingrock_bricks_wall -> 6 x botania:mossy_livingrock_bricks_wall: got [0], want [6]
+PASS 3L1 manifest mossy_livingwood_planks -> 1 x botania:mossy_livingwood_planks (=1)
+PASS 3L1 manifest mossy_livingwood_planks_vine -> 1 x botania:mossy_livingwood_planks (=1)
+FAIL 3F2 manifest orange_petal_block -> 1 x botania:orange_petal_block: got [0], want [1]
+FAIL 3L1 manifest pattern_framed_livingwood -> 4 x botania:pattern_framed_livingwood: got [0], want [4]
+PASS 3F2 manifest petal_black_double -> 4 x botania:black_petal (=4)
+PASS 3F2 manifest petal_black -> 2 x botania:black_petal (=2)
+PASS 3F2 manifest petal_blue_double -> 4 x botania:blue_petal (=4)
+PASS 3F2 manifest petal_blue -> 2 x botania:blue_petal (=2)
+PASS 3F2 manifest petal_brown_double -> 4 x botania:brown_petal (=4)
+PASS 3F2 manifest petal_brown -> 2 x botania:brown_petal (=2)
+PASS 3F2 manifest petal_cyan_double -> 4 x botania:cyan_petal (=4)
+PASS 3F2 manifest petal_cyan -> 2 x botania:cyan_petal (=2)
+PASS 3F2 manifest petal_gray_double -> 4 x botania:gray_petal (=4)
+PASS 3F2 manifest petal_gray -> 2 x botania:gray_petal (=2)
+PASS 3F2 manifest petal_green_double -> 4 x botania:green_petal (=4)
+PASS 3F2 manifest petal_green -> 2 x botania:green_petal (=2)
+PASS 3F2 manifest petal_light_blue_double -> 4 x botania:light_blue_petal (=4)
+PASS 3F2 manifest petal_light_blue -> 2 x botania:light_blue_petal (=2)
+PASS 3F2 manifest petal_light_gray_double -> 4 x botania:light_gray_petal (=4)
+PASS 3F2 manifest petal_light_gray -> 2 x botania:light_gray_petal (=2)
+PASS 3F2 manifest petal_lime_double -> 4 x botania:lime_petal (=4)
+PASS 3F2 manifest petal_lime -> 2 x botania:lime_petal (=2)
+PASS 3F2 manifest petal_magenta_double -> 4 x botania:magenta_petal (=4)
+PASS 3F2 manifest petal_magenta -> 2 x botania:magenta_petal (=2)
+PASS 3F2 manifest petal_orange_double -> 4 x botania:orange_petal (=4)
+PASS 3F2 manifest petal_orange -> 2 x botania:orange_petal (=2)
+PASS 3F2 manifest petal_pink_double -> 4 x botania:pink_petal (=4)
+PASS 3F2 manifest petal_pink -> 2 x botania:pink_petal (=2)
+PASS 3F2 manifest petal_purple_double -> 4 x botania:purple_petal (=4)
+PASS 3F2 manifest petal_purple -> 2 x botania:purple_petal (=2)
+PASS 3F2 manifest petal_red_double -> 4 x botania:red_petal (=4)
+PASS 3F2 manifest petal_red -> 2 x botania:red_petal (=2)
+PASS 3F2 manifest petal_yellow_double -> 4 x botania:yellow_petal (=4)
+PASS 3F2 manifest petal_yellow -> 2 x botania:yellow_petal (=2)
+FAIL 3F2 manifest pink_petal_block -> 1 x botania:pink_petal_block: got [0], want [1]
+FAIL 3L1 manifest polished_livingrock -> 4 x botania:polished_livingrock: got [0], want [4]
+FAIL 3L1 manifest polished_livingrock_slab -> 6 x botania:polished_livingrock_slab: got [0], want [6]
+FAIL 3L1 manifest polished_livingrock_stairs -> 4 x botania:polished_livingrock_stairs: got [0], want [4]
+FAIL 3L1 manifest polished_livingrock_wall -> 6 x botania:polished_livingrock_wall: got [0], want [6]
+FAIL 3F2 manifest purple_petal_block -> 1 x botania:purple_petal_block: got [0], want [1]
+FAIL 3F2 manifest red_petal_block -> 1 x botania:red_petal_block: got [0], want [1]
+PASS 3L1 manifest slab_recombine/livingrock_bricks -> 1 x botania:livingrock_bricks (=1)
+PASS 3L1 manifest slab_recombine/livingrock -> 1 x botania:livingrock (=1)
+PASS 3L1 manifest slab_recombine/livingwood -> 1 x botania:livingwood (=1)
+PASS 3L1 manifest slab_recombine/livingwood_planks -> 1 x botania:livingwood_planks (=1)
+PASS 3L1 manifest slab_recombine/polished_livingrock -> 1 x botania:polished_livingrock (=1)
+FAIL 3L1 manifest smelting/cracked_livingrock_bricks -> 1 x botania:cracked_livingrock_bricks: got [0], want [1]
+FAIL 3L1 manifest stonecutting/livingrock_bricks_to_chiseled_livingrock_bricks: botania:chiseled_livingrock_bricks not in stonecutter recipes for botania:livingrock_bricks
+FAIL 3L1 manifest stonecutting/livingrock_bricks_to_livingrock_bricks_slab: botania:livingrock_bricks_slab not in stonecutter recipes for botania:livingrock_bricks
+FAIL 3L1 manifest stonecutting/livingrock_bricks_to_livingrock_bricks_stairs: botania:livingrock_bricks_stairs not in stonecutter recipes for botania:livingrock_bricks
+FAIL 3L1 manifest stonecutting/livingrock_bricks_to_livingrock_bricks_wall: botania:livingrock_bricks_wall not in stonecutter recipes for botania:livingrock_bricks
+FAIL 3L1 manifest stonecutting/livingrock_to_chiseled_livingrock_bricks: botania:chiseled_livingrock_bricks not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_livingrock_bricks: botania:livingrock_bricks not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_livingrock_bricks_slab: botania:livingrock_bricks_slab not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_livingrock_bricks_stairs: botania:livingrock_bricks_stairs not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_livingrock_bricks_wall: botania:livingrock_bricks_wall not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_livingrock_slab: botania:livingrock_slab not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_livingrock_slate: botania:livingrock_slate not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_livingrock_stairs: botania:livingrock_stairs not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_livingrock_wall: botania:livingrock_wall not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_polished_livingrock: botania:polished_livingrock not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_polished_livingrock_slab: botania:polished_livingrock_slab not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_polished_livingrock_stairs: botania:polished_livingrock_stairs not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/livingrock_to_polished_livingrock_wall: botania:polished_livingrock_wall not in stonecutter recipes for botania:livingrock
+FAIL 3L1 manifest stonecutting/mossy_livingrock_bricks_to_mossy_livingrock_bricks_slab: botania:mossy_livingrock_bricks_slab not in stonecutter recipes for botania:mossy_livingrock_bricks
+FAIL 3L1 manifest stonecutting/mossy_livingrock_bricks_to_mossy_livingrock_bricks_stairs: botania:mossy_livingrock_bricks_stairs not in stonecutter recipes for botania:mossy_livingrock_bricks
+FAIL 3L1 manifest stonecutting/mossy_livingrock_bricks_to_mossy_livingrock_bricks_wall: botania:mossy_livingrock_bricks_wall not in stonecutter recipes for botania:mossy_livingrock_bricks
+FAIL 3L1 manifest stonecutting/polished_livingrock_to_chiseled_livingrock_bricks: botania:chiseled_livingrock_bricks not in stonecutter recipes for botania:polished_livingrock
+FAIL 3L1 manifest stonecutting/polished_livingrock_to_livingrock_bricks: botania:livingrock_bricks not in stonecutter recipes for botania:polished_livingrock
+FAIL 3L1 manifest stonecutting/polished_livingrock_to_livingrock_bricks_slab: botania:livingrock_bricks_slab not in stonecutter recipes for botania:polished_livingrock
+FAIL 3L1 manifest stonecutting/polished_livingrock_to_livingrock_bricks_stairs: botania:livingrock_bricks_stairs not in stonecutter recipes for botania:polished_livingrock
+FAIL 3L1 manifest stonecutting/polished_livingrock_to_livingrock_bricks_wall: botania:livingrock_bricks_wall not in stonecutter recipes for botania:polished_livingrock
+FAIL 3L1 manifest stonecutting/polished_livingrock_to_polished_livingrock_slab: botania:polished_livingrock_slab not in stonecutter recipes for botania:polished_livingrock
+FAIL 3L1 manifest stonecutting/polished_livingrock_to_polished_livingrock_stairs: botania:polished_livingrock_stairs not in stonecutter recipes for botania:polished_livingrock
+FAIL 3L1 manifest stonecutting/polished_livingrock_to_polished_livingrock_wall: botania:polished_livingrock_wall not in stonecutter recipes for botania:polished_livingrock
+FAIL 3L1 manifest stripped_livingwood -> 3 x botania:stripped_livingwood: got [0], want [3]
+FAIL 3L1 manifest stripped_livingwood_slab -> 6 x botania:stripped_livingwood_slab: got [0], want [6]
+FAIL 3L1 manifest stripped_livingwood_stairs -> 4 x botania:stripped_livingwood_stairs: got [0], want [4]
+FAIL 3L1 manifest stripped_livingwood_wall -> 6 x botania:stripped_livingwood_wall: got [0], want [6]
+FAIL 3F2 manifest yellow_petal_block -> 1 x botania:yellow_petal_block: got [0], want [1]
+  manifest recipes discovered and exercised: 176
+== 3K5: slice-3 crafting recipes appear in the vanilla recipe book
+PASS 3K5 /recipe give botania:mana_spreader succeeds
+PASS 3K5 /recipe give botania:mana_pool succeeds
+PASS 3K5 /recipe give botania:apothecary_default succeeds
+PASS 3K5 /recipe give botania:fertilizer_dye succeeds
+PASS 3K5 /recipe give botania:petal_white succeeds
+PASS 3K5 vanilla recipe book lists the 5 granted Botania recipes (known=5)
+FAIL 3K5 Mana Spreader appears in recipe book search: buttons=[0]
+== 3D3 phase 2: Pure Daisy timers survive save and reload
+  3D3 at save: {"chat":["Pure Daisy at [38, 100, 56]: position 4, timers [-1, -1, -1, -1, -1, -1, -1, -1], t=78789"],"ok":true,"result":1,"success":true}
+FAIL 3D3 setup: daisy cell 0 timer partway down (~75) at save: got -1, want 40..100
+== phase 2: the same world relaunched
+  3D3 right after reload: {"chat":["Pure Daisy at [38, 100, 56]: position 4, timers [-1, -1, -1, -1, -1, -1, -1, -1], t=78806"],"ok":true,"result":1,"success":true}
+PASS 3D3 daisy cell 0 timer survived reload (-1 -> -1) (=-1, want -7..-1)
+PASS 3D3 daisy scan position survived reload (=4)
+PASS 3D3 stone finished converting to livingrock after remaining ~600 ticks (=botania:livingrock)
+== rows
+ROW 3F1  ok       pass=8 fail=0 skip=0
+ROW 3F2  FAIL     pass=64 fail=16 skip=0
+ROW 3F3  ok       pass=5 fail=0 skip=0
+ROW 3F4  FAIL     pass=2 fail=1 skip=0
+ROW 3F5  ok       pass=3 fail=0 skip=0
+ROW 3F6  FAIL     pass=2 fail=4 skip=0
+ROW 3W1  ok       pass=1 fail=0 skip=0
+ROW 3W2  FAIL     pass=2 fail=1 skip=0
+ROW 3A1  FAIL     pass=2 fail=3 skip=0
+ROW 3A2  FAIL     pass=5 fail=3 skip=0
+ROW 3A3  FAIL     pass=1 fail=3 skip=0
+ROW 3A4  FAIL     pass=0 fail=6 skip=0
+ROW 3A5  ok       pass=3 fail=0 skip=0
+ROW 3A6  FAIL     pass=1 fail=1 skip=0
+ROW 3A7  FAIL     pass=0 fail=4 skip=0
+ROW 3A8  FAIL     pass=3 fail=1 skip=0
+ROW 3A9  skipped  pass=0 fail=0 skip=1
+ROW 3A10 skipped  pass=0 fail=0 skip=1
+ROW 3D1  FAIL     pass=8 fail=1 skip=0
+ROW 3D2  ok       pass=7 fail=0 skip=0
+ROW 3D3  FAIL     pass=3 fail=1 skip=0
+ROW 3D4  FAIL     pass=5 fail=1 skip=0
+ROW 3L1  FAIL     pass=13 fail=61 skip=0
+ROW 3I1  FAIL     pass=17 fail=6 skip=0
+ROW 3I2  ok       pass=3 fail=0 skip=0
+ROW 3I3  FAIL     pass=2 fail=3 skip=0
+ROW 3I4  ok       pass=2 fail=0 skip=0
+ROW 3I5  FAIL     pass=2 fail=1 skip=0
+ROW 3I6  FAIL     pass=1 fail=1 skip=1
+ROW 3K1  ok       pass=1 fail=0 skip=0
+ROW 3K2  FAIL     pass=2 fail=1 skip=0
+ROW 3K3  FAIL     pass=0 fail=1 skip=0
+ROW 3K4  FAIL     pass=0 fail=2 skip=0
+ROW 3K5  FAIL     pass=6 fail=1 skip=0
+RESULT pass=174 fail=124 skip=3

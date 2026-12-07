@@ -1,5 +1,23 @@
 {
   "values": [
-    "botania:mana_pool"
+    "botania:apothecary_default",
+    "botania:chiseled_livingrock_bricks",
+    "botania:cracked_livingrock_bricks",
+    "botania:livingrock",
+    "botania:livingrock_bricks",
+    "botania:livingrock_bricks_slab",
+    "botania:livingrock_bricks_stairs",
+    "botania:livingrock_slab",
+    "botania:livingrock_slate",
+    "botania:livingrock_stairs",
+    "botania:mana_diamond_block",
+    "botania:mana_pool",
+    "botania:manasteel_block",
+    "botania:mossy_livingrock_bricks",
+    "botania:mossy_livingrock_bricks_slab",
+    "botania:mossy_livingrock_bricks_stairs",
+    "botania:polished_livingrock",
+    "botania:polished_livingrock_slab",
+    "botania:polished_livingrock_stairs"
   ]
 }

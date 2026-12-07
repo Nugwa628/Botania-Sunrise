@@ -1,4 +1,4 @@
-//! The burst's renderer: upstream's `NoopRenderer`. The trail is the server's (`fx::send_trail`).
+//! The burst's renderer: upstream's `NoopRenderer`. The trail is the server's (`content::particles::send_trail`).
 use std::sync::Arc;
 
 use mod_api::{

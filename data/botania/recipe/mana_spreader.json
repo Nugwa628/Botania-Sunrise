@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "botania:spreader",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "P": "#botania:petals",
+    "W": "#botania:livingwood_logs"
+  },
+  "pattern": [
+    "WWW",
+    "CP ",
+    "WWW"
+  ],
+  "result": {
+    "id": "botania:mana_spreader"
+  },
+  "show_notification": true
+}

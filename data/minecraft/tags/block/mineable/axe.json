@@ -1,5 +1,23 @@
 {
   "values": [
-    "botania:mana_spreader"
+    "botania:framed_livingwood",
+    "botania:livingwood",
+    "botania:livingwood_fence",
+    "botania:livingwood_fence_gate",
+    "botania:livingwood_log",
+    "botania:livingwood_planks",
+    "botania:livingwood_planks_slab",
+    "botania:livingwood_planks_stairs",
+    "botania:livingwood_slab",
+    "botania:livingwood_stairs",
+    "botania:livingwood_wall",
+    "botania:mana_spreader",
+    "botania:mossy_livingwood_planks",
+    "botania:pattern_framed_livingwood",
+    "botania:stripped_livingwood",
+    "botania:stripped_livingwood_log",
+    "botania:stripped_livingwood_slab",
+    "botania:stripped_livingwood_stairs",
+    "botania:stripped_livingwood_wall"
   ]
 }

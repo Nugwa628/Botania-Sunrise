@@ -1,10 +1,10 @@
 //! One part of the mod (a block, the commands, ...); the root's `impl Hooks` forwards each hook here to every module.
 use mod_api::{
     ClientHost, ClientReloadHost, ClientResourcesReloadedEvent, ClientSetupContext,
-    ClientSetupEvent, ClientTickPostEvent, Flow, HostSide, RegisterBlockTintSourcesEvent,
+    ClientSetupEvent, ClientTickPostEvent, Flow, HostSide, LevelRef, RegisterBlockTintSourcesEvent,
     RegisterCommandsEvent, RegisterEntityRenderersEvent, RegisterGuiLayersEvent,
-    RegisterParticleProvidersEvent, Registrar, RegistrationContext, RenderGuiPostEvent,
-    RightClickBlockEvent, ServerHost, StandaloneModelsEvent,
+    RegisterParticleProvidersEvent, Registrar, RegistrationContext, ReloadContext,
+    RenderGuiPostEvent, RightClickBlockEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
 };
 
 use crate::mana::ManaBlock;
@@ -12,6 +12,12 @@ use crate::mana::ManaBlock;
 pub trait BotaniaModule: Sync {
     /// The block this module adds to the mana lookup ([`crate::mana::block_at`]), if any.
     fn mana_block(&self) -> Option<&'static ManaBlock> {
+        None
+    }
+
+    /// `/botania info`'s line for a block at `pos` that is not a mana block, if this module owns it.
+    fn readout(&self, host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<String> {
+        let _ = (host, level, pos);
         None
     }
 
@@ -23,6 +29,11 @@ pub trait BotaniaModule: Sync {
     /// `Hooks::register_commands`.
     fn register_commands(&self, host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
         let _ = (host, event);
+    }
+
+    /// `Hooks::tags_updated` (both sides): rebuild what is derived from recipes and tags.
+    fn tags_updated(&self, cx: &dyn ReloadContext, event: &mut TagsUpdatedEvent) {
+        let _ = (cx, event);
     }
 
     /// `Hooks::right_click_block`: the first module that answers `Flow::Cancel` ends the click.

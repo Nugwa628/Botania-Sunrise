@@ -20,8 +20,8 @@ use mod_api::{
     self, ClientHost, ClientReloadHost, ClientResourcesReloadedEvent, ClientSetupContext,
     ClientSetupEvent, ClientTickPostEvent, Flow, Hooks, HostSide, RegisterBlockTintSourcesEvent,
     RegisterCommandsEvent, RegisterEntityRenderersEvent, RegisterGuiLayersEvent,
-    RegisterParticleProvidersEvent, Registrar, RegistrationContext, RenderGuiPostEvent,
-    RightClickBlockEvent, ServerHost, StandaloneModelsEvent,
+    RegisterParticleProvidersEvent, Registrar, RegistrationContext, ReloadContext,
+    RenderGuiPostEvent, RightClickBlockEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
 };
 use module::BotaniaModule;
 
@@ -55,6 +55,10 @@ impl Hooks for Botania {
 
     fn register_commands(&self, host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
         modules().for_each(|module| module.register_commands(host, event));
+    }
+
+    fn tags_updated(&self, cx: &dyn ReloadContext, event: &mut TagsUpdatedEvent) {
+        modules().for_each(|module| module.tags_updated(cx, event));
     }
 
     fn right_click_block(

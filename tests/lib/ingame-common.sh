@@ -65,6 +65,16 @@ launch(){ # fresh|again: fresh also sets the world's rules; again reopens the sa
     for k in "time set day" "gamerule advance_time false" "weather clear" "difficulty peaceful" "gamerule do_tile_drops true"; do cmd "$k"; done
   fi
 }
+launch_overworld(){ # [WORLD_NAME] [SEED]: fresh default overworld without --test-terrain (for biome modifiers)
+  local wname=${1:-${WORLD}Overworld} seed=${2:-1}
+  rm -rf "${GAME_DIR:?}/saves/${wname:?}"
+  cargo sunrise-mod run --resources "$RESOURCES" -- --control "${WINDOW_ARGS[@]}" --control-socket "$SOCK" --game-dir "$GAME_DIR" \
+    --world "$wname" --seed "$seed" --creative --render-distance 4 > "$GAMELOG" 2>&1 &
+  GAME_PID=$!
+  for _ in $(seq 1 150); do c hello >/dev/null 2>&1 && break; sleep 2; done
+  c --timeout 180 wait-ready >/dev/null || { echo "FAIL SETUP overworld did not start; see $GAMELOG"; exit 1; }
+  for k in "time set day" "gamerule advance_time false" "weather clear" "difficulty peaceful" "gamerule do_tile_drops true"; do cmd "$k"; done
+}
 shutdown(){
   [ -n "$GAME_PID" ] || return 0
   c quit >/dev/null 2>&1
@@ -98,6 +108,10 @@ parse(){ # KEY TEXT: mana cap burn aim flight receiver t; prints the value, noth
     receiver) r=$(echo "$text" | grep -oiE 'receiver[ =:]*(\[[^]]*\]|none)' | head -1)
               case $r in *[Nn][Oo][Nn][Ee]) echo none ;; *\[*\]) echo "$r" | tr -cd '0-9,-' ;; esac ;;
     t)        echo "$text" | grep -oE '(^|[^a-z_])t=[0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
+    fluid)    echo "$text" | grep -oiE 'fluid[ =:]+(empty|water|lava)' | head -1 | grep -oiE '(empty|water|lava)$' | tr '[:upper:]' '[:lower:]' ;;
+    items)    echo "$text" | sed -nE 's/.*items[ =:]+\[([^]]*)\].*/\1/p' | head -1 | sed -E 's/, */,/g; s/^ +| +$//g' ;;
+    position) echo "$text" | grep -oiE 'position[ =:]+-?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+' ;;
+    timers)   echo "$text" | sed -nE 's/.*timers[ =:]+\[([^]]*)\].*/\1/p' | head -1 | tr -cd '0-9,-' ;;
   esac
 }
 chat_lines(){ # N: the newest N chat lines, newest first, one per line
@@ -118,7 +132,7 @@ bt(){ # SUBCOMMAND ARGS: `/botania ...` on the console path; typed as the player
 info(){ # X Z: the raw `/botania info` answer for the block at X Y Z
   local out
   out=$(bt info "$1" $Y "$2")
-  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|not' || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
+  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|fluid |timers |not' || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
   echo "$out"
 }
 now(){ # X Z: the level's game time: the t= of an info reading at X Z, else `time query gametime`
@@ -167,6 +181,45 @@ drop_at(){ # ITEM X Z [DX] [COUNT]: an item entity, summoned over the block at X
   echo "$r" | grep -q '"success": *true' || echo "  (summon $1 did not report success: $(echo "$r" | head -c 200))"
 }
 stand(){ c tp "$1.5" $Y "$(($2 + 4)).5" >/dev/null; w 4; } # X Z: 4 blocks south of X Z, clear of the dropped items
+inv_count(){ # ITEM: total count of ITEM in the player's inventory
+  c inventory | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+print(d.get("counts", {}).get(sys.argv[1], 0))' "$1" 2>/dev/null || echo 0
+}
+comp_signal(){ # X Z: OutputSignal of the comparator at X Y Z
+  say "data get block $1 $Y $2 OutputSignal" | python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)
+r = d.get("result")
+if isinstance(r, int):
+    print(r)
+else:
+    chat = " ".join(str(x) for x in d.get("chat", []))
+    m = re.search(r"block data:\s*(-?\d+)", chat)
+    if m:
+        print(m.group(1))
+' 2>/dev/null
+}
+use_on_block(){ # X Y Z [FACE]: aim at a block face and right-click with the held item
+  c look-at block "$1" "$2" "$3" "${4:-up}" >/dev/null || c look-at "$1.5" "$2.5" "$3.5" >/dev/null
+  w 2
+  c mouse right click >/dev/null
+  w 4
+}
+shot(){ # FILENAME: save a rendered frame under tests/results/FILENAME
+  local rel="tests/results/$1"
+  c screenshot "$PWD/$rel" >/dev/null
+  if [ -s "$rel" ]; then echo "  screenshot: $rel"; else no "SETUP screenshot $rel" "missing or empty"; fi
+}
+face(){ # X Y Z: turn to a point in world space
+  c look-at "$1" "$2" "$3" >/dev/null || no "SETUP look at $1 $2 $3" "refused"
+  w 4
+}
+hud(){ # toggle F1 so the HUD does not obscure a screenshot
+  c key f1 tap >/dev/null || echo "  (F1 was refused; the HUD stays in the frame)"
+  w 2
+}
 
 # ---- The report.
 ingame_rows(){ # the row ids of PARITY.md's "## Slice $SLICE:" section, in order

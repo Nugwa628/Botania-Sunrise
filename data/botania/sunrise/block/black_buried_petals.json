@@ -1,0 +1,31 @@
+{
+  "collision_shapes": {
+    "default": []
+  },
+  "item": false,
+  "properties": {
+    "explosion_resistance": 0.0,
+    "hardness": 0.0,
+    "light": 4,
+    "occludes": false,
+    "offset": "NONE",
+    "push_reaction": "POPPED",
+    "render_shape": "INVISIBLE",
+    "requires_tool": false,
+    "sounds": "minecraft:moss_block",
+    "vegetation": true
+  },
+  "shapes": {
+    "default": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.1,
+        1.0
+      ]
+    ]
+  },
+  "template": "minecraft:stone"
+}

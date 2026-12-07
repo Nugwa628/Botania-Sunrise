@@ -1,0 +1,12 @@
+{
+  "model": {
+    "model": "botania:block/petal_block",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -488944
+      }
+    ],
+    "type": "minecraft:model"
+  }
+}

@@ -12,7 +12,10 @@ from ~/.cache/botania-sunrise/Botania-1.20.1-456-FORGE.jar, which --fetch downlo
 
 Default: rewrite assets/ and data/ under --out (the repo root) to exactly the generated set, deleting any other
 file there. --check writes nothing and exits 1 if the tree differs. --list prints each generated path and the
-manifest(s) it came from."""
+manifest(s) it came from.
+
+A manifest string containing {colour} stands for 16 copies, one per DyeColor in vanilla order, so a list entry, lang
+key, [[tags]] or [[files]] table, or [authored] path and body declares all 16 colours at once."""
 import argparse, hashlib, json, os, re, sys, tomllib, urllib.request, zipfile
 from pathlib import Path
 
@@ -37,6 +40,12 @@ SIMPLE_KINDS = {
     "loot_blocks": (f"data/{NS}/loot_tables/blocks/{{}}.json", f"data/{NS}/loot_table/blocks/{{}}.json"),
     "recipes": (f"data/{NS}/recipes/{{}}.json", f"data/{NS}/recipe/{{}}.json"),
 }
+DYE_COLOURS = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan",
+               "purple", "blue", "brown", "green", "red", "black")
+COLOUR = "{colour}"
+FORGE_TAGS = {"forge:dyes": "c:dyes", "forge:seeds": "c:seeds"}
+GOG = "botania:gog_alternation"
+LOOT_FUNCTIONS = {"minecraft:set_count": {"count", "add"}, "minecraft:explosion_decay": set()}
 TOP_KEYS = set(SIMPLE_KINDS) | {"description", "items", "lang", "lang_authored", "tags", "sounds", "files", "authored"}
 
 
@@ -72,6 +81,36 @@ class Jar:
         return json.loads(self.read(name))
 
 
+def per_colour(value) -> list:
+    """value once per DyeColor with {colour} substituted in every string, or [value] when it names no colour."""
+    def sub(v, colour):
+        if isinstance(v, str):
+            return v.replace(COLOUR, colour)
+        if isinstance(v, list):
+            return [sub(x, colour) for x in v]
+        if isinstance(v, dict):
+            return {sub(k, colour): sub(x, colour) for k, x in v.items()}
+        return v
+    return [sub(value, c) for c in DYE_COLOURS] if COLOUR in json.dumps(value) else [value]
+
+
+def respell_tag_id(tag: str, where: str) -> str:
+    """A jar tag id in 26.3's spelling: the Forge convention tags it uses become Sunrise's built-in `c:` ones."""
+    if tag.startswith("forge:"):
+        if tag not in FORGE_TAGS:
+            raise ManifestError(f"{where}: tag {tag} has no `c:` re-spelling; add it to FORGE_TAGS or author it")
+        return FORGE_TAGS[tag]
+    return tag
+
+
+def respell_tag_value(value, where: str):
+    """A tag file entry ("#t", "id" or {"id", "required"}) with its tag reference re-spelled."""
+    rid = value["id"] if isinstance(value, dict) else value
+    if rid.startswith("#"):
+        rid = "#" + respell_tag_id(rid[1:], where)
+    return {**value, "id": rid} if isinstance(value, dict) else rid
+
+
 def respell_condition(cond: dict) -> dict:
     """A 1.20 loot condition ({"condition": id, ...}) as 26.3's {"type": id, ...}; composites recurse."""
     rest = dict(cond)
@@ -82,16 +121,29 @@ def respell_condition(cond: dict) -> dict:
         rest["terms"] = [respell_condition(t) for t in rest.pop("terms")]
     elif kind == "minecraft:inverted":
         rest["term"] = respell_condition(rest.pop("term"))
-    if rest.keys() - {"terms", "term"}:
+    elif kind == "minecraft:block_state_property" and rest.keys() <= {"block", "properties"}:
+        kind = "minecraft:match_block"
+        rest = {"blocks": rest["block"], **({"state": rest["properties"]} if "properties" in rest else {})}
+    elif rest:
         raise ManifestError(f"loot condition {kind} has fields {sorted(rest)} the re-spelling does not know")
     return {"type": kind, **rest}
 
 
+def respell_function(fn: dict, where: str) -> dict:
+    """A 1.20 loot function ({"function": id, ...}) as a 26.3 modifier ({"type": id, ...})."""
+    rest = dict(fn)
+    kind = rest.pop("function")
+    if kind not in LOOT_FUNCTIONS or rest.keys() - LOOT_FUNCTIONS[kind] - {"conditions"}:
+        raise ManifestError(f"{where}: loot function {kind} with {sorted(rest)} is not re-spelled yet")
+    return {"type": kind, **respell_conditions(rest, where)}
+
+
 def respell_conditions(obj: dict, where: str) -> dict:
-    """The 1.20 `conditions` list becomes 26.3's single `condition` (an all_of for several), appended last."""
+    """1.20 `functions` become one `modifier` (a list for several), `conditions` one `condition` (all_of), last."""
+    out = {k: v for k, v in obj.items() if k not in ("conditions", "functions")}
     if "functions" in obj:
-        raise ManifestError(f"{where}: loot functions are not re-spelled yet; author the file instead")
-    out = {k: v for k, v in obj.items() if k != "conditions"}
+        mods = [respell_function(f, where) for f in obj["functions"]]
+        out["modifier"] = mods[0] if len(mods) == 1 else mods
     if "conditions" in obj:
         terms = [respell_condition(c) for c in obj["conditions"]]
         out["condition"] = terms[0] if len(terms) == 1 else {"type": "minecraft:all_of", "terms": terms}
@@ -134,13 +186,15 @@ def respell_ingredient(ing, where: str):
     if isinstance(ing, dict) and ing.keys() == {"item"}:
         return ing["item"]
     if isinstance(ing, dict) and ing.keys() == {"tag"}:
-        return "#" + ing["tag"]
+        return "#" + respell_tag_id(ing["tag"], where)
     raise ManifestError(f"{where}: ingredient {ing} has no 26.3 spelling here")
 
 
 def respell_recipe(recipe: dict, name: str) -> dict:
     where = f"recipe {name}"
     kind = recipe.get("type")
+    if kind == GOG:
+        raise ManifestError(f"{where}: {GOG} needs transform = \"gog_base\" (Garden of Glass is never loaded)")
     if kind not in VANILLA_RECIPES:
         raise ManifestError(f"{where}: type {kind} is not re-spelled; give transform = \"copy\" or author it")
     known = {"type", "category", "group", "key", "pattern", "result", "show_notification", "ingredients",
@@ -168,7 +222,7 @@ def entries(manifest: str, kind: str, value) -> list:
     if not isinstance(value, list):
         raise ManifestError(f"{manifest}: `{kind}` must be a list")
     out = []
-    for item in value:
+    for item in (x for v in value for x in per_colour(v)):
         if isinstance(item, str):
             out.append((item, None))
         elif isinstance(item, dict) and item.keys() <= {"name", "transform"} and "name" in item:
@@ -209,6 +263,11 @@ class Build:
                 data = dumps(respell_loot(self.jar.json(src), name))
             elif kind == "recipes" and transform is None:
                 data = dumps(respell_recipe(self.jar.json(src), name))
+            elif kind == "recipes" and transform == "gog_base":
+                recipe = self.jar.json(src)
+                if recipe.get("type") != GOG:
+                    raise ManifestError(f"{manifest}: recipe {name} is {recipe.get('type')}, not {GOG}")
+                data = dumps(respell_recipe(recipe["base"], name))
             elif kind == "item_models" and transform == "drop_overrides":
                 model = self.jar.json(src)
                 model.pop("overrides", None)
@@ -235,7 +294,7 @@ class Build:
             jar_tag = self.jar.json(key[1])
             if jar_tag.get("replace"):
                 raise ManifestError(f"{manifest}: jar tag {tag} replaces; author it instead")
-            jar_values = jar_tag["values"]
+            jar_values = [respell_tag_value(v, f"{manifest}: jar tag {tag}") for v in jar_tag["values"]]
             wanted = spec["values"]
             if wanted == "*":
                 picked = {json.dumps(v, sort_keys=True) for v in jar_values}
@@ -243,7 +302,7 @@ class Build:
                 picked = {json.dumps(v, sort_keys=True) for v in wanted}
                 missing = picked - {json.dumps(v, sort_keys=True) for v in jar_values}
                 if missing:
-                    raise ManifestError(f"{manifest}: {sorted(missing)} not in the jar's {tag}; use authored_values")
+                    raise ManifestError(f"{manifest}: {sorted(missing)} not in the jar's {tag}; use authored_values (jar `#forge:` entries read as their `#c:` re-spelling)")
         entry = self.tags.setdefault(key[0], {"jar": None, "picked": set(), "authored": set(), "by": set()})
         if jar_values is not None:
             entry["jar"] = jar_values
@@ -280,21 +339,21 @@ class Build:
                      dumps({"model": {"type": "minecraft:model", "model": f"{NS}:item/{item}"}}), name)
         if m.get("lang"):
             jar_lang = self.jar.json(LANG)
-            for key in m["lang"]:
+            for key in (k for spec in m["lang"] for k in per_colour(spec)):
                 if key not in jar_lang:
                     raise ManifestError(f"{name}: lang key {key} is not in the jar; put it in lang_authored")
                 self.add_lang(key, jar_lang[key], name)
-        for key, value in m.get("lang_authored", {}).items():
+        for key, value in (kv for pair in m.get("lang_authored", {}).items() for kv in per_colour(list(pair))):
             self.add_lang(key, value, name)
-        for spec in m.get("tags", []):
+        for spec in (s for spec in m.get("tags", []) for s in per_colour(spec)):
             self.tag(name, spec)
         for event in m.get("sounds", []):
             self.sound(name, event)
-        for spec in m.get("files", []):
+        for spec in (s for spec in m.get("files", []) for s in per_colour(spec)):
             if not isinstance(spec, dict) or spec.keys() != {"from", "to"}:
                 raise ManifestError(f"{name}: a [[files]] entry is exactly {{from, to}}")
             self.put(spec["to"], self.jar.read(spec["from"]), name)
-        for out, body in m.get("authored", {}).items():
+        for out, body in (ob for pair in m.get("authored", {}).items() for ob in per_colour(list(pair))):
             if not out.endswith(".json") or not isinstance(body, dict):
                 raise ManifestError(f"{name}: authored {out} must be a .json path with a table body")
             self.put(out, dumps(body, sort=True), name)

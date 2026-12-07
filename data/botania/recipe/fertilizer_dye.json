@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bone_meal",
+    "#c:dyes",
+    "#c:dyes",
+    "#c:dyes",
+    "#c:dyes"
+  ],
+  "result": {
+    "id": "botania:fertilizer"
+  }
+}
