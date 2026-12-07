@@ -1,6 +1,6 @@
 # Horizon mod API 0.2 → Sunrise `mod_api` (814d486)
 
-How `docs/horizon/lib.rs.horizon` (Horizon `0b14f8a`) maps onto `src/lib.rs` + `src/state.rs` at Sunrise Dev
+How `docs/horizon/lib.rs.horizon` (Horizon `0b14f8a`) maps onto `src/content/<block>.rs` + `src/mana.rs` at Sunrise Dev
 `814d486`. `src/runtime.rs` is unchanged (byte-identical to the scaffold, its 20 tests green).
 
 ## Hooks and Parts
@@ -56,7 +56,7 @@ handle.set_changed(event.subject.host());                         // mark the ch
 Every value is a field of the block entity's own saved compound, under upstream's key (`mana`, `burnTime`, `age`,
 `rotationX`, `rotationY`, `canShootBurst`, `ticksLeft`, `payload`, `arrival`). A chunk save writes the resident
 compound and a load reads it back, so mana, burn, age, aim and the burst in flight all survive save and reload. The
-codec is `src/state.rs` (unit-tested, including a burst saved mid-flight that still lands 136). Not chosen:
+codec is each block's `src/content/<block>.rs` (unit-tested, including a burst saved mid-flight that still lands 136). Not chosen:
 `BlockEntityPartState` attachments, which are typed but invisible to `/data get block` and need a codec per value.
 
 ## Traps

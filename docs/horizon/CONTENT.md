@@ -39,7 +39,7 @@ files now sit at the package root, `assets/botania/` and `data/`, and are packed
 | `data/minecraft/tags/block/mineable/{pickaxe,axe}.json` | the pool is pickaxe-mined, the spreader axe-mined (upstream's tools) |
 
 The three blocks borrow **no vanilla machine's class**: the package declares one block
-entity type per block in `src/lib.rs` (`Registrar::block_entity_type`), so the stone/poppy
+entity type per block in `src/content/<block>.rs` (`Registrar::block_entity_type`), so the stone/poppy
 templates are only properties, shapes and models.
 
 ## Deliberately not carried

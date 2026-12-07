@@ -1,4 +1,4 @@
-== Botania in game: commit 4cb7d76, 2026-12-07T04:53Z, world BotaniaIngame in /home/sirus/code/botania-port/run/game-s1
+== Botania in game: commit 4cb7d76, 2026-12-07T04:53Z, world BotaniaIngame in ~/code/botania-port/run/game-s1
 PASS C4 no missing texture for botania: at load (log only; the look of the blocks is not observable here)
 == C1-C3, C9: the 3 items given (names from the lang)
 PASS C1 give botania:endoflame
