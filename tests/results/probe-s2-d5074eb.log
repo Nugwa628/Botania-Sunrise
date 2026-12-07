@@ -1,0 +1,79 @@
+== Botania slice-2 probe, commit d5074eb, 2026-12-07T16:31:43Z, world ProbeS2 in ~/code/botania-port/run/game-s2probe
+== 2B1/2B2 position: read with execute (data get entity answers 'No entity was found' for the burst at this pin)
+  with a burst in flight: execute if entity: "chat":["Test passed. Count: 1"]; data get entity: "chat":["No entity was found"]
+  fired at t=117
+  t=117 burst x=10.5 z=13.5; on y=100.499 z=8.5 (±0.001): no match
+  t=128 burst x=6.500000029802322 z=8.5; on y=100.499 z=8.5 (±0.001): Test passed
+  t=149 burst x=10.7000000923872 z=8.5; on y=100.499 z=8.5 (±0.001): Test passed
+  Mana Pool at [17, 100, 8]: 148/1000000 mana, t=210
+== 2B2 dry
+  on the line at t=225: Test passed; at t=236: Test passed; moved +x exactly 2.2 blocks in 11 ticks; z and y unchanged; Mana Pool at [17, 100, 8]: 148/1000000 mana, t=296
+== 2B2 through flowing water: "state":"minecraft:water[level=2]"
+  on the line at t=341: Test passed; at t=352: Test passed; moved +x exactly 2.2 blocks in 11 ticks; z and y unchanged; Mana Pool at [17, 100, 8]: 148/1000000 mana, t=412
+== 2S5 fire sound (client sound events)
+  botania:spreader_fire heard by the client: 4 -> 5 over one fire
+== firing spreader, close: 2.5 blocks south-east of it, looking along the first blocks of the path
+  fired at t=506
+  screenshot tests/results/s2-probe-fire-1.png at t=509
+  screenshot tests/results/s2-probe-fire-2.png at t=512
+  screenshot tests/results/s2-probe-fire-3.png at t=515
+  screenshot tests/results/s2-probe-fire-4.png at t=518
+  screenshot tests/results/s2-probe-fire-5.png at t=521
+  screenshot tests/results/s2-probe-fire-6.png at t=524
+== 2F1 trail: side view of the 13-block path, HUD hidden, a frame every 3 ticks while the burst flies
+  fired at t=608
+  /botania trail before the flight: Burst trail (server, this process): bursts 372, wisps 1116, refused 0.
+  screenshot tests/results/s2-probe-trail-1.png at t=612
+    client tracks bursts: 1
+  screenshot tests/results/s2-probe-trail-2.png at t=617
+    client tracks bursts: 1
+  screenshot tests/results/s2-probe-trail-3.png at t=622
+    client tracks bursts: 1
+  screenshot tests/results/s2-probe-trail-4.png at t=627
+    client tracks bursts: 1
+  screenshot tests/results/s2-probe-trail-5.png at t=632
+    client tracks bursts: 1
+  screenshot tests/results/s2-probe-trail-6.png at t=637
+    client tracks bursts: 1
+  screenshot tests/results/s2-probe-trail-7.png at t=642
+    client tracks bursts: 1
+  screenshot tests/results/s2-probe-trail-8.png at t=647
+    client tracks bursts: 1
+  screenshot tests/results/s2-probe-trail-9.png at t=652
+    client tracks bursts: 1
+  screenshot tests/results/s2-probe-trail-10.png at t=657
+    client tracks bursts: 1
+  screenshot tests/results/s2-probe-trail-11.png at t=662
+    client tracks bursts: 1
+  screenshot tests/results/s2-probe-trail-12.png at t=667
+    client tracks bursts: 1
+  /botania trail after the flight: Burst trail (server, this process): bursts 434, wisps 1302, refused 0.
+== 2F2 impact: near the pool
+  screenshot tests/results/s2-probe-impact-1.png at t=762
+  screenshot tests/results/s2-probe-impact-2.png at t=767
+  screenshot tests/results/s2-probe-impact-3.png at t=772
+  screenshot tests/results/s2-probe-impact-4.png at t=776
+  screenshot tests/results/s2-probe-impact-5.png at t=781
+  screenshot tests/results/s2-probe-impact-6.png at t=786
+  screenshot tests/results/s2-probe-impact-7.png at t=790
+  screenshot tests/results/s2-probe-impact-8.png at t=795
+  screenshot tests/results/s2-probe-impact-9.png at t=800
+  screenshot tests/results/s2-probe-impact-10.png at t=805
+  Mana Pool at [17, 100, 8]: 148/1000000 mana, t=808
+== 2R1 six spreaders, one per axis (x=4..14 step 2, z=20: north south east west up down), seen from the south-east
+  screenshot tests/results/s2-probe-2r1-spreaders.png at t=826
+== 2B9 a real chunk unload (lane U layout: spreader x=302 chunk 18, pool x=312 chunk 19, player far away)
+  in flight: Mana Spreader at [302, 100, 8]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [312, 100, 8], t=858 | Mana Pool at [312, 100, 8]: 0/1000000 mana, t=858
+  60 ticks after un-forceloading chunk 19: spreader: Mana Spreader at [302, 100, 8]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [312, 100, 8], t=918 | pool: Mana Pool at [312, 100, 8]: 0/1000000 mana, t=918 | server sees a burst: Test passed
+  300 ticks after un-forceloading chunk 19: spreader: Mana Spreader at [302, 100, 8]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [312, 100, 8], t=1158 | pool: Mana Pool at [312, 100, 8]: 0/1000000 mana, t=1159 | server sees a burst: Test passed
+  600 ticks after un-forceloading chunk 19: spreader: Mana Spreader at [302, 100, 8]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [312, 100, 8], t=1460 | pool: Mana Pool at [312, 100, 8]: 0/1000000 mana, t=1461 | server sees a burst: Test passed
+  1200 ticks after un-forceloading chunk 19: spreader: Mana Spreader at [302, 100, 8]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [312, 100, 8], t=2062 | pool: Mana Pool at [312, 100, 8]: 0/1000000 mana, t=2063 | server sees a burst: Test passed
+  80 ticks after forceloading again: Mana Pool at [312, 100, 8]: 160/1000000 mana, t=2145 | Mana Spreader at [302, 100, 8]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [312, 100, 8], t=2146
+  140 ticks after: Mana Pool at [312, 100, 8]: 160/1000000 mana, t=2207
+== game log lines naming botania: 5
+  Sunrise: control socket /run/user/1000/botania-probe.sock
+== done
+== frames kept in the commit (the others are combined, 400x225 each, in the strips)
+  s2-probe-fire-strip.png (fire-1..6), s2-probe-trail-strip.png (trail-1..12), s2-probe-impact-strip.png (impact-1..10)
+  s2-probe-fire.png = fire-6, s2-probe-trail.png = trail-6, s2-probe-impact.png = impact-7 (the sparkle at the landing), full size
+  green wisp pixels (g>180, g-r>40, r<190, b<140) per frame: fire-1..6: 0 1 31 260 1056 2843; trail-1..12: 0 14 193 1109 2539 3769 3866 3669 3758 4208 4548 4176; impact-1..10: 0 0 138 656 2423 4029 4554 3951 3241 1958
