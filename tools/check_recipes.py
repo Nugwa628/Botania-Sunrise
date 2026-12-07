@@ -27,6 +27,7 @@ NS = import_assets.NS
 CONVENTION_TAGS = ROOT / ".sunrise/sdk/api/crates/sunrise-mod-vocab/src/world/convention_tags.rs"
 REGISTER = re.compile(r"register_(?:raw|read_only|crafting)_recipe_serializer\s*\(\s*(\"[^\"]*\"|[A-Za-z_][\w:]*)")
 CONST = re.compile(r"const\s+([A-Z_][A-Z0-9_]*)\s*:\s*&(?:'static\s+)?str\s*=\s*\"([^\"]*)\"")
+TABLE = r"(?:const|static)\s+{}\s*:[^=]*=\s*\[(.*?)\];"
 INGREDIENT_FIELDS = ("ingredient", "ingredients", "base", "addition", "template", "input", "material")
 
 
@@ -34,16 +35,50 @@ def qualify(rid: str) -> str:
     return rid if ":" in rid else f"{NS}:{rid}"
 
 
+def module_of(path: Path) -> tuple:
+    parts = path.relative_to(ROOT / "src").with_suffix("").parts
+    return parts[:-1] if parts[-1] in ("mod", "lib") else parts
+
+
 def registered_types(registries: dict) -> set:
     types = set(registries["minecraft:recipe_serializer"]["entries"])
-    sources = [p.read_text() for p in sorted((ROOT / "src").rglob("*.rs"))]
-    consts = {k: v for text in sources for k, v in CONST.findall(text)}
-    for text in sources:
+    sources = {module_of(p): p.read_text() for p in sorted((ROOT / "src").rglob("*.rs"))}
+    consts = {(m, k): v for m, text in sources.items() for k, v in CONST.findall(text)}
+
+    def resolve(expr: str, module: tuple):
+        expr = expr.strip()
+        if expr.startswith('"'):
+            return expr[1:-1]
+        *path, name = expr.split("::")
+        if path and path[0] == "crate":
+            return consts.get((tuple(path[1:]), name))
+        if path and path[0] in ("self", "super"):
+            path = list(module[:-1] if path[0] == "super" else module) + path[1:]
+            return consts.get((tuple(path), name))
+        if not path:
+            return consts.get((module, name))
+        found = consts.get((module[:-1] + tuple(path), name))
+        if found is None:
+            hits = {v for (m, k), v in consts.items() if k == name and m[-len(path):] == tuple(path)}
+            found = hits.pop() if len(hits) == 1 else None
+        return found
+
+    def names(arg: str, module: tuple, text: str) -> list:
+        loop = re.search(rf"for\s+\(?\s*{re.escape(arg)}\b[^)]*\)?\s+in\s+&?([A-Z_][A-Z0-9_]*)", text)
+        if loop is None:
+            return [resolve(arg, module)]
+        table = re.search(TABLE.format(loop[1]), text, re.S)
+        if table is None:
+            return [None]
+        rows = re.findall(r"\(\s*([^,()]+)\s*,", table[1]) or [e for e in table[1].split(",") if e.strip()]
+        return [resolve(e, module) for e in rows]
+
+    for module, text in sources.items():
         for arg in REGISTER.findall(text):
-            name = arg[1:-1] if arg.startswith('"') else consts.get(arg.rsplit("::", 1)[-1])
-            if name is None:
-                raise SystemExit(f"check_recipes: cannot resolve the serializer name {arg} in src/")
-            types.add(qualify(name))
+            for name in names(arg, module, text):
+                if name is None:
+                    raise SystemExit(f"check_recipes: cannot resolve the serializer name {arg} in src/{'/'.join(module)}")
+                types.add(qualify(name))
     return types
 
 
