@@ -161,7 +161,7 @@ if effs is None:
 for e in effs or []:
     eid = str(e.get("id", "")).removeprefix("minecraft:")
     if eid == want:
-        print(e.get("duration", 1))
+        print(e["duration_ticks"])
         sys.exit(0)
 ' "$1" "$st" 2>/dev/null
 }
@@ -184,7 +184,8 @@ throw_as_player(){
   local item=$1 x=$2 z=$3
   cmd "gamemode survival"
   cmd "clear @s"
-  hand "$item" 1
+  cmd "item replace entity @s hotbar.0 with $item 1"; w 3
+  c select 1 >/dev/null
   ptp "$x.5" "$((Y + 1)).0" "$z.5"
   c look 0 90 >/dev/null
   w 3
@@ -215,6 +216,7 @@ TAG_FALLBACK = {
     "minecraft:flowers": "minecraft:poppy",
     "minecraft:small_flowers": "minecraft:poppy",
     "minecraft:tall_flowers": "minecraft:peony",
+    "minecraft:mushrooms": "minecraft:brown_mushroom",
 }
 
 def resolve_tag(tag_id, seen=None):
@@ -338,7 +340,7 @@ craft_table_cells(){
 }
 craft_stonecutter_one(){
   local row=$1 label=$2 input_id=$3 want_id=$4 want_cnt=$5
-  local idx scroll_rows target_row target_col gx gy pt cx cy got
+  local idx scroll_rows target_row target_col gx gy pt cx cy sel got
   cmd "gamemode survival"
   cmd "clear @s"
   cmd "item replace entity @s hotbar.0 with $input_id 1"
@@ -369,22 +371,24 @@ except ValueError:
     target_col=$((idx % 4))
   else
     scroll_rows=$((idx / 4 - 2))
-    pt=$(c screen | python3 -c '
+    # scroll-at takes window GUI pixels; the stonecutter's input slot sits at menu-relative (20, 33)
+    pt=$(c ui | python3 -c '
 import json, sys
-d = json.load(sys.stdin)
-for t in d.get("targets", []):
-    r = t.get("rect") if isinstance(t, dict) else t
-    if isinstance(r, list) and len(r) >= 4 and r[2:] == [16.0, 18.0]:
-        print(f"{r[0] + 8:.1f} {r[1] + 9:.1f}")
-        sys.exit(0)
+for wd in json.load(sys.stdin).get("widgets", []):
+    if wd.get("id") == "slot-600":
+        x, y = wd["bounds"][:2]
+        print(f"{x - 20 + 60:.0f} {y - 33 + 23:.0f}")
 ' 2>/dev/null)
-    if [ -n "$pt" ]; then
-      read -r cx cy <<< "$pt"
-      for _ in $(seq 1 "$scroll_rows"); do
-        c scroll-at "$cx" "$cy" -1 >/dev/null
-        w 2
-      done
+    if [ -z "$pt" ]; then
+      c close >/dev/null
+      no "$row $label" "stonecutter slot-600 not in ui; cannot scroll to recipe $idx"
+      return
     fi
+    read -r cx cy <<< "$pt"
+    for _ in $(seq 1 "$scroll_rows"); do
+      c scroll-at "$cx" "$cy" -1 >/dev/null
+      w 2
+    done
     target_row=2
     target_col=$((idx % 4))
   fi
@@ -392,6 +396,12 @@ for t in d.get("targets", []):
   gy=$((14 + target_row * 18 + 9))
   c click-gui "$gx" "$gy" >/dev/null
   w 2
+  sel=$(c menu | python3 -c 'import json, sys; print((json.load(sys.stdin).get("info") or {}).get("selected"))' 2>/dev/null)
+  if [ "$sel" != "$idx" ]; then
+    c close >/dev/null
+    no "$row $label" "stonecutter selected recipe [$sel], want $idx ($want_id)"
+    return
+  fi
   c click-slot 650 shift >/dev/null
   w 2
   c close >/dev/null
@@ -628,6 +638,7 @@ craft_table_cells "3F6" "craft white mystical flower suspicious stew" minecraft:
   "100=minecraft:bowl" "101=minecraft:brown_mushroom" "102=minecraft:red_mushroom" "103=botania:white_mystical_flower"
 cmd "effect clear @s"; w 2
 c select minecraft:suspicious_stew >/dev/null
+c look 0 -90 >/dev/null; w 2
 c use-item --hold 2.2 >/dev/null; w 3
 d_spd=$(effect_duration minecraft:speed)
 d_nv=$(effect_duration minecraft:night_vision)
@@ -637,6 +648,7 @@ craft_table_cells "3F6" "craft orange mystical flower suspicious stew" minecraft
   "100=minecraft:bowl" "101=minecraft:brown_mushroom" "102=minecraft:red_mushroom" "103=botania:orange_mystical_flower"
 cmd "effect clear @s"; w 2
 c select minecraft:suspicious_stew >/dev/null
+c look 0 -90 >/dev/null; w 2
 c use-item --hold 2.2 >/dev/null; w 3
 d_fr=$(effect_duration minecraft:fire_resistance)
 d_nv2=$(effect_duration minecraft:night_vision)
@@ -955,6 +967,7 @@ cmd "gamemode creative"; cmd "clear @s"
 
 # 3A5: wrong petals + seed stores seed, no craft.
 stand $AX $AZ
+long_wait 400
 bowl_drop minecraft:wheat_seeds $AX $AZ 1; w 8
 same "3A5 wrong petals (3 white) + seed produces no Pure Daisy" "$(dropped botania:pure_daisy 6)" 0
 same "3A5 fluid remains water" "$(parse fluid "$(info $AX $AZ)")" water
