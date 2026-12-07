@@ -4,6 +4,7 @@ pub mod burst;
 pub mod endoflame;
 pub mod living;
 pub mod materials;
+pub mod particles;
 pub mod petals;
 pub mod pool;
 pub mod pure_daisy;
@@ -21,4 +22,5 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &pure_daisy::PureDaisyModule,
     &living::LivingModule,
     &materials::MaterialsModule,
+    &particles::ParticlesModule,
 ];

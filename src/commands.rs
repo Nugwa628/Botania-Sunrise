@@ -4,8 +4,7 @@ use mod_api::{
     RegisterCommandsEvent, ServerHost, Text,
 };
 
-use crate::client::fx;
-use crate::content::spreader;
+use crate::content::{self, particles, spreader};
 use crate::mana;
 use crate::module::BotaniaModule;
 use crate::state;
@@ -34,19 +33,30 @@ type CommandResult = Result<i32, Box<Text>>;
 
 const AIM_USAGE: &str = "usage: /botania aim <x> <y> <z> <north|south|east|west|up|down>";
 
-/// `/botania info <pos>`: the block's readout, to whoever ran it.
+/// `/botania info <pos>`: the block's readout, to whoever ran it: a mana block's, else the first module's that owns it.
 fn run_info(
     host: &mut dyn ServerHost,
     _: &CommandSource,
     invocation: &CommandInvocation,
 ) -> CommandResult {
     let (level, pos) = target(host, invocation)?;
-    let Some((_, block)) = mana::block_at(&*host, level, pos) else {
-        return Err(not_a(pos, "Botania mana block"));
+    let line = match mana::block_at(&*host, level, pos) {
+        Some((_, block)) => block.readout(pos, level.game_time(&*host).unwrap_or(0)),
+        None => first_readout(content::MODULES, |module| {
+            module.readout(&*host, level, pos)
+        })
+        .ok_or_else(|| not_a(pos, "Botania mana block"))?,
     };
-    let time = level.game_time(&*host).unwrap_or(0);
-    feedback(host, block.readout(pos, time), false);
+    feedback(host, line, false);
     Ok(1)
+}
+
+/// The first of `modules` that `read` answers for, in order.
+fn first_readout<M: ?Sized>(
+    modules: &[&M],
+    read: impl FnMut(&M) -> Option<String>,
+) -> Option<String> {
+    modules.iter().copied().find_map(read)
 }
 
 /// `/botania mana <pos> <amount>`: set a block's mana, clamped to its capacity.
@@ -102,7 +112,7 @@ fn run_aim(
 
 /// `/botania trail`: the server-sent burst trail's totals in this process, so a run can see that wisps went out.
 fn run_trail(host: &mut dyn ServerHost, _: &CommandSource, _: &CommandInvocation) -> CommandResult {
-    let s = fx::trail_stats();
+    let s = particles::trail_stats();
     feedback(
         host,
         format!(
@@ -147,4 +157,32 @@ fn feedback(host: &mut dyn ServerHost, line: String, broadcast_to_admins: bool) 
     let _ = host
         .commands()
         .feedback(Text::literal(line), broadcast_to_admins);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_readout_falls_back_to_the_first_module_that_answers() {
+        let modules: &[&(&str, [i32; 3])] = &[
+            &("Pure Daisy", [1, 64, 0]),
+            &("Petal Apothecary", [2, 64, 0]),
+            &("Shadow", [2, 64, 0]),
+        ];
+        let read = |pos: [i32; 3]| {
+            first_readout(modules, |&(name, at)| {
+                (at == pos).then(|| format!("{name} at {pos:?}"))
+            })
+        };
+        assert_eq!(
+            read([1, 64, 0]).as_deref(),
+            Some("Pure Daisy at [1, 64, 0]")
+        );
+        assert_eq!(
+            read([2, 64, 0]).as_deref(),
+            Some("Petal Apothecary at [2, 64, 0]")
+        );
+        assert_eq!(read([3, 64, 0]), None);
+    }
 }
