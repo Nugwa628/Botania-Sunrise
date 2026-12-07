@@ -2,6 +2,7 @@
 pub mod apothecary_render;
 pub mod burst_fx;
 pub mod fx;
+pub mod hud;
 pub mod spreader_render;
 
 use crate::module::BotaniaModule;
@@ -11,4 +12,5 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &fx::FxModule,
     &burst_fx::BurstFxModule,
     &apothecary_render::ApothecaryRenderModule,
+    &hud::HudModule,
 ];

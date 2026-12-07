@@ -17,11 +17,15 @@ pub mod runtime;
 pub mod state;
 
 use mod_api::{
-    self, ClientHost, ClientReloadHost, ClientResourcesReloadedEvent, ClientSetupContext,
-    ClientSetupEvent, ClientTickPostEvent, Flow, Hooks, HostSide, RegisterBlockTintSourcesEvent,
-    RegisterCommandsEvent, RegisterEntityRenderersEvent, RegisterGuiLayersEvent,
-    RegisterParticleProvidersEvent, Registrar, RegistrationContext, ReloadContext,
-    RenderGuiPostEvent, RightClickBlockEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
+    self, AddClientReloadListenersEvent, ClientHost, ClientReloadHost, ClientReloadListenerContext,
+    ClientResourcesReloadedEvent, ClientSetupContext, ClientSetupEvent, ClientTickPostEvent,
+    ComponentTypesEvent, Flow, Hooks, HostSide, ItemModelPropertyEvent,
+    RegisterBlockTintSourcesEvent, RegisterCommandsEvent, RegisterEntityRenderersEvent,
+    RegisterGuiLayersEvent, RegisterItemTintSourcesEvent, RegisterParticleProvidersEvent,
+    Registrar, RegistrationContext, ReloadContext, RenderGuiPostEvent, RightClickBlockEvent,
+    ScreenClosingEvent, ScreenInitPostEvent, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
+    ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
 };
 use module::BotaniaModule;
 
@@ -34,6 +38,15 @@ const MODULES: &[&[&dyn BotaniaModule]] = &[
 
 fn modules() -> impl Iterator<Item = &'static dyn BotaniaModule> {
     MODULES.iter().flat_map(|list| list.iter().copied())
+}
+
+/// Ask each module in turn; the first that answers `Flow::Cancel` ends the hook.
+fn first_cancel(mut ask: impl FnMut(&'static dyn BotaniaModule) -> Flow) -> Flow {
+    if modules().any(|module| matches!(ask(module), Flow::Cancel)) {
+        Flow::Cancel
+    } else {
+        Flow::Continue
+    }
 }
 
 /// A second borrow of the hook's host, for the next module.
@@ -66,12 +79,7 @@ impl Hooks for Botania {
         mut host: HostSide<'_>,
         event: &mut RightClickBlockEvent<'_>,
     ) -> Flow {
-        for module in modules() {
-            if let Flow::Cancel = module.right_click_block(reborrow(&mut host), event) {
-                return Flow::Cancel;
-            }
-        }
-        Flow::Continue
+        first_cancel(|module| module.right_click_block(reborrow(&mut host), event))
     }
 
     fn register_entity_renderers(
@@ -128,5 +136,65 @@ impl Hooks for Botania {
 
     fn client_tick_post(&self, host: &mut dyn ClientHost, event: &mut ClientTickPostEvent) {
         modules().for_each(|module| module.client_tick_post(host, event));
+    }
+
+    fn component_types(&self, cx: &RegistrationContext, event: &mut ComponentTypesEvent<'_>) {
+        modules().for_each(|module| module.component_types(cx, event));
+    }
+
+    fn register_item_tint_sources(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut RegisterItemTintSourcesEvent<'_>,
+    ) {
+        modules().for_each(|module| module.register_item_tint_sources(cx, event));
+    }
+
+    fn item_model_property(&self, host: &dyn ClientHost, event: &mut ItemModelPropertyEvent<'_>) {
+        modules().for_each(|module| module.item_model_property(host, event));
+    }
+
+    fn add_client_reload_listeners(
+        &self,
+        cx: &dyn ClientReloadListenerContext,
+        event: &mut AddClientReloadListenersEvent<'_>,
+    ) {
+        modules().for_each(|module| module.add_client_reload_listeners(cx, event));
+    }
+
+    fn screen_init_post(&self, host: &dyn ClientHost, event: &mut ScreenInitPostEvent<'_>) {
+        modules().for_each(|module| module.screen_init_post(host, event));
+    }
+
+    fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
+        modules().for_each(|module| module.screen_render_post(host, event));
+    }
+
+    fn screen_closing(&self, host: &dyn ClientHost, event: &mut ScreenClosingEvent<'_>) {
+        modules().for_each(|module| module.screen_closing(host, event));
+    }
+
+    fn screen_key_pressed_pre(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut ScreenKeyPressedPreEvent<'_>,
+    ) -> Flow {
+        first_cancel(|module| module.screen_key_pressed_pre(&mut *host, event))
+    }
+
+    fn screen_mouse_button_pressed_pre(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut ScreenMouseButtonPressedPreEvent<'_>,
+    ) -> Flow {
+        first_cancel(|module| module.screen_mouse_button_pressed_pre(&mut *host, event))
+    }
+
+    fn screen_mouse_scrolled_pre(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut ScreenMouseScrolledPreEvent<'_>,
+    ) -> Flow {
+        first_cancel(|module| module.screen_mouse_scrolled_pre(&mut *host, event))
     }
 }
