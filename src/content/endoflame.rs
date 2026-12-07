@@ -1,50 +1,83 @@
-//! The endoflame (`EndoflameBlockEntity`): burns dropped fuel into mana and hands it to the nearest spreader.
+//! The endoflame (`EndoflameBlockEntity`): burns dropped fuel into mana and hands it to the spreader it is bound to.
 use mod_api::{
-    self, BlockEntityPart, BlockEntityTickEvent, BlockPart, Compound, EntityRef, Host,
-    ItemEntityRef, ItemStack, LevelRef, Registrar, RegistrationContext, RemovalReason, ServerHost,
-    Tag,
+    self, BlockEntityPart, BlockEntityTickEvent, BlockEntityUpdateTagEvent, BlockPart, ClientHost,
+    Compound, DrawContext, EntityRef, Host, ItemEntityRef, ItemStack, LevelRef, Registrar,
+    RegistrationContext, RemovalReason, ServerHost, Tag,
 };
 
+use crate::client::hud::WandHudBlock;
+use crate::content::flowers::{self, Bindable, GeneratingFlower};
 use crate::content::spreader;
-use crate::mana::{ManaBlock, ManaReceiver};
+use crate::content::wand::BindableBlock;
+use crate::mana::{ManaBlock, ManaReceiver, hud};
 use crate::module::BotaniaModule;
-use crate::runtime::{self, ENDOFLAME_MAX_MANA, Endoflame, FuelSource, SPREADER_CAPACITY};
-use crate::state::{self, KEY_MANA, non_negative, read_int, saturating_i32};
+use crate::runtime::{self, ENDOFLAME_MAX_MANA, Endoflame, FuelSource};
+use crate::state::{self, compound, non_negative, read_int, saturating_i32};
 
 /// `BotaniaFlowerBlocks.ENDOFLAME`.
 pub const ID: &str = "botania:endoflame";
 const TYPE: &str = "endoflame";
 const NAME: &str = "Endoflame";
 
-/// Upstream's saved keys.
+/// Upstream's saved key.
 pub const KEY_BURN_TIME: &str = "burnTime";
-pub const KEY_AGE: &str = "age";
+
+/// `EndoflameBlockEntity.getColor`.
+const HUD_COLOUR: u32 = 0x78_5000;
 
 pub static BLOCK: ManaBlock = ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt)));
 
+/// A saved endoflame: the generating-flower base and its burn.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SavedEndoflame {
+    pub flower: GeneratingFlower,
+    pub burn_time: u32,
+}
+
 #[must_use]
-pub fn read(nbt: &Compound) -> Endoflame {
-    Endoflame {
-        mana: read_int(nbt, KEY_MANA).clamp(0, ENDOFLAME_MAX_MANA),
+pub fn read(nbt: &Compound) -> SavedEndoflame {
+    SavedEndoflame {
+        flower: GeneratingFlower::read(nbt, ENDOFLAME_MAX_MANA),
         burn_time: non_negative(read_int(nbt, KEY_BURN_TIME)),
-        age: non_negative(read_int(nbt, KEY_AGE)),
     }
 }
 
 /// The fields [`read`] reads, in key order.
 #[must_use]
-pub fn fields(flower: &Endoflame) -> Vec<(&'static str, Tag)> {
-    vec![
-        (KEY_MANA, Tag::Int(flower.mana)),
-        (KEY_BURN_TIME, Tag::Int(saturating_i32(flower.burn_time))),
-        // The age only feeds a `% 2` gate; wrap it so a long-lived flower never saturates.
-        (KEY_AGE, Tag::Int((flower.age % (1 << 30)) as i32)),
-    ]
+pub fn fields(saved: &SavedEndoflame) -> Vec<(&'static str, Tag)> {
+    let mut fields = saved.flower.fields();
+    fields.push((KEY_BURN_TIME, Tag::Int(saturating_i32(saved.burn_time))));
+    fields
 }
 
-impl ManaReceiver for Endoflame {
+impl SavedEndoflame {
+    /// One server tick (`Special:143–144`, `Bindable:66–82`, `Gen:77–84`, then `tickFlower`'s burn); answers whether to sync.
+    fn tick(&mut self, host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> bool {
+        let mut sync = self.flower.tick_binding(&*host, level, pos);
+        sync |= self.flower.empty_into_collector(host, level) > 0;
+        let mut burn = Endoflame {
+            mana: self.flower.mana,
+            burn_time: self.burn_time,
+            age: self.flower.ticks_existed,
+        };
+        let mut fuel = if burn.room() > 0 {
+            dropped_fuel(&*host, level, pos)
+        } else {
+            DroppedFuel::default()
+        };
+        let tick = burn.tick(&mut fuel);
+        if let Some(item) = fuel.taken {
+            consume_one(host, item);
+        }
+        self.flower.mana = burn.mana;
+        self.burn_time = burn.burn_time;
+        sync || tick.taken > 0
+    }
+}
+
+impl ManaReceiver for SavedEndoflame {
     fn current_mana(&self) -> i32 {
-        self.mana
+        self.flower.mana
     }
 
     fn capacity(&self) -> i32 {
@@ -52,15 +85,23 @@ impl ManaReceiver for Endoflame {
     }
 
     fn receive(&mut self, mana: i32) -> i32 {
-        let before = self.mana;
-        self.mana = self.mana.saturating_add(mana).clamp(0, ENDOFLAME_MAX_MANA);
-        self.mana - before
+        let before = self.flower.mana;
+        self.flower.mana = self
+            .flower
+            .mana
+            .saturating_add(mana)
+            .clamp(0, ENDOFLAME_MAX_MANA);
+        self.flower.mana - before
     }
 
     fn readout(&self, pos: [i32; 3], time: i64) -> String {
+        let binding = self
+            .flower
+            .binding()
+            .map_or_else(|| "none".to_owned(), |at| format!("{at:?}"));
         format!(
-            "{NAME} at {pos:?}: {}/{ENDOFLAME_MAX_MANA} mana, burn {} ticks, t={time}",
-            self.mana, self.burn_time
+            "{NAME} at {pos:?}: {}/{ENDOFLAME_MAX_MANA} mana, burn {} ticks, binding {binding}, t={time}",
+            self.flower.mana, self.burn_time
         )
     }
 }
@@ -72,6 +113,14 @@ impl BotaniaModule for EndoflameModule {
         Some(&BLOCK)
     }
 
+    fn bindable(&self) -> Option<&'static dyn BindableBlock> {
+        Some(&EndoflameWand)
+    }
+
+    fn wand_hud(&self) -> Option<&'static dyn WandHudBlock> {
+        Some(&EndoflameWand)
+    }
+
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         BLOCK.register(r);
         let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
@@ -79,7 +128,69 @@ impl BotaniaModule for EndoflameModule {
     }
 }
 
-/// `EndoflameBlockEntity.tickFlower` plus `emptyManaIntoCollector`.
+/// The endoflame's wand side: `BindableSpecialFlowerBlockEntity` and its `BindableFlowerWandHud`.
+struct EndoflameWand;
+
+impl BindableBlock for EndoflameWand {
+    fn is_at(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
+        BLOCK.is_at(host, level, pos)
+    }
+
+    /// `Bindable:140`: always.
+    fn can_select(&self, _: &dyn Host, _: LevelRef, _: [i32; 3], _: u128) -> bool {
+        true
+    }
+
+    fn bind_to(
+        &self,
+        host: &mut dyn ServerHost,
+        level: LevelRef,
+        pos: [i32; 3],
+        target: [i32; 3],
+    ) -> bool {
+        flowers::bind_to(host, level, pos, flowers::BindTarget::Collector, target)
+    }
+}
+
+impl WandHudBlock for EndoflameWand {
+    fn is_at(&self, host: &dyn ClientHost, level: LevelRef, pos: [i32; 3]) -> bool {
+        BLOCK.is_at(host, level, pos)
+    }
+
+    /// `BindableFlowerWandHud.renderHUD` (`Bindable:210–220`): its box, then the complex mana HUD with the spreader icon.
+    fn draw(
+        &self,
+        host: &dyn ClientHost,
+        draw: &mut dyn DrawContext,
+        level: LevelRef,
+        pos: [i32; 3],
+        data: &Compound,
+    ) {
+        if data.get(&state::key(state::KEY_MANA)).is_none() {
+            return;
+        }
+        let saved = read(data);
+        let name = hud::block_name(ID);
+        let [cx, cy] = hud::centre(draw);
+        let left = (102.max(hud::width(draw, &name)) + 4) / 2;
+        hud::hud_box(draw, [cx - left, cy + 8, cx + left + 20, cy + 30]);
+        let valid = saved
+            .flower
+            .binding()
+            .is_some_and(|at| flowers::would_be_valid(host, level, pos, saved.flower.target(), at));
+        hud::complex_mana_hud(
+            draw,
+            HUD_COLOUR,
+            saved.flower.mana,
+            ENDOFLAME_MAX_MANA,
+            &name,
+            spreader::item(),
+            valid,
+        );
+    }
+}
+
+/// `SpecialFlowerBlockEntity.commonTick` for the endoflame: tick, bind, transfer, burn.
 struct EndoflamePart;
 
 #[mod_api::sunrise_part]
@@ -88,78 +199,29 @@ impl BlockPart for EndoflamePart {}
 #[mod_api::sunrise_part]
 impl BlockEntityPart for EndoflamePart {
     fn block_entity_tick(&self, event: &mut BlockEntityTickEvent<'_>) {
-        let Some((level, pos, mut flower)) = event
+        let Some((level, pos, mut saved)) = event
             .subject
             .with_view(|view| (view.level(), view.position(), read(view.nbt())))
         else {
             return;
         };
-        let host = event.subject.host();
-        // A flower with no room takes no fuel, so it does not even look for any.
-        let mut fuel = if flower.room() > 0 {
-            dropped_fuel(host, level, pos)
-        } else {
-            DroppedFuel::default()
-        };
-        flower.tick(&mut fuel);
-        if let Some(item) = fuel.taken {
-            consume_one(host, item);
+        let sync = saved.tick(event.subject.host(), level, pos);
+        state::write_back(event, fields(&saved));
+        if sync && let Some(handle) = event.subject.with_view(|view| view.handle()) {
+            let _ = handle.sync(event.subject.host());
         }
-        if flower.mana > 0
-            && let Some(collector) = nearest_spreader(host, level, pos)
-            && let Some(mut target) = spreader_at(host, level, collector)
-            && target.room() > 0
-        {
-            let moved = flower.empty_into(target.mana, SPREADER_CAPACITY);
-            target.receive(moved);
-            state::merge_data(host, level, collector, state::mana_field(target.mana));
-        }
-        state::write_back(event, fields(&flower));
     }
-}
 
-/// `ManaNetwork.getClosestCollector`: the nearest mana spreader within `LINK_RANGE` of `pos`.
-fn nearest_spreader(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<[i32; 3]> {
-    let range = runtime::FLOWER_LINK_RANGE;
-    let mut found = Vec::new();
-    for dx in -range..=range {
-        for dy in -range..=range {
-            for dz in -range..=range {
-                let offset = [dx, dy, dz];
-                if runtime::within_link_range(offset)
-                    && spreader::BLOCK.is_at(host, level, state::add(pos, offset))
-                {
-                    found.push(offset);
-                }
-            }
-        }
+    /// `writeToPacketNBT`: mana, `ticksExisted`, `binding` and `burnTime`, for the wand HUD.
+    fn block_entity_update_tag(
+        &self,
+        event: &mut BlockEntityUpdateTagEvent<'_>,
+    ) -> Option<Compound> {
+        let saved = read(event.entity.nbt());
+        let mut out = saved.flower.update_fields();
+        out.push((KEY_BURN_TIME, Tag::Int(saturating_i32(saved.burn_time))));
+        Some(compound(out))
     }
-    nearest_offset(found).map(|offset| state::add(pos, offset))
-}
-
-/// The nearest of `candidates` within the link range by squared distance; the first found wins a tie.
-#[must_use]
-pub fn nearest_offset(candidates: impl IntoIterator<Item = [i32; 3]>) -> Option<[i32; 3]> {
-    let mut best: Option<(i32, [i32; 3])> = None;
-    for offset in candidates {
-        if !runtime::within_link_range(offset) {
-            continue;
-        }
-        let squared: i32 = offset.iter().map(|d| d * d).sum();
-        if best.is_none_or(|(best, _)| squared < best) {
-            best = Some((squared, offset));
-        }
-    }
-    best.map(|(_, offset)| offset)
-}
-
-/// A neighbouring spreader's mana, as its own tick would read it.
-fn spreader_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<runtime::Spreader> {
-    if !spreader::BLOCK.is_at(host, level, pos) {
-        return None;
-    }
-    let nbt = host.block_entity(level, pos)?.data(host)?;
-    Some(spreader::read(&nbt).spreader)
 }
 
 /// The dropped item the flower may burn: the first in its 7x7x7 box with a positive burn time.
@@ -241,36 +303,72 @@ fn consume_one(host: &mut dyn ServerHost, item: ItemEntityRef) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::state::compound;
+    use crate::content::flowers::{KEY_BINDING, KEY_TICKS_EXISTED};
+    use crate::state::{KEY_MANA, key};
 
-    #[test]
-    fn the_flower_round_trips_through_its_compound() {
-        let flower = Endoflame {
-            mana: 123,
+    fn saved(binding: Option<[i32; 3]>, ticks_existed: u32) -> SavedEndoflame {
+        SavedEndoflame {
+            flower: GeneratingFlower {
+                mana: 123,
+                max_mana: ENDOFLAME_MAX_MANA,
+                binding,
+                ticks_existed,
+            },
             burn_time: 799,
-            age: 41,
-        };
-        assert_eq!(read(&compound(fields(&flower))), flower);
+        }
     }
 
     #[test]
-    fn the_nearest_spreader_wins_and_range_is_six() {
-        assert_eq!(nearest_offset([[0, 0, 7]]), None);
-        assert_eq!(nearest_offset([[0, 0, 6]]), Some([0, 0, 6]));
-        assert_eq!(
-            nearest_offset([[4, 0, 0], [0, 2, 1], [1, 2, 0]]),
-            Some([0, 2, 1])
-        );
+    fn the_flower_and_its_binding_round_trip_through_its_compound() {
+        for flower in [
+            saved(Some([-30_000_000, -64, 29_999_999]), 41),
+            saved(None, 0),
+        ] {
+            assert_eq!(read(&compound(fields(&flower))), flower);
+        }
+        let nbt = compound(fields(&saved(Some([1, 2, 3]), 5)));
+        let Some(Tag::Compound(pos)) = nbt.get(&key(KEY_BINDING)) else {
+            panic!("binding is not {{X, Y, Z}}");
+        };
+        assert_eq!(pos.get(&key("Y")), Some(&Tag::Int(2)));
     }
 
     #[test]
-    fn a_huge_age_wraps_instead_of_saturating() {
-        let flower = Endoflame {
-            mana: 0,
-            burn_time: 0,
-            age: u32::MAX,
-        };
-        let back = read(&compound(fields(&flower)));
-        assert_eq!(back.age % 2, flower.age % 2);
+    fn an_int_array_binding_reads_and_a_short_one_does_not() {
+        let mut nbt = compound(vec![(KEY_BINDING, Tag::IntArray(vec![4, 65, -2]))]);
+        assert_eq!(read(&nbt).flower.binding, Some([4, 65, -2]));
+        nbt.insert(key(KEY_BINDING), Tag::IntArray(vec![4, 65]));
+        assert_eq!(read(&nbt).flower.binding, None);
+    }
+
+    #[test]
+    fn a_slice_one_flower_loads_unbound_at_tick_zero() {
+        let old = compound(vec![
+            (KEY_MANA, Tag::Int(12)),
+            ("age", Tag::Int(7)),
+            (KEY_BURN_TIME, Tag::Int(800)),
+        ]);
+        let flower = read(&old).flower;
+        assert_eq!((flower.ticks_existed, flower.binding), (0, None));
+        assert!(compound(fields(&read(&old))).get(&key("age")).is_none());
+    }
+
+    #[test]
+    fn ticks_existed_keeps_javas_int_bits() {
+        let flower = saved(None, u32::MAX);
+        let nbt = compound(fields(&flower));
+        assert_eq!(nbt.get(&key(KEY_TICKS_EXISTED)), Some(&Tag::Int(-1)));
+        assert_eq!(read(&nbt).flower.ticks_existed, u32::MAX);
+    }
+
+    #[test]
+    fn the_update_tag_clears_a_binding_on_the_client() {
+        let fields = saved(None, 3).flower.update_fields();
+        assert!(fields.contains(&(KEY_BINDING, Tag::Compound(Compound::new()))));
+        let mut client = compound(vec![(KEY_BINDING, flowers::pos_tag([1, 2, 3]))]);
+        for (name, tag) in fields {
+            client.insert(key(name), tag);
+        }
+        assert_eq!(read(&client).flower.binding, None);
     }
 }
