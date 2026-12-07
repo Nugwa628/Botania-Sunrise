@@ -6,7 +6,7 @@ In source references, `vocab/` means `.sunrise/sdk/api/crates/sunrise-mod-vocab/
 
 | # | Feature | Availability |
 |---|---|---|
-| 1 | Moving, colliding, tracked mana burst | Available with gaps through a general entity and mod-owned impact logic (no client entity scan of general entities; zero-size box is culled) |
+| 1 | Moving, colliding, tracked mana burst | Available with gaps through a general entity and mod-owned impact logic (no client entity scan of general entities; zero-size box is likely culled) |
 | 2 | Pool comparator | Available |
 | 3 | Rotating spreader core | Available |
 | 4 | Custom particles and positional sounds | Available for both effects. Partly for sound registration because numeric registry entries are unavailable to mods. |
@@ -16,6 +16,7 @@ In source references, `vocab/` means `.sunrise/sdk/api/crates/sunrise-mod-vocab/
 | 8 | Custom recipes and tossed inputs | Partly through the shared recipe manager. Crafting and thrown-input machines are implementable. |
 | 9 | Lexica through GuideME | Available with the separate pinned GuideME mod |
 | 10 | Dedicated server and client | Available with matching both-side mods. Vanilla clients are refused during configuration. |
+| 11 | Mystical flower world generation (biome modifiers) | Available as data only: the jar's `forge:` biome modifiers load; its configured features must be re-authored in 26.3's form |
 
 ## 1. Mana burst entity
 
@@ -74,7 +75,8 @@ Attach the existing spreader `BlockEntityPart` with `Registrar::block_entity_par
 ```rust
 fn block_entity_submit(&self, _: &dyn ClientHost, e: &mut BlockEntitySubmitEvent<'_>) {
     let pivot = [0.5, 0.5, 0.5];
-    let angle = (e.draw.animation_time() * 5.0).rem_euclid(360.0) as f32;
+    let angle = e.draw.animation_time().rem_euclid(360.0) as f32; // upstream: 1° per tick
+    // body first: rotate to the aim, e.draw.block(state); then the core as below
     e.draw.push();
     e.draw.rotate_about([0.0, 1.0, 0.0], angle, pivot);
     draw_core(e.draw, "botania:block/mana_spreader_core");
@@ -99,7 +101,7 @@ event.providers.register_sprite_set(trail, |_sprites| ManaTrailProvider);
 // Server tick or impact
 level.send_particles(host, &trail.options(()), None, at, [0.1; 3], 0.02, 4);
 level.play_sound(host, "botania:spreader_fire", at,
-    SoundSource::Blocks, 0.5, 1.0, None);
+    SoundSource::Blocks, 0.05, 0.7 + 0.3 * r, None); // ManaSpreaderBlockEntity.java:447–448
 ```
 
 **Game check.** Fire with one client nearby and one out of range, then move the second client in and fire again. Check the sprite and positional sound after a client resource reload.
@@ -223,3 +225,23 @@ fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
 ```
 
 **Game check.** Join a standalone export from matching Sunrise, Sunrise without Botania, Sunrise with a different Botania version and a vanilla 26.3 client. Record configuration refusal for the last three cases and verify a matching session can see the registered pool and the rendered burst.
+
+## 11. World generation and biome modifiers (mystical flowers)
+
+Checked at `814d486` for slice 3 (`docs/slices/s3.md` §1.5). Upstream ships the generation as data in the jar: `data/botania/forge/biome_modifier/add_mystical_flowers.json` (`forge:add_features`, biomes `#botania:mystical_flower_spawnlist`, features `botania:mystical_flowers`, step `vegetal_decoration`), `remove_mystical_flowers.json` (`forge:remove_features` over `#botania:mystical_flower_blocklist`), the placed feature `worldgen/placed_feature/mystical_flowers.json` (count 2, `rarity_filter` 16, `in_square`, heightmap `MOTION_BLOCKING_NO_LEAVES`, `biome`) and 17 configured features: a `simple_random_selector` over 16 colour patches, each a `random_patch` (32 tries, xz spread 6, y spread 4) of the custom feature type `botania:mystical_flower` (`tall_chance` 0.05, a `simple_state_provider`) filtered to air. The feature (`vazkii/botania/common/world/MysticalFlowerFeature.java:38–58`) places the flower if it survives there; with chance `tall_chance` it places the colour's double flower when the cell above is empty and **nothing** otherwise.
+
+**What the pin reads.** Biome modifiers in `data/<ns>/forge/biome_modifier/` with `forge:` types are applied as NeoForge's: every addition, then every removal, before any chunk generates, to the generator and the game's biome table (`docs/modding/src/how-to/content-mods.md:1601–1610`, `:1694`; `crates/sunrise-sim/src/mod_content_biomes.rs:1–6`, `:31`, `:428–429`). A tag entry with `"required": false` that names a missing tag is skipped (`mod_content_biomes.rs:646`); `c:` convention tags resolve built in, `forge:` tags do not (`content-mods.md:1731`). Configured features live in 26.3's `worldgen/feature/` directory, not `configured_feature/` (`content-mods.md:1609–1610`). A mod may register its own feature type with `Registrar::register_feature_type` (`vocab/src/parts/features.rs:18–39`), but its config is a flat record (`content-mods.md:1287–1288`) and the `FeatureContext` it runs with has no `Host` (`vocab/src/world/feature_type.rs:81–90`), so it cannot evaluate a `BlockStateProvider` (`vocab/src/world/datapack_registry.rs:250–263` needs a `Host` and `LevelRef`).
+
+**26.3's own data** (the dev kit's `server-26.3.jar`) has no `minecraft:random_patch`: patches are a `count` + `offset` (trapezoid) + `block_predicate_filter` placement on the entry, and configured features have no `config` wrapper (`data/minecraft/worldgen/feature/forest_flowers.json`, `flower_default.json`; `placed_feature/flower_default.json`). `minecraft:simple_block` places both halves of a double plant (`forest_flowers.json` places `minecraft:lilac` `half=lower`) and checks survival; `minecraft:random_selector` takes `features: [{chance, feature}]` and a `default` (`bamboo_vegetation.json`). The flower support tag is `#minecraft:supports_vegetation` (`data/minecraft/tags/block/supports_vegetation.json`).
+
+**Verdict: Available, data only, no Rust.** s3-petals follows this:
+
+1. Ship the jar's two `forge/biome_modifier/*mystical_flowers.json` files unchanged and the spawnlist biome tag from the jar.
+2. Author `botania:mystical_flower_blocklist` as `[{ "id": "#c:is_mushroom", "required": false }]`; the jar's `#forge:is_mushroom` and `#c:mushroom` do not exist at 26.3, so a copied blocklist would be empty and mushroom fields would grow flowers.
+3. Author `data/botania/worldgen/feature/mystical_flowers.json` in 26.3's form: a `simple_random_selector` of 16 entries, each placing a `random_selector` (`chance 0.05` → `simple_block` of `<c>_double_flower` `half=lower`; `default` → `simple_block` of `<c>_mystical_flower`) with placement `count 32`, `offset` trapezoid x/z −6..6, y −4..4 (plateau 0: the same distribution as `random_patch`'s `nextInt(s+1) − nextInt(s+1)`), and `block_predicate_filter` `matching_block_tag minecraft:air`.
+4. Copy `worldgen/placed_feature/mystical_flowers.json` from the jar unchanged.
+5. Do not ship the jar's `configured_feature/` files, the mushroom modifiers, or its `minecraft` biome tag appends.
+
+Differences from upstream: the draw order inside one try differs (the selector draws its chance before the survival check), so a seed's exact layout differs; it would anyway, since 1.20.1 and 26.3 terrain differ. The distribution, colours, patch size and tall chance are the same. A tall try that finds the cell above occupied places nothing, as upstream. Registering a Rust `botania:mystical_flower` type is possible but not needed, and its `to_place` would have to become a flat block id.
+
+**Game check (single player).** In a fresh default-overworld world, `/place feature botania:mystical_flowers` on a grass field gives a one-colour patch; walk new chunks and count patches (about one per eight chunks); confirm none in mushroom fields; confirm no `biome modifier skipped` warning for `botania` in the log.
