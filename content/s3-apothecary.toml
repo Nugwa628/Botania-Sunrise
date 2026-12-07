@@ -1,0 +1,52 @@
+# Slice 3, lane s3-apothecary: the default Petal Apothecary and its two recipes (s3.md §2); its crafting recipe is s3-crafting's.
+description = "s3-apothecary: Petal Apothecary block, item, craft sound, Endoflame and Pure Daisy recipes"
+
+blockstates = ["apothecary_default"]
+block_models = ["apothecary_default", "shapes/petal_apothecary"]
+item_models = ["apothecary_default"]
+items = ["apothecary_default"]
+textures = [
+  "block/apothecary_default_bottom", "block/apothecary_default_side", "block/apothecary_default_top",
+]
+loot_blocks = ["apothecary_default"]
+sounds = ["altar_craft"]
+lang = ["block.botania.apothecary_default", "botania.subtitle.altarCraft"]
+
+# Botania's own type: recipe-core reads the jar's spelling (respell_ingredient, respell_result).
+recipes = [
+  { name = "petal_apothecary/pure_daisy", transform = "copy" },
+  { name = "petal_apothecary/endoflame", transform = "copy" },
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = ["botania:apothecary_default"]
+
+# The jar's optional #forge:seeds entry becomes #c:seeds once s3-crafting's importer re-spells jar tags.
+[[tags]]
+registry = "item"
+tag = "botania:seed_apothecary_reagent"
+values = "*"
+
+# BotaniaBlocks.defaultAltar: strength 3.5, stone sounds (f_56742_), needs its tool, light 15 with lava; outline minus the bowl, interaction with it filled.
+[authored."data/botania/sunrise/block/apothecary_default.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 3.5, hardness = 3.5, occludes = false, requires_tool = true, sounds = "minecraft:stone" }
+state_properties = { fluid = { type = "enum", values = ["empty", "water", "lava"] } }
+default_state = { fluid = "empty" }
+state_light = { properties = ["fluid"], values = { lava = 15 }, default = 0 }
+shapes = { default = [
+  [0.125, 0.0, 0.125, 0.875, 0.125, 0.875],
+  [0.25, 0.125, 0.25, 0.75, 0.6875, 0.75],
+  [0.125, 0.6875, 0.125, 0.875, 0.75, 0.875],
+  [0.125, 0.75, 0.125, 0.1875, 1.0, 0.875],
+  [0.8125, 0.75, 0.125, 0.875, 1.0, 0.875],
+  [0.1875, 0.75, 0.125, 0.8125, 1.0, 0.1875],
+  [0.1875, 0.75, 0.8125, 0.8125, 1.0, 0.875],
+] }
+interaction_shapes = { default = [
+  [0.125, 0.0, 0.125, 0.875, 0.125, 0.875],
+  [0.25, 0.125, 0.25, 0.75, 0.6875, 0.75],
+  [0.125, 0.6875, 0.125, 0.875, 1.0, 0.875],
+] }
