@@ -715,10 +715,12 @@ bowl_drop botania:brown_petal $SX $SZ 2
 bowl_drop botania:red_petal $SX $SZ 1
 bowl_drop botania:light_gray_petal $SX $SZ 1
 w 12
+long_wait 400  # the 400-tick reagent lock after the Pure Daisy craft refuses a seed (s3.md §5 step 5)
 bowl_drop minecraft:wheat_seeds $SX $SZ 1; w 10
-same "3K2 survival apothecary crafted Endoflame" "$(dropped botania:endoflame 8)" 1
+endoflames=$(dropped botania:endoflame 8)
+same "3K2 survival apothecary crafted Endoflame" "$endoflames" 1
 same "3A4 apothecary water emptied after Endoflame craft" "$(parse fluid "$(info $SX $SZ)")" empty
-CRAFTED_RECIPES["petal_apothecary/endoflame"]=1
+[ "$endoflames" = 1 ] && CRAFTED_RECIPES["petal_apothecary/endoflame"]=1
 cmd "kill @e[type=minecraft:item]"
 
 # Survival step 3: Pure Daisy converts stone -> livingrock and oak logs -> livingwood logs on jar timing (3D1, 3D2, 3D4).
