@@ -1,20 +1,22 @@
-//! The mana spreader (`ManaSpreaderBlockEntity`): fires 160-mana bursts along the axis it was placed facing.
-use std::sync::OnceLock;
+//! The mana spreader (`ManaSpreaderBlockEntity`): fires 160-mana bursts at the receiver its traced burst would reach.
+use std::collections::HashMap;
+use std::ops::ControlFlow;
+use std::sync::{LazyLock, Mutex, PoisonError, OnceLock};
 
 use mod_api::{
-    self, BlockEntityPart, BlockEntityTickEvent, BlockEntityUpdateTagEvent, BlockPart, Compound,
-    ItemKey, ItemPart, LevelRef, OnBlockPlacedByEvent, Registrar, RegistrationContext, ServerHost,
-    Tag,
+    self, BlockEntityPart, BlockEntityTickEvent, BlockEntityUpdateTagEvent, BlockPart, BlockState,
+    Compound, Host, ItemKey, ItemPart, LevelRef, OnBlockPlacedByEvent, Registrar,
+    RegistrationContext, ServerHost, SoundSource, Tag,
 };
 
-use crate::content::pool;
+use crate::content::{burst, pool};
 use crate::mana::{self, ManaBlock, ManaReceiver};
 use crate::module::BotaniaModule;
 use crate::runtime::{
-    self, BurstTarget, SPREADER_CAPACITY, Spreader, aim_away_from, aim_direction,
+    self, BurstLock, SPREADER_CAPACITY, Spreader, Watchdog, aim_away_from, aim_direction,
 };
 use crate::state::{
-    self, KEY_MANA, key, non_negative, read_bool, read_float, read_int, saturating_i32,
+    self, KEY_MANA, compound, key, non_negative, read_bool, read_float, read_int,
 };
 
 /// `BotaniaBlocks.MANA_SPREADER`, the block and its item.
@@ -26,12 +28,18 @@ const NAME: &str = "Mana Spreader";
 pub const KEY_ROTATION_X: &str = "rotationX";
 pub const KEY_ROTATION_Y: &str = "rotationY";
 pub const KEY_CAN_SHOOT: &str = "canShootBurst";
+pub const KEY_BURST_UUID: &str = "burstUuid";
+pub const KEY_PINGBACK_TICKS: &str = "pingbackTicks";
+pub const KEY_LAST_PINGBACK: [&str; 3] = ["lastPingbackX", "lastPingbackY", "lastPingbackZ"];
+
+/// Slice 1's simulated flight; an old save's burst in flight is delivered once, then the keys go.
 pub const KEY_TICKS_LEFT: &str = "ticksLeft";
 pub const KEY_PAYLOAD: &str = "payload";
 pub const KEY_ARRIVAL: &str = "arrival";
+const LEGACY_KEYS: [&str; 3] = [KEY_TICKS_LEFT, KEY_PAYLOAD, KEY_ARRIVAL];
 
-/// How far a spreader looks for its receiver along its aim (past every burst's useful range).
-const RECEIVER_SCAN: i32 = 16;
+/// `botania:spreader_fire` (`BotaniaSounds.spreaderFire`).
+const FIRE_SOUND: &str = "botania:spreader_fire";
 
 pub static BLOCK: ManaBlock = ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt)));
 
@@ -43,10 +51,11 @@ pub fn item() -> Option<ItemKey> {
     ITEM.get().copied()
 }
 
-/// A saved spreader: its mana and burst ([`Spreader`]) plus upstream's aim degree pair.
+/// A saved spreader: its mana and `canShootBurst` ([`Spreader`]), its firing lock and upstream's aim degree pair.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SavedSpreader {
     pub spreader: Spreader,
+    pub lock: BurstLock,
     pub rotation_x: f32,
     pub rotation_y: f32,
 }
@@ -69,24 +78,59 @@ pub fn read(nbt: &Compound) -> SavedSpreader {
             payload: read_int(nbt, KEY_PAYLOAD).max(0),
             arrival: read_int(nbt, KEY_ARRIVAL).max(0),
         },
+        lock: BurstLock {
+            burst: read_uuid(nbt, KEY_BURST_UUID),
+            pingback_ticks: read_int(nbt, KEY_PINGBACK_TICKS),
+            last_pingback: KEY_LAST_PINGBACK.map(|name| read_double(nbt, name)),
+        },
         rotation_x: read_float(nbt, KEY_ROTATION_X),
         rotation_y: read_float(nbt, KEY_ROTATION_Y),
     }
 }
 
-/// The mana and burst fields; only placement and `/botania aim` write the aim ([`aim_fields`]).
+/// The mana and `canShootBurst`; only placement and `/botania aim` write the aim ([`aim_fields`]).
 #[must_use]
 pub fn fields(spreader: &Spreader) -> Vec<(&'static str, Tag)> {
     vec![
         (KEY_MANA, Tag::Int(spreader.mana)),
         (KEY_CAN_SHOOT, Tag::Byte(i8::from(spreader.can_shoot))),
-        (
-            KEY_TICKS_LEFT,
-            Tag::Int(saturating_i32(spreader.ticks_left)),
-        ),
-        (KEY_PAYLOAD, Tag::Int(spreader.payload)),
-        (KEY_ARRIVAL, Tag::Int(spreader.arrival)),
     ]
+}
+
+/// The firing lock's saved keys (`burstUuid` as vanilla's four-int UUID array).
+#[must_use]
+pub fn lock_fields(lock: &BurstLock) -> Vec<(&'static str, Tag)> {
+    let mut fields = vec![(KEY_PINGBACK_TICKS, Tag::Int(lock.pingback_ticks))];
+    for (name, value) in KEY_LAST_PINGBACK.iter().zip(lock.last_pingback) {
+        fields.push((name, Tag::Double(value.to_bits())));
+    }
+    if let Some(uuid) = lock.burst {
+        fields.push((KEY_BURST_UUID, Tag::IntArray(uuid_ints(uuid).to_vec())));
+    }
+    fields
+}
+
+/// `UUIDUtil.uuidToIntArray`: most significant int first.
+#[must_use]
+pub fn uuid_ints(uuid: u128) -> [i32; 4] {
+    [96, 64, 32, 0].map(|shift| (uuid >> shift) as u32 as i32)
+}
+
+fn read_uuid(nbt: &Compound, name: &str) -> Option<u128> {
+    match nbt.get(&key(name)) {
+        Some(Tag::IntArray(ints)) if ints.len() == 4 => Some(
+            ints.iter()
+                .fold(0, |uuid, int| (uuid << 32) | u128::from(int.cast_unsigned())),
+        ),
+        _ => None,
+    }
+}
+
+fn read_double(nbt: &Compound, name: &str) -> f64 {
+    match nbt.get(&key(name)) {
+        Some(Tag::Double(bits)) => f64::from_bits(*bits),
+        _ => 0.0,
+    }
 }
 
 /// The aim as upstream saves it (`rotationX`, `rotationY`), for an axis.
@@ -162,7 +206,7 @@ impl ManaReceiver for SavedSpreader {
     }
 
     fn readout(&self, pos: [i32; 3], time: i64) -> String {
-        readout_line(self, pos, None, time)
+        readout_line(self, pos, cached_receiver(pos), time)
     }
 }
 
@@ -183,7 +227,7 @@ impl BotaniaModule for SpreaderModule {
     }
 }
 
-/// `commonTick` + `tryShootBurst`: land the burst in flight on its receiver, or fire a new one.
+/// `commonTick` + `tryShootBurst`: pull from adjacent pools, keep the lock, fire at the traced receiver.
 struct SpreaderPart;
 
 #[mod_api::sunrise_part]
@@ -192,35 +236,45 @@ impl BlockPart for SpreaderPart {}
 #[mod_api::sunrise_part]
 impl BlockEntityPart for SpreaderPart {
     fn block_entity_tick(&self, event: &mut BlockEntityTickEvent<'_>) {
-        let Some((level, pos, saved)) = event
-            .subject
-            .with_view(|view| (view.level(), view.position(), read(view.nbt())))
-        else {
+        let Some((level, pos, saved, legacy)) = event.subject.with_view(|view| {
+            let nbt = view.nbt();
+            let legacy = LEGACY_KEYS.iter().any(|name| nbt.get(&key(name)).is_some());
+            (view.level(), view.position(), read(nbt), legacy)
+        }) else {
             return;
         };
         let host = event.subject.host();
-        let mut spreader = saved.spreader;
-        // `checkForReceiver`: a spreader with no receiver in its path fires nothing.
-        let receiver = find_receiver(host, level, pos, saved.aim());
-        let room = SPREADER_CAPACITY - spreader.mana;
-        let pulled = pool::pull_adjacent(
-            host,
-            level,
-            pos,
-            receiver.and_then(|target| target.pos),
-            room,
-        );
+        let (mut spreader, mut lock) = (saved.spreader, saved.lock);
+        let aim = saved.aim();
+        let receiver = traced_receiver(host, level, pos, aim);
+        let pulled = pool::pull_adjacent(host, level, pos, receiver, spreader.room());
         spreader.receive(pulled);
-        let tick = spreader.tick(receiver);
-        if tick.arrived > 0
-            && let Some(at) = receiver.and_then(|target| target.pos)
-            && let Some(mut target) = mana::receiver_at(host, level, at)
-            && !target.is_full()
-        {
-            target.receive(tick.arrived);
-            state::merge_data(host, level, at, state::mana_field(target.current_mana()));
+        if legacy {
+            migrate_slice1_flight(host, level, &mut spreader, receiver);
         }
-        state::write_back(event, fields(&spreader));
+        if let Watchdog::Search(at) = spreader.watchdog(&mut lock) {
+            let found = lock.burst.and_then(|uuid| find_burst(host, level, at, uuid));
+            spreader.watchdog_found(&mut lock, found);
+        }
+        let room = receiver
+            .and_then(|at| mana::receiver_at(&*host, level, at))
+            .is_some_and(|target| !target.is_full());
+        if spreader.ready_to_fire(room)
+            && let Some((_, uuid)) = burst::spawn(host, level, pos, aim)
+        {
+            spreader.fire(&mut lock, uuid, runtime::burst_origin(pos));
+            play_fire_sound(host, level, pos);
+        }
+        let mut out = fields(&spreader);
+        out.extend(lock_fields(&lock));
+        state::write_back(event, out);
+        if legacy {
+            event.subject.with_view(|mut view| {
+                for name in LEGACY_KEYS {
+                    view.set_nbt(key(name), None);
+                }
+            });
+        }
     }
 
     /// The aim, for the client's renderer; placement and `/botania aim` sync after writing it.
@@ -236,22 +290,152 @@ impl BlockEntityPart for SpreaderPart {
     }
 }
 
-/// The first burst receiver along the aim, with the distance the burst flies and whether it is full.
-fn find_receiver(
-    host: &dyn mod_api::Host,
-    level: mod_api::LevelRef,
+/// A slice-1 save's simulated burst in flight lands its `arrival` once, on the traced receiver.
+fn migrate_slice1_flight(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    spreader: &mut Spreader,
+    receiver: Option<[i32; 3]>,
+) {
+    if !spreader.can_shoot
+        && spreader.arrival > 0
+        && let Some(at) = receiver
+    {
+        burst::deliver(host, level, at, spreader.arrival);
+    }
+    spreader.can_shoot = true;
+    spreader.ticks_left = 0;
+    spreader.payload = 0;
+    spreader.arrival = 0;
+}
+
+/// `ManaSpreaderBlockEntity`'s `lastTentativeBurst`: the trace, kept until a cell it crossed changes.
+struct CachedTrace {
+    aim: [i32; 3],
+    receiver: Option<[i32; 3]>,
+    valid: bool,
+    cells: Vec<([i32; 3], Option<BlockState>)>,
+}
+
+type TraceCache = HashMap<(LevelRef, [i32; 3]), CachedTrace>;
+
+static TRACES: LazyLock<Mutex<TraceCache>> = LazyLock::new(Mutex::default);
+
+/// `checkForReceiver`: the receiver a burst fired now would land in, re-traced only when its path changed.
+fn traced_receiver(
+    host: &dyn Host,
+    level: LevelRef,
     pos: [i32; 3],
     aim: [i32; 3],
-) -> Option<BurstTarget> {
-    (1..=RECEIVER_SCAN).find_map(|step| {
-        let at = state::add(pos, aim.map(|d| d * step));
-        let receiver = mana::receiver_at(host, level, at)?;
-        Some(BurstTarget {
-            distance: f64::from(step),
-            full: receiver.is_full(),
-            pos: Some(at),
-        })
-    })
+) -> Option<[i32; 3]> {
+    let mut traces = TRACES.lock().unwrap_or_else(PoisonError::into_inner);
+    let fresh = traces.get(&(level, pos)).is_some_and(|cached| {
+        cached.aim == aim
+            && cached
+                .cells
+                .iter()
+                .all(|(cell, state)| level.block_state(host, *cell) == *state)
+    });
+    if !fresh {
+        let trace = runtime::trace_burst(
+            &mut burst::LiveLevel {
+                host,
+                level,
+                burst: None,
+            },
+            pos,
+            aim,
+        );
+        let cells = trace
+            .cells
+            .iter()
+            .map(|&cell| (cell, level.block_state(host, cell)))
+            .collect();
+        traces.insert(
+            (level, pos),
+            CachedTrace {
+                aim,
+                receiver: trace.receiver,
+                valid: trace.valid,
+                cells,
+            },
+        );
+    }
+    traces
+        .get(&(level, pos))
+        .filter(|cached| cached.valid)
+        .and_then(|cached| cached.receiver)
+}
+
+/// The receiver `/botania info` shows: the cached trace of the spreader at `pos` (the readout has no level).
+fn cached_receiver(pos: [i32; 3]) -> Option<[i32; 3]> {
+    let traces = TRACES.lock().unwrap_or_else(PoisonError::into_inner);
+    traces
+        .iter()
+        .find(|((_, at), cached)| *at == pos && cached.valid)
+        .and_then(|(_, cached)| cached.receiver)
+}
+
+/// The watchdog's search: this spreader's burst within ±0.5 of `at`, by UUID; answers its position.
+fn find_burst(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3], uuid: u128) -> Option<[f64; 3]> {
+    let mut bursts = Vec::new();
+    let _ = level.visit_entities_in(
+        &*host,
+        at.map(|c| c - 0.5),
+        at.map(|c| c + 0.5),
+        &mut |entity| {
+            if burst::is_burst(&*host, entity) {
+                bursts.push(entity);
+            }
+            ControlFlow::Continue(())
+        },
+    );
+    bursts
+        .into_iter()
+        .find(|entity| entity.uuid(host) == Some(uuid))
+        .and_then(|entity| entity.position(&*host))
+}
+
+/// The fire sound (`SpreaderBE:447–448`): blocks, volume 0.05, pitch 0.7–1.0.
+fn play_fire_sound(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
+    let pitch = 0.7 + 0.3 * level.with_random(host, |random| random.next_float()).unwrap_or(0.5);
+    let centre = pos.map(|c| f64::from(c) + 0.5);
+    level.play_sound(host, FIRE_SOUND, centre, SoundSource::Blocks, 0.05, pitch, None);
+}
+
+/// The burst's ping (`Burst:175–176`): its spreader at `pos`, if loaded and still waiting for `burst`, stays locked.
+pub fn ping(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], burst: u128, at: [f64; 3]) {
+    update_lock(host, level, pos, |spreader, lock| {
+        spreader.pingback(lock, burst, at)
+    });
+}
+
+/// The burst's `remove` (`Burst:615–638`): its spreader at `pos`, if loaded and waiting for `burst`, may fire again.
+pub fn release(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], burst: u128) {
+    update_lock(host, level, pos, |spreader, lock| spreader.release(lock, burst));
+}
+
+fn update_lock(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    change: impl FnOnce(&mut Spreader, &mut BurstLock) -> bool,
+) {
+    if !level.is_loaded(&*host, pos) || !BLOCK.is_at(&*host, level, pos) {
+        return;
+    }
+    let Some(nbt) = host
+        .block_entity(level, pos)
+        .and_then(|entity| entity.data(&*host))
+    else {
+        return;
+    };
+    let mut saved = read(&nbt);
+    if change(&mut saved.spreader, &mut saved.lock) {
+        let mut data = lock_fields(&saved.lock);
+        data.push((KEY_CAN_SHOOT, Tag::Byte(i8::from(saved.spreader.can_shoot))));
+        state::merge_data(host, level, pos, compound(data));
+    }
 }
 
 /// `ManaSpreaderBlock.setPlacedBy`: the spreader fires the way its placer looked.
@@ -274,35 +458,51 @@ impl ItemPart for SpreaderPlacementPart {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::state::compound;
 
     #[test]
-    fn a_burst_in_flight_survives_a_save() {
+    fn the_firing_lock_survives_a_save() {
         let mut spreader = Spreader {
             mana: 200,
             ..Spreader::new()
         };
-        let target = BurstTarget {
-            distance: 13.0,
-            full: false,
-            pos: None,
-        };
-        assert!(spreader.tick(Some(target)).fired);
+        let mut lock = BurstLock::default();
+        let uuid = 0x0123_4567_89AB_CDEF_FEDC_BA98_7654_3210;
+        spreader.fire(&mut lock, uuid, runtime::burst_origin([3, 64, -7]));
         let mut nbt = compound(fields(&spreader));
+        for (name, tag) in lock_fields(&lock) {
+            nbt.insert(key(name), tag);
+        }
         for (name, tag) in aim_fields([1, 0, 0]).iter() {
             nbt.insert(name.clone(), tag.clone());
         }
         let saved = read(&nbt);
         assert_eq!(saved.spreader, spreader);
+        assert_eq!(saved.lock, lock);
+        assert_eq!(saved.lock.last_pingback, [3.5, 64.499_023_437_5, -6.5]);
         assert_eq!(saved.aim(), [1, 0, 0]);
-        // The reloaded burst still lands its 136 after the rest of its flight.
-        let mut reloaded = saved.spreader;
-        let mut arrived = 0;
-        for _ in 0..runtime::travel_ticks(13.0) {
-            arrived += reloaded.tick(None).arrived;
+        assert_eq!(
+            uuid_ints(uuid),
+            [0x0123_4567, 0x89AB_CDEFu32 as i32, 0xFEDC_BA98u32 as i32, 0x7654_3210]
+        );
+    }
+
+    #[test]
+    fn a_slice_one_flight_reads_for_its_one_delivery_and_is_no_longer_written() {
+        let old = compound(vec![
+            (KEY_MANA, Tag::Int(40)),
+            (KEY_CAN_SHOOT, Tag::Byte(0)),
+            (KEY_TICKS_LEFT, Tag::Int(9)),
+            (KEY_PAYLOAD, Tag::Int(160)),
+            (KEY_ARRIVAL, Tag::Int(136)),
+        ]);
+        let saved = read(&old);
+        assert!(!saved.spreader.can_shoot);
+        assert_eq!(saved.spreader.arrival, 136);
+        assert_eq!(saved.lock, BurstLock::default());
+        let written = compound(fields(&saved.spreader));
+        for name in LEGACY_KEYS {
+            assert!(written.get(&key(name)).is_none(), "{name}");
         }
-        assert_eq!(arrived, 136);
-        assert!(reloaded.can_shoot);
     }
 
     #[test]
@@ -320,5 +520,14 @@ mod tests {
         let saved = read(&Compound::new());
         assert!(saved.can_receive_from_bursts());
         assert!(BLOCK.load(&Compound::new()).can_receive_from_bursts());
+    }
+
+    #[test]
+    fn a_spreader_never_traced_shows_no_receiver() {
+        let saved = read(&aim_fields([0, 0, 1]));
+        assert_eq!(
+            saved.readout([30_000_000, 5, 1], 3),
+            "Mana Spreader at [30000000, 5, 1]: 0/1000 mana, aim [0, 0, 1], in flight false, receiver none, t=3"
+        );
     }
 }
