@@ -42,6 +42,7 @@ Files by origin
 | --- | --- |
 | assets/botania/blockstates, models, textures (endoflame, mana spreader, mana pool, livingwood log) | Botania 1.20.1-456 jar (SHA-256 3cf540357c9cb5e460266b17a02617656df6cc7090a565fca2a462b1c3aba4ae), via AdLf0208/botania; re-spellings for 26.3 in docs/horizon/CONTENT.md |
 | assets/botania/items, assets/botania/lang, data/ | AdLf0208/botania (written for 26.3 from the jar's names, loot tables and block properties); data/botania/sunrise/block is Horizon's data/botania/horizon/block, renamed to Sunrise's folder |
+| icon.png | this port's tools/make_icon.py: assets/botania/textures/block/endoflame.png (Botania 1.20.1-456 jar, above) scaled 16x to 256x256 with nearest-neighbour, over a flat dark backdrop |
 | src/runtime.rs | AdLf0208/botania, unchanged at the import (sha256 8158dbae...) |
 | src/lib.rs, tests/, tools/, docs/ (except docs/horizon/) | this port |
 | docs/horizon/ | AdLf0208/botania's notes, findings and the Horizon lib.rs, kept as the port's reference |
