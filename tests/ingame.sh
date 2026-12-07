@@ -156,22 +156,34 @@ same "S4 once the pool has room the burst goes (spreader empty)" "$(mana $BSX $B
 same "S4 and the pool got it" "$(mana $BPX $BZ)" 160
 sample_a
 
-echo "== S3 lane C: a burst 13 blocks away arrives with 136 (160 - 6 x 4 from flight tick 60)"
+echo "== S6 lane B: receiver is the first receiver the traced burst reaches; walls stop it"
+same "S6 lane B's traced receiver is the pool 2 blocks east" "$(parse receiver "$(info $BSX $BZ)")" "$BPX,$Y,$BZ"
+cmd "setblock $((BSX + 1)) $Y $BZ minecraft:stone"; w 3
+same "S6 a stone wall in the path clears the traced receiver" "$(parse receiver "$(info $BSX $BZ)")" none
+bmana $BSX $BZ 160; w 20
+same "S6 with a wall in the way, the spreader does not fire" "$(mana $BSX $BZ)" 160
+same "S6 and the pool behind the wall is unchanged" "$(mana $BPX $BZ)" 160
+cmd "setblock $((BSX + 1)) $Y $BZ minecraft:air"; w 30
+same "S6 removing the wall restores the traced receiver" "$(parse receiver "$(info $BSX $BZ)")" "$BPX,$Y,$BZ"
+same "S6 and the burst fires and lands" "$(mana $BPX $BZ)" 320
+same "S6 leaving the spreader empty" "$(mana $BSX $BZ)" 0
+sample_a
+
+echo "== S3 lane C: a burst 13 blocks away arrives with 148 (burst tick 63, -4/t on ticks 60-62)"
+same "S6 lane C's traced receiver is the pool 13 blocks east" "$(parse receiver "$(info $CSX $CZ)")" "$CPX,$Y,$CZ"
 bmana $CSX $CZ 160; w 90
-same "S3 the pool 13 blocks away got 136" "$(mana $CPX $CZ)" 136
+same "S3 the pool 13 blocks away got 148" "$(mana $CPX $CZ)" 148
 same "S3 the spreader is empty" "$(mana $CSX $CZ)" 0
 sample_a
 echo "== S4 lane C: one burst in flight at a time"
 bmana $CSX $CZ 1000; w 3
 IC=$(info $CSX $CZ)
 same "S4 a full spreader fired one burst (1000 - 160)" "$(parse mana "$IC")" 840
-fl=$(parse flight "$IC"); fleft=$(parse left "$IC")
-if [ "$fl" = true ] && isnum "$fleft" && [ "$fleft" -gt 0 ]; then ok "S4 and that burst is in flight (ticks left $fleft)"
-else no "S4 and that burst is in flight" "$IC"; fi
+same "S4 and that burst is in flight" "$(parse flight "$IC")" true
 w 30
 same "S4 30 ticks on, still one burst out: no second one fired" "$(mana $CSX $CZ)" 840
 w 50
-same "S4 after the first lands the pool holds 2 x 136" "$(mana $CPX $CZ)" 272
+same "S4 after the first lands the pool holds 2 x 148" "$(mana $CPX $CZ)" 296
 same "S4 and the second burst has gone out (680 left)" "$(mana $CSX $CZ)" 680
 bmana $CSX $CZ 0
 sample_a
@@ -251,11 +263,10 @@ c interact "$DPX" $Y "$DZ" >/dev/null; w 4
 check "P4 the action bar reads Mana Pool: 4242/1000000" "$(c messages 6)" "Mana Pool: *4242 */ *1000000"
 same "P4 the click was claimed: the pool's mana is untouched" "$(mana $DPX $DZ)" 4242
 bmana $DPX $DZ 0
-skip "P5 comparator output is missing: nothing to observe"
-skip "S6 receiver = first pool along the aim is a deliberate difference: no upstream behaviour to compare"
-skip "S7 no burst entity (missing)"
-skip "S8 the spreader pulling from a pool (missing)"
-skip "S9 the spreader's moving core (missing; a rendering row)"
+skip "P5 comparator output is checked in tests/ingame-s2.sh (2P1)"
+skip "S7 burst entity is checked in tests/ingame-s2.sh (2B1, 2F1)"
+skip "S8 adjacent-pool pull is checked in tests/ingame-s2.sh (2S4)"
+skip "S9 spreader core renderer is checked in tests/ingame-s2.sh (2R1, 2R2)"
 skip "H3 dedicated server + client join needs a second game; this suite drives one singleplayer game"
 
 echo "== S5: a spreader placed with the item aims the way the placer looked (facing set by tp rotation)"
@@ -307,8 +318,9 @@ echo "== left for phase 2"
 # I: a spreader that fires a 13-block burst now, frozen while it is in flight.
 bmana $HPX $HZ 123456
 drop_at minecraft:coal $GX $GZ
+w 20
 bmana $IX $IZ 160
-w 40
+w 20
 cmd "tick freeze"
 sleep 1
 G0=$(info $GX $GZ); gt_a=$(parse t "$G0"); sleep 2; gt_b=$(parse t "$(info $GX $GZ)")
@@ -319,9 +331,9 @@ echo "  G: $G0"; echo "  H: $H_S | $H_P"; echo "  I: $I_S | $I_P"
 check "E10 setup: the flower is burning with mana at the save" "burn=$G_BURN mana=$G_MANA" "burn=[1-9]"
 same "S10 setup: the spreader is set to 700 mana, aim west" "$(parse mana "$H_S") $(parse aim "$H_S")" "700 -1,0,0"
 same "P6 setup: the pool holds 123456" "$(parse mana "$H_P")" 123456
-I_FL=$(parse flight "$I_S"); I_LEFT=$(parse left "$I_S"); I_P0=$(parse mana "$I_P")
-if [ "$I_FL" = true ] && isnum "$I_LEFT" && [ "$I_P0" = 0 ]; then IN_FLIGHT=1; ok "S10 setup: a burst is in flight at the save ($I_LEFT ticks left, pool still 0)"
-else IN_FLIGHT=0; skip "S10 in-flight burst: none in flight at the save (flight=[$I_FL] left=[$I_LEFT] pool=[$I_P0]; the in-flight check needs a frozen game)"; fi
+I_FL=$(parse flight "$I_S"); I_P0=$(parse mana "$I_P")
+if [ "$I_FL" = true ] && [ "$I_P0" = 0 ]; then IN_FLIGHT=1; ok "S10 setup: a burst is in flight at the save (pool still 0)"
+else IN_FLIGHT=0; skip "S10 in-flight burst: none in flight at the save (flight=[$I_FL] pool=[$I_P0]; the in-flight check needs a frozen game)"; fi
 save_and_relaunch
 I_S2=$(info $IX $IZ); I_P2=$(info $IPX $IZ)
 G2=$(info $GX $GZ); H_S2=$(info $HX $HZ); H_P2=$(info $HPX $HZ)
@@ -348,9 +360,9 @@ for _ in $(seq 1 60); do
   w 10; p=$(mana $IPX $IZ); [ "$p" != 0 ] && break
 done
 if [ "$IN_FLIGHT" = 1 ]; then
-  same "S10 the burst in flight at the save landed after the restart with 136" "$p" 136
+  same "S10 the burst in flight at the save landed after the restart with 148" "$p" 148
   w 40
-  same "S10 and it landed once (the pool is still 136)" "$(mana $IPX $IZ)" 136
+  same "S10 and it landed once (the pool is still 148)" "$(mana $IPX $IZ)" 148
   same "S10 the spreader is still empty" "$(mana $IX $IZ)" 0
 else skip "S10 in-flight burst after the restart (it was not in flight at the save)"; fi
 shutdown

@@ -13,7 +13,7 @@ the same status.
 
 ## Slice 1: the mana loop (Horizon parity)
 
-Suite `tests/ingame.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **28 / 38 Same** (in-game run `tests/results/ingame-4cb7d76.log`, 112 PASS / 0 FAIL / 8 SKIP, stable over three runs).
+Suite `tests/ingame.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **24 / 38 Same** (slice-2 rows S2–S4, S6–S10, P5 untested until the slice-2 in-game run; previous slice-1 run `tests/results/ingame-4cb7d76.log`, 112 PASS / 0 FAIL / 8 SKIP, stable over three runs).
 
 ### Content and registration
 
@@ -49,15 +49,15 @@ Suite `tests/ingame.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **2
 | # | Behaviour | Baseline | Status | Evidence |
 |---|---|---|---|---|
 | S1 | Capacity 1,000 | `Variant.MANA` | **Same** | `tests/results/ingame-4cb7d76.log`: `S1 the spreader's capacity (=1000)`, `S1 a spreader set past its capacity clamps to 1000` |
-| S2 | First burst carries exactly 160 to a pool 2 blocks away | Horizon e2e | **Same** | `tests/results/ingame-4cb7d76.log`: `S2 the pool 2 blocks away got exactly 160`, `S2 the spreader gave 160 and kept nothing` |
-| S3 | A burst to a pool 13 blocks away arrives with 136 (−4/t from flight tick 60) | Horizon e2e | **Same** | `tests/results/ingame-4cb7d76.log`: `S3 the pool 13 blocks away got 136` |
-| S4 | Only one burst in flight; fires only with ≥160 stored and a receiver with room | upstream | **Same** | `tests/results/ingame-4cb7d76.log`: `S4 159 stored: no burst`, `S4 a full pool is no receiver`, `S4 and that burst is in flight`, `S4 30 ticks on, still one burst out` |
+| S2 | First burst carries exactly 160 to a pool 2 blocks away, **as a burst entity** | Horizon e2e | untested | slice 2: see 2B4 |
+| S3 | A burst to a pool 13 blocks away arrives with **148** (landing on burst tick 63; loss −4/t on ticks 60–62). Horizon's 136 counted the landing tick and used 5 ticks a block from the block, not the centre | Horizon e2e | untested | slice 2: see 2B3, 2B4 |
+| S4 | One burst in flight; fires only with ≥ 160 stored and a **traced** receiver with room | upstream | untested | slice 2: see 2S1, 2B8 |
 | S5 | Aim = axis the placer looked along (item `on_block_placed_by`) | Horizon deviation 3 | **Same** | `tests/results/ingame-4cb7d76.log`: `S5 placed looking yaw … pitch …: aim` for all six axes |
-| S6 | Receiver = first pool along the aim within 16 blocks | Horizon deviation 2 | deliberate difference | Horizon notes (no burst collision); re-check after B-entity lane |
-| S7 | Visible travelling mana burst entity (particles, collision, lenses hook) | upstream `ManaBurstEntity` | missing | Horizon simulates flight; `declare_general_entity` can carry it at 814d486 (docs/engine-checks.md §1): slice 2 |
-| S8 | Spreader pulls mana from an adjacent pool | upstream `commonTick` | missing | Horizon gap 6 |
-| S9 | Moving core rendered | upstream BER | missing | Horizon deviation 9; `block_entity_submit` hook exists at 814d486 |
-| S10 | Spreader state (mana, aim, in-flight burst) survives save/reload | — | **Same** | `tests/results/ingame-4cb7d76.log`: `S10 spreader mana survived`, `S10 spreader aim survived (west)`, `S10 the burst in flight at the save landed after the restart with 136`, `S10 and it landed once` |
+| S6 | Receiver = the first receiver the burst's path reaches (≤ 19.8 blocks of travel; walls stop it). **No longer a deliberate difference** | Horizon deviation 2 | untested | slice 2: see 2B4, 2S1 |
+| S7 | Visible travelling mana burst entity | upstream `ManaBurstEntity` | untested | slice 2: see 2B1, 2F1 (lens hook: slice 5) |
+| S8 | Spreader pulls mana from an adjacent pool | upstream `commonTick` | untested | slice 2: see 2S4 |
+| S9 | Moving core rendered | upstream BER | untested | slice 2: see 2R1, 2R2 |
+| S10 | Spreader state (mana, aim) and an in-flight **burst entity** survive save/reload; the burst lands once | — | untested | slice 2: see 2B11 |
 
 ### Mana Pool
 
@@ -67,7 +67,7 @@ Suite `tests/ingame.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **2
 | P2 | A pool with no spreader stays at 0 | Horizon e2e | **Same** | `tests/results/ingame-4cb7d76.log`: `P2 the pool beside it, with no spreader, stays 0` |
 | P3 | Grows in whole 160-mana bursts while fed by a burning endoflame | Horizon e2e | **Same** | `tests/results/ingame-4cb7d76.log`: `P3 every pool sample was a whole multiple of 160 and never fell`, `P3 and it received 7 bursts` |
 | P4 | Empty-hand right click answers `N/1000000` on the action bar and is claimed | Horizon deviation 5 (upstream: wand HUD) | deliberate difference | in game: `tests/results/ingame-4cb7d76.log`: `P4 the action bar reads Mana Pool: 4242/1000000`, `P4 the click was claimed` |
-| P5 | Comparator output | upstream `getComparatorOutput` | missing | `analog_output` hook exists at 814d486 |
+| P5 | Comparator output | upstream `getComparatorOutput` | untested | slice 2: see 2P1 |
 | P6 | Pool mana survives save/reload | — | **Same** | `tests/results/ingame-4cb7d76.log`: `P6 the pool's mana survived` |
 
 ### Harness and multiplayer
@@ -80,11 +80,34 @@ Suite `tests/ingame.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **2
 
 ## Slice 2: the burst and pool polish
 
-Suite `tests/ingame-s2.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 0 Same** (no in-game run yet).
+Suite `tests/ingame-s2.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 23 Same** (no in-game run yet).
 Scope: the mana burst entity, comparator output, the spreader pulling from an adjacent pool, the spreader core BER, particles and sounds (slice-1 S7, S8, S9, P5). Row ids `2<letter><n>`.
 
 | # | Behaviour | Baseline | Status | Evidence |
 |---|---|---|---|---|
+| 2B1 | A fire spawns exactly one `botania:mana_burst` entity at the spreader's centre (y + 0.499) | `Burst:142`, `SpreaderBE:441–446` | untested | |
+| 2B2 | The burst flies straight along the aim at 0.2 blocks/tick: no drag, no gravity, fluids do not push it | `Burst:128–132`, `NoDrag:24–25`, `Burst:643` | untested | |
+| 2B3 | 160 mana until burst tick 60, then −4 a tick; the landing tick pays no loss; dead after tick 99 | `Burst:184–192`, `SpreaderBlock:54` | untested | |
+| 2B4 | Lands on the first receiver its path hits: 2 blocks → 160, 13 → 148, 20 → 8, 21 → no fire | `docs/slices/s2.md` §0 A–D | untested | |
+| 2B5 | Passes flowers, grass, leaves and its own spreader; passes mobs and players without effect | `Burst:513–524`, `:567–583` | untested | |
+| 2B6 | A non-receiver block stops it: no delivery, burst gone, spreader free to fire again | `Burst:549`, `:578–583` | untested | |
+| 2B7 | Exactly one delivery per burst; a pool that filled in flight clamps (no full check at impact) | `Burst:527–535`, `:589–610` | untested | |
+| 2B8 | Firing lock is released by burst identity on landing or death; after `/kill`, by the 20-tick watchdog | `Burst:615–638`, `SpreaderBE:194–217`, `:751–759` | untested | |
+| 2B9 | A burst in a non-ticking chunk freezes and keeps its spreader locked; unloading it frees the spreader; on reload it resumes and delivers once | `SpreaderBE:194–217` | untested | |
+| 2B10 | A spreader and a half-height pool on the same Y: the burst hits the pool | `Burst:142`, pool `0..0.5` collider | untested | |
+| 2B11 | A burst in flight at a save lands once after reload with the mana §0 predicts | `GeneralSavePolicy::Save` | untested | |
+| 2B12 | A burst landing in another spreader fills it (spreaders accept bursts) | `SpreaderBE:148–150`, `:363` | untested | |
+| 2S1 | Fires only when the traced burst would end on a receiver with room; a wall in the path → no fire | `SpreaderBE:437–440`, `:467–483`, `Burst:227–239` | untested | |
+| 2S2 | Changing a block on the traced path re-traces at once (fire starts / stops next tick) | `SpreaderBE:190–191`, `:418–433` | untested | |
+| 2S3 | The trace target may be a spreader with room | `SpreaderBE:363` | untested | |
+| 2S4 | Pulls `min(pool mana, room)` each tick from each adjacent pool that is not its receiver, in down-up-north-south-west-east order (no first-tick skip: one tick earlier than upstream on placement) | `SpreaderBE:165–186` | untested | |
+| 2S5 | Fire sound `botania:spreader_fire`, blocks, volume 0.05, pitch 0.7–1.0, subtitle "Spreader fwooshes" | `SpreaderBE:447–448`, jar `sounds.json` | untested | |
+| 2P1 | Comparator reads the pool: 0 empty, ≥ 1 with any mana, 15 full, linear between; updates on burst delivery and pull | TODO verify `ManaPoolBlock` | untested | |
+| 2R1 | The spreader body is drawn by its block entity, turned to the aim (opening faces the aim), not in the chunk mesh | `SpreaderBlock:143`, `SpreaderBER:45–66` | untested | |
+| 2R2 | The core turns 1°/tick about the body's axis and bobs 0.05 blocks | `SpreaderBER:69–78` | untested | |
+| 2R3 | Aim changes (`/botania aim`, placement) and chunk reload show the new aim on the client | `block_entity_update_tag` | untested | |
+| 2F1 | Each burst leaves a green wisp trail, smaller as it loses mana | `Burst:373–453` | untested | |
+| 2F2 | A burst that stops shows wisps and a sparkle at the impact | `Burst:457–476` | untested | |
 
 ## Slice 3: materials and crafting
 

@@ -87,17 +87,17 @@ ingame_platform(){ # X0 Z0 X1 Z1 PX PZ: forceload, the player at PX PZ, dirt at 
 }
 
 # ---- Reading the Horizon command surface. `parse KEY TEXT` is the ONE place that knows the readout format.
-parse(){ # KEY TEXT: mana cap burn aim flight left arrival t; prints the value, nothing when absent
-  local key=$1 text=$2
+parse(){ # KEY TEXT: mana cap burn aim flight receiver t; prints the value, nothing when absent
+  local key=$1 text=$2 r
   case $key in
-    mana)   echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/ *\\?\/.*//' ;;
-    cap)    echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/^[0-9]+ *\\?\/ *([0-9]+).*/\1/' ;;
-    burn)   echo "$text" | grep -oiE 'burn[ =:]+-?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+' ;;
-    aim)    echo "$text" | grep -oiE 'aim[ =:]*[[(][^])]*[])]' | head -1 | tr -cd '0-9,-' ;;
-    flight) echo "$text" | grep -oiE 'in flight (true|false)' | head -1 | grep -oE '(true|false)$' ;;
-    left)   echo "$text" | grep -oiE 'ticks left -?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+$' ;;
-    arrival) echo "$text" | grep -oiE 'arrival -?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+$' ;;
-    t)      echo "$text" | grep -oE '(^|[^a-z_])t=[0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
+    mana)     echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/ *\\?\/.*//' ;;
+    cap)      echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/^[0-9]+ *\\?\/ *([0-9]+).*/\1/' ;;
+    burn)     echo "$text" | grep -oiE 'burn[ =:]+-?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+' ;;
+    aim)      echo "$text" | grep -oiE 'aim[ =:]*[[(][^])]*[])]' | head -1 | tr -cd '0-9,-' ;;
+    flight)   echo "$text" | grep -oiE 'in flight (true|false)' | head -1 | grep -oE '(true|false)$' ;;
+    receiver) r=$(echo "$text" | grep -oiE 'receiver[ =:]*(\[[^]]*\]|none)' | head -1)
+              case $r in *[Nn][Oo][Nn][Ee]) echo none ;; *\[*\]) echo "$r" | tr -cd '0-9,-' ;; esac ;;
+    t)        echo "$text" | grep -oE '(^|[^a-z_])t=[0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
   esac
 }
 chat_lines(){ # N: the newest N chat lines, newest first, one per line
@@ -164,7 +164,7 @@ ingame_finish(){ # one ROW line per row of this slice's section, RESULT, and exi
   for r in $(ingame_rows); do
     p=${ROW_PASS[$r]:-0}; f=${ROW_FAIL[$r]:-0}; s=${ROW_SKIP[$r]:-0}
     if [ "$f" -gt 0 ]; then st=FAIL; elif [ "$p" -gt 0 ]; then st=ok; elif [ "$s" -gt 0 ]; then st=skipped; else st="no check"; fi
-    printf 'ROW %-3s %-8s pass=%s fail=%s skip=%s\n' "$r" "$st" "$p" "$f" "$s"
+    printf 'ROW %-4s %-8s pass=%s fail=%s skip=%s\n' "$r" "$st" "$p" "$f" "$s"
   done
   echo "RESULT pass=$pass fail=$fail skip=$skips"
   [ "$fail" -eq 0 ] && exit 0
