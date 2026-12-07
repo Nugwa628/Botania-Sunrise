@@ -4,7 +4,9 @@ version = "0.1.0-alpha.1"
 description = "Botania's mana loop on Sunrise: an Endoflame burns dropped fuel into mana, a Mana Spreader fires 160-mana bursts, and a Mana Pool stores up to 1,000,000 mana. An alteration of Botania by Vazkii, ported from AdLf0208's Horizon port."
 authors = ["Sunrise port: nugwa", "Horizon port: AdLf0208", "Vazkii", "wiiv", "williewillus", "dylan4ever", "Hubry", "Alwinfy", "artemisSystem", "Falkory220", "Wormbo"]
 license = "LicenseRef-Botania-License"
-license_url = "https://botaniamod.net/license.html"
+license_url = "https://github.com/Nugwa628/Botania-Sunrise/blob/main/NOTICE"
+homepage = "https://github.com/Nugwa628/Botania-Sunrise"
+issues = "https://github.com/Nugwa628/Botania-Sunrise/issues"
 credits = "Botania was created by Vazkii (github.com/VazkiiMods/Botania; authors Vazkii, wiiv, williewillus, dylan4ever, Hubry, Alwinfy, artemisSystem, Falkory220, Wormbo). This is an alteration of Botania, not Botania itself, and is not endorsed by its authors: a Sunrise port of AdLf0208's Horizon port (github.com/AdLf0208/botania) of Botania 1.20.1-456. Distributed under the Botania License (LICENSE, NOTICE); free of charge, source open."
 # side = "both": the blocks, models and textures must exist on the client too, so a server that loads this mod
 # refuses vanilla clients and clients without the same version.
