@@ -7,6 +7,8 @@ item_models = [{ name = "twig_wand", transform = "drop_overrides" }, "twig_wand_
 items = ["livingwood_twig"]
 textures = [
   "item/twig_wand", "item/twig_wand_top", "item/twig_wand_bottom", "item/twig_wand_bind", "item/livingwood_twig",
+  # The wand HUD's bars and the pool's arrow (HUDHandler.renderManaBar, ManaPoolBlockEntity$WandHud).
+  "gui/mana_hud",
 ]
 # twig_wand keeps the jar's JSON: its 26.3 form is the botania:twig_wand kind's own decode.
 recipes = ["livingwood_twig", { name = "twig_wand", transform = "copy" }]
