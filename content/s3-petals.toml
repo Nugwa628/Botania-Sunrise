@@ -393,6 +393,103 @@ template = "minecraft:poppy"
 properties = {}
 suspicious_stew_effects = [{ id = "minecraft:blindness", duration = 80 }]
 
+# 26.3 bakes each flower's stew into its own recipe (vanilla suspicious_stew_from_poppy); effects as above.
+[authored."data/botania/recipe/suspicious_stew_from_white_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:white_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:speed", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_orange_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:orange_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:fire_resistance", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_magenta_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:magenta_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:mining_fatigue", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_light_blue_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:light_blue_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:jump_boost", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_yellow_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:yellow_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:absorption", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_lime_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:lime_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:poison", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_pink_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:pink_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:regeneration", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_gray_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:gray_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:resistance", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_light_gray_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:light_gray_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:weakness", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_cyan_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:cyan_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:water_breathing", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_purple_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:purple_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:nausea", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_blue_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:blue_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:night_vision", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_brown_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:brown_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:wither", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_green_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:green_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:hunger", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_red_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:red_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:strength", duration = 80 }] } }
+
+[authored."data/botania/recipe/suspicious_stew_from_black_mystical_flower.json"]
+type = "minecraft:crafting_shapeless"
+group = "suspicious_stew"
+ingredients = ["minecraft:bowl", "#minecraft:mushrooms", "#minecraft:mushrooms", "botania:black_mystical_flower"]
+result = { id = "minecraft:suspicious_stew", components = { "minecraft:suspicious_stew_effects" = [{ id = "minecraft:blindness", duration = 80 }] } }
+
 [authored."data/botania/sunrise/block/{colour}_double_flower.json"]
 template = "minecraft:peony"
 properties = { ignited_by_lava = false }

@@ -49,7 +49,7 @@ const UPDATE_ALL: BlockUpdateFlags = BlockUpdateFlags::from_bits_retain(3);
 
 static MYSTICAL_FLOWERS: OnceLock<TagKey> = OnceLock::new();
 static AIR: OnceLock<TagKey> = OnceLock::new();
-static DIRT: OnceLock<TagKey> = OnceLock::new();
+static SUBSTRATE: OnceLock<TagKey> = OnceLock::new();
 
 #[must_use]
 pub fn mystical_flower(colour: &str) -> String {
@@ -83,7 +83,7 @@ impl BotaniaModule for PetalsModule {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let _ = MYSTICAL_FLOWERS.set(r.tag_key("botania:mystical_flowers"));
         let _ = AIR.set(r.tag_key("minecraft:air"));
-        let _ = DIRT.set(r.tag_key("minecraft:dirt"));
+        let _ = SUBSTRATE.set(r.tag_key("minecraft:substrate_overworld"));
         for colour in COLOURS {
             for block in [mystical_flower(colour), buried_petals(colour)] {
                 let key = r.block_key(&block);
@@ -218,7 +218,7 @@ fn fertilize(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) {
     let placed = level.with_random(host, |random| {
         let mut count = random.next_int_between_inclusive(5, 7);
         let mut placed = Vec::new();
-        // Upstream decrements twice per flower (`:69`, `:84`), so 5–7 places 3–4.
+        // Upstream decrements twice per flower (`:68`, `:80`), so 5–7 places 3–4.
         while count > 0 && !cells.is_empty() {
             count -= 1;
             let cell = cells.remove(random.next_int_bound(cells.len() as i32) as usize);
@@ -241,7 +241,7 @@ fn fertilize(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) {
     send_wisps(host, level, event.pos);
 }
 
-/// Empty, loaded cells over `#minecraft:dirt`; none where water evaporates (26.3's stand-in for `ultraWarm`).
+/// Empty, loaded cells on `#minecraft:substrate_overworld` (1.20.1 `DIRT`); none where water evaporates (`ultraWarm`).
 fn candidates(host: &dyn ServerHost, level: LevelRef, origin: [i32; 3]) -> Vec<[i32; 3]> {
     if level
         .dimension_type(host)
@@ -255,7 +255,7 @@ fn candidates(host: &dyn ServerHost, level: LevelRef, origin: [i32; 3]) -> Vec<[
         .filter(|&[x, y, z]| {
             level.is_loaded(host, [x, y, z])
                 && state_at([x, y, z]).is_some_and(|state| in_tag(tags, &AIR, state))
-                && state_at([x, y - 1, z]).is_some_and(|below| in_tag(tags, &DIRT, below))
+                && state_at([x, y - 1, z]).is_some_and(|below| in_tag(tags, &SUBSTRATE, below))
         })
         .collect()
 }
