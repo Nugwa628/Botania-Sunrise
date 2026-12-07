@@ -149,9 +149,9 @@ const CRAFT_SOUND_TICKS: i64 = 6;
 /// Block event 0 (`PoolBE:221–233`): 25 sparkles on the client.
 const CRAFT_SPARKLES: usize = 25;
 
-/// Per pool, the game time from which `craftingEffect` may play its sound again; upstream keeps `soundTicks` unsaved too.
 type QuietTimes = HashMap<(LevelRef, [i32; 3]), i64>;
 
+/// Per pool, the game time from which `craftingEffect` may play its sound again; upstream keeps `soundTicks` unsaved too.
 static SOUND_QUIET_UNTIL: LazyLock<Mutex<QuietTimes>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
@@ -228,8 +228,7 @@ fn crafting_effect(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
     }
 }
 
-/// `collideEntityItem` (`PoolBE:168–202`) for one thrown `item`, up to the spawn: pick the recipe, pay its mana from
-/// `pool` and take one item from the stack. The caller writes `pool` back and spawns the output in the same transaction.
+/// `collideEntityItem` (`PoolBE:168–202`) up to the spawn: pick `item`'s recipe, pay from `pool`, take one item; the caller writes and spawns.
 pub fn infuse<'a>(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -261,11 +260,8 @@ struct Infused<'a> {
     recipe: &'a InfusionRecipe,
 }
 
-/// Why an infusion's transaction rolled back.
-enum Refused {
-    NoPool,
-    NoOutput,
-}
+/// Why an infusion's transaction rolled back: the pool's view is gone, or the output did not spawn.
+struct Refused;
 
 /// One thrown item's infusion: [`infuse`], the pool's mana write (which notifies comparators) and the output, atomically.
 fn infuse_one<'a>(
@@ -277,9 +273,7 @@ fn infuse_one<'a>(
 ) -> Option<Infused<'a>> {
     let mut spawned = None;
     let outcome = event.subject.transaction(|scope, _| {
-        let mut pool = scope
-            .with_view(|view| read(view.nbt()))
-            .ok_or(Refused::NoPool)?;
+        let mut pool = scope.with_view(|view| read(view.nbt())).ok_or(Refused)?;
         let Some(recipe) = infuse(scope.host(), level, pos, &mut pool, item, recipes) else {
             return Ok::<_, Refused>(None);
         };
@@ -288,7 +282,7 @@ fn infuse_one<'a>(
                 view.set_nbt(key(KEY_MANA), Some(Tag::Int(pool.mana)));
                 view.handle()
             })
-            .ok_or(Refused::NoPool)?;
+            .ok_or(Refused)?;
         let _ = handle.set_changed(scope.host());
         let output = core::spawn_output(
             scope.host(),
@@ -297,7 +291,7 @@ fn infuse_one<'a>(
             recipe.output.clone(),
             Machine::Infusion,
         )
-        .ok_or(Refused::NoOutput)?;
+        .ok_or(Refused)?;
         spawned = Some(output);
         Ok(Some(Infused { item, recipe }))
     });
@@ -327,9 +321,7 @@ fn count_crafted(host: &mut dyn ServerHost, item: ItemEntityRef, recipe: &Infusi
     }
 }
 
-/// Upstream reaches `collideEntityItem` through `ManaPoolBlock.entityInside` (`PoolBlock:184–185`). The port scans the
-/// pool's cell from a block-entity tick instead: an `entity_inside` callback is lent only the swept entity, so it can
-/// neither spawn the output, flag it, nor write the pool's mana in one transaction (s3.md §4.1, route a).
+/// A tick over the pool's cell, not upstream's `entityInside` (`PoolBlock:184–185`): that callback's view cannot spawn, flag or write mana (s3.md §4.1, route a).
 struct PoolInfusionPart;
 
 #[mod_api::sunrise_part]

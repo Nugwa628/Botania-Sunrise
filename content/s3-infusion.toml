@@ -1,5 +1,4 @@
-# Slice 3, lane s3-infusion: Mana Pool infusion recipes, the materials it makes and their tags, the craft sound
-# (docs/slices/s3.md §4). Format: docs/assets.md. The storage-block crafting recipes are in s3-crafting.toml.
+# Slice 3, lane s3-infusion (docs/slices/s3.md §4); format docs/assets.md; storage-block crafting is in s3-crafting.toml.
 description = "s3-infusion: manasteel, mana pearl, mana diamond, mana powder, their blocks, infusion recipes"
 
 blockstates = ["manasteel_block", "mana_diamond_block"]
