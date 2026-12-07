@@ -1,0 +1,37 @@
+{
+  "category": "basics",
+  "icon": "botania:pure_daisy",
+  "name": "botania.entry.pureDaisy",
+  "pages": [
+    {
+      "text": "botania.page.pureDaisy0",
+      "type": "text"
+    },
+    {
+      "images": [
+        "botania:textures/gui/entries/pure_daisy.png"
+      ],
+      "text": "botania.page.pureDaisy1",
+      "type": "image"
+    },
+    {
+      "recipes": [
+        "botania:livingwood_twig"
+      ],
+      "text": "botania.page.pureDaisy2",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.pureDaisy4.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/pure_daisy"
+      ],
+      "text": "botania.page.pureDaisy3",
+      "type": "petal_apothecary"
+    }
+  ],
+  "priority": true
+}

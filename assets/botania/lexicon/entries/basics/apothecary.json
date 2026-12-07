@@ -1,0 +1,45 @@
+{
+  "category": "basics",
+  "icon": "botania:apothecary_default",
+  "name": "botania.entry.apothecary",
+  "pages": [
+    {
+      "text": "botania.page.apothecary0",
+      "type": "text"
+    },
+    {
+      "images": [
+        "botania:textures/gui/entries/apothecary.png"
+      ],
+      "text": "botania.page.apothecary1",
+      "type": "image"
+    },
+    {
+      "text": "botania.page.apothecary2",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.apothecary3.port",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.apothecary4",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.apothecary7",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.apothecary6",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:apothecary_default"
+      ],
+      "type": "crafting"
+    }
+  ],
+  "priority": true
+}

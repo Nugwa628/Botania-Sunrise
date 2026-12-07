@@ -1,0 +1,23 @@
+{
+  "category": "basics",
+  "icon": "botania:lexicon",
+  "name": "botania.entry.lexicon",
+  "pages": [
+    {
+      "text": "botania.page.lexicon0.port",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.lexicon3",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:lexicon"
+      ],
+      "text": "botania.page.lexicon1",
+      "type": "crafting"
+    }
+  ],
+  "priority": true
+}

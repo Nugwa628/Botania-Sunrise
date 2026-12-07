@@ -1,0 +1,27 @@
+{
+  "category": "generating_flowers",
+  "name": "botania.entry.gIntro",
+  "pages": [
+    {
+      "text": "botania.page.gIntro0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.gIntro1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.gIntro2.port",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.gIntro3.port",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.gIntro4",
+      "type": "text"
+    }
+  ],
+  "priority": true
+}

@@ -1,0 +1,22 @@
+{
+  "category": "generating_flowers",
+  "icon": "botania:endoflame",
+  "name": "botania.entry.endoflame",
+  "pages": [
+    {
+      "text": "botania.page.endoflame0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.endoflame1",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/endoflame"
+      ],
+      "text": "botania.page.endoflame2",
+      "type": "petal_apothecary"
+    }
+  ]
+}

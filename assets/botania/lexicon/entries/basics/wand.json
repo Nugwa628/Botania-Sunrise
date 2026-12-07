@@ -1,0 +1,28 @@
+{
+  "category": "basics",
+  "icon": "botania:twig_wand",
+  "name": "botania.entry.wand",
+  "pages": [
+    {
+      "text": "botania.page.wand0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.wand1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.wand2.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:twig_wand"
+      ],
+      "text": "botania.page.wand3",
+      "title": "botania.entry.wand",
+      "type": "crafting"
+    }
+  ],
+  "priority": true
+}
