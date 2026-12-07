@@ -1,0 +1,447 @@
+# Slice 3, lane s3-living: the Pure Daisy, its recipes, and the livingrock and livingwood families (docs/slices/s3.md §3).
+# Format: docs/assets.md. Crafting and stonecutting for the families ship in content/s3-crafting.toml.
+description = "s3-living: Pure Daisy, Pure Daisy recipes, livingrock and livingwood families"
+
+blockstates = [
+  "livingrock", "livingrock_stairs", "livingrock_slab", "livingrock_wall", "polished_livingrock",
+  "polished_livingrock_stairs", "polished_livingrock_slab", "polished_livingrock_wall", "livingrock_bricks",
+  "livingrock_bricks_stairs", "livingrock_bricks_slab", "livingrock_bricks_wall", "mossy_livingrock_bricks",
+  "mossy_livingrock_bricks_stairs", "mossy_livingrock_bricks_slab", "mossy_livingrock_bricks_wall",
+  "cracked_livingrock_bricks", "chiseled_livingrock_bricks", "livingrock_slate", "livingwood_log",
+  "stripped_livingwood_log", "livingwood", "stripped_livingwood", "livingwood_planks", "mossy_livingwood_planks",
+  "framed_livingwood", "pattern_framed_livingwood", "livingwood_stairs", "livingwood_slab", "livingwood_wall",
+  "stripped_livingwood_stairs", "stripped_livingwood_slab", "stripped_livingwood_wall", "livingwood_planks_stairs",
+  "livingwood_planks_slab", "livingwood_fence", "livingwood_fence_gate", "pure_daisy",
+]
+block_models = [
+  "chiseled_livingrock_bricks", "cracked_livingrock_bricks", "framed_livingwood", "framed_livingwood_horizontal_x",
+  "framed_livingwood_horizontal_z", "livingrock", "livingrock_bricks", "livingrock_bricks_slab",
+  "livingrock_bricks_slab_top", "livingrock_bricks_stairs", "livingrock_bricks_stairs_inner",
+  "livingrock_bricks_stairs_outer", "livingrock_bricks_wall_post", "livingrock_bricks_wall_side",
+  "livingrock_bricks_wall_side_tall", "livingrock_mirrored", "livingrock_slab", "livingrock_slab_top",
+  "livingrock_slate", "livingrock_stairs", "livingrock_stairs_inner", "livingrock_stairs_outer",
+  "livingrock_wall_post", "livingrock_wall_side", "livingrock_wall_side_tall", "livingwood", "livingwood_fence_gate",
+  "livingwood_fence_gate_open", "livingwood_fence_gate_wall", "livingwood_fence_gate_wall_open",
+  "livingwood_fence_post", "livingwood_fence_side", "livingwood_horizontal", "livingwood_log",
+  "livingwood_log_horizontal", "livingwood_planks", "livingwood_planks_slab", "livingwood_planks_slab_top",
+  "livingwood_planks_stairs", "livingwood_planks_stairs_inner", "livingwood_planks_stairs_outer", "livingwood_slab",
+  "livingwood_slab_top", "livingwood_stairs", "livingwood_stairs_inner", "livingwood_stairs_outer",
+  "livingwood_wall_post", "livingwood_wall_side", "livingwood_wall_side_tall", "mossy_livingrock_bricks",
+  "mossy_livingrock_bricks_slab", "mossy_livingrock_bricks_slab_top", "mossy_livingrock_bricks_stairs",
+  "mossy_livingrock_bricks_stairs_inner", "mossy_livingrock_bricks_stairs_outer",
+  "mossy_livingrock_bricks_wall_post", "mossy_livingrock_bricks_wall_side", "mossy_livingrock_bricks_wall_side_tall",
+  "mossy_livingwood_planks", "pattern_framed_livingwood", "polished_livingrock", "polished_livingrock_slab",
+  "polished_livingrock_slab_double", "polished_livingrock_slab_top", "polished_livingrock_stairs",
+  "polished_livingrock_stairs_inner", "polished_livingrock_stairs_outer", "polished_livingrock_wall_post",
+  "polished_livingrock_wall_side", "polished_livingrock_wall_side_tall", "pure_daisy", "shapes/cross",
+  "shapes/cube_column_horizontal_x", "shapes/cube_column_horizontal_z", "shapes/wall_post", "shapes/wall_side",
+  "shapes/wall_side_tall", "stripped_livingwood", "stripped_livingwood_horizontal", "stripped_livingwood_log",
+  "stripped_livingwood_log_horizontal", "stripped_livingwood_slab", "stripped_livingwood_slab_top",
+  "stripped_livingwood_stairs", "stripped_livingwood_stairs_inner", "stripped_livingwood_stairs_outer",
+  "stripped_livingwood_wall_post", "stripped_livingwood_wall_side", "stripped_livingwood_wall_side_tall",
+]
+item_models = [
+  "chiseled_livingrock_bricks", "cracked_livingrock_bricks", "framed_livingwood", "livingrock", "livingrock_bricks",
+  "livingrock_bricks_slab", "livingrock_bricks_stairs", "livingrock_bricks_wall", "livingrock_slab",
+  "livingrock_slate", "livingrock_stairs", "livingrock_wall", "livingwood", "livingwood_fence",
+  "livingwood_fence_gate", "livingwood_log", "livingwood_planks", "livingwood_planks_slab",
+  "livingwood_planks_stairs", "livingwood_slab", "livingwood_stairs", "livingwood_wall", "mossy_livingrock_bricks",
+  "mossy_livingrock_bricks_slab", "mossy_livingrock_bricks_stairs", "mossy_livingrock_bricks_wall",
+  "mossy_livingwood_planks", "pattern_framed_livingwood", "polished_livingrock", "polished_livingrock_slab",
+  "polished_livingrock_stairs", "polished_livingrock_wall", "pure_daisy", "stripped_livingwood",
+  "stripped_livingwood_log", "stripped_livingwood_slab", "stripped_livingwood_stairs", "stripped_livingwood_wall",
+]
+items = [
+  "livingrock", "livingrock_stairs", "livingrock_slab", "livingrock_wall", "polished_livingrock",
+  "polished_livingrock_stairs", "polished_livingrock_slab", "polished_livingrock_wall", "livingrock_bricks",
+  "livingrock_bricks_stairs", "livingrock_bricks_slab", "livingrock_bricks_wall", "mossy_livingrock_bricks",
+  "mossy_livingrock_bricks_stairs", "mossy_livingrock_bricks_slab", "mossy_livingrock_bricks_wall",
+  "cracked_livingrock_bricks", "chiseled_livingrock_bricks", "livingrock_slate", "livingwood_log",
+  "stripped_livingwood_log", "livingwood", "stripped_livingwood", "livingwood_planks", "mossy_livingwood_planks",
+  "framed_livingwood", "pattern_framed_livingwood", "livingwood_stairs", "livingwood_slab", "livingwood_wall",
+  "stripped_livingwood_stairs", "stripped_livingwood_slab", "stripped_livingwood_wall", "livingwood_planks_stairs",
+  "livingwood_planks_slab", "livingwood_fence", "livingwood_fence_gate", "pure_daisy",
+]
+textures = [
+  "block/chiseled_livingrock_bricks", "block/cracked_livingrock_bricks", "block/framed_livingwood",
+  "block/livingrock", "block/livingrock_bricks", "block/livingrock_slate", "block/livingwood_log",
+  "block/livingwood_log_top", "block/livingwood_planks", "block/mossy_livingrock_bricks",
+  "block/mossy_livingwood_planks", "block/pattern_framed_livingwood", "block/polished_livingrock",
+  "block/polished_livingrock_slab", "block/pure_daisy", "block/stripped_livingwood_log",
+  "block/stripped_livingwood_log_top",
+]
+# Slabs drop 2 when double (set_count + block_state_property + explosion_decay; re-spelled by the s3-crafting importer).
+loot_blocks = [
+  "livingrock", "livingrock_stairs", "livingrock_slab", "livingrock_wall", "polished_livingrock",
+  "polished_livingrock_stairs", "polished_livingrock_slab", "polished_livingrock_wall", "livingrock_bricks",
+  "livingrock_bricks_stairs", "livingrock_bricks_slab", "livingrock_bricks_wall", "mossy_livingrock_bricks",
+  "mossy_livingrock_bricks_stairs", "mossy_livingrock_bricks_slab", "mossy_livingrock_bricks_wall",
+  "cracked_livingrock_bricks", "chiseled_livingrock_bricks", "livingrock_slate", "livingwood_log",
+  "stripped_livingwood_log", "livingwood", "stripped_livingwood", "livingwood_planks", "mossy_livingwood_planks",
+  "framed_livingwood", "pattern_framed_livingwood", "livingwood_stairs", "livingwood_slab", "livingwood_wall",
+  "stripped_livingwood_stairs", "stripped_livingwood_slab", "stripped_livingwood_wall", "livingwood_planks_stairs",
+  "livingwood_planks_slab", "livingwood_fence", "livingwood_fence_gate", "pure_daisy",
+]
+# Botania's own types are decoded by src/recipes/daisy.rs from the jar's form. `obsidian` (blaze block) is cut, and
+# end stone's `success_function` is ignored by the decoder (s3.md §3.2, §9.1).
+recipes = [
+  { name = "pure_daisy/livingrock", transform = "copy" },
+  { name = "pure_daisy/livingwood", transform = "copy" },
+  { name = "pure_daisy/cobblestone", transform = "copy" },
+  { name = "pure_daisy/sand", transform = "copy" },
+  { name = "pure_daisy/packed_ice", transform = "copy" },
+  { name = "pure_daisy/blue_ice", transform = "copy" },
+  { name = "pure_daisy/snow_block", transform = "copy" },
+  { name = "pure_daisy/end_stone_to_cobbled_deepslate", transform = "copy" },
+]
+lang = [
+  "block.botania.livingrock", "block.botania.livingrock_stairs", "block.botania.livingrock_slab",
+  "block.botania.livingrock_wall", "block.botania.polished_livingrock", "block.botania.polished_livingrock_stairs",
+  "block.botania.polished_livingrock_slab", "block.botania.polished_livingrock_wall",
+  "block.botania.livingrock_bricks", "block.botania.livingrock_bricks_stairs",
+  "block.botania.livingrock_bricks_slab", "block.botania.livingrock_bricks_wall",
+  "block.botania.mossy_livingrock_bricks", "block.botania.mossy_livingrock_bricks_stairs",
+  "block.botania.mossy_livingrock_bricks_slab", "block.botania.mossy_livingrock_bricks_wall",
+  "block.botania.cracked_livingrock_bricks", "block.botania.chiseled_livingrock_bricks",
+  "block.botania.livingrock_slate", "block.botania.livingwood_log", "block.botania.stripped_livingwood_log",
+  "block.botania.livingwood", "block.botania.stripped_livingwood", "block.botania.livingwood_planks",
+  "block.botania.mossy_livingwood_planks", "block.botania.framed_livingwood",
+  "block.botania.pattern_framed_livingwood", "block.botania.livingwood_stairs", "block.botania.livingwood_slab",
+  "block.botania.livingwood_wall", "block.botania.stripped_livingwood_stairs",
+  "block.botania.stripped_livingwood_slab", "block.botania.stripped_livingwood_wall",
+  "block.botania.livingwood_planks_stairs", "block.botania.livingwood_planks_slab", "block.botania.livingwood_fence",
+  "block.botania.livingwood_fence_gate", "block.botania.pure_daisy",
+]
+
+# The jar's glimmering entry is cut (s3.md §9.1).
+[[tags]]
+registry = "block"
+tag = "botania:livingwood_logs"
+values = [
+  "botania:livingwood_log", "botania:livingwood", "botania:stripped_livingwood_log", "botania:stripped_livingwood",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:logs_that_burn"
+values = ["#botania:livingwood_logs"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:planks"
+values = [
+  "botania:livingwood_planks", "botania:mossy_livingwood_planks", "botania:framed_livingwood",
+  "botania:pattern_framed_livingwood",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:slabs"
+values = [
+  "botania:livingrock_bricks_slab", "botania:livingrock_slab", "botania:livingwood_planks_slab",
+  "botania:livingwood_slab", "botania:mossy_livingrock_bricks_slab", "botania:polished_livingrock_slab",
+  "botania:stripped_livingwood_slab",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:stairs"
+values = [
+  "botania:livingrock_bricks_stairs", "botania:livingrock_stairs", "botania:livingwood_planks_stairs",
+  "botania:livingwood_stairs", "botania:mossy_livingrock_bricks_stairs", "botania:polished_livingrock_stairs",
+  "botania:stripped_livingwood_stairs",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:walls"
+values = [
+  "botania:livingrock_bricks_wall", "botania:livingrock_wall", "botania:livingwood_wall",
+  "botania:mossy_livingrock_bricks_wall", "botania:polished_livingrock_wall", "botania:stripped_livingwood_wall",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:wooden_slabs"
+values = [
+  "botania:livingwood_slab", "botania:stripped_livingwood_slab", "botania:livingwood_planks_slab",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:wooden_stairs"
+values = [
+  "botania:livingwood_stairs", "botania:stripped_livingwood_stairs", "botania:livingwood_planks_stairs",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:wooden_fences"
+values = ["botania:livingwood_fence"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:fences"
+values = ["botania:livingwood_fence"]
+
+[[tags]]
+registry = "item"
+tag = "botania:livingwood_logs"
+values = [
+  "botania:livingwood_log", "botania:livingwood", "botania:stripped_livingwood_log", "botania:stripped_livingwood",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:logs_that_burn"
+values = ["#botania:livingwood_logs"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:planks"
+values = [
+  "botania:livingwood_planks", "botania:mossy_livingwood_planks", "botania:framed_livingwood",
+  "botania:pattern_framed_livingwood",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:slabs"
+values = [
+  "botania:livingrock_bricks_slab", "botania:livingrock_slab", "botania:livingwood_planks_slab",
+  "botania:livingwood_slab", "botania:mossy_livingrock_bricks_slab", "botania:polished_livingrock_slab",
+  "botania:stripped_livingwood_slab",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:stairs"
+values = [
+  "botania:livingrock_bricks_stairs", "botania:livingrock_stairs", "botania:livingwood_planks_stairs",
+  "botania:livingwood_stairs", "botania:mossy_livingrock_bricks_stairs", "botania:polished_livingrock_stairs",
+  "botania:stripped_livingwood_stairs",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:walls"
+values = [
+  "botania:livingrock_bricks_wall", "botania:livingrock_wall", "botania:livingwood_wall",
+  "botania:mossy_livingrock_bricks_wall", "botania:polished_livingrock_wall", "botania:stripped_livingwood_wall",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:wooden_slabs"
+values = [
+  "botania:livingwood_slab", "botania:stripped_livingwood_slab", "botania:livingwood_planks_slab",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:wooden_stairs"
+values = [
+  "botania:livingwood_stairs", "botania:stripped_livingwood_stairs", "botania:livingwood_planks_stairs",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:wooden_fences"
+values = ["botania:livingwood_fence"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:fences"
+values = ["botania:livingwood_fence"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:fence_gates"
+values = ["botania:livingwood_fence_gate"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/axe"
+values = [
+  "botania:framed_livingwood", "botania:livingwood", "botania:livingwood_fence", "botania:livingwood_fence_gate",
+  "botania:livingwood_log", "botania:livingwood_planks", "botania:livingwood_planks_slab",
+  "botania:livingwood_planks_stairs", "botania:livingwood_slab", "botania:livingwood_stairs",
+  "botania:livingwood_wall", "botania:mossy_livingwood_planks", "botania:pattern_framed_livingwood",
+  "botania:stripped_livingwood", "botania:stripped_livingwood_log", "botania:stripped_livingwood_slab",
+  "botania:stripped_livingwood_stairs", "botania:stripped_livingwood_wall",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = [
+  "botania:chiseled_livingrock_bricks", "botania:cracked_livingrock_bricks", "botania:livingrock",
+  "botania:livingrock_bricks", "botania:livingrock_bricks_slab", "botania:livingrock_bricks_stairs",
+  "botania:livingrock_slab", "botania:livingrock_slate", "botania:livingrock_stairs",
+  "botania:mossy_livingrock_bricks", "botania:mossy_livingrock_bricks_slab",
+  "botania:mossy_livingrock_bricks_stairs", "botania:polished_livingrock", "botania:polished_livingrock_slab",
+  "botania:polished_livingrock_stairs",
+]
+
+# BotaniaFlowerBlocks: the Pure Daisy is FLOWER_PROPS (Properties.copy(Blocks.POPPY)), as the endoflame; its stew effect,
+# botania:clear, is a later slice's.
+[authored."data/botania/sunrise/block/pure_daisy.json"]
+template = "minecraft:poppy"
+properties = {}
+
+# BotaniaBlocks static init: livingrock is Properties.of().strength(2, 10).sound(STONE).instrument(BASEDRUM)
+# .mapColor(f_283919_).requiresCorrectToolForDrops(), and every other livingrock block copies it. The log is
+# Properties.of().strength(2).sound(WOOD).instrument(BASS) with mapColor by axis (`BotaniaBlocks:272`: f_283798_ on Y,
+# else f_283774_; the Y colour is a map_color Part in src/content/living.rs). The stripped log and planks copy it with
+# f_283798_, the wood with f_283774_; the stripped wood copies the stripped log, the rest of the wood family copies the
+# wood or the planks. Map colours read as TERRACOTTA_WHITE (36), TERRACOTTA_RED (50) and PODZOL (34), TODO: verify
+# mapping. Upstream never calls ignitedByLava, so the wood family is not lit by lava as the oak templates are.
+
+[authored."data/botania/sunrise/block/livingrock.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/livingrock_stairs.json"]
+template = "minecraft:stone_stairs"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/livingrock_slab.json"]
+template = "minecraft:stone_slab"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/livingrock_wall.json"]
+template = "minecraft:cobblestone_wall"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/polished_livingrock.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/polished_livingrock_stairs.json"]
+template = "minecraft:stone_stairs"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/polished_livingrock_slab.json"]
+template = "minecraft:stone_slab"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/polished_livingrock_wall.json"]
+template = "minecraft:cobblestone_wall"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/livingrock_bricks.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/livingrock_bricks_stairs.json"]
+template = "minecraft:stone_stairs"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/livingrock_bricks_slab.json"]
+template = "minecraft:stone_slab"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/livingrock_bricks_wall.json"]
+template = "minecraft:cobblestone_wall"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/mossy_livingrock_bricks.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/mossy_livingrock_bricks_stairs.json"]
+template = "minecraft:stone_stairs"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/mossy_livingrock_bricks_slab.json"]
+template = "minecraft:stone_slab"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/mossy_livingrock_bricks_wall.json"]
+template = "minecraft:cobblestone_wall"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/cracked_livingrock_bricks.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/chiseled_livingrock_bricks.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/livingrock_slate.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/livingwood_log.json"]
+template = "minecraft:oak_log"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/stripped_livingwood_log.json"]
+template = "minecraft:stripped_oak_log"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 50, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/livingwood.json"]
+template = "minecraft:oak_wood"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/stripped_livingwood.json"]
+template = "minecraft:stripped_oak_wood"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 50, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/livingwood_planks.json"]
+template = "minecraft:oak_planks"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 50, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/mossy_livingwood_planks.json"]
+template = "minecraft:oak_planks"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 50, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/framed_livingwood.json"]
+template = "minecraft:stripped_oak_log"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 50, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/pattern_framed_livingwood.json"]
+template = "minecraft:oak_planks"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 50, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/livingwood_stairs.json"]
+template = "minecraft:oak_stairs"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/livingwood_slab.json"]
+template = "minecraft:oak_slab"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/livingwood_wall.json"]
+template = "minecraft:cobblestone_wall"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/stripped_livingwood_stairs.json"]
+template = "minecraft:oak_stairs"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/stripped_livingwood_slab.json"]
+template = "minecraft:oak_slab"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/stripped_livingwood_wall.json"]
+template = "minecraft:cobblestone_wall"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/livingwood_planks_stairs.json"]
+template = "minecraft:oak_stairs"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 50, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/livingwood_planks_slab.json"]
+template = "minecraft:oak_slab"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 50, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/livingwood_fence.json"]
+template = "minecraft:oak_fence"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/livingwood_fence_gate.json"]
+template = "minecraft:oak_fence_gate"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
