@@ -52,9 +52,9 @@ sneak_use(){ # X YY Z FACE: sneak-right-click that face of the block with the he
   w 4
 }
 sneak_at(){ # X YY Z PX PY PZ: sneak-right-click the block at X YY Z with the crosshair on the point P of its shape
+  c key shift down >/dev/null; w 2  # crouching lowers the eye, so aim only once crouched
   c look-at "$4" "$5" "$6" >/dev/null; w 2
   target_is "$1" "$2" "$3" || no "SETUP crosshair on $1 $2 $3 at $4 $5 $6" "$(c looking-at | head -c 200)"
-  c key shift down >/dev/null; w 2
   c mouse right click >/dev/null; w 3
   c key shift up >/dev/null; w 3
 }
@@ -125,7 +125,7 @@ B1Z=8;  B1F=4; B1S2=2; B1S1=8; B1S3=5            # 4B1, 4B2, 4B5: flower, spread
 B3Z=16; B3F=4                                    # 4B3, 4B4: flower placed alone, spreaders at 7, 6, (5,4) and (4,3) away
 B5Z=24; B5F=4; B5S=12; B5U=20; B5US=23           # 4B5: flower bound to a spreader 8 away by data; unbound flower
 B7Z=32; B7S=4; B7P2=14; B7P1X=24; B7P1Z=35; B7P3X=44; B7P3Z=30; B7UY=$((Y + 5))  # 4B7
-R1Z=48; R1S=10                                   # 4R1: spreader with pools east, north and above
+R1Z=48; R1S=10                                   # 4R1: spreader with pools west, south and below
 R2Z=56                                           # 4R2: log, stairs, slab, redstone wire
 R3Z=64; R3P=4                                    # 4R3: pool
 HZ=72; HP=4; HS=12; HSP=16; HF=26; HFS=28; HU=36 # 4H*: pool, spreader -> pool, bound flower, unbound flower
@@ -189,8 +189,8 @@ put botania:mana_spreader $B7S $B7Z; baim $B7S $B7Z down
 put botania:mana_pool $B7P2 $B7Z; put botania:mana_pool $B7P1X $B7P1Z; put botania:mana_pool $B7P3X $B7P3Z
 cmd "setblock $B7S $B7UY $B7Z botania:mana_pool"
 put botania:mana_spreader $R1S $R1Z; baim $R1S $R1Z down
-put botania:mana_pool $((R1S + 3)) $R1Z; put botania:mana_pool $R1S $((R1Z - 3))
-cmd "setblock $R1S $((Y + 3)) $R1Z botania:mana_pool"
+put botania:mana_pool $((R1S - 3)) $R1Z; put botania:mana_pool $R1S $((R1Z + 3))
+cmd "setblock $R1S $((Y - 1)) $R1Z botania:mana_pool"
 put botania:mana_pool $R3P $R3Z
 put botania:mana_pool $HP $HZ; put botania:mana_spreader $HS $HZ; put botania:mana_pool $HSP $HZ; baim $HS $HZ east
 put botania:mana_spreader $HFS $HZ; baim $HFS $HZ up; put botania:endoflame $HF $HZ
@@ -313,18 +313,21 @@ skip "4W3 visual: the name shows the mode (tests/results/s4-4w3-name-bind.png, s
 sneak_air
 same "4W3 setup: function mode for 4R1" "$(wand_field bindMode)" 0
 
-echo "== 4R1, 4X4: function mode, sneak-click a spreader face"
-for fc in "east 1,0,0 180 0 $((R1S + 3)) $Y $R1Z" "north 0,0,-1 270 0 $R1S $Y $((R1Z - 3))" "up 0,1,0 - 90 $R1S $((Y + 3)) $R1Z"; do
-  read -r face vec wx wy px py pz <<< "$fc"
-  sneak_use $R1S $Y $R1Z "$face"
+echo "== 4R1, 4X4: function mode, sneak-click a point on a spreader face; it then fires into the block, away from that face"
+# rotationY is -(hit y - 0.5) * 180 and the shape is inset 2 px, so the sides are clicked at y .5 and the top at .875.
+for fc in "east -1,0,0 360 0 $((R1S - 3)) $Y $R1Z $R1S.875 $Y.5 $R1Z.5" "north 0,0,1 90 0 $R1S $Y $((R1Z + 3)) $R1S.5 $Y.5 $R1Z.125" \
+          "up 0,-1,0 - -67.5 $R1S $((Y - 1)) $R1Z $R1S.5 $Y.875 $R1Z.5"; do
+  read -r face vec wx wy px py pz hx hy hz <<< "$fc"
+  face_stand $R1S $Y $R1Z "$face"; sneak_at $R1S $Y $R1Z "$hx" "$hy" "$hz"
   I=$(info $R1S $R1Z)
   same "4R1 the $face face: aim $vec" "$(parse aim "$I")" "$vec"
   [ "$wx" = - ] || angle_near "4R1 the $face face: rotationX" "$(rot_x "$I")" "$wx" 1
   angle_near "4R1 the $face face: rotationY" "$(rot_y "$I")" "$wy" 1
+  same "4R1 the $face face: its receiver is the pool opposite" "$(parse receiver "$I")" "$px,$py,$pz"
   sx=$(block_nbt $R1S $R1Z rotationX)
   same "4R1 the $face face: rotationX is saved as the readout shows" "$(python3 -c 'import sys; print(round(float(sys.argv[1]), 2))' "$sx" 2>/dev/null)" "$(python3 -c 'import sys; print(round(float(sys.argv[1]), 2))' "$(rot_x "$I")" 2>/dev/null)"
   home; bmana $R1S $R1Z 160; w 30
-  same "4X4 the burst flew out of the $face face into the pool there" "$(say "botania info $px $py $pz" | grep -oE '[0-9]+/1000000' | cut -d/ -f1)" 160
+  same "4X4 the burst flew away from the $face face into the pool opposite" "$(say "botania info $px $py $pz" | grep -oE '[0-9]+/1000000' | cut -d/ -f1)" 160
 done
 
 echo "== 4R2: sneak-click rotates other blocks, not #botania:unwandable ones"
@@ -336,9 +339,9 @@ wire0=$(block_state 16 $Y $R2Z)
 sneak_use 4 $Y $R2Z up
 check "4R2 an oak log's axis cycles y -> z" "$(block_state 4 $Y $R2Z)" "axis=z"
 face_stand 8 $Y $R2Z south; sneak_at 8 $Y $R2Z 8.5 $((Y + 1)).0 $R2Z.25
-check "4R2 stairs turn clockwise about the clicked (up) face: north -> east" "$(block_state 8 $Y $R2Z)" "facing=east"
-sneak_use 12 $Y $R2Z up
-check "4R2 a bottom slab flips to top" "$(block_state 12 $Y $R2Z)" "type=top"
+check "4R2 stairs turn north -> south (upstream rotateFacingDirection)" "$(block_state 8 $Y $R2Z)" "facing=south"
+face_stand 12 $Y $R2Z south; sneak_at 12 $Y $R2Z 12.5 $Y.25 $((R2Z + 1)).0
+check "4R2 a bottom slab flips to top on a side-face click" "$(block_state 12 $Y $R2Z)" "type=top"
 face_stand 16 $Y $R2Z south; sneak_at 16 $Y $R2Z 16.5 $Y.05 $R2Z.5
 same "4R2 redstone wire (#botania:unwandable) is not turned" "$(block_state 16 $Y $R2Z)" "$wire0"
 

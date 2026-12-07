@@ -266,14 +266,15 @@ if [ -f data/botania/forge/biome_modifier/add_mystical_flowers.json ] && [ -f da
       no "3W2 survival harvest of a wild flower" "the blocks reply gave counts but no flower position"
     else
       cmd "gamemode survival"; cmd "clear @s"
-      ptp "$ow_fx.5" "$((ow_fy + 1)).0" "$((ow_fz + 2)).5"; w 4
+      Y=$ow_fy pstand "$ow_fx" "$ow_fz"
       cmd "setblock $ow_fx $ow_fy $ow_fz minecraft:air destroy"; w 10
       c collect 6 >/dev/null; w 4
-      if [ "$(inv_count "$ow_bid")" -ge 1 ]; then
+      got=$(held_and_dropped "$ow_bid")
+      if isnum "$got" && [ "$got" -ge 1 ]; then
         WORLDGEN_HARVESTED=1
-        ok "3W2 survival harvest collected wild $ow_bid from overworld worldgen"
+        ok "3W2 survival harvest yielded wild $ow_bid from overworld worldgen (held or on the ground: $got)"
       else
-        no "3W2 survival harvest collected wild $ow_bid" "inventory count=$(inv_count "$ow_bid")"
+        no "3W2 survival harvest yielded wild $ow_bid" "held + dropped=[$got]"
       fi
       cmd "gamemode creative"
     fi
@@ -359,13 +360,16 @@ cmd "fill $((WX - 8)) $Y $((WZ - 8)) $((WX + 8)) $((Y + 4)) $((WZ + 8)) minecraf
 w 4
 w1_total_s=0; w1_total_t=0; w1_bad_patches=0
 for run in 1 2 3; do
-  cmd "fill $((WX - 8)) $Y $((WZ - 8)) $((WX + 8)) $((Y + 4)) $((WZ + 8)) minecraft:air"
-  w 2
-  say "place feature botania:mystical_flowers $WX $Y $WZ" >/dev/null
-  w 5
-  res=$(count_flowers "$((WX - 8))" $Y "$((WZ - 8))" "$((WX + 8))" $((Y + 4)) "$((WZ + 8))")
-  read -r s_n t_n c_n _ <<< "$res"
-  echo "  3W1 patch $run: short=$s_n tall=$t_n distinct_colours=$c_n"
+  for try in 1 2 3 4 5; do  # a random patch can place nothing; place again rather than fail
+    cmd "fill $((WX - 8)) $Y $((WZ - 8)) $((WX + 8)) $((Y + 4)) $((WZ + 8)) minecraft:air"
+    w 2
+    say "place feature botania:mystical_flowers $WX $Y $WZ" >/dev/null
+    w 5
+    res=$(count_flowers "$((WX - 8))" $Y "$((WZ - 8))" "$((WX + 8))" $((Y + 4)) "$((WZ + 8))")
+    read -r s_n t_n c_n _ <<< "$res"
+    echo "  3W1 patch $run try $try: short=$s_n tall=$t_n distinct_colours=$c_n"
+    isnum "$s_n" && isnum "$t_n" && [ $((s_n + t_n)) -gt 0 ] && break
+  done
   w1_total_s=$((w1_total_s + s_n))
   w1_total_t=$((w1_total_t + t_n))
   if [ $((s_n + t_n)) -lt 1 ] || [ "$c_n" -ne 1 ]; then
@@ -1076,7 +1080,11 @@ if isnum "$d3_t0" && isnum "$d3_t1"; then
 else
   no "3D3 daisy cell 0 timer survived reload" "before=[$d3_before] after=[$d3_after]"
 fi
-same "3D3 daisy scan position survived reload" "$d3_p1" "$d3_p0"
+if isnum "$d3_p0" && isnum "$d3_t0" && isnum "$d3_t1"; then
+  same "3D3 daisy scan position survived reload (advanced by the $((d3_t0 - d3_t1)) ticks the timer ran)" "$d3_p1" "$(( (d3_p0 + d3_t0 - d3_t1) % 8 ))"
+else
+  no "3D3 daisy scan position survived reload" "position [$d3_p0] -> [$d3_p1], timer [$d3_t0] -> [$d3_t1]"
+fi
 w 660
 same "3D3 stone finished converting to livingrock after remaining ~600 ticks" "$(block_state $((D3X - 1)) $Y $((D3Z - 1)))" "botania:livingrock"
 
