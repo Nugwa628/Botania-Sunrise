@@ -46,7 +46,7 @@ Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **28 / 38 Same** (in-game ru
 | S4 | Only one burst in flight; fires only with ≥160 stored and a receiver with room | upstream | **Same** | `tests/results/ingame-4cb7d76.log`: `S4 159 stored: no burst`, `S4 a full pool is no receiver`, `S4 and that burst is in flight`, `S4 30 ticks on, still one burst out` |
 | S5 | Aim = axis the placer looked along (item `on_block_placed_by`) | Horizon deviation 3 | **Same** | `tests/results/ingame-4cb7d76.log`: `S5 placed looking yaw … pitch …: aim` for all six axes |
 | S6 | Receiver = first pool along the aim within 16 blocks | Horizon deviation 2 | deliberate difference | Horizon notes (no burst collision); re-check after B-entity lane |
-| S7 | Visible travelling mana burst entity (particles, collision, lenses hook) | upstream `ManaBurstEntity` | missing | Horizon simulates flight; Sunrise entity support under investigation |
+| S7 | Visible travelling mana burst entity (particles, collision, lenses hook) | upstream `ManaBurstEntity` | missing | Horizon simulates flight; `declare_general_entity` can carry it at 814d486 (docs/engine-checks.md §1): slice 2 |
 | S8 | Spreader pulls mana from an adjacent pool | upstream `commonTick` | missing | Horizon gap 6 |
 | S9 | Moving core rendered | upstream BER | missing | Horizon deviation 9; `block_entity_submit` hook exists at 814d486 |
 | S10 | Spreader state (mana, aim, in-flight burst) survives save/reload | — | **Same** | `tests/results/ingame-4cb7d76.log`: `S10 spreader mana survived`, `S10 spreader aim survived (west)`, `S10 the burst in flight at the save landed after the restart with 136`, `S10 and it landed once` |

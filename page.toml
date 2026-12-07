@@ -16,8 +16,6 @@ Made for Sunrise Dev 2026-12-02 (814d486).
 """
 categories = ["magic", "technology"]
 
-# TODO(game lane): add at least one screenshot before the release. The registry needs one; `cargo sunrise-mod check`
-# says so until then. Put the PNGs in page/.
-# [[screenshots]]
-# path = "page/screenshot.png"
-# caption = "What the screenshot shows"
+[[screenshots]]
+path = "page/mana-loop.png"
+caption = "Slice 1 in game: an Endoflame, a Mana Spreader and a Mana Pool, on Sunrise Dev 814d486 (offscreen capture from tests/ingame.sh)"
