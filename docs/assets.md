@@ -7,7 +7,8 @@
 - **Lanes** own `content/<lane>.toml` and commit only that file. They do not commit the generated tree.
 - **Integrate nodes** run `tools/import_assets.py` after merging and commit the regenerated `assets/` and `data/`.
 - **The gate:** `tools/import_assets.py --check` exits 0 (the committed tree is exactly what the manifests generate),
-  and `tools/policy_audit.py --strict` covers every manifest.
+  `tools/check_recipes.py` exits 0 (every generated recipe's type, items and tags resolve), and
+  `tools/policy_audit.py --strict` covers every manifest.
 
 ## The jar
 
@@ -44,7 +45,7 @@ names; a name may be a table `{ name = "...", transform = "..." }` instead.
 | `particles` | `assets/botania/particles/N.json` | same | copied |
 | `items` | none | `assets/botania/items/N.json` | 26.3 item definition: `{"model": {"type": "minecraft:model", "model": "botania:item/N"}}` |
 | `loot_blocks` | `data/botania/loot_tables/blocks/N.json` | `data/botania/loot_table/blocks/N.json` | re-spelled (below); `copy` keeps the jar's JSON |
-| `recipes` | `data/botania/recipes/N.json` | `data/botania/recipe/N.json` | re-spelled (below); `copy` keeps the jar's JSON |
+| `recipes` | `data/botania/recipes/N.json` | `data/botania/recipe/N.json` | re-spelled (below); `gog_base` unwraps `botania:gog_alternation`'s `base` and re-spells it; `copy` keeps the jar's JSON |
 | `lang` | keys of `assets/botania/lang/en_us.json` | merged into `assets/botania/lang/en_us.json` | the jar's value |
 | `[lang_authored]` | none | merged into the same file | `"key" = "value"` written here |
 | `[[tags]]` | `data/NS/tags/<plural>/PATH.json` | `data/NS/tags/<registry>/PATH.json`, merged | below |
@@ -54,28 +55,50 @@ names; a name may be a table `{ name = "...", transform = "..." }` instead.
 | `description` | | | free text, ignored |
 
 `[[tags]]` takes `registry` (`block`, `item`, `fluid`, `entity_type`, `game_event`), `tag` (`"minecraft:mineable/axe"`,
-`"botania:petals"`), then `values` (a list taken from the jar's tag, each checked to be in it, or `"*"` for all of
-them) and/or `authored_values` (entries not in the jar). The output is `{"values": [...]}`: the jar's entries in the
-jar's order, then authored ones sorted. Several manifests may name the same tag; their values are merged.
+`"botania:petals"`), then `values` (a list taken from the jar's tag, each checked to be in it — jar `#forge:` entries
+match under their `#c:` re-spelling — or `"*"` for all of them) and/or `authored_values` (entries not in the jar, or
+for tags absent from the jar when `values` is omitted). The output is `{"values": [...]}`: the jar's entries in the
+jar's order, then authored ones sorted and deduplicated against picked string entries. Several manifests may name the
+same tag; their values are merged.
+
+`[authored."<path>.json"]` writes a TOML table directly as JSON (sorted keys, 2-space indent) to any `.json` path under
+`assets/` or `data/` other than `en_us.json` and `sounds.json` (used for `data/botania/sunrise/{block,item}/`, authored
+worldgen, tinted item definitions and authored recipes).
+
+**`{colour}` 16-way expansion.** Any string containing `{colour}` expands its enclosing entry into 16 copies in vanilla
+`DyeColor` order (`white`, `orange`, `magenta`, `light_blue`, `yellow`, `lime`, `pink`, `gray`, `light_gray`, `cyan`,
+`purple`, `blue`, `brown`, `green`, `red`, `black`), substituting `{colour}` in every string inside lists, tables, keys
+and values. It works in shorthand lists (including `{ name, transform }` tables and `items`), `lang`, `[lang_authored]`,
+`[[tags]]`, `[[files]]`, and `[authored]` paths and bodies (not `sounds`).
 
 Merged files (`en_us.json`, `sounds.json`, tags) are written in a fixed order (lang and sound events sorted by key),
-so the result does not depend on which lane's manifest is read first. A file two manifests generate with different
-bytes, or a lang key with two values, is an error naming both manifests. `en_us.json` and `sounds.json` can only come
-from `lang`/`sounds`, never from `[[files]]` or `authored`.
+so the result does not depend on which lane's manifest is read first. Two manifests may generate the same file if their
+bytes are identical; different bytes, or a lang key with two values, is an error naming both manifests. `en_us.json`
+and `sounds.json` can only come from `lang`/`sounds`, never from `[[files]]` or `authored`.
 
 ### 26.3 re-spellings
 
-- **Loot tables.** The `loot_tables/` folder becomes `loot_table/`. A pool's or entry's `conditions` list becomes one
-  `condition` (an `all_of` with `terms` when there are several), placed last; each condition's `"condition": id` key
-  becomes `"type": id`, and `alternative` becomes `any_of`. A missing `random_sequence` is set to
-  `botania:blocks/N`. Functions, conditions with parameters (`match_tool`, `table_bonus`...) and unknown fields are
-  refused with an error, not passed through: extend the re-spelling in `tools/import_assets.py`, or author the file.
+- **Loot tables.** The `loot_tables/` folder becomes `loot_table/`. A table's, pool's or entry's `functions` list
+  becomes `modifier` (a single object for one function, a list for several), with `"function": id` renamed to
+  `"type": id`; supported modifiers are `minecraft:set_count` (`count`, `add`) and `minecraft:explosion_decay` (each
+  with optional `conditions`). A `conditions` list becomes one `condition` (an `all_of` with `terms` when there are
+  several), placed last; `"condition": id` becomes `"type": id`, `alternative` becomes `any_of` (`any_of`/`all_of`
+  recurse on `terms`, `inverted` on `term`), and `minecraft:block_state_property` (`block`, optional `properties`)
+  becomes `minecraft:match_block` (`blocks`, optional `state`). A missing `random_sequence` is set to
+  `botania:blocks/N`. Other functions, other conditions with parameters (`match_tool`, `table_bonus`...) and unknown
+  fields are refused with an error, not passed through: extend the re-spelling in `tools/import_assets.py`, or author
+  the file.
 - **Recipes.** `recipes/` becomes `recipe/`. For the vanilla types (`crafting_shaped`, `crafting_shapeless`,
   `stonecutting`, `smelting`, `blasting`, `smoking`, `campfire_cooking`) an ingredient `{"item": x}` becomes `"x"`,
-  `{"tag": t}` becomes `"#t"`, a list becomes a list of ids, and the result becomes `{"count": n, "id": x}`
-  (stonecutting's top-level `count` moves into it); keys are written `type` first, then sorted, as 26.3's own
-  recipes are. Botania's own types (`botania:mana_infusion`, `botania:gog_alternation`...) are refused unless the
-  entry says `transform = "copy"`; their 26.3 form belongs to the recipe module, so author them if it differs.
+  `{"tag": t}` becomes `"#t"` (with `forge:` convention tags re-spelled, below), a list becomes a list of item ids, and
+  the result becomes `{"count": n, "id": x}` (stonecutting's top-level `count` moves into it); keys are written `type`
+  first, then sorted, as 26.3's own recipes are. `botania:gog_alternation` recipes require `transform = "gog_base"`,
+  which unwraps `base` (Garden of Glass is never loaded) and runs the vanilla re-spelling on it under the same id.
+  Other Botania types (`botania:mana_infusion`, `botania:petal_apothecary`, `botania:pure_daisy`...) are refused unless
+  the entry says `transform = "copy"`; their 26.3 form belongs to the recipe module, so author them if it differs.
+- **`forge:` → `c:` tags.** Both recipe tag ingredients and jar `[[tags]]` entries re-spell Forge convention tags to
+  Sunrise's built-in `c:` tags (`FORGE_TAGS`: `forge:dyes` → `c:dyes`, `forge:seeds` → `c:seeds`). Any other `forge:`
+  tag is rejected until added to `FORGE_TAGS` or authored.
 - **Item models.** `drop_overrides` removes the `overrides` list (1.20 item properties have no 26.3 meaning, and a
   missing override model fails the load).
 
@@ -106,6 +129,20 @@ values = ["botania:mana_spreader"]
 template = "minecraft:poppy"
 properties = {}
 ```
+
+## Recipe check
+
+`tools/check_recipes.py` (`python3 tools/check_recipes.py [--jar PATH] [--resources DIR]`) validates every recipe that
+`tools/import_assets.py` generates from `content/*.toml` and the pinned jar, without writing to disk:
+
+- each recipe's `type` must be a 26.3 recipe serializer (from the prepared client resources' `registries.json`) or one
+  registered in `src/` via `register_{raw,read_only,crafting}_recipe_serializer`;
+- each item id must be a 26.3 item or declared under `data/botania/sunrise/{block,item}/` (blocks with `"item": false`
+  excluded);
+- each `#tag` must be a generated item tag, a 26.3 item tag, or a built-in Sunrise `c:` item convention tag.
+
+Exit codes: `0` when every recipe resolves, `1` when any recipe type, item or tag is missing (printing each missing id
+once with the recipes that name it), and `2` when a manifest, the jar or the 26.3 resources cannot be read.
 
 ## Policy audit
 

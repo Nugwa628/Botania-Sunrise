@@ -4,8 +4,8 @@ description = """
 flowers grow wild in the overworld (not in mushroom fields) in all 16 colours. They give petals, dyes, tall flowers \
 and suspicious stews, and Floral Fertilizer plants more of them. Throw a water bucket, petals and a seed into a Petal \
 Apothecary to grow a Pure Daisy or an Endoflame. A Pure Daisy turns the stone and logs around it into livingrock and \
-livingwood (with their slabs, stairs, walls and bricks). Items thrown into a Mana Pool infuse into manasteel, mana \
-pearls, mana diamonds and mana powder. The Endoflame burns dropped fuel into mana. The Mana Spreader fires 160-mana \
+livingwood, which craft into slabs, stairs, walls and bricks. Items thrown into a Mana Pool infuse into manasteel, \
+mana pearls, mana diamonds and mana powder. The Endoflame burns dropped fuel into mana. The Mana Spreader fires 160-mana \
 bursts to the first receiver on its traced path and pulls from adjacent pools. The Mana Pool stores up to 1,000,000 \
 mana with comparator output. Spreader, pool, apothecary and fertilizer craft as in Botania, and the crafting recipes \
 appear in the recipe book. Everything else in Botania (the wand, the Lexicon, the other flowers, runes, tools, \

@@ -58,8 +58,9 @@ Every block-entity value is a field of its own saved compound, under upstream's 
 `lastPingbackX/Y/Z`). Slice 1's simulated flight (`ticksLeft`, `payload`, `arrival`) was replaced in slice 2 by the
 saved `botania:mana_burst` entity (`botania:burst_state` attachment in `src/content/burst.rs`). A chunk save writes
 both the block entities and any in-flight burst entity so mana, burn, age, aim and bursts survive save and reload.
-The codec is each block's `src/content/<block>.rs` (unit-tested); a migrated slice-1 save with a burst in flight still
-delivers its saved 136 mana once on load and drops the legacy keys. Not chosen for block entities:
+The codec is each block's `src/content/<block>.rs` (unit-tested); a migrated slice-1 save with a burst in flight
+delivers its saved slice-1 `arrival` mana (136 is only the 13-block case) once on load to the newly traced receiver,
+or loses it if the trace finds none, and drops the legacy keys. Not chosen for block entities:
 `BlockEntityPartState` attachments, which are typed but invisible to `/data get block` and need a codec per value.
 
 ## Traps
