@@ -1,13 +1,21 @@
-# PARITY — Botania for Sunrise, slice 1 (the mana loop)
+# PARITY — Botania for Sunrise
 
-Baseline: AdLf0208's Horizon port 0.2.0 (`0e2c4b6`), and behind it Botania 1.20.1-456. One row per behaviour.
-Status is exactly one of **Same** / **deliberate difference** / **engine-blocked** / **missing** / **untested**.
-**Same** needs an in-game run on this port, cited in the Evidence column. A unit test alone leaves a row
-**untested**. Untested rows count against parity.
+Baseline: AdLf0208's Horizon port 0.2.0 (`0e2c4b6`), and behind it Botania 1.20.1-456. One section per slice
+(`docs/plan.md` §3), one row per behaviour. Status is exactly one of **Same** / **deliberate difference** /
+**engine-blocked** / **missing** / **untested**. **Same** needs an in-game run on this port, cited in the Evidence
+column. A unit test alone leaves a row **untested**. Untested rows count against parity.
 
-Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **28 / 38 Same** (in-game run `tests/results/ingame-4cb7d76.log`, 112 PASS / 0 FAIL / 8 SKIP, stable over three runs).
+Each section carries its own pin, suite, log and parity line (Same / rows in that section). Slice 1 row ids are bare
+(`E4`); slice N≥2 ids start with the slice number (`2S1`, `3A2`), so every id is unique in this file. A suite's `ROW`
+report reads only its own section (the rows between `## Slice N:` and the next `## `). A later slice that delivers a
+row left missing in an earlier section adds its own row; the earlier row then cites that row and its log, and takes
+the same status.
 
-## Content and registration
+## Slice 1: the mana loop (Horizon parity)
+
+Suite `tests/ingame.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **28 / 38 Same** (in-game run `tests/results/ingame-4cb7d76.log`, 112 PASS / 0 FAIL / 8 SKIP, stable over three runs).
+
+### Content and registration
 
 | # | Behaviour | Baseline | Status | Evidence |
 |---|---|---|---|---|
@@ -21,7 +29,7 @@ Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **28 / 38 Same** (in-game ru
 | C8 | Pool: 0..8 half-height collision, strength (2, 10), stone sound, pickaxe, needs tool | `copy(livingrock)` | untested | needs-tool passes in game (`tests/results/ingame-4cb7d76.log`: `C8 bare hand: the pool drops nothing`, `C8 iron pickaxe: the pool drops itself`); collision shape, strength and sound are not observable |
 | C9 | English names from the jar's lang | jar lang | **Same** | `tests/results/ingame-4cb7d76.log`: `C9 the give feedback names it Endoflame` / `Mana Spreader` / `Mana Pool` |
 
-## Endoflame
+### Endoflame
 
 | # | Behaviour | Baseline | Status | Evidence |
 |---|---|---|---|---|
@@ -36,7 +44,7 @@ Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **28 / 38 Same** (in-game ru
 | E9 | Hands its mana to the nearest spreader within 6 blocks every tick | `LINK_RANGE` 6 | **Same** | `tests/results/ingame-4cb7d76.log`: `E9 the flower hands its mana to a spreader exactly 6 blocks away`, `E9 a spreader 7 blocks away is out of range`, `E9 the flower held at most 3 mana` |
 | E10 | Burn state survives save/reload | — | **Same** | `tests/results/ingame-4cb7d76.log`: `E10 burn survived the restart`, `E10 and it is still burning`, `E10 the flower's mana survived` |
 
-## Mana Spreader
+### Mana Spreader
 
 | # | Behaviour | Baseline | Status | Evidence |
 |---|---|---|---|---|
@@ -51,7 +59,7 @@ Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **28 / 38 Same** (in-game ru
 | S9 | Moving core rendered | upstream BER | missing | Horizon deviation 9; `block_entity_submit` hook exists at 814d486 |
 | S10 | Spreader state (mana, aim, in-flight burst) survives save/reload | — | **Same** | `tests/results/ingame-4cb7d76.log`: `S10 spreader mana survived`, `S10 spreader aim survived (west)`, `S10 the burst in flight at the save landed after the restart with 136`, `S10 and it landed once` |
 
-## Mana Pool
+### Mana Pool
 
 | # | Behaviour | Baseline | Status | Evidence |
 |---|---|---|---|---|
@@ -62,7 +70,7 @@ Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **28 / 38 Same** (in-game ru
 | P5 | Comparator output | upstream `getComparatorOutput` | missing | `analog_output` hook exists at 814d486 |
 | P6 | Pool mana survives save/reload | — | **Same** | `tests/results/ingame-4cb7d76.log`: `P6 the pool's mana survived` |
 
-## Harness and multiplayer
+### Harness and multiplayer
 
 | # | Behaviour | Baseline | Status | Evidence |
 |---|---|---|---|---|
@@ -70,8 +78,38 @@ Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **28 / 38 Same** (in-game ru
 | H2 | `/botania mana <pos> <n>` and `/botania aim <pos> <axis>` at op level 2 | Horizon | **Same** | `tests/results/ingame-4cb7d76.log`: `H2 /botania mana sets the spreader to 700`, `H2 /botania aim <axis>` ×6, `H2 an unknown axis changes nothing`, `H2 /botania mana on a plain block is refused` |
 | H3 | Dedicated server + client join with the mod on both sides; vanilla client refused | `side = "both"` | untested | SKIP: needs a dedicated server and a second client; the suite drives one singleplayer game |
 
-## Out of slice 1 (counted separately, not in the parity line)
+## Slice 2: the burst and pool polish
 
-Petal Apothecary, petals, livingrock/livingwood, runes and the Runic Altar, Lexica Botania, the other 13 generating
-and 27 functional flowers, spreader and pool variants, lenses, sparks, mana items, wand/HUD, particles, sounds,
-recipes, infusion, Alfheim, Gaia. See `docs/plan.md`.
+Suite `tests/ingame-s2.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 0 Same** (no in-game run yet).
+Scope: the mana burst entity, comparator output, the spreader pulling from an adjacent pool, the spreader core BER, particles and sounds (slice-1 S7, S8, S9, P5). Row ids `2<letter><n>`.
+
+| # | Behaviour | Baseline | Status | Evidence |
+|---|---|---|---|---|
+
+## Slice 3: materials and crafting
+
+Suite `tests/ingame-s3.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 0 Same** (no in-game run yet).
+Scope: petals and mystical flowers, the Petal Apothecary, the Pure Daisy, livingrock and livingwood, Mana Pool infusion, the jar recipes for the slice-1 blocks. Row ids `3<letter><n>`.
+
+| # | Behaviour | Baseline | Status | Evidence |
+|---|---|---|---|---|
+
+## Slice 4: wand and lexicon
+
+Suite `tests/ingame-s4.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 0 Same** (no in-game run yet).
+Scope: Wand of the Forest binding and HUD, the Lexica Botania. Row ids `4<letter><n>`.
+
+| # | Behaviour | Baseline | Status | Evidence |
+|---|---|---|---|---|
+
+## Slice 5: catalogues
+
+Suite `tests/ingame-s5.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 0 Same** (no in-game run yet).
+Scope: the remaining generating and functional flowers, Runic Altar and runes, spreader and pool variants, lenses, sparks, mana items, Terrestrial Agglomeration Plate, Alfheim and Gaia. Row ids `5<letter><n>`.
+
+| # | Behaviour | Baseline | Status | Evidence |
+|---|---|---|---|---|
+
+## Not in a slice yet (counted separately, not in any parity line)
+
+Anything from the jar that no slice above has taken. See `docs/plan.md` §2 and §3.
