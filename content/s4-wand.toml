@@ -1,0 +1,56 @@
+# Slice 4, lane s4-wand: the Wand of the Forest, the livingwood twig, the wand's ding and #botania:unwandable
+# (docs/slices/s4.md §1). Format: docs/assets.md. The wand's crafting kind is src/recipes/twig_wand.rs (O1-A).
+description = "s4-wand: Wand of the Forest, livingwood twig, wand recipe, ding sound, unwandable tag"
+
+# The jar's twig_wand.json overrides to twig_wand_bind on botania:bindmode; the 26.3 item definition below does that.
+item_models = [{ name = "twig_wand", transform = "drop_overrides" }, "twig_wand_bind", "livingwood_twig"]
+items = ["livingwood_twig"]
+textures = [
+  "item/twig_wand", "item/twig_wand_top", "item/twig_wand_bottom", "item/twig_wand_bind", "item/livingwood_twig",
+]
+# twig_wand keeps the jar's JSON: its 26.3 form is the botania:twig_wand kind's own decode.
+recipes = ["livingwood_twig", { name = "twig_wand", transform = "copy" }]
+sounds = ["ding"]
+lang = [
+  "item.botania.twig_wand", "item.botania.livingwood_twig", "botaniamisc.wandMode.bind",
+  "botaniamisc.wandMode.function", "botania.subtitle.ding",
+]
+
+# The jar's tag also lists botania:solid_vine, a later slice.
+[[tags]]
+registry = "block"
+tag = "botania:unwandable"
+values = [
+  "#minecraft:fire", "minecraft:chorus_plant", "minecraft:sculk_vein", "minecraft:vine", "minecraft:redstone_wire",
+  "minecraft:nether_portal",
+]
+
+# BotaniaItems.twigWand: unstackable, rare.
+[authored."data/botania/sunrise/item/twig_wand.json"]
+template = "minecraft:stick"
+max_stack_size = 1
+rarity = "rare"
+
+[authored."data/botania/sunrise/item/livingwood_twig.json"]
+template = "minecraft:stick"
+
+# Tint 0 the wood, 1 and 2 the petal colours (ColorHandler:125–127), 3 the bind-mode gem.
+[authored."assets/botania/items/twig_wand.json".model]
+type = "minecraft:condition"
+property = "botania:bindmode"
+
+[authored."assets/botania/items/twig_wand.json".model.on_true]
+type = "minecraft:model"
+model = "botania:item/twig_wand_bind"
+tints = [
+  { type = "minecraft:constant", value = -1 }, { type = "botania:wand_color", slot = 1 },
+  { type = "botania:wand_color", slot = 2 }, { type = "minecraft:constant", value = -1 },
+]
+
+[authored."assets/botania/items/twig_wand.json".model.on_false]
+type = "minecraft:model"
+model = "botania:item/twig_wand"
+tints = [
+  { type = "minecraft:constant", value = -1 }, { type = "botania:wand_color", slot = 1 },
+  { type = "botania:wand_color", slot = 2 },
+]
