@@ -3,13 +3,13 @@ use std::sync::OnceLock;
 
 use mod_api::{
     AttachmentCodec, AttachmentDescriptor, AttachmentError, AttachmentKey, BlockKey, ClipBlock,
-    ClipFluid, ClipOutcome, CodecContext, CollisionContext, Compound, EntityPart, EntityRef,
-    EntitySpawn, EntityTypeKey, GeneralEntityCategory, GeneralEntityTickEvent, GeneralSavePolicy,
-    Holder, Host, LevelRef, Registrar, RegistrationContext, ServerHost, SpawnBody, Tag, TagKey,
+    ClipError, ClipFluid, ClipOutcome, CodecContext, CollisionContext, Compound, EntityPart,
+    EntityRef, EntitySpawn, EntityTypeKey, GeneralEntityCategory, GeneralEntityTickEvent,
+    GeneralSavePolicy, Holder, Host, LevelRef, Registrar, RegistrationContext, ServerHost,
+    SpawnBody, Tag, TagKey,
 };
 
-use crate::client::fx;
-use crate::content::spreader;
+use crate::content::{particles, spreader};
 use crate::mana;
 use crate::module::BotaniaModule;
 use crate::runtime::{self, BlockClip, BurstStep, BurstWorld};
@@ -186,25 +186,19 @@ impl BurstWorld for LiveLevel<'_> {
         let context = self
             .burst
             .map_or(CollisionContext::Empty, CollisionContext::Entity);
-        match self.level.clip(
+        block_clip(self.level.clip(
             self.host,
             from,
             to,
             ClipBlock::Collider,
             ClipFluid::None,
             context,
-        ) {
-            Ok(ClipOutcome::Hit(hit)) if !hit.miss => BlockClip::Hit {
-                block: hit.block,
-                location: hit.location,
-            },
-            Ok(ClipOutcome::Unloaded { .. }) | Err(_) => BlockClip::Unloaded,
-            Ok(_) => BlockClip::Miss,
-        }
+        ))
     }
 
     /// `Projectile.canHitEntity` with no owner: alive and not a spectator. Items and other bursts stand in for vanilla's unpickable kinds.
     fn hits_entity(&mut self, from: [f64; 3], to: [f64; 3]) -> bool {
+        // Engine gap: the SDK has no `isPickable` query, so XP orbs and arrows count as hits and delay the landing by a tick.
         let Some(burst) = self.burst else {
             return false;
         };
@@ -233,6 +227,18 @@ impl BurstWorld for LiveLevel<'_> {
 
     fn is_receiver(&mut self, pos: [i32; 3]) -> bool {
         mana::receiver_at(self.host, self.level, pos).is_some()
+    }
+}
+
+/// A ray that could not run (stale level, non-finite ray) is a miss, so the burst flies on instead of holding forever.
+fn block_clip(outcome: Result<ClipOutcome, ClipError>) -> BlockClip {
+    match outcome {
+        Ok(ClipOutcome::Hit(hit)) if !hit.miss => BlockClip::Hit {
+            block: hit.block,
+            location: hit.location,
+        },
+        Ok(ClipOutcome::Unloaded { .. }) => BlockClip::Unloaded,
+        Ok(_) | Err(_) => BlockClip::Miss,
     }
 }
 
@@ -275,14 +281,14 @@ impl EntityPart for BurstPart {
         );
         match step {
             BurstStep::Held => {
-                fx::send_trail(
+                particles::send_trail(
                     host,
                     level,
                     pos,
                     pos,
                     velocity,
                     &state,
-                    fx::trail_seed_for(uuid),
+                    particles::trail_seed_for(uuid),
                 );
                 subject.with_view(|mut view| view.set_delta_movement(velocity));
             }
@@ -290,14 +296,14 @@ impl EntityPart for BurstPart {
                 let _ = entity.set_pos(host, pos);
                 let _ = key.set(host, holder, state);
                 spreader::ping(host, level, state.source, uuid, pos);
-                fx::send_trail(
+                particles::send_trail(
                     host,
                     level,
                     pos,
                     previous,
                     velocity,
                     &state,
-                    fx::trail_seed_for(uuid),
+                    particles::trail_seed_for(uuid),
                 );
                 subject.with_view(|mut view| view.set_delta_movement(velocity));
             }
@@ -313,7 +319,7 @@ impl EntityPart for BurstPart {
                     }
                     spreader::release(host, level, state.source, uuid);
                     let size = state.mana as f32 / state.starting_mana.max(1) as f32;
-                    fx::impact(host, level, pos, state.color, size);
+                    particles::impact(host, level, pos, state.color, size);
                     if entity.discard(host) {
                         Ok(())
                     } else {
@@ -359,5 +365,16 @@ mod tests {
         assert_eq!(BurstState::read(&state.fields()), state);
         state.last_collision = None;
         assert_eq!(BurstState::read(&state.fields()), state);
+    }
+
+    #[test]
+    fn a_ray_that_cannot_run_is_a_miss_and_only_an_unloaded_column_holds() {
+        assert_eq!(block_clip(Err(ClipError::StaleLevel)), BlockClip::Miss);
+        assert_eq!(block_clip(Err(ClipError::NonFiniteRay)), BlockClip::Miss);
+        assert_eq!(block_clip(Ok(ClipOutcome::Miss)), BlockClip::Miss);
+        assert_eq!(
+            block_clip(Ok(ClipOutcome::Unloaded { at: [10, 64, 0] })),
+            BlockClip::Unloaded
+        );
     }
 }
