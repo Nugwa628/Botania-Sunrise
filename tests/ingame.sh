@@ -19,7 +19,7 @@ R7F=4; R7S=11; R7Z=48                # R7: flower with a spreader 7 blocks east
 EZ=56                                # E: placed spreaders at x 4 8 12 16 20 24
 QX=24; QZ=64; Q2Z=72                 # Q, Q2: flowers for the fuel rules
 GX=4; GZ=80                          # G: flower for phase 2
-HX=4; HPX=30; HZ=88                  # H: spreader (aim west, no pool) and a lone pool
+HX=36; HZ=88; HPX=30; HPZ=96         # H: spreader with no receiver within 20 blocks on any axis, a lone pool off its axes
 IX=4; IPX=17; IZ=96                  # I: spreader and a pool 13 blocks east
 SZ=104                               # S: the three blocks placed by the player, then broken
 
@@ -86,7 +86,7 @@ put botania:endoflame $R6F $R6Z;  put botania:mana_spreader $R6S $R6Z
 put botania:endoflame $R7F $R7Z;  put botania:mana_spreader $R7S $R7Z
 put botania:endoflame $QX $QZ;    put botania:endoflame $QX $Q2Z
 put botania:endoflame $GX $GZ
-put botania:mana_spreader $HX $HZ; put botania:mana_pool $HPX $HZ
+put botania:mana_spreader $HX $HZ; put botania:mana_pool $HPX $HPZ
 put botania:mana_spreader $IX $IZ; put botania:mana_pool $IPX $IZ
 for s in "$ASX $AZ" "$BSX $BZ" "$CSX $CZ" "$R6S $R6Z" "$R7S $R7Z" "$IX $IZ"; do
   # shellcheck disable=SC2086
@@ -243,12 +243,14 @@ IH=$(info $HX $HZ)
 same "S1 a spreader set past its capacity clamps to 1000" "$(parse mana "$IH")" 1000
 bmana $HX $HZ 700
 same "H2 /botania mana sets the spreader to 700" "$(mana $HX $HZ)" 700
-bmana $HPX $HZ 4242
-same "H2 /botania mana sets the pool to 4242" "$(mana $HPX $HZ)" 4242
+bmana $HPX $HPZ 4242
+same "H2 /botania mana sets the pool to 4242" "$(mana $HPX $HPZ)" 4242
 for ax in "north 0,0,-1" "south 0,0,1" "east 1,0,0" "west -1,0,0" "up 0,1,0" "down 0,-1,0"; do
   read -r name vec <<< "$ax"
   baim $HX $HZ "$name"
-  same "H2 /botania aim $name" "$(parse aim "$(info $HX $HZ)")" "$vec"
+  IH=$(info $HX $HZ)
+  same "H2 /botania aim $name" "$(parse aim "$IH")" "$vec"
+  same "S10 setup: lane H's spreader aimed $name has no receiver (it must not fire during the cycle)" "$(parse receiver "$IH")" none
 done
 baim $HX $HZ west
 baim $HX $HZ sideways
@@ -316,7 +318,7 @@ else no "E5 one coal from empty makes about 1197 mana" "unreadable: pool=[$fin_p
 echo "== left for phase 2"
 # G: a burning flower (burn and mana part-way); H: spreader aim west + 700 mana, pool 4242 (set above) -> 123456;
 # I: a spreader that fires a 13-block burst now, frozen while it is in flight.
-bmana $HPX $HZ 123456
+bmana $HPX $HPZ 123456
 drop_at minecraft:coal $GX $GZ
 w 20
 bmana $IX $IZ 160
@@ -326,7 +328,7 @@ sleep 1
 G0=$(info $GX $GZ); gt_a=$(parse t "$G0"); sleep 2; gt_b=$(parse t "$(info $GX $GZ)")
 if isnum "$gt_a" && [ "$gt_a" = "$gt_b" ]; then echo "  (ticking is frozen at game time $gt_a while the state is read and saved)"; else echo "  (tick freeze did not hold: game time $gt_a -> $gt_b; the burst may land before the save)"; fi
 G_MANA=$(parse mana "$G0"); G_BURN=$(parse burn "$G0"); G_T=$(parse t "$G0")
-H_S=$(info $HX $HZ); H_P=$(info $HPX $HZ); I_S=$(info $IX $IZ); I_P=$(info $IPX $IZ)
+H_S=$(info $HX $HZ); H_P=$(info $HPX $HPZ); I_S=$(info $IX $IZ); I_P=$(info $IPX $IZ)
 echo "  G: $G0"; echo "  H: $H_S | $H_P"; echo "  I: $I_S | $I_P"
 check "E10 setup: the flower is burning with mana at the save" "burn=$G_BURN mana=$G_MANA" "burn=[1-9]"
 same "S10 setup: the spreader is set to 700 mana, aim west" "$(parse mana "$H_S") $(parse aim "$H_S")" "700 -1,0,0"
@@ -336,7 +338,7 @@ if [ "$I_FL" = true ] && [ "$I_P0" = 0 ]; then IN_FLIGHT=1; ok "S10 setup: a bur
 else IN_FLIGHT=0; skip "S10 in-flight burst: none in flight at the save (flight=[$I_FL] pool=[$I_P0]; the in-flight check needs a frozen game)"; fi
 save_and_relaunch
 I_S2=$(info $IX $IZ); I_P2=$(info $IPX $IZ)
-G2=$(info $GX $GZ); H_S2=$(info $HX $HZ); H_P2=$(info $HPX $HZ)
+G2=$(info $GX $GZ); H_S2=$(info $HX $HZ); H_P2=$(info $HPX $HPZ)
 cmd "tick unfreeze"
 echo "  I right after the load: $I_S2 | $I_P2"
 check "SETUP the spreader block entity of lane I loaded again" "$I_S2" "/1000"

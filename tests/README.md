@@ -98,6 +98,8 @@ typing the line as the player (`sunrise-ctl chat`) and reading the chat:
 
 - `/botania info <x> <y> <z>`: mana, capacity, burn, aim, burst in flight, traced receiver, game time
 - `/botania mana <x> <y> <z> <n>` and `/botania aim <x> <y> <z> <axis>`: set state
+- `/botania trail`: the client burst trail's counters in this process (ticks, bursts seen, bursts skipped for want of
+  state, seed or motion, wisps submitted and refused); in single player the client shares the server's process
 
 `/botania info` answers one line per query, for example:
 
@@ -107,7 +109,8 @@ Mana Spreader at [x, y, z]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver
 Mana Pool at [x, y, z]: 160/1000000 mana, t=2203
 ```
 
-A position that is no mana block answers `[x, y, z] is not a Botania mana block.` The reading is parsed loosely, by
+A position that is no mana block answers `[x, y, z] is not a Botania mana block.`; one whose chunk the server has not
+loaded answers `[x, y, z] is not loaded.` (2B9 uses it to tell a real unload from a loaded, non-ticking chunk). The reading is parsed loosely, by
 key name (`N/CAP mana`, `burn N`, `aim [x, y, z]`, `in flight true|false`, `receiver [x, y, z]|none`, `t=N`), in
 the one function `parse` in `tests/lib/ingame-common.sh`. If the Rust output changes shape, change only that function.
 
@@ -125,7 +128,7 @@ One dirt platform at y=99, blocks at y=100, one lane per z row (8 apart) so noth
 | R6, R7 | 40, 48 | flower with a spreader 6 / 7 blocks away | E9 |
 | E | 56 | six spreaders placed by the player, one facing each way | S5 |
 | Q, Q2 | 64, 72 | fuel rules; a stack of 3 | E1, E2, E3, E7, E8 |
-| G, H, I | 80, 88, 96 | what phase 2 reads back | E10, S10, P6 |
+| G, H, I | 80, 88, 96 | what phase 2 reads back; H's spreader is at x=36 with no receiver within 20 blocks on any axis, its pool at (30, 96) | E10, S10, P6 |
 
 Items are put on the ground with `summon minecraft:item` (the player stays away from them), not dropped by the player.
 
@@ -203,7 +206,7 @@ One dirt platform at y=99, blocks at y=100 (except lane L9's down pool at y=99 a
 | L8 | 64 | spreader and pool 6 blocks east with a toggled stone wall between | 2S1, 2S2 |
 | L9 | 72 | spreader beside its receiver pool and a non-receiver pool; second spreader with down/north/south pools for pull order | 2S4 |
 | L10 | 80 | spreader, pool, comparator (`facing=west`), and an adjacent spreader to drain the pool | 2P1 |
-| U | 8 (x=302..312) | cross-chunk spreader (chunk 18) and pool (chunk 19), un-forceloaded mid-flight then reloaded | 2B9 |
+| U | 8 (x=302..312) | cross-chunk spreader (chunk 18) and pool (chunk 19), un-forceloaded mid-flight then reloaded; the unload half is a SKIP unless the server really unloads chunk 19 within 1200 ticks | 2B9 |
 | R | 88 | six spreaders aimed along each axis + two spreaders for aim change and phase-2 reload | 2R1, 2R2, 2R3 |
 | F | 96 | spreader and pool 13 blocks east (trail and impact screenshots, phase-2 in-flight burst) | 2F1, 2F2, 2B11 |
 

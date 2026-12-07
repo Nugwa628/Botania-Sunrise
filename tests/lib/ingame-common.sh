@@ -127,6 +127,20 @@ now(){ # X Z: the level's game time: the t= of an info reading at X Z, else `tim
   [ -n "$t" ] || t=$(say "time query gametime" | grep -oE '[0-9]+' | tail -1)
   echo "$t"
 }
+entity_pos(){ # SELECTOR (with its limit=1): "x y z" of that entity, from a marker summoned where it stands
+  # `data get entity` answers "No entity was found" for a general entity at this pin, while `execute as/at` sees it.
+  cmd "kill @e[type=minecraft:marker,tag=bt_pos]"
+  cmd "execute as @e[$1] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"bt_pos\"]}"
+  say "data get entity @e[type=minecraft:marker,tag=bt_pos,limit=1] Pos" | python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)
+chat = " ".join(str(x) for x in d.get("chat", []))
+m = re.search(r"\[\s*(-?[0-9.eE+-]+)[dDfF]?\s*,\s*(-?[0-9.eE+-]+)[dDfF]?\s*,\s*(-?[0-9.eE+-]+)[dDfF]?\s*\]", chat)
+if m:
+    print(m.group(1), m.group(2), m.group(3))
+' 2>/dev/null
+  cmd "kill @e[type=minecraft:marker,tag=bt_pos]"
+}
 bmana(){ bt mana "$1" $Y "$2" "$3" >/dev/null; w 1; } # X Z N
 baim(){ bt aim "$1" $Y "$2" "$3" >/dev/null; w 1; }   # X Z AXIS
 mana(){ parse mana "$(info "$@")"; }

@@ -23,16 +23,13 @@ else:
 burst_count(){ # [EXTRA_SELECTOR]: number of botania:mana_burst entities
   entity_count "type=botania:mana_burst${1:+,$1}"
 }
-burst_pos(){ # [EXTRA_SELECTOR]: prints "x y z" floats for the nearest matching mana burst
-  local sel="type=botania:mana_burst,limit=1${1:+,$1}"
-  say "data get entity @e[$sel] Pos" | python3 -c '
-import json, re, sys
-d = json.load(sys.stdin)
-chat = " ".join(str(x) for x in d.get("chat", []))
-m = re.search(r"\[\s*(-?[0-9.eE+-]+)[dDfF]?\s*,\s*(-?[0-9.eE+-]+)[dDfF]?\s*,\s*(-?[0-9.eE+-]+)[dDfF]?\s*\]", chat)
-if m:
-    print(m.group(1), m.group(2), m.group(3))
-' 2>/dev/null
+burst_at(){ # [EXTRA_SELECTOR]: "t x y z": the game time and the nearest mana burst's position, read with ticking frozen
+  local t pos
+  cmd "tick freeze"
+  t=$(say "time query gametime" | grep -oE '[0-9]+' | tail -1)
+  pos=$(entity_pos "type=botania:mana_burst,limit=1,sort=nearest${1:+,$1}")
+  cmd "tick unfreeze"
+  [ -n "$pos" ] && echo "$t $pos"
 }
 comp_signal(){ # X Z: OutputSignal of the comparator at X Y Z
   say "data get block $1 $Y $2 OutputSignal" | python3 -c '
@@ -114,16 +111,16 @@ skip "2S5 audio: botania:spreader_fire cannot be verified offscreen (verify in g
 echo "== 2B1, 2B2, 2B3, 2B4, 2B8 lane L2: entity spawn, straight 0.2 b/t flight, 13 -> 148, /kill watchdog"
 bmana $L2S $L2Z 160; w 2
 same "2B1 firing spawns exactly one botania:mana_burst entity" "$(burst_count "x=$L2S,y=$Y,z=$L2Z,distance=..20")" 1
-t1=$(now $L2S $L2Z); pos1=$(burst_pos "x=$L2S,y=$Y,z=$L2Z,distance=..20")
-read -r x1 y1 z1 <<< "$pos1"
-echo "  2B1/2B2 sample 1: t=$t1 pos=($pos1)"
+pos1=$(burst_at "x=$L2S,y=$Y,z=$L2Z,distance=..20")
+read -r t1 x1 y1 z1 <<< "$pos1"
+echo "  2B1/2B2 sample 1: t=$t1 pos=($x1 $y1 $z1)"
 float_between "2B1 burst spawns at spreader y + 0.499" "$y1" 100.495 100.500
 float_between "2B1 burst starts on spreader z centre" "$z1" 16.45 16.55
 float_between "2B1 burst starts at spreader x centre and heads east" "$x1" 4.5 6.5
 w 35
-t2=$(now $L2S $L2Z); pos2=$(burst_pos "x=$L2S,y=$Y,z=$L2Z,distance=..20")
-read -r x2 y2 z2 <<< "$pos2"
-echo "  2B2 sample 2: t=$t2 pos=($pos2)"
+pos2=$(burst_at "x=$L2S,y=$Y,z=$L2Z,distance=..20")
+read -r t2 x2 y2 z2 <<< "$pos2"
+echo "  2B2 sample 2: t=$t2 pos=($x2 $y2 $z2)"
 float_between "2B2 burst keeps y = 100.499 (no gravity)" "$y2" 100.495 100.500
 float_between "2B2 burst flies straight along aim (z constant)" "$z2" 16.45 16.55
 if [ -n "$x1" ] && [ -n "$x2" ] && isnum "$t1" && isnum "$t2" && [ "$t2" -gt "$t1" ]; then
@@ -179,9 +176,9 @@ cmd "setblock 8 $Y $((L4Z - 1)) minecraft:water"
 w 10
 check "SETUP L4 flowing water reached the burst path" "$(c block 8 $Y $L4Z)" '"minecraft:water'
 bmana $L4S $L4Z 160; w 28
-posw=$(burst_pos "x=$L4S,y=$Y,z=$L4Z,distance=..16")
-read -r xw yw zw <<< "$posw"
-echo "  2B2 after flowing water: pos=($posw)"
+posw=$(burst_at "x=$L4S,y=$Y,z=$L4Z,distance=..16")
+read -r _ xw yw zw <<< "$posw"
+echo "  2B2 after flowing water: t and pos=($posw)"
 float_between "2B2 flowing water did not slow burst past x=8" "$xw" 8.5 11.8
 float_between "2B2 flowing water did not push burst sideways (z constant)" "$zw" 32.45 32.55
 float_between "2B2 flowing water did not push burst vertically (y constant)" "$yw" 100.495 100.500
@@ -315,15 +312,30 @@ baim $UXS $UZ east; w 5
 bmana $UXS $UZ 160; w 15
 same "2B9 setup: burst is in flight across the chunk boundary" "$(parse flight "$(info $UXS $UZ)")" true
 same "2B9 setup: destination pool is still 0" "$(mana $UXP $UZ)" 0
+home
 cmd "forceload remove 304 0 319 15"
 w 60
-IU=$(info $UXS $UZ); ufl=$(parse flight "$IU"); ub=$(c block $UXP $Y $UZ)
-echo "  2B9 while chunk 19 un-forceloaded: spreader=$IU | dest=$ub"
-if echo "$ub" | grep -q '"loaded": *false'; then
-  same "2B9 unloading the burst's chunk freed the spreader via the watchdog" "$ufl" false
+IU=$(info $UXS $UZ); IP=$(info $UXP $UZ)
+echo "  2B9 60 ticks after un-forceloading chunk 19, the player ~260 blocks away: spreader=$IU | pool=$IP"
+if echo "$IP" | grep -q "\[$UXP, $Y, $UZ\] is not loaded"; then
+  echo "  2B9 the server unloaded chunk 19 within 60 ticks; the frozen-burst half is not observable this run"
 else
-  same "2B9 burst in non-ticking chunk froze (pool still 0)" "$(mana $UXP $UZ)" 0
-  same "2B9 and kept its spreader locked" "$ufl" true
+  same "2B9 burst in non-ticking chunk froze (pool still 0)" "$(parse mana "$IP")" 0
+  same "2B9 and kept its spreader locked" "$(parse flight "$IU")" true
+fi
+# Unloading is the server's call: `/botania info` answers "is not loaded" only when the server has no chunk there.
+unloaded=; waited=60
+while [ "$waited" -lt 1200 ]; do
+  if info $UXP $UZ | grep -q "\[$UXP, $Y, $UZ\] is not loaded"; then unloaded=$waited; break; fi
+  [ "$waited" = 300 ] && cmd "save-all"
+  w 60; waited=$((waited + 60))
+done
+if [ -n "$unloaded" ]; then
+  echo "  2B9 the server unloaded chunk 19 by $unloaded ticks after un-forceloading it"
+  w 25
+  same "2B9 unloading the burst's chunk freed the spreader via the watchdog" "$(parse flight "$(info $UXS $UZ)")" false
+else
+  skip "2B9 unload frees the spreader: the server kept chunk 19 loaded (not ticking) for $waited ticks after forceload remove, with the player ~260 blocks away and a save-all, so single player gave no way to unload it on demand"
 fi
 cmd "forceload add 304 0 319 15"
 w 60
