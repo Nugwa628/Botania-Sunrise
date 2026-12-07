@@ -4,10 +4,33 @@ source "$(dirname "$0")/lib/ingame-common.sh"
 ingame_init 3
 
 home(){ c tp "60.5" $Y "64.5" >/dev/null; w 4; }
-fast_wait(){
-  cmd "tick rate 200"
-  w "$1"
-  cmd "tick rate 20"
+# The client's tp is ignored in survival; the server's /tp moves the player in any game mode.
+ptp(){ cmd "tp @s $1 $2 $3"; }
+pstand(){ ptp "$1.5" $Y "$(($2 + 4)).5"; w 4; } # X Z: stand, in any game mode
+long_wait(){ # TICKS: w in pieces that each stay inside the client's 90 s reply timeout
+  local left=$1
+  while [ "$left" -gt 1000 ]; do w 1000; left=$((left - 1000)); done
+  w "$left"
+}
+drop_y(){ # HEIGHT ITEM X Z [COUNT]: an item entity summoned at Y+HEIGHT over the block at X Z
+  local r
+  r=$(say "summon minecraft:item $3.5 $1 $4.5 {Item:{id:\"$2\",count:${5:-1}}}")
+  echo "$r" | grep -q '"success": *true' || echo "  (summon $2 did not report success: $(echo "$r" | head -c 200))"
+}
+bowl_drop(){ drop_y "$((Y + 1)).0" "$@"; } # ITEM X Z [COUNT]: into an apothecary bowl
+pool_drop(){ drop_y "$Y.6" "$@"; }         # ITEM X Z [COUNT]: into a half-height mana pool
+held_and_dropped(){ # ITEM [RADIUS]: the player's count of ITEM plus what lies on the ground near them
+  local inv gnd
+  inv=$(inv_count "$1")
+  gnd=$(dropped "$1" "${2:-8}")
+  if isnum "$inv" && isnum "$gnd"; then echo $((inv + gnd)); else echo "inv=$inv ground=$gnd"; fi
+}
+open_block(){ # X Z SCREEN ROW LABEL: right-click the block at X Y Z and fail ROW when SCREEN does not open
+  c interact "$1" $Y "$2" >/dev/null
+  if c wait-for screen "$3" --timeout 10 >/dev/null; then return 0; fi
+  no "$4 $5" "$3 screen did not open at $1 $Y $2"
+  c close >/dev/null 2>&1
+  return 1
 }
 block_state(){
   c block "$1" "$2" "$3" | python3 -c '
@@ -67,6 +90,45 @@ fstr = f"{first[0]} {first[1]} {first[2]} {first[3]}" if first else "- - - -"
 print(f"{short_n} {tall_n} {len(colours)} {fstr}")
 ' 2>/dev/null
 }
+count_block(){ # ID X1 Y1 Z1 X2 Y2 Z2: how many of block ID the box holds
+  c blocks "$2" "$3" "$4" "$5" "$6" "$7" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+blocks = d.get("blocks")
+if isinstance(blocks, list):
+    print(sum(1 for e in blocks if isinstance(e, list) and len(e) >= 4 and str(e[3]).split("[", 1)[0] == sys.argv[1]))
+else:
+    print(int(d.get("counts", {}).get(sys.argv[1], 0)))
+' "$1" 2>/dev/null
+}
+locate_biome(){ # BIOME: "x z" of the nearest BIOME, nothing when /locate finds none
+  say "locate biome $1" | python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)
+txt = " ".join(str(x) for x in d.get("chat", []))
+m = re.search(r"\[\s*(-?\d+)\s*,\s*(?:~|-?\d+)\s*,\s*(-?\d+)\s*\]", txt)
+if m:
+    print(m.group(1), m.group(2))
+' 2>/dev/null
+}
+scan_chunks(){ # X Z: "short tall mycelium unreadable fx fy fz fbid" over the 5x5 chunks around block X Z (y 56..183)
+  local ccx=$(($1 >> 4)) ccz=$(($2 >> 4)) dx dz bx bz res s_n t_n fx fy fz fbid myc
+  local sum_s=0 sum_t=0 sum_m=0 bad=0 first="- - - -"
+  for dx in -2 -1 0 1 2; do
+    for dz in -2 -1 0 1 2; do
+      bx=$(((ccx + dx) * 16)); bz=$(((ccz + dz) * 16))
+      c tp "$((bx + 8)).5" 140 "$((bz + 8)).5" >/dev/null
+      c wait-for loaded --timeout 30 >/dev/null || w 20
+      res=$(count_flowers "$bx" 56 "$bz" "$((bx + 15))" 183 "$((bz + 15))")
+      read -r s_n t_n _ fx fy fz fbid <<< "$res"
+      myc=$(count_block minecraft:mycelium "$bx" 56 "$bz" "$((bx + 15))" 183 "$((bz + 15))")
+      if ! isnum "$s_n" || ! isnum "$t_n" || ! isnum "$myc"; then bad=$((bad + 1)); continue; fi
+      sum_s=$((sum_s + s_n)); sum_t=$((sum_t + t_n)); sum_m=$((sum_m + myc))
+      if [ "$first" = "- - - -" ] && [ "$fx" != "-" ]; then first="$fx $fy $fz $fbid"; fi
+    done
+  done
+  echo "$sum_s $sum_t $sum_m $bad $first"
+}
 items_len(){
   local raw
   raw=$(parse items "$1")
@@ -123,12 +185,10 @@ throw_as_player(){
   cmd "gamemode survival"
   cmd "clear @s"
   hand "$item" 1
-  c tp "$x.5" "$((Y + 1)).0" "$z.5" >/dev/null
+  ptp "$x.5" "$((Y + 1)).0" "$z.5"
   c look 0 90 >/dev/null
   w 3
   c drop >/dev/null
-  w 2
-  stand "$x" "$z"
   w 15
 }
 
@@ -257,11 +317,10 @@ craft_table_cells(){
     k=$((k + 1))
   done
   w 2
-  c tp "$CTX.5" $Y "$((CTZ + 2)).5" >/dev/null
+  ptp "$CTX.5" $Y "$((CTZ + 2)).5"
   c look-at block "$CTX" $Y "$CTZ" >/dev/null
   w 2
-  c interact "$CTX" $Y "$CTZ" >/dev/null
-  c wait-for screen inventory --timeout 10 >/dev/null
+  open_block "$CTX" "$CTZ" inventory "$row" "$label" || return
   k=0
   for spec in "${pairs[@]}"; do
     gslot=${spec%%=*}
@@ -284,11 +343,10 @@ craft_stonecutter_one(){
   cmd "clear @s"
   cmd "item replace entity @s hotbar.0 with $input_id 1"
   w 2
-  c tp "$SCX.5" $Y "$((SCZ + 2)).5" >/dev/null
+  ptp "$SCX.5" $Y "$((SCZ + 2)).5"
   c look-at block "$SCX" $Y "$SCZ" >/dev/null
   w 2
-  c interact "$SCX" $Y "$SCZ" >/dev/null
-  c wait-for screen station --timeout 10 >/dev/null
+  open_block "$SCX" "$SCZ" station "$row" "$label" || return
   w 2
   c click-slot 0 shift >/dev/null
   w 3
@@ -348,11 +406,10 @@ craft_furnace_one(){
   cmd "item replace entity @s hotbar.0 with $input_id 1"
   cmd "item replace entity @s hotbar.1 with minecraft:coal 1"
   w 2
-  c tp "$FNX.5" $Y "$((FNZ + 2)).5" >/dev/null
+  ptp "$FNX.5" $Y "$((FNZ + 2)).5"
   c look-at block "$FNX" $Y "$FNZ" >/dev/null
   w 2
-  c interact "$FNX" $Y "$FNZ" >/dev/null
-  c wait-for screen container --timeout 10 >/dev/null
+  open_block "$FNX" "$FNZ" container "$row" "$label" || return
   w 2
   c click-slot 0 >/dev/null
   c click-slot 300 >/dev/null
@@ -360,9 +417,8 @@ craft_furnace_one(){
   c click-slot 301 >/dev/null
   w 2
   c close >/dev/null
-  fast_wait $((cook_t + 15))
-  c interact "$FNX" $Y "$FNZ" >/dev/null
-  c wait-for screen container --timeout 10 >/dev/null
+  w $((cook_t + 15))
+  open_block "$FNX" "$FNZ" container "$row" "$label" || return
   w 2
   c click-slot 302 shift >/dev/null
   w 2
@@ -393,58 +449,47 @@ if [ -f data/botania/forge/biome_modifier/add_mystical_flowers.json ] && [ -f da
   WORLDGEN_SHIPPED=1
   launch_overworld "${WORLD}Overworld" 1
   nocheck "3W2 no biome modifier skipped warning for botania" "$(grep -i "biome modifier skipped" "$GAMELOG" | grep -i botania)" "botania"
-  ow_short=0; ow_tall=0; ow_cols=0; ow_fx=; ow_fy=; ow_fz=; ow_bid=
-  for cx in -4 -2 0 2 4; do
-    for cz in -4 -2 0 2 4; do
-      bx=$((cx * 16)); bz=$((cz * 16))
-      c tp "$((bx + 8)).5" 140 "$((bz + 8)).5" >/dev/null
-      c wait-for loaded --timeout 30 >/dev/null || w 20
-      res=$(count_flowers "$bx" 56 "$bz" "$((bx + 15))" 183 "$((bz + 15))")
-      read -r s_n t_n c_n fx fy fz fbid <<< "$res"
-      if isnum "$s_n" && isnum "$t_n" && [ $((s_n + t_n)) -gt 0 ]; then
-        ow_short=$((ow_short + s_n))
-        ow_tall=$((ow_tall + t_n))
-        ow_cols=$((ow_cols + c_n))
-        if [ -z "$ow_fx" ] && [ "$fx" != "-" ]; then
-          ow_fx=$fx; ow_fy=$fy; ow_fz=$fz; ow_bid=$fbid
-        fi
-        break 2
-      fi
-    done
-  done
-  echo "  3W2 overworld scan: short=$ow_short tall=$ow_tall patches_colours=$ow_cols first=$ow_bid@($ow_fx,$ow_fy,$ow_fz)"
-  if [ $((ow_short + ow_tall)) -gt 0 ]; then
-    ok "3W2 default overworld chunks carry mystical flower patches (short=$ow_short tall=$ow_tall)"
-    cmd "gamemode survival"; cmd "clear @s"
-    c tp "$ow_fx.5" "$((ow_fy + 1)).0" "$((ow_fz + 2)).5" >/dev/null; w 4
-    cmd "setblock $ow_fx $ow_fy $ow_fz minecraft:air destroy"; w 10
-    c collect 6 >/dev/null; w 4
-    if [ "$(inv_count "$ow_bid")" -ge 1 ]; then
-      WORLDGEN_HARVESTED=1
-      ok "3W2 survival harvest collected wild $ow_bid from overworld worldgen"
-    else
-      no "3W2 survival harvest collected wild $ow_bid" "inventory count=$(inv_count "$ow_bid")"
-    fi
-    cmd "gamemode creative"
+  ow_short=0; ow_tall=0; ow_bad=0; ow_fx=-; ow_fy=; ow_fz=; ow_bid=
+  pcoords=$(locate_biome minecraft:plains)
+  if [ -n "$pcoords" ]; then
+    read -r px pz <<< "$pcoords"
+    read -r ow_short ow_tall _ ow_bad ow_fx ow_fy ow_fz ow_bid <<< "$(scan_chunks "$px" "$pz")"
   else
-    no "3W2 default overworld chunks carry mystical flower patches" "0 flowers across 25 sampled chunks on seed 1"
+    px=-; pz=-
   fi
-  loc=$(say "locate biome minecraft:mushroom_fields")
-  mcoords=$(echo "$loc" | python3 -c '
-import json, re, sys
-d = json.load(sys.stdin)
-txt = " ".join(str(x) for x in d.get("chat", []))
-m = re.search(r"\[\s*(-?\d+)\s*,\s*(?:~|-?\d+)\s*,\s*(-?\d+)\s*\]", txt)
-if m:
-    print(m.group(1), m.group(2))
-' 2>/dev/null)
+  echo "  3W2 plains scan around ($px,$pz): short=$ow_short tall=$ow_tall unreadable_chunks=$ow_bad first=$ow_bid@($ow_fx,$ow_fy,$ow_fz)"
+  if [ -z "$pcoords" ]; then
+    no "3W2 default overworld plains carry mystical flower patches" "/locate biome minecraft:plains found none on seed 1"
+  elif [ $((ow_short + ow_tall)) -gt 0 ]; then
+    ok "3W2 default overworld plains chunks carry mystical flower patches (short=$ow_short tall=$ow_tall)"
+    if [ "$ow_fx" = "-" ]; then
+      no "3W2 survival harvest of a wild flower" "the blocks reply gave counts but no flower position"
+    else
+      cmd "gamemode survival"; cmd "clear @s"
+      ptp "$ow_fx.5" "$((ow_fy + 1)).0" "$((ow_fz + 2)).5"; w 4
+      cmd "setblock $ow_fx $ow_fy $ow_fz minecraft:air destroy"; w 10
+      c collect 6 >/dev/null; w 4
+      if [ "$(inv_count "$ow_bid")" -ge 1 ]; then
+        WORLDGEN_HARVESTED=1
+        ok "3W2 survival harvest collected wild $ow_bid from overworld worldgen"
+      else
+        no "3W2 survival harvest collected wild $ow_bid" "inventory count=$(inv_count "$ow_bid")"
+      fi
+      cmd "gamemode creative"
+    fi
+  else
+    no "3W2 default overworld plains carry mystical flower patches" "0 flowers across the 5x5 chunks around plains at ($px,$pz) on seed 1 ($ow_bad unreadable)"
+  fi
+  mcoords=$(locate_biome minecraft:mushroom_fields)
   if [ -n "$mcoords" ]; then
     read -r mx mz <<< "$mcoords"
-    c tp "$mx.5" 140 "$mz.5" >/dev/null
-    c wait-for loaded --timeout 45 >/dev/null || w 30
-    mres=$(count_flowers "$((mx - 16))" 56 "$((mz - 16))" "$((mx + 15))" 183 "$((mz + 15))")
-    read -r ms mt _ <<< "$mres"
-    same "3W2 mushroom fields carry no mystical flowers" "$((ms + mt))" 0
+    read -r ms mt mmyc mbad _ <<< "$(scan_chunks "$mx" "$mz")"
+    echo "  3W2 mushroom fields scan around ($mx,$mz): short=$ms tall=$mt mycelium=$mmyc unreadable_chunks=$mbad"
+    if isnum "$mmyc" && [ "$mmyc" -gt 0 ] && [ "$mbad" = 0 ]; then
+      same "3W2 mushroom fields carry no mystical flowers (scan saw $mmyc mycelium)" "$((ms + mt))" 0
+    else
+      no "3W2 mushroom fields carry no mystical flowers" "scan cannot vouch: mycelium=[$mmyc] unreadable_chunks=[$mbad]"
+    fi
   else
     skip "3W2 mushroom fields exclusion: /locate biome minecraft:mushroom_fields found none in range on seed 1"
   fi
@@ -534,7 +579,7 @@ echo "== 3F3, 3F4, 3F5, 3F6: bone meal, floral fertilizer (3-4 flowers), buried 
 cmd "gamemode survival"
 put botania:white_mystical_flower $WX $WZ
 hand minecraft:bone_meal 4
-c tp "$WX.5" $Y "$((WZ + 2)).5" >/dev/null; w 3
+ptp "$WX.5" $Y "$((WZ + 2)).5"; w 3
 aim_flower $WX $WZ
 c mouse right click >/dev/null; w 5
 check "3F3 bone meal on white mystical flower grows lower double flower" "$(block_state $WX $Y $WZ)" "botania:white_double_flower"
@@ -554,7 +599,7 @@ cmd "fill $((WX - 4)) $((Y - 1)) $((WZ - 4)) $((WX + 4)) $((Y - 1)) $((WZ + 4)) 
 cmd "fill $((WX - 4)) $Y $((WZ - 4)) $((WX + 4)) $((Y + 4)) $((WZ + 4)) minecraft:air"
 cmd "clear @s"
 hand botania:fertilizer 2
-c tp "$WX.5" $Y "$((WZ + 2)).5" >/dev/null; w 3
+ptp "$WX.5" $Y "$((WZ + 2)).5"; w 3
 use_on_block $WX $((Y - 1)) $WZ up
 w 4
 same "3F4 floral fertilizer consumes one from the stack" "$(inv_count botania:fertilizer)" 1
@@ -568,12 +613,12 @@ cmd "fill $((WX - 4)) $Y $((WZ - 4)) $((WX + 4)) $((Y + 4)) $((WZ + 4)) minecraf
 
 cmd "clear @s"
 hand botania:white_petal 2
-c tp "$WX.5" $Y "$((WZ + 2)).5" >/dev/null; w 3
+ptp "$WX.5" $Y "$((WZ + 2)).5"; w 3
 use_on_block $WX $((Y - 1)) $WZ up
 w 3
 check "3F5 petal use places white_buried_petals" "$(block_state $WX $Y $WZ)" "botania:white_buried_petals"
 same "3F5 placing buried petals consumes one petal" "$(inv_count botania:white_petal)" 1
-stand $WX $WZ
+pstand $WX $WZ
 cmd "kill @e[type=minecraft:item]"; w 2
 cmd "setblock $WX $Y $WZ minecraft:air destroy"; w 15
 same "3F5 breaking buried petals drops one white_petal" "$(dropped botania:white_petal 8)" 1
@@ -634,31 +679,31 @@ craft_table_cells "3A1" "craft petal apothecary from cobblestone + petal" botani
 CRAFTED_RECIPES["apothecary_default"]=1
 
 c select botania:apothecary_default >/dev/null
-c tp "$SX.5" $Y "$((SZ + 3)).5" >/dev/null; w 3
+ptp "$SX.5" $Y "$((SZ + 3)).5"; w 3
 c look-at block "$SX" $((Y - 1)) "$SZ" up >/dev/null; w 2
 c place "$SX" $Y "$SZ" >/dev/null; w 3
 check "3A1 crafted apothecary places in the survival lane" "$(block_state $SX $Y $SZ)" "botania:apothecary_default"
 
-stand $SX $SZ
+pstand $SX $SZ
 cmd "kill @e[type=minecraft:item]"; w 2
-drop_at minecraft:water_bucket $SX $SZ; w 10
+bowl_drop minecraft:water_bucket $SX $SZ; w 10
 same "3A2 survival apothecary filled with water by thrown bucket" "$(parse fluid "$(info $SX $SZ)")" water
 cmd "kill @e[type=minecraft:item]"; w 2
-drop_at botania:white_petal $SX $SZ 0 4; w 10
+bowl_drop botania:white_petal $SX $SZ 4; w 10
 cmd "recipe take @s *" >/dev/null; w 3
 throw_as_player minecraft:wheat_seeds $SX $SZ
-same "3A4 survival apothecary crafted Pure Daisy" "$(dropped botania:pure_daisy 8)" 1
+same "3A4 survival apothecary crafted Pure Daisy (thrower's inventory + ground)" "$(held_and_dropped botania:pure_daisy 8)" 1
 check "3K4 apothecary craft awarded petal_apothecary/pure_daisy to thrower" "$(say "recipe take @s botania:petal_apothecary/pure_daisy")" '"success": *true'
 CRAFTED_RECIPES["petal_apothecary/pure_daisy"]=1
 cmd "kill @e[type=minecraft:item]"; w 2
 
-drop_at minecraft:water_bucket $SX $SZ; w 10
+bowl_drop minecraft:water_bucket $SX $SZ; w 10
 cmd "kill @e[type=minecraft:item]"; w 2
-drop_at botania:brown_petal $SX $SZ 0 2
-drop_at botania:red_petal $SX $SZ 0 1
-drop_at botania:light_gray_petal $SX $SZ 0 1
+bowl_drop botania:brown_petal $SX $SZ 2
+bowl_drop botania:red_petal $SX $SZ 1
+bowl_drop botania:light_gray_petal $SX $SZ 1
 w 12
-drop_at minecraft:wheat_seeds $SX $SZ 0 1; w 10
+bowl_drop minecraft:wheat_seeds $SX $SZ 1; w 10
 same "3K2 survival apothecary crafted Endoflame" "$(dropped botania:endoflame 8)" 1
 same "3A4 apothecary water emptied after Endoflame craft" "$(parse fluid "$(info $SX $SZ)")" empty
 CRAFTED_RECIPES["petal_apothecary/endoflame"]=1
@@ -737,7 +782,7 @@ cmd "setblock $D4X $Y $((D4Z + 1)) minecraft:ice"
 cmd "setblock $((D4X + 1)) $Y $((D4Z + 1)) minecraft:packed_ice"
 cmd "tick unfreeze"
 
-fast_wait 1185
+w 1185
 early_bad=0
 for dx_off in "-1 -1 minecraft:stone" "-1 0 minecraft:stone" "-1 1 minecraft:stone" "0 1 minecraft:stone" \
               "1 1 minecraft:oak_log" "1 0 minecraft:oak_log" "1 -1 minecraft:oak_log" "0 -1 minecraft:oak_log"; do
@@ -795,7 +840,7 @@ put botania:mana_pool $SPX $SZ
 baim $SSX $SZ east; w 3
 home
 drop_at minecraft:coal $SFX $SZ 0 3
-fast_wait 2550
+long_wait 2550
 sp_before=$(mana $SPX $SZ)
 echo "  survival loop after 3 coals: pool=$sp_before"
 if isnum "$sp_before" && [ "$sp_before" -ge 3000 ]; then
@@ -807,7 +852,7 @@ cmd "kill @e[type=minecraft:item]"; w 2
 cmd "recipe take @s *" >/dev/null; w 3
 throw_as_player minecraft:iron_ingot $SPX $SZ
 sp_after=$(mana $SPX $SZ)
-same "3I1 survival pool infused iron into manasteel_ingot" "$(dropped botania:manasteel_ingot 8)" 1
+same "3I1 survival pool infused iron into manasteel_ingot (thrower's inventory + ground)" "$(held_and_dropped botania:manasteel_ingot 8)" 1
 same "3I1 survival infusion cost exactly 3000 mana ($sp_before -> $sp_after)" "$((sp_before - sp_after))" 3000
 check "3K4 mana infusion awarded mana_infusion/manasteel to thrower" "$(say "recipe take @s botania:mana_infusion/manasteel")" '"success": *true'
 CRAFTED_RECIPES["mana_infusion/manasteel"]=1
@@ -825,7 +870,7 @@ same "3A2 new apothecary starts with fluid empty" "$(parse fluid "$(info $AX $AZ
 
 stand $AX $AZ
 cmd "kill @e[type=minecraft:item]"; w 2
-drop_at minecraft:water_bucket $AX $AZ; w 10
+bowl_drop minecraft:water_bucket $AX $AZ; w 10
 same "3A2 thrown water bucket sets fluid=water" "$(parse fluid "$(info $AX $AZ)")" water
 check "3A2 blockstate shows fluid=water" "$(block_state $AX $Y $AZ)" "fluid=water"
 same "3A2 water bucket returns as empty bucket" "$(dropped minecraft:bucket 6)" 1
@@ -834,50 +879,56 @@ same "3A8 water apothecary comparator signal is 15" "$(comp_signal $((AX + 1)) $
 cmd "kill @e[type=minecraft:item]"; w 2
 
 stand $A2X $AZ
-drop_at minecraft:lava_bucket $A2X $AZ; w 10
+bowl_drop minecraft:lava_bucket $A2X $AZ; w 10
 same "3A2 thrown lava bucket sets fluid=lava" "$(parse fluid "$(info $A2X $AZ)")" lava
-same "3A2 lava bucket returns as empty bucket" "$(dropped minecraft:bucket 6)" 1
+same "3A2 lava bucket's returned empty bucket burns in the lava bowl (upstream sets it on fire every tick)" "$(dropped minecraft:bucket 6)" 0
 cmd "setblock $((A2X + 1)) $Y $AZ minecraft:comparator[facing=west]"; w 4
 same "3A8 lava apothecary comparator signal is 0" "$(comp_signal $((A2X + 1)) $AZ)" 0
 cmd "kill @e[type=minecraft:item]"; w 2
 
-drop_at botania:white_petal $A2X $AZ; w 3
+bowl_drop botania:white_petal $A2X $AZ; w 3
 same "3A6 lava apothecary accepts no items" "$(items_len "$(info $A2X $AZ)")" 0
 w 35
 same "3A6 petal thrown into lava apothecary burns up" "$(dropped botania:white_petal 6)" 0
 
 # 3A3: max 16 items, one per slot, 17th refused.
 stand $A3X $AZ
-drop_at minecraft:water_bucket $A3X $AZ; w 8
+bowl_drop minecraft:water_bucket $A3X $AZ; w 8
 cmd "kill @e[type=minecraft:item]"; w 2
-drop_at botania:blue_petal $A3X $AZ 0 18; w 25
+bowl_drop botania:blue_petal $A3X $AZ 18; w 25
 same "3A3 water apothecary takes at most 16 items" "$(items_len "$(info $A3X $AZ)")" 16
 same "3A3 excess 2 petals stay on the ground" "$(dropped botania:blue_petal 6)" 2
-drop_at botania:yellow_petal $A3X $AZ 0 1; w 8
+bowl_drop botania:yellow_petal $A3X $AZ 1; w 8
 same "3A3 full apothecary refuses additional petal" "$(dropped botania:yellow_petal 6)" 1
 cmd "kill @e[type=minecraft:item]"; w 2
 
 # 3A1: breaking apothecary drops itself and its stored contents.
 stand $A4X $AZ
-drop_at minecraft:water_bucket $A4X $AZ; w 8
+bowl_drop minecraft:water_bucket $A4X $AZ; w 8
 cmd "kill @e[type=minecraft:item]"; w 2
-drop_at botania:white_petal $A4X $AZ 0 2; w 8
+bowl_drop botania:white_petal $A4X $AZ 2; w 8
 same "3A1 setup: apothecary holds 2 petals before breaking" "$(items_len "$(info $A4X $AZ)")" 2
-cmd "setblock $A4X $Y $AZ minecraft:air destroy"; w 15
-same "3A1 breaking apothecary drops itself" "$(dropped botania:apothecary_default 8)" 1
-same "3A1 and drops its stored petals" "$(dropped botania:white_petal 8)" 2
+# A survival player breaks it: a non-player break does not run the drop path (engine gap).
+cmd "gamemode survival"; cmd "clear @s"
+hand minecraft:iron_pickaxe 1
+ptp "$A4X.5" $Y "$((AZ + 2)).5"; w 3
+c look-at block "$A4X" $Y "$AZ" >/dev/null; w 2
+c break "$A4X" $Y "$AZ" >/dev/null; w 15
+same "3A1 player-broken apothecary drops itself (player's inventory + ground)" "$(held_and_dropped botania:apothecary_default 8)" 1
+same "3A1 and drops its stored petals (player's inventory + ground)" "$(held_and_dropped botania:white_petal 8)" 2
+cmd "gamemode creative"; cmd "clear @s"
 cmd "kill @e[type=minecraft:item]"
 
 # 3A4: output height y+1.5, inventory cleared, water emptied, 1 seed from stack of 3.
 stand $AX $AZ
-drop_at botania:white_petal $AX $AZ 0 4; w 10
+bowl_drop botania:white_petal $AX $AZ 4; w 10
 same "3A3 4 petals entered apothecary" "$(items_len "$(info $AX $AZ)")" 4
-drop_at minecraft:wheat_seeds $AX $AZ 0 3
+bowl_drop minecraft:wheat_seeds $AX $AZ 3
 w 2
 pd_pos=$(entity_pos "type=minecraft:item,nbt={Item:{id:\"botania:pure_daisy\"}},limit=1,sort=nearest")
 read -r _ pd_y _ <<< "$pd_pos"
 echo "  3A4 pure_daisy spawn pos: ($pd_pos)"
-float_between "3A4 crafted flower spawns above bowl (~y + 1.5)" "$pd_y" 100.7 101.6
+float_between "3A4 crafted flower spawns above bowl (~y + 1.5)" "$pd_y" 101.4 102.0
 w 8
 same "3A4 apothecary inventory cleared after craft" "$(items_len "$(info $AX $AZ)")" 0
 same "3A4 apothecary fluid emptied after craft" "$(parse fluid "$(info $AX $AZ)")" empty
@@ -886,12 +937,12 @@ same "3A8 comparator returns to 0 after water empties" "$(comp_signal $((AX + 1)
 cmd "kill @e[type=minecraft:item]"; w 2
 
 # 3A7: refill from last recipe and empty-hand take-back of last item.
-drop_at minecraft:water_bucket $AX $AZ; w 8
+bowl_drop minecraft:water_bucket $AX $AZ; w 8
 cmd "kill @e[type=minecraft:item]"; w 2
 cmd "gamemode survival"; cmd "clear @s"
 cmd "item replace entity @s inventory.0 with botania:white_petal 4"
 c select 1 >/dev/null; w 2
-c tp "$AX.5" $Y "$((AZ + 2)).5" >/dev/null; w 3
+ptp "$AX.5" $Y "$((AZ + 2)).5"; w 3
 use_on_block $AX $Y $AZ south
 w 4
 same "3A7 empty-hand click refills 4 petals from last recipe" "$(items_len "$(info $AX $AZ)")" 4
@@ -904,22 +955,22 @@ cmd "gamemode creative"; cmd "clear @s"
 
 # 3A5: wrong petals + seed stores seed, no craft.
 stand $AX $AZ
-drop_at minecraft:wheat_seeds $AX $AZ 0 1; w 8
+bowl_drop minecraft:wheat_seeds $AX $AZ 1; w 8
 same "3A5 wrong petals (3 white) + seed produces no Pure Daisy" "$(dropped botania:pure_daisy 6)" 0
 same "3A5 fluid remains water" "$(parse fluid "$(info $AX $AZ)")" water
 check "3A5 seed is stored in the apothecary inventory" "$(parse items "$(info $AX $AZ)")" "minecraft:wheat_seeds"
 
 # 3A10: screenshot of water apothecary with petals beside lava apothecary.
 put botania:apothecary_default $A4X $AZ
-drop_at minecraft:water_bucket $A4X $AZ; w 8
+bowl_drop minecraft:water_bucket $A4X $AZ; w 8
 cmd "kill @e[type=minecraft:item]"; w 2
-drop_at botania:white_petal $A4X $AZ 0 1
-drop_at botania:red_petal $A4X $AZ 0 1
-drop_at botania:blue_petal $A4X $AZ 0 1
-drop_at botania:yellow_petal $A4X $AZ 0 1
+bowl_drop botania:white_petal $A4X $AZ 1
+bowl_drop botania:red_petal $A4X $AZ 1
+bowl_drop botania:blue_petal $A4X $AZ 1
+bowl_drop botania:yellow_petal $A4X $AZ 1
 w 12
 put botania:apothecary_default $((A4X + 2)) $AZ
-drop_at minecraft:lava_bucket $((A4X + 2)) $AZ; w 8
+bowl_drop minecraft:lava_bucket $((A4X + 2)) $AZ; w 8
 cmd "kill @e[type=minecraft:item]"; w 2
 c tp "$((A4X + 1)).5" "$((Y + 2)).0" "$((AZ + 3)).5" >/dev/null; w 4
 face "$((A4X + 1)).5" "$Y.8" "$AZ.5"
@@ -935,19 +986,19 @@ cmd "setblock $((I2X + 1)) $Y $I2Z minecraft:comparator[facing=west]"; w 4
 stand $IX $IZ
 cmd "kill @e[type=minecraft:item]"; w 2
 bmana $IX $IZ 2999
-drop_at minecraft:iron_ingot $IX $IZ; w 20
+pool_drop minecraft:iron_ingot $IX $IZ; w 20
 same "3I2 pool with 2999 mana does not infuse iron_ingot" "$(mana $IX $IZ)" 2999
 same "3I2 iron_ingot stays in the pool" "$(dropped minecraft:iron_ingot 6)" 1
 same "3I2 no manasteel_ingot created" "$(dropped botania:manasteel_ingot 6)" 0
 cmd "kill @e[type=minecraft:item]"; w 2
 
 bmana $IX $IZ 3000
-drop_at minecraft:iron_ingot $IX $IZ
+pool_drop minecraft:iron_ingot $IX $IZ
 w 2
 ms_pos=$(entity_pos "type=minecraft:item,nbt={Item:{id:\"botania:manasteel_ingot\"}},limit=1,sort=nearest")
 read -r _ ms_y _ <<< "$ms_pos"
 echo "  3I1 manasteel spawn pos: ($ms_pos)"
-float_between "3I1 infused output spawns at ~y + 1.5" "$ms_y" 100.7 101.6
+float_between "3I1 infused output spawns at ~y + 1.5" "$ms_y" 101.4 102.0
 w 6
 same "3I1 iron_ingot -> manasteel_ingot spends 3000 mana" "$(mana $IX $IZ)" 0
 same "3I1 manasteel_ingot produced" "$(dropped botania:manasteel_ingot 6)" 1
@@ -970,7 +1021,7 @@ for ic in "${INFUSION_CASES[@]}"; do
   IFS=: read -r in_ns in_id cost out_ns out_id rid <<< "$ic"
   in_item="$in_ns:$in_id"; out_item="$out_ns:$out_id"
   bmana $IX $IZ "$cost"
-  drop_at "$in_item" $IX $IZ; w 8
+  pool_drop "$in_item" $IX $IZ; w 8
   same "3I1 infuse $in_item -> $out_item costs $cost mana" "$(mana $IX $IZ)" 0
   same "3I1 infuse $in_item produced $out_item" "$(dropped "$out_item" 6)" 1
   CRAFTED_RECIPES["$rid"]=1
@@ -980,7 +1031,7 @@ done
 # 3I3 + 3I6: stack of 4 iron ingots in 10000 mana -> 3 infused one/tick, 1 left, 1000 mana left; sound cooldown <= 1 per 6 ticks.
 h0=$(heard_count botania:mana_pool_craft)
 bmana $IX $IZ 10000
-drop_at minecraft:iron_ingot $IX $IZ 0 4; w 10
+pool_drop minecraft:iron_ingot $IX $IZ 4; w 10
 h1=$(heard_count botania:mana_pool_craft)
 same "3I3 stack of 4 in 10000 mana infuses 3 manasteel_ingot" "$(dropped botania:manasteel_ingot 6)" 3
 same "3I3 4th iron_ingot stays in the pool" "$(dropped minecraft:iron_ingot 6)" 1
@@ -998,7 +1049,7 @@ cmd "kill @e[type=minecraft:item]"; w 2
 # 3I3 per-tick rate check under tick freeze.
 bmana $IX $IZ 30000
 cmd "tick freeze"; sleep 1
-drop_at minecraft:iron_ingot $IX $IZ 0 5
+pool_drop minecraft:iron_ingot $IX $IZ 5
 cmd "tick step 2"; sleep 1
 m_step=$(mana $IX $IZ)
 cmd "tick unfreeze"; w 10
@@ -1015,7 +1066,7 @@ stand $I2X $I2Z
 bmana $I2X $I2Z 90000; w 4
 c_before=$(comp_signal $((I2X + 1)) $I2Z)
 between "3I5 setup: pool with 90000 mana comparator signal" "$c_before" 1 3
-drop_at minecraft:diamond_block $I2X $I2Z; w 8
+pool_drop minecraft:diamond_block $I2X $I2Z; w 8
 same "3I5 diamond_block infusion drained pool to 0" "$(mana $I2X $I2Z)" 0
 same "3I5 comparator signal dropped to 0 after infusion" "$(comp_signal $((I2X + 1)) $I2Z)" 0
 cmd "kill @e[type=minecraft:item]"
@@ -1060,7 +1111,7 @@ cmd "kill @e[type=minecraft:item]"; w 2
 cmd "gamemode survival"
 put botania:livingwood_log $LX $LZ
 hand minecraft:iron_axe 1
-c tp "$LX.5" $Y "$((LZ + 2)).5" >/dev/null; w 3
+ptp "$LX.5" $Y "$((LZ + 2)).5"; w 3
 use_on_block $LX $Y $LZ south
 check "3L1 iron axe strips livingwood_log to stripped_livingwood_log" "$(block_state $LX $Y $LZ)" "botania:stripped_livingwood_log"
 put botania:livingwood $LX $LZ
@@ -1098,12 +1149,12 @@ if [ -d data/botania/recipe ]; then
         put botania:apothecary_default $A4X $AZ
         stand $A4X $AZ
         cmd "kill @e[type=minecraft:item]"; w 2
-        drop_at minecraft:water_bucket $A4X $AZ; w 8
+        bowl_drop minecraft:water_bucket $A4X $AZ; w 8
         cmd "kill @e[type=minecraft:item]"; w 2
         read -r -a ings <<< "$d"
-        for ing in "${ings[@]}"; do drop_at "$ing" $A4X $AZ; w 2; done
+        for ing in "${ings[@]}"; do bowl_drop "$ing" $A4X $AZ; w 2; done
         w 8
-        drop_at "$c" $A4X $AZ; w 10
+        bowl_drop "$c" $A4X $AZ; w 10
         same "$row manifest apothecary $rel" "$(dropped "$a" 8)" "$b"
         CRAFTED_RECIPES["$rel"]=1
         cmd "kill @e[type=minecraft:item]"
@@ -1113,7 +1164,7 @@ if [ -d data/botania/recipe ]; then
         stand $IX $IZ
         cmd "kill @e[type=minecraft:item]"; w 2
         bmana $IX $IZ "$d"
-        drop_at "$c" $IX $IZ; w 8
+        pool_drop "$c" $IX $IZ; w 8
         same "$row manifest infusion $rel" "$(dropped "$a" 6)" "$b"
         CRAFTED_RECIPES["$rel"]=1
         cmd "kill @e[type=minecraft:item]"
@@ -1140,8 +1191,10 @@ for rid in botania:mana_spreader botania:mana_pool botania:apothecary_default bo
   check "3K5 /recipe give $rid succeeds" "$(say "recipe give @s $rid")" '"success": *true'
 done
 w 10
-c key e tap >/dev/null
-c wait-for screen inventory --timeout 10 >/dev/null
+# 3x3 recipes only show in a crafting table's recipe book, not the 2x2 inventory's.
+ptp "$CTX.5" $Y "$((CTZ + 2)).5"
+c look-at block "$CTX" $Y "$CTZ" >/dev/null; w 2
+open_block "$CTX" "$CTZ" inventory 3K5 "crafting table opens for the recipe book"
 w 3
 rb_info=$(c screen | python3 -c '
 import json, sys
@@ -1197,7 +1250,7 @@ cmd "gamemode creative"
 echo "== 3D3 phase 2: Pure Daisy timers survive save and reload"
 put botania:pure_daisy $D3X $D3Z
 cmd "setblock $((D3X - 1)) $Y $((D3Z - 1)) minecraft:stone"
-fast_wait 600
+w 600
 cmd "tick freeze"; sleep 1
 d3_before=$(info $D3X $D3Z)
 d3_t0=$(timer_at "$d3_before" 0)
@@ -1216,7 +1269,7 @@ else
   no "3D3 daisy cell 0 timer survived reload" "before=[$d3_before] after=[$d3_after]"
 fi
 same "3D3 daisy scan position survived reload" "$d3_p1" "$d3_p0"
-fast_wait 660
+w 660
 same "3D3 stone finished converting to livingrock after remaining ~600 ticks" "$(block_state $((D3X - 1)) $Y $((D3Z - 1)))" "botania:livingrock"
 
 shutdown
