@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "W": "botania:livingwood_planks"
+  },
+  "pattern": [
+    "W W",
+    "W W"
+  ],
+  "result": {
+    "count": 4,
+    "id": "botania:framed_livingwood"
+  },
+  "show_notification": true
+}

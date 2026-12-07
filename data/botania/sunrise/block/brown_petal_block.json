@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "explosion_resistance": 0.4,
+    "hardness": 0.4,
+    "instrument": "HARP",
+    "map_color": 26,
+    "requires_tool": false,
+    "sounds": "minecraft:moss_block"
+  },
+  "template": "minecraft:stone"
+}

@@ -1,0 +1,1045 @@
+{
+  "features": [
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:white_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:white_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:orange_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:orange_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:magenta_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:magenta_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:light_blue_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:light_blue_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:yellow_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:yellow_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:lime_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:lime_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:pink_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:pink_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:gray_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:gray_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:light_gray_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:light_gray_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:cyan_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:cyan_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:purple_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:purple_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:blue_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:blue_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:brown_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:brown_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:green_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:green_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:red_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:red_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    },
+    {
+      "feature": {
+        "default": {
+          "feature": {
+            "to_place": {
+              "id": "botania:black_mystical_flower"
+            },
+            "type": "minecraft:simple_block"
+          },
+          "placement": []
+        },
+        "features": [
+          {
+            "chance": 0.05,
+            "feature": {
+              "feature": {
+                "to_place": {
+                  "id": "botania:black_double_flower",
+                  "properties": {
+                    "half": "lower"
+                  }
+                },
+                "type": "minecraft:simple_block"
+              },
+              "placement": []
+            }
+          }
+        ],
+        "type": "minecraft:random_selector"
+      },
+      "placement": [
+        {
+          "count": 32,
+          "type": "minecraft:count"
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "y": {
+            "max": 4,
+            "min": -4,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          },
+          "z": {
+            "max": 6,
+            "min": -6,
+            "plateau": 0,
+            "type": "minecraft:trapezoid"
+          }
+        },
+        {
+          "predicate": {
+            "tag": "minecraft:air",
+            "type": "minecraft:matching_block_tag"
+          },
+          "type": "minecraft:block_predicate_filter"
+        }
+      ]
+    }
+  ],
+  "type": "minecraft:simple_random_selector"
+}

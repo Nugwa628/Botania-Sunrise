@@ -1,0 +1,12 @@
+{
+  "properties": {
+    "explosion_resistance": 2.0,
+    "hardness": 2.0,
+    "ignited_by_lava": false,
+    "instrument": "BASS",
+    "map_color": 34,
+    "requires_tool": false,
+    "sounds": "minecraft:oak_planks"
+  },
+  "template": "minecraft:oak_fence_gate"
+}
