@@ -19,6 +19,8 @@
 //
 // See `../../FINDINGS.md` for the file-and-line record.
 
+use crate::content::burst::BurstState;
+
 /// `EndoflameBlockEntity.getMaxMana()`: the flower's own buffer.
 pub const ENDOFLAME_MAX_MANA: i32 = 300;
 /// `EndoflameBlockEntity.tickFlower`'s `addMana(3)`.
@@ -43,6 +45,16 @@ pub const BURST_LOSS_PER_TICK: i32 = 4;
 pub const BURST_SPEED_PER_TICK: f64 = 0.2;
 /// `ManaPoolBlockEntity.MAX_MANA`.
 pub const POOL_CAPACITY: i32 = 1_000_000;
+/// `calculateBurstVelocity`'s `0.4F / 2D` as Java widens it: 0.20000000298023224 blocks a tick.
+pub const BURST_SPEED: f64 = 0.4_f32 as f64 / 2.0;
+/// `ManaBurstEntity`'s spawn point in the spreader's block (`Burst:142`); below the half-height pool's top.
+pub const BURST_ORIGIN: [f64; 3] = [0.5, 0.499_023_437_5, 0.5];
+/// `ManaSpreaderBlock.Variant.MANA`'s burst colour.
+pub const BURST_COLOR: u32 = 0x0020_FF20;
+/// `spreaderTraceTime`'s default: the most ticks the simulated burst flies.
+pub const BURST_TRACE_TICKS: u32 = 400;
+/// `ManaSpreaderBlockEntity.pingback`'s `pingbackTicks`.
+pub const PINGBACK_TICKS: i32 = 20;
 
 /// The next dropped item the flower may burn, as the world reads it.
 pub trait FuelSource {
@@ -368,6 +380,274 @@ impl Pool {
     pub fn is_full(&self) -> bool {
         self.mana >= POOL_CAPACITY
     }
+}
+
+/// A spreader's firing lock beyond `canShootBurst`: the burst it waits for and its watchdog.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct BurstLock {
+    /// The UUID of the burst this spreader fired last (upstream's shooter identity).
+    pub burst: Option<u128>,
+    /// `pingbackTicks`: ticks until the watchdog looks for the burst.
+    pub pingback_ticks: i32,
+    /// `lastPingbackX/Y/Z`: where the burst last pinged from.
+    pub last_pingback: [f64; 3],
+}
+
+/// What the spreader's watchdog does this tick.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Watchdog {
+    /// Nothing to do (free, or still counting down).
+    Idle,
+    /// Look for the burst within ±0.5 of this point, then [`Spreader::watchdog_found`].
+    Search([f64; 3]),
+}
+
+impl Spreader {
+    /// `tryShootBurst`'s gate: free, a whole burst stored, and a receiver with room.
+    #[must_use]
+    pub fn ready_to_fire(&self, receiver_has_room: bool) -> bool {
+        self.can_shoot && self.mana >= SPREADER_BURST_MANA && receiver_has_room
+    }
+
+    /// The fire itself: take the burst's mana, lock on `burst` and ping it from `at` (`SpreaderBE:441–446`).
+    pub fn fire(&mut self, lock: &mut BurstLock, burst: u128, at: [f64; 3]) {
+        self.mana -= SPREADER_BURST_MANA;
+        lock.burst = Some(burst);
+        self.pingback(lock, burst, at);
+    }
+
+    /// `pingback`: a live burst of this spreader's keeps it locked. Answers whether `burst` is its own.
+    pub fn pingback(&mut self, lock: &mut BurstLock, burst: u128, at: [f64; 3]) -> bool {
+        if lock.burst != Some(burst) {
+            return false;
+        }
+        self.can_shoot = false;
+        lock.pingback_ticks = PINGBACK_TICKS;
+        lock.last_pingback = at;
+        true
+    }
+
+    /// The burst's `remove`: its own burst gone, the spreader may fire again. Answers whether it was its own.
+    pub fn release(&mut self, lock: &BurstLock, burst: u128) -> bool {
+        if lock.burst != Some(burst) {
+            return false;
+        }
+        self.can_shoot = true;
+        true
+    }
+
+    /// `commonTick`'s watchdog (`SpreaderBE:194–217`): count down, then look for the burst.
+    pub fn watchdog(&mut self, lock: &mut BurstLock) -> Watchdog {
+        if self.can_shoot {
+            Watchdog::Idle
+        } else if lock.pingback_ticks <= 0 {
+            Watchdog::Search(lock.last_pingback)
+        } else {
+            lock.pingback_ticks -= 1;
+            Watchdog::Idle
+        }
+    }
+
+    /// The watchdog's search answer: the burst found at `at` re-arms the lock, none frees the spreader.
+    pub fn watchdog_found(&mut self, lock: &mut BurstLock, found: Option<[f64; 3]>) {
+        match (found, lock.burst) {
+            (Some(at), Some(burst)) => {
+                self.pingback(lock, burst, at);
+            }
+            _ => self.can_shoot = true,
+        }
+    }
+}
+
+/// A fresh `Variant.MANA` burst fired by the spreader at `source`.
+#[must_use]
+pub fn new_burst(source: [i32; 3]) -> BurstState {
+    BurstState {
+        mana: SPREADER_BURST_MANA,
+        starting_mana: SPREADER_BURST_MANA,
+        min_mana_loss: i32::try_from(BURST_PRE_LOSS_TICKS).unwrap_or(i32::MAX),
+        loss_per_tick: BURST_LOSS_PER_TICK as f32,
+        accumulated_loss: 0.0,
+        ticks_existed: 0,
+        color: BURST_COLOR,
+        source,
+        left_source: false,
+        last_collision: None,
+    }
+}
+
+/// Where a spreader at `pos` spawns its burst.
+#[must_use]
+pub fn burst_origin(pos: [i32; 3]) -> [f64; 3] {
+    std::array::from_fn(|axis| f64::from(pos[axis]) + BURST_ORIGIN[axis])
+}
+
+/// The burst's constant velocity along one of the six axes (no drag, no gravity).
+#[must_use]
+pub fn burst_velocity(aim: [i32; 3]) -> [f64; 3] {
+    aim.map(|d| f64::from(d) * BURST_SPEED)
+}
+
+/// What a block ray met on a burst's move this tick.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum BlockClip {
+    /// The first collider the ray enters (or starts inside), and the hit point.
+    Hit { block: [i32; 3], location: [f64; 3] },
+    Miss,
+    /// The ray entered a column that is not loaded.
+    Unloaded,
+}
+
+/// The level a burst tick reads; the real burst and the spreader's trace answer it differently.
+pub trait BurstWorld {
+    /// `level.clip` along the move, colliders only, no fluids.
+    fn clip(&mut self, from: [f64; 3], to: [f64; 3]) -> BlockClip;
+    /// Whether an entity the burst may hit lies on `from`..`to` (`ProjectileUtil.getEntityHitResult`); the trace has none.
+    fn hits_entity(&mut self, from: [f64; 3], to: [f64; 3]) -> bool;
+    /// Whether the block at `pos` lets bursts through (`LeavesBlock`).
+    fn is_leaves(&mut self, pos: [i32; 3]) -> bool;
+    /// Whether the block at `pos` is a burst receiver (`ManaReceiver.canReceiveManaFromBursts`).
+    fn is_receiver(&mut self, pos: [i32; 3]) -> bool;
+}
+
+/// One burst tick's outcome.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BurstStep {
+    /// The burst moved on and is alive.
+    Flying,
+    /// The move entered an unloaded column: no move, no decay this tick.
+    Held,
+    /// A block stopped it at `at`; a receiver there takes `mana`. The burst is gone.
+    Landed { at: [i32; 3], receiver: bool, mana: i32 },
+    /// Its mana ran out in flight.
+    Spent,
+}
+
+/// One `ManaBurstEntity.tick` (`Burst:163–211` around `ThrowableProjectile.tick`), shared by the
+/// real burst and the spreader's trace so the two cannot drift.
+pub fn burst_step(
+    world: &mut dyn BurstWorld,
+    pos: &mut [f64; 3],
+    velocity: [f64; 3],
+    state: &mut BurstState,
+) -> BurstStep {
+    let to: [f64; 3] = std::array::from_fn(|axis| pos[axis] + velocity[axis]);
+    let block = match world.clip(*pos, to) {
+        BlockClip::Unloaded => return BurstStep::Held,
+        BlockClip::Hit { block, location } => Some((block, location)),
+        BlockClip::Miss => None,
+    };
+    state.ticks_existed += 1;
+    if block_of(*pos) != state.source {
+        state.left_source = true;
+    }
+    let end = block.map_or(to, |(_, location)| location);
+    // An entity hit replaces the block hit this tick (`getHitResultOnMoveVector`); a lensless burst flies on.
+    let block = block.filter(|_| !world.hits_entity(*pos, end));
+    if let Some((at, _)) = block
+        && state.last_collision != Some(at)
+    {
+        state.last_collision = Some(at);
+        let passes = world.is_leaves(at) || (at == state.source && !state.left_source);
+        if !passes {
+            return BurstStep::Landed {
+                at,
+                receiver: world.is_receiver(at) && state.mana > 0,
+                mana: state.mana,
+            };
+        }
+    }
+    *pos = to;
+    if state.ticks_existed >= state.min_mana_loss {
+        state.accumulated_loss += state.loss_per_tick;
+        let loss = state.accumulated_loss as i32;
+        state.mana -= loss;
+        state.accumulated_loss -= loss as f32;
+    }
+    if state.mana <= 0 {
+        BurstStep::Spent
+    } else {
+        BurstStep::Flying
+    }
+}
+
+/// The yaw and pitch a burst along `aim` faces; [`aim_away_from`] reads the axis back.
+#[must_use]
+pub fn burst_rotation(aim: [i32; 3]) -> [f32; 2] {
+    match aim {
+        [1, 0, 0] => [-90.0, 0.0],
+        [-1, 0, 0] => [90.0, 0.0],
+        [0, 0, -1] => [180.0, 0.0],
+        [0, 1, 0] => [0.0, -90.0],
+        [0, -1, 0] => [0.0, 90.0],
+        _ => [0.0, 0.0],
+    }
+}
+
+/// The block containing a point.
+#[must_use]
+pub fn block_of(pos: [f64; 3]) -> [i32; 3] {
+    pos.map(|c| c.floor() as i32)
+}
+
+/// `checkForReceiver`'s simulated burst: where a burst fired now would end, and the cells it crossed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Trace {
+    /// The receiver the burst would land in, if any.
+    pub receiver: Option<[i32; 3]>,
+    /// Every cell the burst's path entered, in order, for the cache's change test.
+    pub cells: Vec<[i32; 3]>,
+    /// False when the path ran into an unloaded column: no fire.
+    pub valid: bool,
+}
+
+/// Fly a fake burst from the spreader at `source` along `aim`, with no entity test and no writes.
+pub fn trace_burst(world: &mut dyn BurstWorld, source: [i32; 3], aim: [i32; 3]) -> Trace {
+    let mut pos = burst_origin(source);
+    let velocity = burst_velocity(aim);
+    let mut state = new_burst(source);
+    let mut trace = Trace {
+        receiver: None,
+        cells: vec![source],
+        valid: true,
+    };
+    for _ in 0..BURST_TRACE_TICKS {
+        let step = burst_step(world, &mut pos, velocity, &mut state);
+        let cell = match step {
+            BurstStep::Landed { at, .. } => at,
+            _ => block_of(pos),
+        };
+        if trace.cells.last() != Some(&cell) {
+            trace.cells.push(cell);
+        }
+        match step {
+            BurstStep::Flying => {}
+            BurstStep::Held => {
+                trace.valid = false;
+                break;
+            }
+            BurstStep::Landed { at, receiver, .. } => {
+                trace.receiver = receiver.then_some(at);
+                break;
+            }
+            BurstStep::Spent => break,
+        }
+    }
+    trace
+}
+
+/// The tick a burst first touches a receiver whose near face is `distance` blocks from the spreader's centre.
+#[must_use]
+pub fn hit_tick(distance: f64) -> u32 {
+    (distance / BURST_SPEED).ceil().max(1.0) as u32
+}
+
+/// The mana a `Variant.MANA` burst delivers on hit tick `tick` (the landing tick pays no loss); none past its life.
+#[must_use]
+pub fn delivered(tick: u32) -> Option<i32> {
+    let losing = tick.saturating_sub(BURST_PRE_LOSS_TICKS);
+    let mana = SPREADER_BURST_MANA - i32::try_from(losing).unwrap_or(i32::MAX).saturating_mul(BURST_LOSS_PER_TICK);
+    (mana > 0).then_some(mana)
 }
 
 /// `ManaNetwork.getClosestCollector`'s range test, squared so it stays integer:
@@ -725,5 +1005,336 @@ mod tests {
         assert!(spreader.can_shoot);
         assert_eq!(spreader.mana + flower.mana, 77);
         assert_eq!(pool.mana + spreader.mana + flower.mana, 1197);
+    }
+
+    #[derive(Clone, Copy, PartialEq)]
+    enum Cell {
+        Solid,
+        Leaves,
+        Pool,
+        Spreader,
+    }
+
+    /// A row of blocks along +x at y 64, with mob boxes (already padded by the 0.3 margin).
+    #[derive(Default)]
+    struct FakeLevel {
+        cells: std::collections::HashMap<[i32; 3], Cell>,
+        mobs: Vec<[f64; 6]>,
+        unloaded_from_x: Option<i32>,
+        traced: bool,
+    }
+
+    const SOURCE: [i32; 3] = [0, 64, 0];
+    const EAST: [i32; 3] = [1, 0, 0];
+
+    impl FakeLevel {
+        fn with(cells: &[(i32, Cell)]) -> Self {
+            let mut level = Self::default();
+            level.cells.insert(SOURCE, Cell::Spreader);
+            for &(x, cell) in cells {
+                level.cells.insert([x, 64, 0], cell);
+            }
+            level
+        }
+    }
+
+    /// The segment parameter where `from`..`to` enters `area`, 0 when it starts inside.
+    fn enters(from: [f64; 3], to: [f64; 3], area: [f64; 6]) -> Option<f64> {
+        let (mut near, mut far) = (0.0_f64, 1.0_f64);
+        for axis in 0..3 {
+            let d = to[axis] - from[axis];
+            if d == 0.0 {
+                if from[axis] < area[axis] || from[axis] > area[axis + 3] {
+                    return None;
+                }
+                continue;
+            }
+            let a = (area[axis] - from[axis]) / d;
+            let b = (area[axis + 3] - from[axis]) / d;
+            near = near.max(a.min(b));
+            far = far.min(a.max(b));
+        }
+        (near < far).then_some(near)
+    }
+
+    impl BurstWorld for FakeLevel {
+        fn clip(&mut self, from: [f64; 3], to: [f64; 3]) -> BlockClip {
+            if self
+                .unloaded_from_x
+                .is_some_and(|x| block_of(to)[0] >= x)
+            {
+                return BlockClip::Unloaded;
+            }
+            let (lo, hi) = (block_of(from), block_of(to));
+            let mut best: Option<(f64, [i32; 3])> = None;
+            for x in lo[0].min(hi[0])..=lo[0].max(hi[0]) {
+                for y in lo[1].min(hi[1])..=lo[1].max(hi[1]) {
+                    for z in lo[2].min(hi[2])..=lo[2].max(hi[2]) {
+                        let Some(cell) = self.cells.get(&[x, y, z]) else {
+                            continue;
+                        };
+                        let top = if *cell == Cell::Pool { 0.5 } else { 1.0 };
+                        let [x0, y0, z0] = [f64::from(x), f64::from(y), f64::from(z)];
+                        let area = [x0, y0, z0, x0 + 1.0, y0 + top, z0 + 1.0];
+                        if let Some(t) = enters(from, to, area)
+                            && best.is_none_or(|(b, _)| t < b)
+                        {
+                            best = Some((t, [x, y, z]));
+                        }
+                    }
+                }
+            }
+            best.map_or(BlockClip::Miss, |(t, block)| BlockClip::Hit {
+                block,
+                location: std::array::from_fn(|a| from[a] + t * (to[a] - from[a])),
+            })
+        }
+
+        fn hits_entity(&mut self, from: [f64; 3], to: [f64; 3]) -> bool {
+            !self.traced
+                && self
+                    .mobs
+                    .iter()
+                    .any(|area| enters(from, to, *area).is_some_and(|t| t > 0.0))
+        }
+
+        fn is_leaves(&mut self, pos: [i32; 3]) -> bool {
+            self.cells.get(&pos) == Some(&Cell::Leaves)
+        }
+
+        fn is_receiver(&mut self, pos: [i32; 3]) -> bool {
+            matches!(self.cells.get(&pos), Some(Cell::Pool | Cell::Spreader))
+        }
+    }
+
+    /// Fly a real burst east from the spreader until it stops: the burst tick and how.
+    fn fly(level: &mut FakeLevel) -> (u32, BurstStep) {
+        let mut pos = burst_origin(SOURCE);
+        let mut state = new_burst(SOURCE);
+        for tick in 1..=BURST_TRACE_TICKS {
+            let step = burst_step(level, &mut pos, burst_velocity(EAST), &mut state);
+            if step != BurstStep::Flying {
+                return (tick, step);
+            }
+        }
+        panic!("the burst outlived its trace");
+    }
+
+    fn landed(x: i32, mana: i32) -> BurstStep {
+        BurstStep::Landed {
+            at: [x, 64, 0],
+            receiver: true,
+            mana,
+        }
+    }
+
+    fn trace(level: &mut FakeLevel) -> Trace {
+        level.traced = true;
+        trace_burst(level, SOURCE, EAST)
+    }
+
+    #[test]
+    fn scenario_a_a_pool_two_blocks_away_takes_160_on_tick_8() {
+        let mut level = FakeLevel::with(&[(2, Cell::Pool)]);
+        assert_eq!(fly(&mut level), (8, landed(2, 160)));
+        assert_eq!(hit_tick(1.5), 8);
+        assert_eq!(delivered(8), Some(160));
+        let trace = trace(&mut level);
+        assert_eq!(trace.receiver, Some([2, 64, 0]));
+        assert_eq!(trace.cells, vec![SOURCE, [1, 64, 0], [2, 64, 0]]);
+        assert!(trace.valid);
+    }
+
+    #[test]
+    fn scenario_b_thirteen_blocks_land_148_on_tick_63() {
+        let mut level = FakeLevel::with(&[(13, Cell::Pool)]);
+        assert_eq!(fly(&mut level), (63, landed(13, 148)));
+        assert_eq!(hit_tick(12.5), 63);
+        assert_eq!(delivered(63), Some(148));
+    }
+
+    #[test]
+    fn scenario_c_twenty_blocks_land_8_on_tick_98() {
+        let mut level = FakeLevel::with(&[(20, Cell::Pool)]);
+        assert_eq!(fly(&mut level), (98, landed(20, 8)));
+        assert_eq!(hit_tick(19.5), 98);
+        assert_eq!(delivered(98), Some(8));
+        assert_eq!(trace(&mut level).receiver, Some([20, 64, 0]));
+    }
+
+    #[test]
+    fn scenario_d_twenty_one_blocks_are_out_of_reach() {
+        let mut level = FakeLevel::with(&[(21, Cell::Pool)]);
+        assert_eq!(fly(&mut level), (99, BurstStep::Spent));
+        assert_eq!(delivered(hit_tick(20.5)), None);
+        let trace = trace(&mut level);
+        assert_eq!(trace.receiver, None);
+        assert!(trace.valid);
+    }
+
+    #[test]
+    fn a_burst_keeps_160_for_59_ticks_then_loses_4_a_tick_and_dies_after_99() {
+        let mut level = FakeLevel::with(&[]);
+        let mut pos = burst_origin(SOURCE);
+        let mut state = new_burst(SOURCE);
+        let mut mana = Vec::new();
+        loop {
+            let step = burst_step(&mut level, &mut pos, burst_velocity(EAST), &mut state);
+            mana.push(state.mana);
+            if step == BurstStep::Spent {
+                break;
+            }
+        }
+        assert_eq!(mana.len(), 99);
+        assert_eq!(mana[58], 160);
+        assert_eq!(mana[59], 156);
+        assert_eq!(mana[97], 4);
+        assert_eq!(mana[98], 0);
+        assert!((pos[0] - (0.5 + 99.0 * BURST_SPEED)).abs() < 1e-9);
+    }
+
+    #[test]
+    fn the_burst_flies_at_the_widened_float_speed_from_just_below_half_height() {
+        assert_eq!(BURST_SPEED, 0.200_000_002_980_232_24);
+        assert_eq!(burst_origin([3, 64, -7]), [3.5, 64.499_023_437_5, -6.5]);
+        const { assert!(BURST_ORIGIN[1] < 0.5) };
+        for aim in [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] {
+            let [yaw, pitch] = burst_rotation(aim);
+            assert_eq!(aim_away_from(yaw, pitch), aim, "aim {aim:?}");
+        }
+    }
+
+    #[test]
+    fn a_wall_stops_the_burst_and_the_trace_finds_no_receiver() {
+        let mut level = FakeLevel::with(&[(3, Cell::Solid), (6, Cell::Pool)]);
+        let (_, step) = fly(&mut level);
+        assert_eq!(
+            step,
+            BurstStep::Landed {
+                at: [3, 64, 0],
+                receiver: false,
+                mana: 160
+            }
+        );
+        assert_eq!(trace(&mut level).receiver, None);
+    }
+
+    #[test]
+    fn leaves_flowers_and_the_source_spreader_let_the_burst_through() {
+        let mut level = FakeLevel::with(&[(2, Cell::Leaves), (3, Cell::Leaves), (6, Cell::Pool)]);
+        assert_eq!(fly(&mut level), (28, landed(6, 160)));
+        assert_eq!(trace(&mut level).receiver, Some([6, 64, 0]));
+    }
+
+    #[test]
+    fn a_mob_in_front_of_the_pool_does_not_stop_the_burst() {
+        let mut level = FakeLevel::with(&[(4, Cell::Pool)]);
+        level.mobs.push([2.9, 63.7, -0.6, 4.1, 66.25, 0.6]);
+        assert_eq!(fly(&mut level), (18, landed(4, 160)));
+    }
+
+    #[test]
+    fn an_entity_hit_defers_the_block_hit_by_one_tick() {
+        let mut level = FakeLevel::with(&[(5, Cell::Solid)]);
+        level.mobs.push([4.95, 63.7, -0.6, 4.99, 66.25, 0.6]);
+        let stone = BurstStep::Landed {
+            at: [5, 64, 0],
+            receiver: false,
+            mana: 160,
+        };
+        assert_eq!(fly(&mut level), (24, stone));
+        level.mobs.clear();
+        assert_eq!(fly(&mut level), (23, stone));
+    }
+
+    #[test]
+    fn a_spreader_in_the_path_receives_the_burst() {
+        let mut level = FakeLevel::with(&[(5, Cell::Spreader), (8, Cell::Pool)]);
+        assert_eq!(fly(&mut level), (23, landed(5, 160)));
+        assert_eq!(trace(&mut level).receiver, Some([5, 64, 0]));
+    }
+
+    #[test]
+    fn an_unloaded_column_holds_the_burst_and_voids_the_trace() {
+        let mut level = FakeLevel::with(&[(12, Cell::Pool)]);
+        level.unloaded_from_x = Some(10);
+        let mut pos = burst_origin(SOURCE);
+        let mut state = new_burst(SOURCE);
+        let mut step = BurstStep::Flying;
+        while step == BurstStep::Flying {
+            step = burst_step(&mut level, &mut pos, burst_velocity(EAST), &mut state);
+        }
+        assert_eq!(step, BurstStep::Held);
+        let (held_at, held) = (pos, state);
+        assert_eq!(
+            burst_step(&mut level, &mut pos, burst_velocity(EAST), &mut state),
+            BurstStep::Held
+        );
+        assert_eq!((pos, state), (held_at, held));
+        // The column loads: the frozen burst resumes and delivers once.
+        level.unloaded_from_x = None;
+        let mut ticks = held.ticks_existed;
+        loop {
+            ticks += 1;
+            match burst_step(&mut level, &mut pos, burst_velocity(EAST), &mut state) {
+                BurstStep::Flying => {}
+                other => {
+                    assert_eq!(other, landed(12, 160));
+                    break;
+                }
+            }
+        }
+        assert_eq!(ticks, 58);
+        level.unloaded_from_x = Some(10);
+        let trace = trace(&mut level);
+        assert!(!trace.valid);
+        assert_eq!(trace.receiver, None);
+    }
+
+    #[test]
+    fn the_firing_lock_answers_only_its_own_burst() {
+        let mut spreader = Spreader {
+            mana: 400,
+            ..Spreader::new()
+        };
+        let mut lock = BurstLock::default();
+        assert!(spreader.ready_to_fire(true));
+        assert!(!spreader.ready_to_fire(false));
+        spreader.fire(&mut lock, 7, [0.5, 64.5, 0.5]);
+        assert_eq!(spreader.mana, 240);
+        assert!(!spreader.can_shoot);
+        assert!(!spreader.ready_to_fire(true));
+        assert_eq!(lock.pingback_ticks, PINGBACK_TICKS);
+        // Another spreader's burst neither pings nor frees this one.
+        assert!(!spreader.pingback(&mut lock, 8, [9.0; 3]));
+        assert!(!spreader.release(&lock, 8));
+        assert!(!spreader.can_shoot);
+        assert_eq!(lock.last_pingback, [0.5, 64.5, 0.5]);
+        assert!(spreader.pingback(&mut lock, 7, [3.5, 64.5, 0.5]));
+        assert!(spreader.release(&lock, 7));
+        assert!(spreader.can_shoot);
+    }
+
+    #[test]
+    fn the_watchdog_waits_twenty_ticks_then_frees_a_spreader_whose_burst_is_gone() {
+        let mut spreader = Spreader {
+            mana: 160,
+            ..Spreader::new()
+        };
+        let mut lock = BurstLock::default();
+        spreader.fire(&mut lock, 7, [0.5, 64.5, 0.5]);
+        for _ in 0..PINGBACK_TICKS {
+            assert_eq!(spreader.watchdog(&mut lock), Watchdog::Idle);
+        }
+        assert_eq!(spreader.watchdog(&mut lock), Watchdog::Search([0.5, 64.5, 0.5]));
+        // Still there (frozen in a loaded chunk): re-armed at its position.
+        spreader.watchdog_found(&mut lock, Some([1.5, 64.5, 0.5]));
+        assert!(!spreader.can_shoot);
+        assert_eq!(lock.pingback_ticks, PINGBACK_TICKS);
+        assert_eq!(lock.last_pingback, [1.5, 64.5, 0.5]);
+        // Gone (killed, or its chunk unloaded): free.
+        spreader.watchdog_found(&mut lock, None);
+        assert!(spreader.can_shoot);
+        assert_eq!(spreader.watchdog(&mut lock), Watchdog::Idle);
     }
 }
