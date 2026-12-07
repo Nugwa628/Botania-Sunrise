@@ -4,7 +4,7 @@ use mod_api::{
     RegisterCommandsEvent, ServerHost, Text,
 };
 
-use crate::client::fx;
+use crate::client::burst_fx;
 use crate::content::spreader;
 use crate::mana;
 use crate::module::BotaniaModule;
@@ -102,12 +102,12 @@ fn run_aim(
 
 /// `/botania trail`: the client burst trail's totals in this process, so a single-player run can see why no wisp drew.
 fn run_trail(host: &mut dyn ServerHost, _: &CommandSource, _: &CommandInvocation) -> CommandResult {
-    let s = fx::trail_stats();
+    let s = burst_fx::trail_stats();
     feedback(
         host,
         format!(
-            "Burst trail (client, this process): ticks {}, unreadable {}, bursts {}, no state {}, no seed {}, no motion {}, wisps {}, refused {}.",
-            s.ticks, s.unreadable, s.bursts, s.no_state, s.no_seed, s.no_motion, s.wisps, s.refused
+            "Burst trail (client, this process): ticks {}, frames {}, stale {}, bursts {}, no state {}, no seed {}, wisps {}, refused {}.",
+            s.ticks, s.frames, s.stale, s.bursts, s.no_state, s.no_seed, s.wisps, s.refused
         ),
         false,
     );

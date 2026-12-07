@@ -58,6 +58,14 @@ shot(){ # FILENAME: save a rendered frame under tests/results/FILENAME
   c screenshot "$PWD/$rel" >/dev/null
   if [ -s "$rel" ]; then echo "  screenshot: $rel"; else no "SETUP screenshot $rel" "missing or empty"; fi
 }
+face(){ # X Y Z: turn to a point; `look-at block` needs a face within reach and leaves the view as it was without one
+  c look-at "$1" "$2" "$3" >/dev/null || no "SETUP look at $1 $2 $3" "refused"
+  w 4
+}
+hud(){ # the F1 toggle, so the chat box does not cover a screenshot's subject
+  c key f1 tap >/dev/null || echo "  (F1 was refused; the HUD stays in the frame)"
+  w 2
+}
 mana_at(){ parse mana "$(bt info "$1" "$2" "$3")"; } # X Y Z
 bmana_at(){ bt mana "$1" "$2" "$3" "$4" >/dev/null; w 1; } # X Y Z N
 
@@ -353,9 +361,9 @@ for ax in north south east west up down; do
   rx=$((rx + 2))
 done
 w 5
-c tp "9.0" "$((Y + 2)).0" "$((RZ + 6)).5" >/dev/null; w 4
-c look-at block 9 $Y $RZ >/dev/null; w 4
-shot s2-2r1-spreaders.png
+c tp "17.5" "$((Y + 2)).0" "$((RZ + 6)).5" >/dev/null; w 4
+face 9.5 "$Y.5" "$RZ.5"
+hud; shot s2-2r1-spreaders.png; hud
 skip "2R1 visual: inspect tests/results/s2-2r1-spreaders.png (body turned to each aim, not in chunk mesh)"
 
 # Face into the south-aimed spreader at (6, Y, RZ) and capture two frames 40 ticks apart for core rotation and bob.
@@ -380,10 +388,24 @@ same "2R3 placed spreader looking east reads aim 1,0,0" "$(parse aim "$(info 22 
 cmd "clear @s"
 
 echo "== 2F1, 2F2 lane F: burst trail and impact screenshots"
-c tp "10.5" "$((Y + 2)).0" "$((FZ + 6)).5" >/dev/null; w 4
-c look-at block 10 $Y $FZ >/dev/null; w 4
+c tp "10.5" "$((Y + 1)).0" "$((FZ + 7)).5" >/dev/null; w 4
+face 10.5 "$Y.5" "$FZ.5"
+trail(){ bt trail | grep -o 'Burst trail[^"]*' | head -1; }
+wisps(){ echo "$1" | grep -oE 'wisps [0-9]+' | grep -oE '[0-9]+'; }
+T0=$(trail)
+hud
 bmana $FS $FZ 160; w 25
 shot s2-2f1-trail.png
+hud
+T1=$(trail)
+echo "  2F1 /botania trail before the flight: $T0"
+echo "  2F1 and 25 ticks into it: $T1"
+W0=$(wisps "$T0"); W1=$(wisps "$T1")
+if isnum "$W0" && isnum "$W1" && [ "$W1" -gt "$W0" ]; then
+  ok "2F1 the client emitted trail wisps during the flight (=$((W1 - W0)))"
+else
+  no "2F1 the client emitted trail wisps during the flight" "before [$T0] after [$T1]"
+fi
 skip "2F1 visual: inspect tests/results/s2-2f1-trail.png (green wisp trail behind burst)"
 w 50
 bmana $FP $FZ 0

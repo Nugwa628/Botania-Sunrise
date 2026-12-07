@@ -1,11 +1,10 @@
 //! The mana spreader (`ManaSpreaderBlockEntity`): fires 160-mana bursts at the receiver its traced burst would reach.
 use std::collections::HashMap;
-use std::ops::ControlFlow;
 use std::sync::{LazyLock, Mutex, PoisonError, OnceLock};
 
 use mod_api::{
     self, BlockEntityPart, BlockEntityTickEvent, BlockEntityUpdateTagEvent, BlockPart, BlockState,
-    Compound, Host, ItemKey, ItemPart, LevelRef, OnBlockPlacedByEvent, Registrar,
+    Compound, EntityUuid, Host, ItemKey, ItemPart, LevelRef, OnBlockPlacedByEvent, Registrar,
     RegistrationContext, ServerHost, SoundSource, Tag,
 };
 
@@ -253,7 +252,7 @@ impl BlockEntityPart for SpreaderPart {
             migrate_slice1_flight(host, level, &mut spreader, receiver);
         }
         if let Watchdog::Search(at) = spreader.watchdog(&mut lock) {
-            let found = lock.burst.and_then(|uuid| find_burst(host, level, at, uuid));
+            let found = lock.burst.and_then(|uuid| find_burst(&*host, level, at, uuid));
             spreader.watchdog_found(&mut lock, found);
         }
         let room = receiver
@@ -376,24 +375,21 @@ fn cached_receiver(pos: [i32; 3]) -> Option<[i32; 3]> {
         .and_then(|(_, cached)| cached.receiver)
 }
 
-/// The watchdog's search: this spreader's burst within ±0.5 of `at`, by UUID; answers its position.
-fn find_burst(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3], uuid: u128) -> Option<[f64; 3]> {
-    let mut bursts = Vec::new();
-    let _ = level.visit_entities_in(
-        &*host,
-        at.map(|c| c - 0.5),
-        at.map(|c| c + 0.5),
-        &mut |entity| {
-            if burst::is_burst(&*host, entity) {
-                bursts.push(entity);
-            }
-            ControlFlow::Continue(())
-        },
-    );
-    bursts
-        .into_iter()
-        .find(|entity| entity.uuid(host) == Some(uuid))
-        .and_then(|entity| entity.position(&*host))
+/// Upstream's `PINGBACK_EXPIRED_SEARCH_DISTANCE`: the watchdog looks this far from the last ping on each axis.
+const PINGBACK_SEARCH: f64 = 0.5;
+
+/// Whether a zero-size burst at `burst` meets the watchdog's box around `at` (`AABB.inflate(0.5)`, strict as `intersects`).
+fn in_pingback_box(at: [f64; 3], burst: [f64; 3]) -> bool {
+    at.iter().zip(burst).all(|(a, b)| (b - a).abs() < PINGBACK_SEARCH)
+}
+
+/// The watchdog's search (`SpreaderBE:194–212`) by the level's UUID index: its burst, still accessible, in the box.
+fn find_burst(host: &dyn ServerHost, level: LevelRef, at: [f64; 3], uuid: u128) -> Option<[f64; 3]> {
+    let entity = level.entity_by_uuid(host, EntityUuid(uuid))?;
+    if !burst::is_burst(host, entity) {
+        return None;
+    }
+    entity.position(host).filter(|pos| in_pingback_box(at, *pos))
 }
 
 /// The fire sound (`SpreaderBE:447–448`): blocks, volume 0.05, pitch 0.7–1.0.
@@ -513,6 +509,15 @@ mod tests {
             assert_eq!(saved.aim(), aim, "{name}");
         }
         assert_eq!(axis_from_name("sideways"), None);
+    }
+
+    #[test]
+    fn the_watchdog_box_holds_a_frozen_burst_at_its_last_ping_and_nothing_half_a_block_off() {
+        let at = runtime::burst_origin([302, 100, 8]);
+        assert!(in_pingback_box(at, at));
+        assert!(in_pingback_box(at, [at[0] + 0.49, at[1] - 0.49, at[2]]));
+        assert!(!in_pingback_box(at, [at[0] + 0.5, at[1], at[2]]));
+        assert!(!in_pingback_box(at, [at[0], at[1], at[2] - 0.75]));
     }
 
     #[test]

@@ -98,8 +98,9 @@ typing the line as the player (`sunrise-ctl chat`) and reading the chat:
 
 - `/botania info <x> <y> <z>`: mana, capacity, burn, aim, burst in flight, traced receiver, game time
 - `/botania mana <x> <y> <z> <n>` and `/botania aim <x> <y> <z> <axis>`: set state
-- `/botania trail`: the client burst trail's counters in this process (ticks, bursts seen, bursts skipped for want of
-  state, seed or motion, wisps submitted and refused); in single player the client shares the server's process
+- `/botania trail`: the client burst trail's counters in this process (client ticks, renderer frames and those with a
+  stale synced snapshot, bursts emitted for, bursts skipped for want of state or seed, wisps submitted and refused); in
+  single player the client shares the server's process, and 2F1 checks that wisps rose during a flight
 
 `/botania info` answers one line per query, for example:
 
@@ -213,7 +214,9 @@ One dirt platform at y=99, blocks at y=100 (except lane L9's down pool at y=99 a
 ### Screenshots and visual/audio rows
 
 Visual and audio rows (`2S5`, `2R1`, `2R2`, `2F1`, `2F2`) are never marked `PASS` from logs alone; they record `SKIP`
-after saving rendered frames to `tests/results/` for inspection:
+after saving rendered frames to `tests/results/` for inspection (2F1 also checks the trail's wisp counter). Shots taken
+from further than reach turn with `look-at X Y Z` (`face`), since `look-at block` needs a face within reach and leaves
+the view unchanged without one; the 2R1 and 2F1 shots hide the HUD with F1 (`hud`):
 
 - `tests/results/s2-2r1-spreaders.png`: six spreaders turned along all six axes
 - `tests/results/s2-2r2-core-a.png` and `s2-2r2-core-b.png`: the same spreader 40 ticks apart (core rotation and bob)
