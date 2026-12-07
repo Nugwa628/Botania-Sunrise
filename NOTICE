@@ -1,0 +1,53 @@
+Botania for Sunrise
+===================
+
+This project is an ALTERATION of Botania, not Botania itself, and it is not endorsed by Botania's authors.
+
+Botania was created by Vazkii (https://github.com/VazkiiMods/Botania, https://botaniamod.net/). The authors that
+Botania's jar credits are: Vazkii, wiiv, williewillus, dylan4ever, Hubry, Alwinfy, artemisSystem, Falkory220 and
+Wormbo.
+
+What this is a port of
+----------------------
+- Botania 1.20.1-456 (VazkiiMods/Botania, tag release-1.20.1-456, commit 361ddf3e2142047ff57e3c5c2dc6de617d7a0b55),
+  by way of
+- "Botania for Horizon" by AdLf0208 (https://github.com/AdLf0208/botania, commit
+  0e2c4b69c164b7aad6bacf0e2500173cff40755a, version 0.2.0), a clean-room Rust rewrite of Botania's mana loop for
+  Horizon. This project ports that work to Sunrise (https://github.com/sunrise-org/sunrise). Credit for the Horizon
+  port, its numbers (docs/horizon/FINDINGS.md) and its src/runtime.rs goes to AdLf0208.
+
+Sunrise port: nugwa. Copyright of Botania and its assets remains with Vazkii and the Botania authors; the original
+copyright and licence notices are kept.
+
+Licence
+-------
+Everything in this repository is distributed under the Botania License, whose complete text is in LICENSE (copied
+verbatim from AdLf0208/botania, which retrieved it from https://botaniamod.net/license.html on 2026-11-12). How this
+project meets it:
+
+1. Attribution: Vazkii is credited as the creator of Botania here, in README.md and in sunrise-mod.toml (authors,
+   credits). The alteration is stated above and in README.md.
+2. Copyleft: this project is open source. Its complete source (src/, Cargo.toml, Cargo.lock, sunrise-mod.toml,
+   assets/, data/) is shipped inside the .smod, and anyone may redistribute and modify it. Its licence IS the
+   Botania License, so the copyleft clause carries forward to anything derived from this project.
+3. Non-monetary: this project is free. Nothing in it is sold, and it is not distributed behind payments, donations,
+   advertisements, URL shorteners or a paywall.
+4. API clause: no Botania API code (src/main/java/vazkii/botania/api) is used or included. The Rust is a rewrite
+   against Sunrise's own mod API. No Java was copied or translated.
+5. External clause: none of the Botania files carried here (see below) is marked with another licence.
+
+Files by origin
+---------------
+| Files | Origin |
+| --- | --- |
+| assets/botania/blockstates, models, textures (endoflame, mana spreader, mana pool, livingwood log) | Botania 1.20.1-456 jar (SHA-256 3cf540357c9cb5e460266b17a02617656df6cc7090a565fca2a462b1c3aba4ae), via AdLf0208/botania; re-spellings for 26.3 in docs/horizon/CONTENT.md |
+| assets/botania/items, assets/botania/lang, data/ | AdLf0208/botania (written for 26.3 from the jar's names, loot tables and block properties); data/botania/sunrise/block is Horizon's data/botania/horizon/block, renamed to Sunrise's folder |
+| src/runtime.rs | AdLf0208/botania, unchanged at the import (sha256 8158dbae...) |
+| src/lib.rs, tests/, tools/, docs/ (except docs/horizon/) | this port |
+| docs/horizon/ | AdLf0208/botania's notes, findings and the Horizon lib.rs, kept as the port's reference |
+
+This project contains no Minecraft game file, texture, model or sound, and no tables or values generated from them.
+Block definitions name vanilla templates (minecraft:poppy, minecraft:stone) by id only.
+
+Sunrise itself is under PolyForm Shield 1.0.0 with Sunrise Additional Terms (Horizon-origin code also MIT). This mod
+links only the sunrise-mod-api crate from the pinned SDK and ships none of Sunrise's code.

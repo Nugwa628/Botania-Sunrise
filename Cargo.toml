@@ -1,7 +1,11 @@
 [package]
 name = "mod-botania"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 edition = "2024"
+license = "LicenseRef-Botania-License"
+publish = false
+# Repo-only files the .smod does not carry.
+exclude = ["/docs/", "/tests/", "/tools/", "/ref/", "/PARITY.md"]
 
 [dependencies]
 # The pinned SDK's API crate, fetched into .sunrise/sdk/ by any `cargo sunrise-mod` command. Any other
