@@ -1,0 +1,558 @@
+# Slice 3, lane s3-petals: mystical flowers, tall flowers, petals, buried petals, petal blocks, floral fertilizer and
+# mystical flower worldgen (docs/slices/s3.md §1). Format: docs/assets.md; {colour} is the 16 dye colours.
+description = "s3-petals: mystical flowers, petals, petal blocks, floral fertilizer, worldgen"
+
+blockstates = ["{colour}_mystical_flower", "{colour}_double_flower", "{colour}_buried_petals", "{colour}_petal_block"]
+block_models = [
+  "{colour}_mystical_flower", "{colour}_double_flower", "{colour}_double_flower_top", "{colour}_buried_petals",
+  "petal_block", "shapes/cube_all_tinted",
+]
+item_models = ["{colour}_mystical_flower", "{colour}_double_flower", "{colour}_petal", "fertilizer"]
+# The petal blocks' item definitions are authored below: they carry the petal colour as a constant tint.
+items = ["{colour}_mystical_flower", "{colour}_double_flower", "{colour}_petal", "fertilizer"]
+textures = [
+  "block/{colour}_mystical_flower", "block/{colour}_double_flower", "block/{colour}_double_flower_top",
+  "block/petal_block", "item/{colour}_petal", "item/fertilizer",
+]
+loot_blocks = ["{colour}_mystical_flower", "{colour}_double_flower", "{colour}_buried_petals", "{colour}_petal_block"]
+recipes = [
+  "petal_{colour}", "petal_{colour}_double", "{colour}_petal_block", "conversions/{colour}_petal_block_deconstruct",
+  "dye_{colour}",
+]
+
+lang = [
+  "block.botania.{colour}_mystical_flower", "block.botania.{colour}_double_flower", "item.botania.{colour}_petal",
+  "block.botania.{colour}_buried_petals", "block.botania.{colour}_petal_block", "item.botania.fertilizer",
+]
+
+[[tags]]
+registry = "block"
+tag = "botania:mystical_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:mystical_flowers"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:double_mystical_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:double_mystical_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:petals"
+values = "*"
+
+# The jar's colour tags also list the shimmering mushrooms, which are a later slice.
+[[tags]]
+registry = "item"
+tag = "botania:petals/{colour}"
+values = ["botania:{colour}_petal"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:small_flowers"
+values = ["#botania:mystical_flowers"]
+
+# The jar's item tag also lists the special flowers and motifs, which are later slices.
+[[tags]]
+registry = "item"
+tag = "minecraft:small_flowers"
+values = ["#botania:mystical_flowers"]
+
+# 26.3 has no tall_flowers tag; its double flowers are listed in minecraft:flowers directly.
+[[tags]]
+registry = "block"
+tag = "minecraft:flowers"
+authored_values = ["#botania:double_mystical_flowers"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:flowers"
+authored_values = ["#botania:double_mystical_flowers"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/hoe"
+values = ["botania:{colour}_petal_block"]
+
+# The jar's forge:storage_blocks/<colour>_petal_block, as the 26.3 convention tag.
+[[tags]]
+registry = "block"
+tag = "c:storage_blocks"
+authored_values = ["botania:{colour}_petal_block"]
+
+[[tags]]
+registry = "item"
+tag = "c:storage_blocks"
+authored_values = ["botania:{colour}_petal_block"]
+
+# World generation (s3.md §1.5, docs/engine-checks.md §11).
+[[files]]
+from = "data/botania/forge/biome_modifier/add_mystical_flowers.json"
+to = "data/botania/forge/biome_modifier/add_mystical_flowers.json"
+
+[[files]]
+from = "data/botania/forge/biome_modifier/remove_mystical_flowers.json"
+to = "data/botania/forge/biome_modifier/remove_mystical_flowers.json"
+
+[[files]]
+from = "data/botania/tags/worldgen/biome/mystical_flower_spawnlist.json"
+to = "data/botania/tags/worldgen/biome/mystical_flower_spawnlist.json"
+
+[[files]]
+from = "data/botania/worldgen/placed_feature/mystical_flowers.json"
+to = "data/botania/worldgen/placed_feature/mystical_flowers.json"
+
+# The jar's #forge:is_mushroom and #c:mushroom do not exist at 26.3.
+[authored."data/botania/tags/worldgen/biome/mystical_flower_blocklist.json"]
+values = [{ id = "#c:is_mushroom", required = false }]
+
+# One colour per patch: 32 tries spread like random_patch (xz 6, y 4); 5 % tall, which needs air above as upstream.
+[authored."data/botania/worldgen/feature/mystical_flowers.json"]
+type = "minecraft:simple_random_selector"
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:white_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:white_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:orange_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:orange_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:magenta_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:magenta_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:light_blue_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:light_blue_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:yellow_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:yellow_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:lime_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:lime_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:pink_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:pink_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:gray_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:gray_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:light_gray_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:light_gray_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:cyan_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:cyan_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:purple_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:purple_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:blue_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:blue_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:brown_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:brown_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:green_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:green_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:red_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:red_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+[[authored."data/botania/worldgen/feature/mystical_flowers.json".features]]
+placement = [
+  { type = "minecraft:count", count = 32 },
+  { type = "minecraft:offset", x = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 }, y = { type = "minecraft:trapezoid", min = -4, max = 4, plateau = 0 }, z = { type = "minecraft:trapezoid", min = -6, max = 6, plateau = 0 } },
+  { type = "minecraft:block_predicate_filter", predicate = { type = "minecraft:matching_block_tag", tag = "minecraft:air" } },
+]
+feature.type = "minecraft:random_selector"
+feature.default = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:black_mystical_flower" } }, placement = [] }
+feature.features = [
+  { chance = 0.05, feature = { feature = { type = "minecraft:simple_block", to_place = { id = "botania:black_double_flower", properties = { half = "lower" } } }, placement = [] } },
+]
+
+# Block and item declarations. Upstream flowers copy the poppy (no collision, instabreak, XZ offset, destroyed when
+# pushed, grass sounds); each overrides the poppy's stew effect with its colour's, for 4 s.
+[authored."data/botania/sunrise/block/white_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:speed", duration = 80 }]
+
+[authored."data/botania/sunrise/block/orange_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:fire_resistance", duration = 80 }]
+
+[authored."data/botania/sunrise/block/magenta_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:mining_fatigue", duration = 80 }]
+
+[authored."data/botania/sunrise/block/light_blue_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:jump_boost", duration = 80 }]
+
+[authored."data/botania/sunrise/block/yellow_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:absorption", duration = 80 }]
+
+[authored."data/botania/sunrise/block/lime_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:poison", duration = 80 }]
+
+[authored."data/botania/sunrise/block/pink_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:regeneration", duration = 80 }]
+
+[authored."data/botania/sunrise/block/gray_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:resistance", duration = 80 }]
+
+[authored."data/botania/sunrise/block/light_gray_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:weakness", duration = 80 }]
+
+[authored."data/botania/sunrise/block/cyan_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:water_breathing", duration = 80 }]
+
+[authored."data/botania/sunrise/block/purple_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:nausea", duration = 80 }]
+
+[authored."data/botania/sunrise/block/blue_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:night_vision", duration = 80 }]
+
+[authored."data/botania/sunrise/block/brown_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:wither", duration = 80 }]
+
+[authored."data/botania/sunrise/block/green_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:hunger", duration = 80 }]
+
+[authored."data/botania/sunrise/block/red_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:strength", duration = 80 }]
+
+[authored."data/botania/sunrise/block/black_mystical_flower.json"]
+template = "minecraft:poppy"
+properties = {}
+suspicious_stew_effects = [{ id = "minecraft:blindness", duration = 80 }]
+
+[authored."data/botania/sunrise/block/{colour}_double_flower.json"]
+template = "minecraft:peony"
+properties = { ignited_by_lava = false }
+
+# The placed form of a petal: a thin, invisible, non-colliding plant on dirt (the client sparkles are cut).
+[authored."data/botania/sunrise/block/{colour}_buried_petals.json"]
+template = "minecraft:stone"
+item = false
+properties = { explosion_resistance = 0.0, hardness = 0.0, light = 4, occludes = false, offset = "NONE", push_reaction = "POPPED", render_shape = "INVISIBLE", requires_tool = false, sounds = "minecraft:moss_block", vegetation = true }
+shapes = { default = [[0.0, 0.0, 0.0, 1.0, 0.1, 1.0]] }
+collision_shapes = { default = [] }
+
+[authored."data/botania/sunrise/item/{colour}_petal.json"]
+template = "minecraft:wheat_seeds"
+block = "botania:{colour}_buried_petals"
+
+[authored."data/botania/sunrise/item/fertilizer.json"]
+template = "minecraft:paper"
+
+# Petal blocks: strength 0.4, moss sounds, the dye's map colour; the grey model is tinted by the petal colour.
+[authored."data/botania/sunrise/block/white_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 8, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/orange_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 15, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/magenta_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 16, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/light_blue_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 17, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/yellow_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 18, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/lime_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 19, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/pink_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 20, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/gray_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 21, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/light_gray_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 22, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/cyan_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 23, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/purple_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 24, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/blue_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 25, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/brown_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 26, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/green_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 27, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/red_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 28, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."data/botania/sunrise/block/black_petal_block.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.4, hardness = 0.4, instrument = "HARP", map_color = 29, requires_tool = false, sounds = "minecraft:moss_block" }
+
+[authored."assets/botania/items/white_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -983041 }]
+
+[authored."assets/botania/items/orange_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -488944 }]
+
+[authored."assets/botania/items/magenta_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -2358057 }]
+
+[authored."assets/botania/items/light_blue_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -9255681 }]
+
+[authored."assets/botania/items/yellow_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -3768 }]
+
+[authored."assets/botania/items/lime_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -10289364 }]
+
+[authored."assets/botania/items/pink_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -291897 }]
+
+[authored."assets/botania/items/gray_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -9341828 }]
+
+[authored."assets/botania/items/light_gray_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -6444889 }]
+
+[authored."assets/botania/items/cyan_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -13324080 }]
+
+[authored."assets/botania/items/purple_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -7009368 }]
+
+[authored."assets/botania/items/blue_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -14399253 }]
+
+[authored."assets/botania/items/brown_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -6855675 }]
+
+[authored."assets/botania/items/green_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -12932339 }]
+
+[authored."assets/botania/items/red_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -2289377 }]
+
+[authored."assets/botania/items/black_petal_block.json".model]
+type = "minecraft:model"
+model = "botania:block/petal_block"
+tints = [{ type = "minecraft:constant", value = -14279128 }]
