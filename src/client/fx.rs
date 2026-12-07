@@ -1,11 +1,12 @@
-//! Burst particles: the wisp trail's maths (`client::burst_fx` emits it) and the impact wisps and sparkle.
+//! Burst particles: the wisp trail and the impact wisps and sparkle, both sent by the server's burst tick.
 use std::sync::{LazyLock, Mutex, OnceLock};
 
 use mod_api::{
-    Compound, CustomParticle, LegacyRandomSource, LevelRef, ParticleBlend, ParticleExtractView, ParticleLevelView, ParticleMapCodec,
-    ParticleProvider, ParticleQuad, ParticleRegistryView, ParticleSpawn, ParticleStreamCodec,
-    ParticleTickView, ParticleType, ParticleView, QuadParticleRenderState, RandomSource,
-    RegisterParticleProvidersEvent, Registrar, RegistrationContext, ServerHost, Tag,
+    Compound, CustomParticle, LegacyRandomSource, LevelRef, ParticleBlend, ParticleExtractView,
+    ParticleLevelView, ParticleMapCodec, ParticleProvider, ParticleQuad, ParticleRegistryView,
+    ParticleSpawn, ParticleStreamCodec, ParticleTickView, ParticleType, ParticleView,
+    QuadParticleRenderState, RandomSource, RegisterParticleProvidersEvent, Registrar,
+    RegistrationContext, ServerHost, Tag,
 };
 
 use crate::content::burst::BurstState;
@@ -47,7 +48,7 @@ static MATH_RANDOM: LazyLock<Mutex<LegacyRandomSource>> = LazyLock::new(|| {
 
 const FULL_BRIGHT: u32 = 0x00F0_00F0;
 
-pub(crate) fn math_random() -> f64 {
+fn math_random() -> f64 {
     MATH_RANDOM.lock().map_or(0.5, |mut rng| rng.next_double())
 }
 
@@ -136,6 +137,78 @@ pub fn trail(
         motion,
     });
     wisps
+}
+
+/// What the server-sent trail did in this process; `/botania trail` shows it.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct TrailStats {
+    /// Burst ticks a trail was sent for.
+    pub bursts: u64,
+    /// Wisps queued to nearby players, and those the server refused.
+    pub wisps: u64,
+    pub refused: u64,
+}
+
+impl TrailStats {
+    /// One burst tick's trail, from whether each wisp's send was queued.
+    fn tally(sent: impl IntoIterator<Item = bool>) -> Self {
+        sent.into_iter().fold(
+            Self {
+                bursts: 1,
+                ..Self::default()
+            },
+            |mut s, queued| {
+                s.wisps += u64::from(queued);
+                s.refused += u64::from(!queued);
+                s
+            },
+        )
+    }
+
+    fn add(&mut self, other: &Self) {
+        self.bursts += other.bursts;
+        self.wisps += other.wisps;
+        self.refused += other.refused;
+    }
+}
+
+static TRAIL_STATS: Mutex<TrailStats> = Mutex::new(TrailStats {
+    bursts: 0,
+    wisps: 0,
+    refused: 0,
+});
+
+/// The trail's totals so far in this process.
+#[must_use]
+pub fn trail_stats() -> TrailStats {
+    TRAIL_STATS.lock().map_or_else(|e| *e.into_inner(), |s| *s)
+}
+
+/// One burst tick's trail from `previous` back to `now`, as `botania:wisp` particles sent to the players near it.
+pub fn send_trail(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    now: [f64; 3],
+    previous: [f64; 3],
+    velocity: [f64; 3],
+    state: &BurstState,
+    seed: i32,
+) {
+    let Some(wisp) = WISP.get() else {
+        return;
+    };
+    if state.starting_mana <= 0 {
+        return;
+    }
+    let wisps = trail(now, previous, velocity, state, seed, math_random);
+    // A zero count sends one particle moving along `spread` times `speed`: the wisp's own motion.
+    let stats =
+        TrailStats::tally(wisps.into_iter().map(|w| {
+            level.send_particles(host, &wisp.options(w.data), None, w.at, w.motion, 1.0, 0)
+        }));
+    if let Ok(mut total) = TRAIL_STATS.lock() {
+        total.add(&stats);
+    }
 }
 
 /// A burst's impact effect at `at`, in its `color`, scaled by `size` (mana / starting mana); sent to tracking clients.
@@ -492,6 +565,29 @@ mod tests {
         assert!((wisps[0].data.r - 0.125).abs() < 1e-6);
         assert!((wisps[0].data.size - 0.2 * (0.5 + 0.5 * 0.065)).abs() < 1e-6);
         assert_eq!(wisps[1].data.r, 0.0);
+    }
+
+    #[test]
+    fn a_tick_s_tally_counts_queued_and_refused_wisps_and_adds_up() {
+        let one = TrailStats::tally([true, true, false, true]);
+        assert_eq!(
+            one,
+            TrailStats {
+                bursts: 1,
+                wisps: 3,
+                refused: 1
+            }
+        );
+        let mut total = one;
+        total.add(&TrailStats::tally([]));
+        assert_eq!(
+            total,
+            TrailStats {
+                bursts: 2,
+                wisps: 3,
+                refused: 1
+            }
+        );
     }
 
     #[test]

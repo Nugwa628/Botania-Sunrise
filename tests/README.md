@@ -98,9 +98,8 @@ typing the line as the player (`sunrise-ctl chat`) and reading the chat:
 
 - `/botania info <x> <y> <z>`: mana, capacity, burn, aim, burst in flight, traced receiver, game time
 - `/botania mana <x> <y> <z> <n>` and `/botania aim <x> <y> <z> <axis>`: set state
-- `/botania trail`: the client burst trail's counters in this process (client ticks, renderer frames and those with a
-  stale synced snapshot, bursts emitted for, bursts skipped for want of state or seed, wisps submitted and refused); in
-  single player the client shares the server's process, and 2F1 checks that wisps rose during a flight
+- `/botania trail`: the server-sent burst trail's counters in this process (burst ticks a trail was sent for, wisps
+  queued to nearby players and those refused); 2F1 checks that wisps rose during a flight
 
 `/botania info` answers one line per query, for example:
 

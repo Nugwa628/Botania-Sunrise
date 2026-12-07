@@ -402,9 +402,9 @@ echo "  2F1 /botania trail before the flight: $T0"
 echo "  2F1 and 25 ticks into it: $T1"
 W0=$(wisps "$T0"); W1=$(wisps "$T1")
 if isnum "$W0" && isnum "$W1" && [ "$W1" -gt "$W0" ]; then
-  ok "2F1 the client emitted trail wisps during the flight (=$((W1 - W0)))"
+  ok "2F1 the server sent trail wisps during the flight (=$((W1 - W0)))"
 else
-  no "2F1 the client emitted trail wisps during the flight" "before [$T0] after [$T1]"
+  no "2F1 the server sent trail wisps during the flight" "before [$T0] after [$T1]"
 fi
 skip "2F1 visual: inspect tests/results/s2-2f1-trail.png (green wisp trail behind burst)"
 w 50

@@ -2,11 +2,10 @@
 use std::sync::OnceLock;
 
 use mod_api::{
-    AttachmentCodec, AttachmentDescriptor, AttachmentError, AttachmentKey, AttachmentSyncCodec,
-    BlockKey, ClipBlock, ClipFluid, ClipOutcome, CodecContext, CollisionContext, Compound,
-    EntityPart, EntityRef, EntitySpawn, EntityTypeKey, GeneralEntityCategory,
-    GeneralEntityTickEvent, GeneralSavePolicy, Holder, Host, LevelRef, Registrar,
-    RegistrationContext, ServerHost, SpawnBody, Tag, TagKey,
+    AttachmentCodec, AttachmentDescriptor, AttachmentError, AttachmentKey, BlockKey, ClipBlock,
+    ClipFluid, ClipOutcome, CodecContext, CollisionContext, Compound, EntityPart, EntityRef,
+    EntitySpawn, EntityTypeKey, GeneralEntityCategory, GeneralEntityTickEvent, GeneralSavePolicy,
+    Holder, Host, LevelRef, Registrar, RegistrationContext, ServerHost, SpawnBody, Tag, TagKey,
 };
 
 use crate::client::fx;
@@ -97,10 +96,7 @@ impl BurstState {
 }
 
 /// `botania:burst_state`, once registered.
-pub static STATE: OnceLock<AttachmentKey<BurstState>> = OnceLock::new();
-
-/// `botania:burst_trail_seed`, once registered: the trail seed (`Burst:431`), synced and never saved, since a client cannot read a general entity's UUID.
-pub static TRAIL_SEED: OnceLock<AttachmentKey<i32>> = OnceLock::new();
+static STATE: OnceLock<AttachmentKey<BurstState>> = OnceLock::new();
 
 static TYPE: OnceLock<EntityTypeKey> = OnceLock::new();
 static LEAVES: OnceLock<TagKey> = OnceLock::new();
@@ -127,17 +123,7 @@ pub fn spawn(
         entity.discard(host);
         return None;
     };
-    keep_trail_seed(host, holder, uuid);
     Some((entity, uuid))
-}
-
-/// Give the burst its synced trail seed unless it has one: at spawn, and on its first tick after a load.
-fn keep_trail_seed(host: &mut dyn ServerHost, holder: Holder, uuid: u128) {
-    if let Some(seed) = TRAIL_SEED.get()
-        && seed.has(host, holder) == Ok(false)
-    {
-        let _ = seed.set(host, holder, fx::trail_seed_for(uuid));
-    }
 }
 
 /// Whether `entity` is a mana burst.
@@ -152,34 +138,6 @@ fn encode(state: &BurstState, _: &CodecContext) -> Result<Option<Compound>, Atta
 
 fn decode(nbt: &Compound, _: &CodecContext) -> Result<BurstState, AttachmentError> {
     Ok(BurstState::read(nbt))
-}
-
-const KEY_TRAIL_SEED: &str = "seed";
-
-fn encode_seed(seed: &i32, _: &CodecContext, _: bool) -> Result<Option<Compound>, AttachmentError> {
-    let mut nbt = Compound::new();
-    nbt.insert(key(KEY_TRAIL_SEED), Tag::Int(*seed));
-    Ok(Some(nbt))
-}
-
-fn decode_seed(nbt: &Compound, _: &CodecContext) -> Result<i32, AttachmentError> {
-    match nbt.get(&key(KEY_TRAIL_SEED)) {
-        Some(Tag::Int(seed)) => Ok(*seed),
-        _ => Err(AttachmentError::Decode),
-    }
-}
-
-/// What the client draws from: colour and mana over starting mana (§1.6).
-fn encode_sync(
-    state: &BurstState,
-    _: &CodecContext,
-    _: bool,
-) -> Result<Option<Compound>, AttachmentError> {
-    let mut nbt = Compound::new();
-    nbt.insert(key(KEY_MANA), Tag::Int(state.mana));
-    nbt.insert(key(KEY_STARTING_MANA), Tag::Int(state.starting_mana));
-    nbt.insert(key(KEY_COLOR), Tag::Int(state.color.cast_signed()));
-    Ok(Some(nbt))
 }
 
 pub struct BurstModule;
@@ -205,16 +163,11 @@ impl BotaniaModule for BurstModule {
         ) {
             let _ = TYPE.set(ty);
         }
-        let descriptor = AttachmentDescriptor::new("botania:burst_state", || runtime::new_burst([0; 3]))
-            .serialize(AttachmentCodec::new(encode, decode))
-            .sync(AttachmentSyncCodec::new(encode_sync, decode));
+        let descriptor =
+            AttachmentDescriptor::new("botania:burst_state", || runtime::new_burst([0; 3]))
+                .serialize(AttachmentCodec::new(encode, decode));
         if let Ok(state) = r.register_attachment_type(descriptor) {
             let _ = STATE.set(state);
-        }
-        let seed = AttachmentDescriptor::new("botania:burst_trail_seed", || 0)
-            .sync(AttachmentSyncCodec::new(encode_seed, decode_seed));
-        if let Ok(seed) = r.register_attachment_type(seed) {
-            let _ = TRAIL_SEED.set(seed);
         }
         let _ = LEAVES.set(r.tag_key("minecraft:leaves"));
         r.entity_part(KIND, BurstPart);
@@ -233,10 +186,14 @@ impl BurstWorld for LiveLevel<'_> {
         let context = self
             .burst
             .map_or(CollisionContext::Empty, CollisionContext::Entity);
-        match self
-            .level
-            .clip(self.host, from, to, ClipBlock::Collider, ClipFluid::None, context)
-        {
+        match self.level.clip(
+            self.host,
+            from,
+            to,
+            ClipBlock::Collider,
+            ClipFluid::None,
+            context,
+        ) {
             Ok(ClipOutcome::Hit(hit)) if !hit.miss => BlockClip::Hit {
                 block: hit.block,
                 location: hit.location,
@@ -305,7 +262,7 @@ impl EntityPart for BurstPart {
             entity.discard(host);
             return;
         };
-        keep_trail_seed(host, holder, uuid);
+        let previous = pos;
         let step = runtime::burst_step(
             &mut LiveLevel {
                 host: &*host,
@@ -318,12 +275,30 @@ impl EntityPart for BurstPart {
         );
         match step {
             BurstStep::Held => {
+                fx::send_trail(
+                    host,
+                    level,
+                    pos,
+                    pos,
+                    velocity,
+                    &state,
+                    fx::trail_seed_for(uuid),
+                );
                 subject.with_view(|mut view| view.set_delta_movement(velocity));
             }
             BurstStep::Flying => {
                 let _ = entity.set_pos(host, pos);
                 let _ = key.set(host, holder, state);
                 spreader::ping(host, level, state.source, uuid, pos);
+                fx::send_trail(
+                    host,
+                    level,
+                    pos,
+                    previous,
+                    velocity,
+                    &state,
+                    fx::trail_seed_for(uuid),
+                );
                 subject.with_view(|mut view| view.set_delta_movement(velocity));
             }
             BurstStep::Spent => {
@@ -339,7 +314,11 @@ impl EntityPart for BurstPart {
                     spreader::release(host, level, state.source, uuid);
                     let size = state.mana as f32 / state.starting_mana.max(1) as f32;
                     fx::impact(host, level, pos, state.color, size);
-                    if entity.discard(host) { Ok(()) } else { Err(()) }
+                    if entity.discard(host) {
+                        Ok(())
+                    } else {
+                        Err(())
+                    }
                 });
             }
         }
@@ -380,16 +359,5 @@ mod tests {
         assert_eq!(BurstState::read(&state.fields()), state);
         state.last_collision = None;
         assert_eq!(BurstState::read(&state.fields()), state);
-    }
-
-    #[test]
-    fn the_trail_seed_round_trips_through_its_sync_form() {
-        let cx = CodecContext::empty();
-        let nbt = encode_seed(&7335, &cx, false).unwrap().unwrap();
-        assert_eq!(decode_seed(&nbt, &cx), Ok(7335));
-        assert_eq!(
-            decode_seed(&Compound::new(), &cx),
-            Err(AttachmentError::Decode)
-        );
     }
 }
