@@ -1,0 +1,74 @@
+# Slice 3, lane s3-crafting: the jar's crafting, smelting and stonecutting recipes for the shipped blocks and items,
+# re-spelled for 26.3 (docs/slices/s3.md §6). Machine recipes (apothecary, infusion, Pure Daisy) ship with their lanes.
+description = "s3-crafting: vanilla-type recipes for the slice-3 content and the slice-1 blocks"
+
+recipes = [
+  # Slice-1 blocks. The spreader is a gog_alternation: without Garden of Glass it is its base recipe (O1-A).
+  { name = "mana_spreader", transform = "gog_base" },
+  "mana_pool",
+
+  # Apothecary and floral fertilizer.
+  "apothecary_default",
+  { name = "fertilizer_dye", transform = "gog_base" },
+
+  # Petals, petal blocks and dyes, 16 colours each.
+  "petal_{colour}",
+  "petal_{colour}_double",
+  "{colour}_petal_block",
+  "conversions/{colour}_petal_block_deconstruct",
+  "dye_{colour}",
+
+  # Livingrock family.
+  "livingrock_stairs", "livingrock_slab", "livingrock_wall", "livingrock_slate",
+  "polished_livingrock", "polished_livingrock_stairs", "polished_livingrock_slab", "polished_livingrock_wall",
+  "livingrock_bricks", "livingrock_bricks_stairs", "livingrock_bricks_slab", "livingrock_bricks_wall",
+  "mossy_livingrock_bricks", "mossy_livingrock_bricks_vine",
+  "mossy_livingrock_bricks_stairs", "mossy_livingrock_bricks_slab", "mossy_livingrock_bricks_wall",
+  "chiseled_livingrock_bricks",
+  "smelting/cracked_livingrock_bricks",
+  "slab_recombine/livingrock", "slab_recombine/polished_livingrock", "slab_recombine/livingrock_bricks",
+
+  # Livingwood family.
+  "livingwood", "livingwood_stairs", "livingwood_slab", "livingwood_wall",
+  "stripped_livingwood", "stripped_livingwood_stairs", "stripped_livingwood_slab", "stripped_livingwood_wall",
+  "livingwood_planks", "livingwood_planks_stairs", "livingwood_planks_slab",
+  "livingwood_fence", "livingwood_fence_gate",
+  "mossy_livingwood_planks", "mossy_livingwood_planks_vine",
+  "framed_livingwood", "pattern_framed_livingwood",
+  "slab_recombine/livingwood", "slab_recombine/livingwood_planks",
+
+  # The 28 livingrock stonecutting recipes.
+  "stonecutting/livingrock_to_livingrock_stairs",
+  "stonecutting/livingrock_to_livingrock_slab",
+  "stonecutting/livingrock_to_livingrock_wall",
+  "stonecutting/livingrock_to_livingrock_slate",
+  "stonecutting/livingrock_to_polished_livingrock",
+  "stonecutting/livingrock_to_polished_livingrock_stairs",
+  "stonecutting/livingrock_to_polished_livingrock_slab",
+  "stonecutting/livingrock_to_polished_livingrock_wall",
+  "stonecutting/livingrock_to_livingrock_bricks",
+  "stonecutting/livingrock_to_livingrock_bricks_stairs",
+  "stonecutting/livingrock_to_livingrock_bricks_slab",
+  "stonecutting/livingrock_to_livingrock_bricks_wall",
+  "stonecutting/livingrock_to_chiseled_livingrock_bricks",
+  "stonecutting/polished_livingrock_to_polished_livingrock_stairs",
+  "stonecutting/polished_livingrock_to_polished_livingrock_slab",
+  "stonecutting/polished_livingrock_to_polished_livingrock_wall",
+  "stonecutting/polished_livingrock_to_livingrock_bricks",
+  "stonecutting/polished_livingrock_to_livingrock_bricks_stairs",
+  "stonecutting/polished_livingrock_to_livingrock_bricks_slab",
+  "stonecutting/polished_livingrock_to_livingrock_bricks_wall",
+  "stonecutting/polished_livingrock_to_chiseled_livingrock_bricks",
+  "stonecutting/livingrock_bricks_to_livingrock_bricks_stairs",
+  "stonecutting/livingrock_bricks_to_livingrock_bricks_slab",
+  "stonecutting/livingrock_bricks_to_livingrock_bricks_wall",
+  "stonecutting/livingrock_bricks_to_chiseled_livingrock_bricks",
+  "stonecutting/mossy_livingrock_bricks_to_mossy_livingrock_bricks_stairs",
+  "stonecutting/mossy_livingrock_bricks_to_mossy_livingrock_bricks_slab",
+  "stonecutting/mossy_livingrock_bricks_to_mossy_livingrock_bricks_wall",
+
+  # Manasteel and mana diamond storage.
+  "manasteel_block", "mana_diamond_block",
+  "conversions/manasteel_to_nuggets", "conversions/manasteel_from_nuggets",
+  "conversions/manasteel_block_deconstruct", "conversions/manadiamond_block_deconstruct",
+]
