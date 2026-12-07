@@ -1,13 +1,14 @@
 //! The mana pool (`ManaPoolBlockEntity`): it has no tick, receives bursts and answers a click.
 use mod_api::{
-    Compound, Flow, Hand, HostSide, InteractionResult, LevelRef, Registrar, RegistrationContext,
+    AnalogOutputEvent, BlockPart, Compound, Flow, Hand, HasAnalogOutputEvent, HostSide,
+    InteractionResult, LevelHost, LevelRandomHost, LevelRef, Registrar, RegistrationContext,
     RightClickBlockEvent, ServerHost, Text,
 };
 
 use crate::mana::{ManaBlock, ManaProvider, ManaReceiver};
 use crate::module::BotaniaModule;
 use crate::runtime::{POOL_CAPACITY, Pool};
-use crate::state::{KEY_MANA, read_int};
+use crate::state::{self, KEY_MANA, mana_field, read_int};
 
 /// `BotaniaBlocks.MANA_POOL`.
 pub const ID: &str = "botania:mana_pool";
@@ -56,6 +57,24 @@ impl ManaProvider for Pool {
     }
 }
 
+/// `Direction.values()` order: down, up, north, south, west, east.
+const NEIGHBOURS: [[i32; 3]; 6] = [
+    [0, -1, 0],
+    [0, 1, 0],
+    [0, 0, -1],
+    [0, 0, 1],
+    [-1, 0, 0],
+    [1, 0, 0],
+];
+
+/// The blocks beside `pos` a spreader may pull from, in upstream's order, without its `receiver`.
+fn pull_candidates(pos: [i32; 3], receiver: Option<[i32; 3]>) -> impl Iterator<Item = [i32; 3]> {
+    NEIGHBOURS
+        .into_iter()
+        .map(move |offset| state::add(pos, offset))
+        .filter(move |at| Some(*at) != receiver)
+}
+
 /// `commonTick`'s pull: take up to `room` from the pools beside the spreader at `pos`, skipping `receiver`.
 pub fn pull_adjacent(
     host: &mut dyn ServerHost,
@@ -64,8 +83,53 @@ pub fn pull_adjacent(
     receiver: Option<[i32; 3]>,
     room: i32,
 ) -> i32 {
-    let _ = (host, level, pos, receiver, room);
-    0
+    let mut pulled = 0;
+    for at in pull_candidates(pos, receiver) {
+        if pulled >= room {
+            break;
+        }
+        if !BLOCK.is_at(&*host, level, at) {
+            continue;
+        }
+        let Some(nbt) = host
+            .block_entity(level, at)
+            .and_then(|entity| entity.data(&*host))
+        else {
+            continue;
+        };
+        let mut pool = read(&nbt);
+        let taken = pool.extract(room - pulled);
+        // The caller writes the spreader's side, so count only what left the pool.
+        if taken > 0 && state::merge_data(host, level, at, mana_field(pool.mana)) {
+            pulled += taken;
+        }
+    }
+    pulled
+}
+
+/// `ManaPoolBlockEntity.calculateComparatorLevel` (`ManaPoolBlockEntity:142–146`, read from the jar).
+#[must_use]
+pub fn comparator_level(mana: i32, capacity: i32) -> i32 {
+    let level = (f64::from(mana) / f64::from(capacity) * 15.0) as i32;
+    if mana > 0 { level.max(1) } else { level }
+}
+
+/// `ManaPoolBlock.hasAnalogOutputSignal` / `getAnalogOutputSignal` (`ManaPoolBlock:201`, `:206–208`).
+struct PoolComparatorPart;
+
+#[mod_api::sunrise_part]
+impl BlockPart for PoolComparatorPart {
+    fn has_analog_output(&self, _: &dyn LevelHost, event: &mut HasAnalogOutputEvent) {
+        event.output = true;
+    }
+
+    fn analog_output(&self, level: &mut dyn LevelRandomHost, event: &mut AnalogOutputEvent) {
+        let pos = event.pos;
+        event.output = level
+            .block_entity([pos.x, pos.y, pos.z])
+            .and_then(|entity| level.block_entity_data(entity))
+            .map_or(0, |nbt| comparator_level(read(&nbt).mana, POOL_CAPACITY));
+    }
 }
 
 pub struct PoolModule;
@@ -75,10 +139,12 @@ impl BotaniaModule for PoolModule {
         Some(&BLOCK)
     }
 
-    /// A block entity of its own type, with no Part, so it saves its mana.
+    /// A block entity of its own type, with no Part, so it saves its mana; the block answers comparators.
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         BLOCK.register(r);
         let _ = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        let key = r.block_key(ID);
+        r.block_part(key, PoolComparatorPart);
     }
 
     /// An empty-hand click shows the pool's mana on the action bar (upstream reads it with a wand).
@@ -119,5 +185,52 @@ impl BotaniaModule for PoolModule {
         // Claimed: the default `Pass` would go on to the item and the other hand.
         *event.cancellation_result = InteractionResult::Success;
         Flow::Cancel
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn comparator_reads_empty_any_half_and_full() {
+        assert_eq!(comparator_level(0, POOL_CAPACITY), 0);
+        assert_eq!(comparator_level(1, POOL_CAPACITY), 1);
+        assert_eq!(comparator_level(POOL_CAPACITY / 2, POOL_CAPACITY), 7);
+        assert_eq!(comparator_level(POOL_CAPACITY - 1, POOL_CAPACITY), 14);
+        assert_eq!(comparator_level(POOL_CAPACITY, POOL_CAPACITY), 15);
+    }
+
+    #[test]
+    fn pull_visits_down_up_north_south_west_east() {
+        let order: Vec<_> = pull_candidates([0, 64, 0], None).collect();
+        assert_eq!(
+            order,
+            [
+                [0, 63, 0],
+                [0, 65, 0],
+                [0, 64, -1],
+                [0, 64, 1],
+                [-1, 64, 0],
+                [1, 64, 0]
+            ]
+        );
+    }
+
+    #[test]
+    fn pull_skips_the_receiver() {
+        let order: Vec<_> = pull_candidates([0, 64, 0], Some([0, 64, 1])).collect();
+        assert_eq!(order.len(), 5);
+        assert!(!order.contains(&[0, 64, 1]));
+    }
+
+    #[test]
+    fn extract_clamps_to_room_and_to_the_pool() {
+        let mut pool = Pool { mana: 300 };
+        assert_eq!(pool.extract(200), 200);
+        assert_eq!(pool.mana, 100);
+        assert_eq!(pool.extract(200), 100);
+        assert_eq!(pool.mana, 0);
+        assert_eq!(pool.extract(-5), 0);
     }
 }
