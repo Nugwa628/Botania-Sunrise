@@ -6,7 +6,8 @@ and every suite sources the shared harness `tests/lib/ingame-common.sh`:
 | Suite | Slice | PARITY section | Log |
 |---|---|---|---|
 | `tests/ingame.sh` | 1, the mana loop | `## Slice 1:` | `tests/results/ingame-<commit>.log` |
-| `tests/ingame-sN.sh` | N ≥ 2 | `## Slice N:` | `tests/results/ingame-sN-<commit>.log` |
+| `tests/ingame-s2.sh` | 2, the burst and pool polish | `## Slice 2:` | `tests/results/ingame-s2-<commit>.log` |
+| `tests/ingame-sN.sh` | N ≥ 3 | `## Slice N:` | `tests/results/ingame-sN-<commit>.log` |
 
 ```
 cargo sunrise-mod build            # a suite launches the game with `cargo sunrise-mod run`
@@ -74,7 +75,7 @@ Sourcing it `cd`s to the repo root and sets `set -u`, `Y=100` (the level the blo
 | | `hand ITEM [N]` | put ITEM in the main hand and select it |
 | readouts | `bt SUB ARGS` | `/botania SUB ARGS` on the console, typed as the player if the console path did not run it |
 | | `info X Z` | the raw `/botania info X Y Z` answer |
-| | `parse KEY TEXT` | `mana cap burn aim flight left arrival t` from a readout; nothing when absent |
+| | `parse KEY TEXT` | `mana cap burn aim flight receiver t` from a readout; nothing when absent |
 | | `mana X Z`, `burn X Z`, `now X Z` | one key read at X Z; `now` is the game time (`t=`, else `time query gametime`) |
 | | `bmana X Z N`, `baim X Z AXIS` | `/botania mana` and `/botania aim` |
 | world | `put BLOCK X Z` | `setblock`, a `FAIL SETUP` only when it did not take |
@@ -95,19 +96,19 @@ and a save/reload phase.
 Everything is read through the Horizon command surface, on the console path (`sunrise-ctl command`), falling back to
 typing the line as the player (`sunrise-ctl chat`) and reading the chat:
 
-- `/botania info <x> <y> <z>`: mana, capacity, burn, aim, burst in flight, game time
+- `/botania info <x> <y> <z>`: mana, capacity, burn, aim, burst in flight, traced receiver, game time
 - `/botania mana <x> <y> <z> <n>` and `/botania aim <x> <y> <z> <axis>`: set state
 
 `/botania info` answers one line per query, for example:
 
 ```
 Endoflame at [x, y, z]: 12/300 mana, burn 788 ticks, t=2203
-Mana Spreader at [x, y, z]: 0/1000 mana, aim [1, 0, 0], in flight true, ticks left 9, arrival 160, t=2203
+Mana Spreader at [x, y, z]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [6, 100, 16], t=2203
 Mana Pool at [x, y, z]: 160/1000000 mana, t=2203
 ```
 
 A position that is no mana block answers `[x, y, z] is not a Botania mana block.` The reading is parsed loosely, by
-key name (`N/CAP mana`, `burn N`, `aim [x, y, z]`, `in flight true|false`, `ticks left N`, `arrival N`, `t=N`), in
+key name (`N/CAP mana`, `burn N`, `aim [x, y, z]`, `in flight true|false`, `receiver [x, y, z]|none`, `t=N`), in
 the one function `parse` in `tests/lib/ingame-common.sh`. If the Rust output changes shape, change only that function.
 
 ### Layout
@@ -118,8 +119,8 @@ One dirt platform at y=99, blocks at y=100, one lane per z row (8 apart) so noth
 |---|---|---|---|
 | S | 104 | the 3 blocks given, placed, broken; a pool broken by hand in survival | C1-C3, C5, C6, C8, C9 |
 | A | 8 | flower, spreader, pool, 2 blocks apart: the full loop, one coal | E4, E5, E9, P3 |
-| B | 16 | spreader and pool 2 blocks apart | S2, S4, P1 |
-| C | 24 | spreader and pool 13 blocks apart | S3, S4 |
+| B | 16 | spreader and pool 2 blocks apart | S2, S4, S6, P1 |
+| C | 24 | spreader and pool 13 blocks apart | S3, S4, S6 |
 | D | 32 | flower and pool, no spreader | E5, E6, P2, P4 |
 | R6, R7 | 40, 48 | flower with a spreader 6 / 7 blocks away | E9 |
 | E | 56 | six spreaders placed by the player, one facing each way | S5 |
@@ -151,16 +152,17 @@ Items are put on the ground with `summon minecraft:item` (the player stays away 
 | E10 | burn and mana survive the restart (phase 2) |
 | S1 | capacity 1,000 (reported, and a larger value is clamped) |
 | S2 | a pool 2 blocks away gets exactly 160 |
-| S3 | a pool 13 blocks away gets 136 |
+| S3 | a pool 13 blocks away gets 148 |
 | S4 | one burst at a time; nothing fires below 160 or at a full pool; it fires once the pool has room |
 | S5 | a spreader placed while looking along each of the six axes (set by `tp @s ... yaw pitch`) aims that way |
-| S6-S9 | SKIP: deliberate difference or missing, nothing to observe |
-| S10 | spreader mana, aim and the burst in flight survive the restart (phase 2) |
+| S6 | traced receiver is reported; a stone wall clears it and blocks firing until removed |
+| S7-S9 | SKIP: covered in `tests/ingame-s2.sh` |
+| S10 | spreader mana, aim and the burst in flight survive the restart (phase 2, lands 148) |
 | P1 | capacity 1,000,000 (reported, and a larger value is clamped) |
 | P2 | a pool with no spreader stays 0 |
 | P3 | the pool grows only in whole 160-mana bursts and ends on 7 of them from one coal |
 | P4 | an empty-hand right click on a pool puts `Mana Pool: N/1000000` on the action bar and leaves the mana alone |
-| P5 | SKIP: comparator output is missing |
+| P5 | SKIP: covered in `tests/ingame-s2.sh` (2P1) |
 | P6 | the pool's mana survives the restart (phase 2) |
 | H1 | `/botania info` answers on the console, typed as the player, and says so for a block that is not a mana block |
 | H2 | `/botania mana` and `/botania aim` (all six axes) change state; an unknown axis and a plain block change nothing |
@@ -171,9 +173,47 @@ Items are put on the ground with `summon minecraft:item` (the player stays away 
 Before the save the suite puts a flower mid-burn (G), a spreader with 700 mana aimed west and a pool with 123,456 (H),
 and a spreader that has just fired a 13-block burst (I), then runs `/tick freeze` so the burst is still in flight when
 the world is saved. The game is relaunched on the same world and the values are read back; the burst must still land
-with exactly 136 and only once. If `/tick freeze` does not hold, the in-flight check is SKIPped rather than guessed.
+with exactly 148 and only once. If `/tick freeze` does not hold, the in-flight check is SKIPped rather than guessed.
 
 ### Not covered
 
-H3 (dedicated server and joining client), P5, S6-S9, and the visual rows C4 (beyond the log), C6 (collision), C7.
-H2's op-level 2 refusal for a non-op is not tried (the suite's player is the world's owner).
+H3 (dedicated server and joining client), and the visual rows C4 (beyond the log), C6 (collision), C7. P5 and S7–S9
+are covered by `tests/ingame-s2.sh`. H2's op-level 2 refusal for a non-op is not tried (the suite's player is the
+world's owner).
+
+## `ingame-s2.sh` — slice 2 in game
+
+Covers `PARITY.md`'s `## Slice 2:` rows (`docs/slices/s2.md` §0 and §8): the real `botania:mana_burst` entity, traced
+firing, spreader-to-spreader chaining, adjacent-pool pull, pool comparator output, save/reload of an in-flight burst and
+spreader aims, plus screenshots for the spreader BER and burst particles.
+
+### Layout
+
+One dirt platform at y=99, blocks at y=100 (except lane L9's down pool at y=99 and lane U in far chunks 18–19):
+
+| Lane | z | What it holds | Rows |
+|---|---|---|---|
+| L1 | 8 | spreader and half-height pool 2 blocks east on the same Y | 2B4, 2B10, 2S5 |
+| L2 | 16 | spreader and pool 13 blocks east (entity spawn, speed, decay, `/kill` watchdog) | 2B1, 2B2, 2B3, 2B4, 2B8 |
+| L3 | 24 | spreader with pool 20 blocks east (removed mid-flight for tick-99 death), then 21 east | 2B3, 2B4, 2B8 |
+| L4 | 32 | spreader and pool 8 blocks east across a flowing water stream | 2B2 |
+| L5 | 40 | spreader and pool 8 blocks east through endoflame, `short_grass`, `oak_leaves`, player and passive mob | 2B5 |
+| L6 | 48 | spreader and pool 12 blocks east (stone placed in flight; pool filled in flight) | 2B3, 2B6, 2B7 |
+| L7 | 56 | spreader 1 → spreader 2 (5 east) with a pool behind spreader 2 | 2B12, 2S3 |
+| L8 | 64 | spreader and pool 6 blocks east with a toggled stone wall between | 2S1, 2S2 |
+| L9 | 72 | spreader beside its receiver pool and a non-receiver pool; second spreader with down/north/south pools for pull order | 2S4 |
+| L10 | 80 | spreader, pool, comparator (`facing=west`), and an adjacent spreader to drain the pool | 2P1 |
+| U | 8 (x=302..312) | cross-chunk spreader (chunk 18) and pool (chunk 19), un-forceloaded mid-flight then reloaded | 2B9 |
+| R | 88 | six spreaders aimed along each axis + two spreaders for aim change and phase-2 reload | 2R1, 2R2, 2R3 |
+| F | 96 | spreader and pool 13 blocks east (trail and impact screenshots, phase-2 in-flight burst) | 2F1, 2F2, 2B11 |
+
+### Screenshots and visual/audio rows
+
+Visual and audio rows (`2S5`, `2R1`, `2R2`, `2F1`, `2F2`) are never marked `PASS` from logs alone; they record `SKIP`
+after saving rendered frames to `tests/results/` for inspection:
+
+- `tests/results/s2-2r1-spreaders.png`: six spreaders turned along all six axes
+- `tests/results/s2-2r2-core-a.png` and `s2-2r2-core-b.png`: the same spreader 40 ticks apart (core rotation and bob)
+- `tests/results/s2-2r3-reload.png`: spreaders after reload (paired with `/botania info` aim checks)
+- `tests/results/s2-2f1-trail.png`: a burst mid-flight with its green wisp trail
+- `tests/results/s2-2f2-impact.png`: a burst impacting a pool 4 blocks away (wisps and sparkle)
