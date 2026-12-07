@@ -1,0 +1,8 @@
+{
+  "spreader_fire": {
+    "sounds": [
+      "botania:spreaderfire"
+    ],
+    "subtitle": "botania.subtitle.spreaderFire"
+  }
+}

@@ -1,0 +1,186 @@
+# shellcheck shell=bash
+# Shared in-game harness for the Botania suites; sourced, never run. API and environment: tests/README.md.
+set -u
+cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 2
+
+SDK=$HOME/.local/share/sunrise-dev/814d486/sunrise-linux-x86_64
+Y=100
+GAME_PID=
+pass=0; fail=0; skips=0
+declare -A ROW_PASS ROW_FAIL ROW_SKIP
+
+ingame_init(){ # SLICE: defaults, the log (tests/results/ingame[-sN]-<commit>.log), the header, a clean world
+  SLICE=$1
+  CTL=${CTL:-$SDK/sunrise-ctl}
+  SOCK=${SOCK:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/botania-s$SLICE.sock}
+  GAME_DIR=${GAME_DIR:-$HOME/code/botania-port/run/game-s$SLICE}
+  RESOURCES=${RESOURCES:-$SDK/.local/sunrise-client/26.3}
+  WINDOW_ARGS=(--offscreen)
+  [ "${BOTANIA_SHOW_WINDOW:-}" = 1 ] && WINDOW_ARGS=()
+  local tag=-s$SLICE world=BotaniaIngameS$SLICE
+  [ "$SLICE" = 1 ] && tag= && world=BotaniaIngame
+  WORLD=${WORLD:-$world}
+  COMMIT=$(git rev-parse --short HEAD)
+  [ -z "$(git status --porcelain -- src data assets content)" ] || COMMIT="$COMMIT-dirty"
+  mkdir -p tests/results "$GAME_DIR"
+  LOG=tests/results/ingame$tag-$COMMIT.log
+  GAMELOG=$GAME_DIR/../$(basename "$GAME_DIR").log
+  local home_re
+  home_re=$(printf '%s' "$HOME" | sed 's/[]\/$*.^[|]/\\&/g')
+  if [ "${#HOME}" -gt 1 ]; then exec > >(sed -u "s|$home_re|~|g" | tee "$LOG") 2>&1; else exec > >(tee "$LOG") 2>&1; fi
+  trap shutdown EXIT
+  echo "== Botania in game: slice $SLICE, commit $COMMIT, $(date -u +%Y-%m-%dT%H:%MZ), world $WORLD in $GAME_DIR"
+  c --timeout 5 hello >/dev/null 2>&1 && { echo "FAIL SETUP something already answers on $SOCK"; exit 1; }
+  rm -rf "${GAME_DIR:?}/saves/${WORLD:?}"
+}
+
+# ---- Checks. The first word of every label is its PARITY row id (`PASS E4 ...`, `PASS 2S1 ...`).
+ok(){ pass=$((pass+1)); ROW_PASS[${1%% *}]=$(( ${ROW_PASS[${1%% *}]:-0} + 1 )); echo "PASS $1"; }
+no(){ fail=$((fail+1)); ROW_FAIL[${1%% *}]=$(( ${ROW_FAIL[${1%% *}]:-0} + 1 )); echo "FAIL $1: $(echo "$2" | head -c 400)"; }
+skip(){ skips=$((skips+1)); ROW_SKIP[${1%% *}]=$(( ${ROW_SKIP[${1%% *}]:-0} + 1 )); echo "SKIP $1"; }
+check(){ if echo "$2" | grep -q -- "$3"; then ok "$1"; else no "$1" "$2"; fi; }
+nocheck(){ if echo "$2" | grep -q -- "$3"; then no "$1" "$2"; else ok "$1"; fi; }
+same(){ if [ "$2" = "$3" ]; then ok "$1 (=$2)"; else no "$1" "got [$2], want [$3]"; fi; }
+isnum(){ case ${1:-} in ''|-|*[!0-9-]*) return 1;; *) return 0;; esac; }
+between(){ # LABEL VALUE LO HI
+  if ! isnum "$2"; then no "$1" "not a number: [$2]"; return; fi
+  if [ "$2" -ge "$3" ] && [ "$2" -le "$4" ]; then ok "$1 (=$2, want $3..$4)"; else no "$1" "got $2, want $3..$4"; fi
+}
+
+# ---- The control socket.
+c(){ "$CTL" --socket "$SOCK" --timeout 90 "$@" </dev/null; }
+cmd(){ c command "$*" >/dev/null; }
+say(){ c command "$*"; }
+w(){ c wait "$1" >/dev/null; }
+hand(){ cmd "item replace entity @s weapon.mainhand with $1 ${2:-1}"; w 3; c select 1 >/dev/null; }
+
+# ---- The game.
+launch(){ # fresh|again: fresh also sets the world's rules; again reopens the saved world and ticks as soon as it can
+  cargo sunrise-mod run --resources "$RESOURCES" -- --control "${WINDOW_ARGS[@]}" --control-socket "$SOCK" --game-dir "$GAME_DIR" \
+    --world "$WORLD" --creative --test-terrain --render-distance 4 > "$GAMELOG" 2>&1 &
+  GAME_PID=$!
+  for _ in $(seq 1 150); do c hello >/dev/null 2>&1 && break; sleep 2; done
+  c --timeout 180 wait-ready >/dev/null || { echo "FAIL SETUP the game did not start; see $GAMELOG"; exit 1; }
+  if [ "${1:-}" = fresh ]; then
+    for k in "time set day" "gamerule advance_time false" "weather clear" "difficulty peaceful" "gamerule do_tile_drops true"; do cmd "$k"; done
+  fi
+}
+shutdown(){
+  [ -n "$GAME_PID" ] || return 0
+  c quit >/dev/null 2>&1
+  for _ in $(seq 1 60); do pgrep -f -- "--control-socket $SOCK" >/dev/null || break; sleep 1; done
+  pkill -f -- "--control-socket $SOCK" 2>/dev/null
+  wait "$GAME_PID" 2>/dev/null; GAME_PID=
+}
+save_and_relaunch(){ # save the world, quit, and launch the same world again (phase 2)
+  c save >/dev/null; sleep 3
+  shutdown
+  echo "== phase 2: the same world relaunched"
+  launch again
+}
+ingame_platform(){ # X0 Z0 X1 Z1 PX PZ: forceload, the player at PX PZ, dirt at Y-1, air over it, no items about
+  local z0
+  cmd "forceload add $1 $2 $3 $4"; c tp "$5" $((Y + 1)) "$6" >/dev/null; w 40
+  cmd "fill $1 $((Y - 1)) $2 $3 $((Y - 1)) $4 minecraft:dirt"
+  for ((z0 = $2; z0 <= $4; z0 += 38)); do cmd "fill $1 $Y $z0 $3 $((Y + 8)) $((z0 + 37)) minecraft:air"; done
+  cmd "kill @e[type=minecraft:item]"; w 10
+}
+
+# ---- Reading the Horizon command surface. `parse KEY TEXT` is the ONE place that knows the readout format.
+parse(){ # KEY TEXT: mana cap burn aim flight receiver t; prints the value, nothing when absent
+  local key=$1 text=$2 r
+  case $key in
+    mana)     echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/ *\\?\/.*//' ;;
+    cap)      echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/^[0-9]+ *\\?\/ *([0-9]+).*/\1/' ;;
+    burn)     echo "$text" | grep -oiE 'burn[ =:]+-?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+' ;;
+    aim)      echo "$text" | grep -oiE 'aim[ =:]*[[(][^])]*[])]' | head -1 | tr -cd '0-9,-' ;;
+    flight)   echo "$text" | grep -oiE 'in flight (true|false)' | head -1 | grep -oE '(true|false)$' ;;
+    receiver) r=$(echo "$text" | grep -oiE 'receiver[ =:]*(\[[^]]*\]|none)' | head -1)
+              case $r in *[Nn][Oo][Nn][Ee]) echo none ;; *\[*\]) echo "$r" | tr -cd '0-9,-' ;; esac ;;
+    t)        echo "$text" | grep -oE '(^|[^a-z_])t=[0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
+  esac
+}
+chat_lines(){ # N: the newest N chat lines, newest first, one per line
+  c messages "${1:-10}" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+for m in d.get("chat", []):
+    print(m if isinstance(m, str) else json.dumps(m))' 2>/dev/null
+}
+bt(){ # SUBCOMMAND ARGS: `/botania ...` on the console path; typed as the player if the console path did not run it
+  local out
+  out=$(c command "botania $*" 2>&1)
+  if echo "$out" | grep -qE '"success": *false|"error"'; then
+    c chat "/botania $*" >/dev/null 2>&1; w 2; out=$(chat_lines 8)
+  fi
+  echo "$out"
+}
+info(){ # X Z: the raw `/botania info` answer for the block at X Y Z
+  local out
+  out=$(bt info "$1" $Y "$2")
+  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|not' || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
+  echo "$out"
+}
+now(){ # X Z: the level's game time: the t= of an info reading at X Z, else `time query gametime`
+  local t
+  t=$(parse t "$(info "$1" "$2")")
+  [ -n "$t" ] || t=$(say "time query gametime" | grep -oE '[0-9]+' | tail -1)
+  echo "$t"
+}
+entity_pos(){ # SELECTOR (with its limit=1): "x y z" of that entity, from a marker summoned where it stands
+  # `data get entity` answers "No entity was found" for a general entity at this pin, while `execute as/at` sees it.
+  cmd "kill @e[type=minecraft:marker,tag=bt_pos]"
+  cmd "execute as @e[$1] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"bt_pos\"]}"
+  say "data get entity @e[type=minecraft:marker,tag=bt_pos,limit=1] Pos" | python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)
+chat = " ".join(str(x) for x in d.get("chat", []))
+m = re.search(r"\[\s*(-?[0-9.eE+-]+)[dDfF]?\s*,\s*(-?[0-9.eE+-]+)[dDfF]?\s*,\s*(-?[0-9.eE+-]+)[dDfF]?\s*\]", chat)
+if m:
+    print(m.group(1), m.group(2), m.group(3))
+' 2>/dev/null
+  cmd "kill @e[type=minecraft:marker,tag=bt_pos]"
+}
+bmana(){ bt mana "$1" $Y "$2" "$3" >/dev/null; w 1; } # X Z N
+baim(){ bt aim "$1" $Y "$2" "$3" >/dev/null; w 1; }   # X Z AXIS
+mana(){ parse mana "$(info "$@")"; }
+burn(){ parse burn "$(info "$@")"; }
+
+# ---- The world.
+put(){ # BLOCK X Z: setblock, and only complain when it did not take
+  local b
+  c setblock "$2" $Y "$3" "$1" >/dev/null; w 2
+  b=$(c block "$2" $Y "$3")
+  # past the render distance `sunrise-ctl block` answers `"loaded":false`; a botania block is then read through info
+  if echo "$b" | grep -q '"loaded": *false' && [ "${1%%:*}" = botania ]; then b=$(info "$2" "$3"); fi
+  echo "$b" | grep -qE "\"$1|[A-Z][A-Za-z ]* at \\[$2, $Y, $3\\]" || no "SETUP $1 at $2 $Y $3" "$b"
+}
+dropped(){ # ITEM [RADIUS]: how many of ITEM lie on the ground within RADIUS blocks of the player
+  c entities "${2:-8}" item | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+print(sum(e["item"]["count"] for e in d.get("entities", []) if e.get("item", {}).get("item") == sys.argv[1]))' "$1" 2>/dev/null || echo NaN
+}
+drop_at(){ # ITEM X Z [DX] [COUNT]: an item entity, summoned over the block at X Z (DX blocks east of it)
+  local r
+  r=$(say "summon minecraft:item $(($2 + ${4:-0})).5 $Y.3 $3.5 {Item:{id:\"$1\",count:${5:-1}}}")
+  echo "$r" | grep -q '"success": *true' || echo "  (summon $1 did not report success: $(echo "$r" | head -c 200))"
+}
+stand(){ c tp "$1.5" $Y "$(($2 + 4)).5" >/dev/null; w 4; } # X Z: 4 blocks south of X Z, clear of the dropped items
+
+# ---- The report.
+ingame_rows(){ # the row ids of PARITY.md's "## Slice $SLICE:" section, in order
+  awk -v head="## Slice $SLICE:" '/^## /{inside = (index($0, head) == 1)} inside && /^\| [0-9]*[A-Z]+[0-9]+ \|/{print $2}' PARITY.md
+}
+ingame_finish(){ # one ROW line per row of this slice's section, RESULT, and exit 1 on any FAIL
+  local r p f s st
+  echo "== rows"
+  for r in $(ingame_rows); do
+    p=${ROW_PASS[$r]:-0}; f=${ROW_FAIL[$r]:-0}; s=${ROW_SKIP[$r]:-0}
+    if [ "$f" -gt 0 ]; then st=FAIL; elif [ "$p" -gt 0 ]; then st=ok; elif [ "$s" -gt 0 ]; then st=skipped; else st="no check"; fi
+    printf 'ROW %-4s %-8s pass=%s fail=%s skip=%s\n' "$r" "$st" "$p" "$f" "$s"
+  done
+  echo "RESULT pass=$pass fail=$fail skip=$skips"
+  [ "$fail" -eq 0 ] && exit 0
+  exit 1
+}

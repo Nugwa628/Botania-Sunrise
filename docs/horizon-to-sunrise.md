@@ -1,6 +1,6 @@
 # Horizon mod API 0.2 → Sunrise `mod_api` (814d486)
 
-How `docs/horizon/lib.rs.horizon` (Horizon `0b14f8a`) maps onto `src/lib.rs` + `src/state.rs` at Sunrise Dev
+How `docs/horizon/lib.rs.horizon` (Horizon `0b14f8a`) maps onto `src/content/<block>.rs` + `src/mana.rs` at Sunrise Dev
 `814d486`. `src/runtime.rs` is unchanged (byte-identical to the scaffold, its 20 tests green).
 
 ## Hooks and Parts
@@ -53,10 +53,13 @@ handle.set_changed(event.subject.host());                         // mark the ch
 
 ## Persistence
 
-Every value is a field of the block entity's own saved compound, under upstream's key (`mana`, `burnTime`, `age`,
-`rotationX`, `rotationY`, `canShootBurst`, `ticksLeft`, `payload`, `arrival`). A chunk save writes the resident
-compound and a load reads it back, so mana, burn, age, aim and the burst in flight all survive save and reload. The
-codec is `src/state.rs` (unit-tested, including a burst saved mid-flight that still lands 136). Not chosen:
+Every block-entity value is a field of its own saved compound, under upstream's key (`mana`, `burnTime`, `age`,
+`rotationX`, `rotationY`, `canShootBurst`, plus slice 2's firing lock `burstUuid`, `pingbackTicks`,
+`lastPingbackX/Y/Z`). Slice 1's simulated flight (`ticksLeft`, `payload`, `arrival`) was replaced in slice 2 by the
+saved `botania:mana_burst` entity (`botania:burst_state` attachment in `src/content/burst.rs`). A chunk save writes
+both the block entities and any in-flight burst entity so mana, burn, age, aim and bursts survive save and reload.
+The codec is each block's `src/content/<block>.rs` (unit-tested); a migrated slice-1 save with a burst in flight still
+delivers its saved 136 mana once on load and drops the legacy keys. Not chosen for block entities:
 `BlockEntityPartState` attachments, which are typed but invisible to `/data get block` and need a codec per value.
 
 ## Traps

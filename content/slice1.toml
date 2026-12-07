@@ -1,0 +1,50 @@
+# Slice 1: the mana loop (Endoflame, Mana Spreader, Mana Pool). Format: docs/assets.md.
+description = "Slice 1: Endoflame, Mana Spreader, Mana Pool"
+
+blockstates = ["endoflame", "mana_spreader", "mana_pool"]
+block_models = [
+  "endoflame", "mana_spreader", "mana_pool",
+  "shapes/cross", "shapes/spreader", "shapes/spreader_item", "shapes/mana_pool",
+]
+# The pool's `full` override names botania:full and block/mana_pool_full, neither of which is in this slice.
+item_models = ["endoflame", "mana_spreader", { name = "mana_pool", transform = "drop_overrides" }]
+items = ["endoflame", "mana_spreader", "mana_pool"]
+textures = [
+  "block/endoflame",
+  "block/mana_spreader_back", "block/mana_spreader_core", "block/mana_spreader_side",
+  "block/livingwood_log", "block/stripped_livingwood_log",
+  "block/mana_pool_bottom", "block/mana_pool_inside", "block/mana_pool_side", "block/mana_pool_top",
+]
+loot_blocks = ["endoflame", "mana_spreader", "mana_pool"]
+
+lang = ["block.botania.endoflame", "block.botania.mana_pool", "block.botania.mana_spreader"]
+
+[lang_authored]
+"botania.mana_pool.readout" = "Mana Pool: %s/%s mana"
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/axe"
+values = ["botania:mana_spreader"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = ["botania:mana_pool"]
+
+# Upstream is Properties.copy(Blocks.POPPY), so the poppy template supplies shape, soil and hardness.
+[authored."data/botania/sunrise/block/endoflame.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/mana_spreader.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 2.0, hardness = 2.0, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:oak_planks" }
+shapes = { default = [[0.125, 0.125, 0.125, 0.875, 0.875, 0.875]] }
+collision_shapes = { default = [[0.125, 0.125, 0.125, 0.875, 0.875, 0.875]] }
+
+[authored."data/botania/sunrise/block/mana_pool.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, occludes = false, requires_tool = true, sounds = "minecraft:stone" }
+shapes = { default = [[0.0, 0.0, 0.0, 1.0, 0.5, 1.0]] }
+collision_shapes = { default = [[0.0, 0.0, 0.0, 1.0, 0.5, 1.0]] }

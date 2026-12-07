@@ -1,0 +1,193 @@
+== Botania in game: slice 1, commit 0fb3ac6, 2026-12-07T12:11Z, world BotaniaIngame in ~/code/botania-port/run/game-s1-seamgate
+PASS C4 no missing texture for botania: at load (log only; the look of the blocks is not observable here)
+== C1-C3, C9: the 3 items given (names from the lang)
+PASS C1 give botania:endoflame
+PASS C9 the give feedback names it Endoflame
+PASS C2 give botania:mana_spreader
+PASS C9 the give feedback names it Mana Spreader
+PASS C3 give botania:mana_pool
+PASS C9 the give feedback names it Mana Pool
+== C1-C3, C6: the 3 blocks placed by the player (standing south of each), the flower survives on dirt
+PASS C1 place botania:endoflame
+PASS C6 the endoflame is still standing on dirt 20 ticks on (flower soil)
+PASS C2 place botania:mana_spreader
+PASS C3 place botania:mana_pool
+== C5: each block drops itself (setblock ... destroy, the player 14 blocks away)
+PASS C5 breaking botania:endoflame drops one botania:endoflame (=1)
+PASS C5 breaking botania:mana_spreader drops one botania:mana_spreader (=1)
+PASS C5 breaking botania:mana_pool drops one botania:mana_pool (=1)
+SKIP C6 no collision (sunrise-ctl cannot read a block's collision shape)
+SKIP C7 spreader box shape, hardness 2, wood sound, axe (shapes, sounds and mining speed are not observable through sunrise-ctl)
+== C8: the pool needs a tool to drop (survival: bare hand, then an iron pickaxe)
+PASS C8 bare hand: the pool drops nothing
+PASS C8 iron pickaxe: the pool drops itself
+== building the lanes
+== capacities as the blocks report them (E6, S1, P1), nothing in them yet (E1)
+PASS E6 the endoflame's capacity (=300)
+PASS S1 the spreader's capacity (=1000)
+PASS H2 /botania aim east reads back as aim 1,0,0 (lane A's spreader) (=1,0,0)
+PASS P1 the pool's capacity (=1000000)
+PASS E1 a new flower holds no mana (=0)
+PASS E1 a new flower is not burning (=0)
+== E1: 100 ticks with no fuel, nothing anywhere
+PASS E1 an unfuelled flower still holds 0 mana (=0)
+PASS E1 an unfuelled flower is not burning (=0)
+PASS E1 a pool beside an unfuelled lane still holds 0 (=0)
+== the burn: one coal into each of the lanes A, D, R6, R7 together
+  E4 measured: 798 burn ticks left 3 ticks after the drop (so 800 expected in 798..801)
+PASS E4 one coal burns 800 ticks: 798 left, 3 ticks after the drop, window 798..801
+PASS E4 burn falls one a tick (burn 798 -> 778 over 20 ticks) (=20, want 18..22)
+PASS E5 3 mana every 2nd tick while burning (lane D, no spreader: 0 -> 30 over 20 ticks, so 2*gain) (=60, want 54..66)
+PASS E4 / E8 the only coal is taken whole: the last item of a stack is removed from the ground (=0)
+== S2 lane B: a burst 2 blocks away hands the pool exactly 160
+PASS S2 the pool 2 blocks away got exactly 160 (=160)
+PASS S2 the spreader gave 160 and kept nothing (=0)
+== S4 lane B: below 160 nothing fires; a full pool takes nothing; the burst goes once the pool has room
+PASS S4 159 stored: no burst (spreader keeps 159) (=159)
+PASS S4 159 stored: the pool is unchanged (=160)
+PASS P1 a pool set past its capacity clamps to 1000000 (=1000000)
+PASS S4 a full pool is no receiver: the spreader keeps its 160 (=160)
+PASS S4 a full pool stays at 1000000 (=1000000)
+PASS S4 once the pool has room the burst goes (spreader empty) (=0)
+PASS S4 and the pool got it (=160)
+== S3 lane C: a burst 13 blocks away arrives with 136 (160 - 6 x 4 from flight tick 60)
+PASS S3 the pool 13 blocks away got 136 (=136)
+PASS S3 the spreader is empty (=0)
+== S4 lane C: one burst in flight at a time
+PASS S4 a full spreader fired one burst (1000 - 160) (=840)
+PASS S4 and that burst is in flight (ticks left 62)
+PASS S4 30 ticks on, still one burst out: no second one fired (=840)
+PASS S4 after the first lands the pool holds 2 x 136 (=272)
+PASS S4 and the second burst has gone out (680 left) (=680)
+== E6 / P2 / E9: lanes D, R6, R7 while the coal burns
+PASS E6 with no spreader the flower fills to 300 and stops (=300)
+PASS E6 and it is still burning (burn 470)
+PASS P2 the pool beside it, with no spreader, stays 0 (=0)
+PASS E9 the flower hands its mana to a spreader exactly 6 blocks away (flower holds) (=0, want 0..3)
+PASS E9 the spreader 6 blocks away collected mana (495)
+PASS E9 a spreader 7 blocks away is out of range: the flower fills to 300 (=300)
+PASS E9 and the spreader 7 blocks away got nothing (=0)
+== E7, E2, E3 lane Q: what the flower will not take
+PASS E7 lava bucket, spreader item and dirt: nothing burns (=0)
+PASS E7 and no mana (=0)
+PASS E7 the lava bucket (a crafting remainder) is refused: it stays on the ground (=1)
+PASS E7 the spreader item is refused: it stays on the ground (=1)
+PASS E2 the dirt is not consumed (=1)
+PASS E3 coal 5 blocks away, outside the 7x7x7 box, is ignored: nothing burns (=0)
+PASS E3 and it is still on the ground (=1)
+PASS E3 coal on the box's edge (3 blocks away) is taken: burning (795)
+PASS E3/E8 the coal that was taken is gone, only the far one is left (=1)
+== E8 lane Q2: a stack of 3 shrinks by one
+PASS E8 the flower took coal from a stack of 3 (burn 795)
+PASS E8 the stack shrank by exactly one (=2)
+== H1: /botania info on the console, as the player, and on a block that is no mana block
+PASS H1 console path: info answers mana/capacity
+PASS H1 typed as the player: info is answered in chat
+PASS H1 a block that is no mana block is told so
+PASS H1 the flower reports mana, capacity and burn
+PASS H1 the spreader reports aim
+PASS H1 the pool reports mana and capacity
+== H2 and S1/P1: /botania mana and aim on lane H
+PASS S1 a spreader set past its capacity clamps to 1000 (=1000)
+PASS H2 /botania mana sets the spreader to 700 (=700)
+PASS H2 /botania mana sets the pool to 4242 (=4242)
+PASS H2 /botania aim north (=0,0,-1)
+PASS H2 /botania aim south (=0,0,1)
+PASS H2 /botania aim east (=1,0,0)
+PASS H2 /botania aim west (=-1,0,0)
+PASS H2 /botania aim up (=0,1,0)
+PASS H2 /botania aim down (=0,-1,0)
+PASS H2 an unknown axis changes nothing (aim stays west) (=-1,0,0)
+PASS H2 /botania mana on a plain block is refused
+== P4: right click with an empty hand on a pool answers its mana on the action bar
+PASS P4 the action bar reads Mana Pool: 4242/1000000
+PASS P4 the click was claimed: the pool's mana is untouched (=4242)
+SKIP P5 comparator output is missing: nothing to observe
+SKIP S6 receiver = first pool along the aim is a deliberate difference: no upstream behaviour to compare
+SKIP S7 no burst entity (missing)
+SKIP S8 the spreader pulling from a pool (missing)
+SKIP S9 the spreader's moving core (missing; a rendering row)
+SKIP H3 dedicated server + client join needs a second game; this suite drives one singleplayer game
+== S5: a spreader placed with the item aims the way the placer looked (facing set by tp rotation)
+PASS S5 placed looking yaw 0 pitch 0: aim (=0,0,1)
+PASS S5 placed looking yaw 90 pitch 0: aim (=-1,0,0)
+PASS S5 placed looking yaw 180 pitch 0: aim (=0,0,-1)
+PASS S5 placed looking yaw -90 pitch 0: aim (=1,0,0)
+PASS S5 placed looking yaw 0 pitch -90: aim (=0,1,0)
+PASS S5 placed looking yaw 0 pitch 90: aim (=0,-1,0)
+== P3, E5, E9 lane A: the pool grows in whole 160s until the coal is spent
+  pool samples: 0 160 320 480 480 480 800 800 800 800 960 960 960 960 960 1120 1120 1120
+PASS P3 every pool sample was a whole multiple of 160 and never fell: 0 160 320 480 480 480 800 800 800 800 960 960 960 960 960 1120 1120 1120
+PASS E9 the flower held at most 3 mana (handed on every tick) at every sample
+PASS E4 the coal is spent: burn 0 (=0)
+  E5 measured: pool 1120 + spreader 80 + flower 0 = 1200 mana from one coal (Horizon/upstream 1197)
+PASS E5 one coal from empty makes about 1197 mana (1200 = 800 ticks x 1.5) (=1200, want 1194..1200)
+PASS P3 the pool ends on a whole number of bursts (1120 = 7 x 160)
+PASS P3 and it received 7 bursts (=1120, want 1120..1120)
+PASS E9 the rest (under 160) sits in the spreader, none left in the flower (=80, want 0..159)
+== left for phase 2
+  (ticking is frozen at game time 1519 while the state is read and saved)
+  G: {"chat":["Endoflame at [4, 100, 80]: 63/300 mana, burn 757 ticks, t=1519"],"ok":true,"result":1,"success":true}
+  H: {"chat":["Mana Spreader at [4, 100, 88]: 700/1000 mana, aim [-1, 0, 0], in flight false, ticks left 0, arrival 0, t=1519"],"ok":true,"result":1,"success":true} | {"chat":["Mana Pool at [30, 100, 88]: 123456/1000000 mana, t=1519"],"ok":true,"result":1,"success":true}
+  I: {"chat":["Mana Spreader at [4, 100, 96]: 0/1000 mana, aim [1, 0, 0], in flight true, ticks left 23, arrival 136, t=1519"],"ok":true,"result":1,"success":true} | {"chat":["Mana Pool at [17, 100, 96]: 0/1000000 mana, t=1519"],"ok":true,"result":1,"success":true}
+PASS E10 setup: the flower is burning with mana at the save
+PASS S10 setup: the spreader is set to 700 mana, aim west (=700 -1,0,0)
+PASS P6 setup: the pool holds 123456 (=123456)
+PASS S10 setup: a burst is in flight at the save (23 ticks left, pool still 0)
+== phase 2: the same world relaunched
+  I right after the load: {"chat":["Mana Spreader at [4, 100, 96]: 0/1000 mana, aim [1, 0, 0], in flight true, ticks left 7, arrival 136, t=1536"],"ok":true,"result":1,"success":true} | {"chat":["Mana Pool at [17, 100, 96]: 0/1000000 mana, t=1536"],"ok":true,"result":1,"success":true}
+PASS SETUP the spreader block entity of lane I loaded again
+PASS S1 the spreader's capacity after the restart (=1000)
+PASS P1 the pool's capacity after the restart (=1000000)
+PASS E6 the flower's capacity after the restart (=300)
+  E10 before the save: burn 757 mana 63 at t=1519; after the load: burn 741 mana 87 at t=1536
+PASS E10 burn survived the restart (it only fell by the ticks that passed) (=741, want 737..757)
+PASS E10 and it is still burning
+PASS E10 the flower's mana survived (never less than at the save) (=87, want 63..300)
+PASS S10 spreader mana survived (=700)
+PASS S10 spreader aim survived (west) (=-1,0,0)
+PASS P6 the pool's mana survived (=123456)
+  I: waiting for the burst that was in flight at the save
+PASS S10 the burst in flight at the save landed after the restart with 136 (=136)
+PASS S10 and it landed once (the pool is still 136) (=136)
+PASS S10 the spreader is still empty (=0)
+== rows
+ROW C1  ok       pass=2 fail=0 skip=0
+ROW C2  ok       pass=2 fail=0 skip=0
+ROW C3  ok       pass=2 fail=0 skip=0
+ROW C4  ok       pass=1 fail=0 skip=0
+ROW C5  ok       pass=3 fail=0 skip=0
+ROW C6  ok       pass=1 fail=0 skip=1
+ROW C7  skipped  pass=0 fail=0 skip=1
+ROW C8  ok       pass=2 fail=0 skip=0
+ROW C9  ok       pass=3 fail=0 skip=0
+ROW E1  ok       pass=5 fail=0 skip=0
+ROW E2  ok       pass=1 fail=0 skip=0
+ROW E3  ok       pass=3 fail=0 skip=0
+ROW E4  ok       pass=4 fail=0 skip=0
+ROW E5  ok       pass=2 fail=0 skip=0
+ROW E6  ok       pass=4 fail=0 skip=0
+ROW E7  ok       pass=4 fail=0 skip=0
+ROW E8  ok       pass=2 fail=0 skip=0
+ROW E9  ok       pass=6 fail=0 skip=0
+ROW E10 ok       pass=4 fail=0 skip=0
+ROW S1  ok       pass=3 fail=0 skip=0
+ROW S2  ok       pass=2 fail=0 skip=0
+ROW S3  ok       pass=2 fail=0 skip=0
+ROW S4  ok       pass=11 fail=0 skip=0
+ROW S5  ok       pass=6 fail=0 skip=0
+ROW S6  skipped  pass=0 fail=0 skip=1
+ROW S7  skipped  pass=0 fail=0 skip=1
+ROW S8  skipped  pass=0 fail=0 skip=1
+ROW S9  skipped  pass=0 fail=0 skip=1
+ROW S10 ok       pass=7 fail=0 skip=0
+ROW P1  ok       pass=3 fail=0 skip=0
+ROW P2  ok       pass=1 fail=0 skip=0
+ROW P3  ok       pass=3 fail=0 skip=0
+ROW P4  ok       pass=2 fail=0 skip=0
+ROW P5  skipped  pass=0 fail=0 skip=1
+ROW P6  ok       pass=2 fail=0 skip=0
+ROW H1  ok       pass=6 fail=0 skip=0
+ROW H2  ok       pass=11 fail=0 skip=0
+ROW H3  skipped  pass=0 fail=0 skip=1
+RESULT pass=112 fail=0 skip=8

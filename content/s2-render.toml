@@ -1,0 +1,2 @@
+description = "s2-render: the spreader core the block-entity renderer draws (docs/slices/s2.md §5)."
+block_models = ["mana_spreader_core", "shapes/spreader_core"]

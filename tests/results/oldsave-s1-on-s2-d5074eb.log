@@ -1,0 +1,63 @@
+== slice-1 save loaded by the slice-2 build, driven through sunrise-ctl, offscreen, single player
+== game dir ~/code/botania-port/run/game-s1old, world BotaniaS1Old; phase A ran the d498b6e build, phase B the d5074eb build on the same world
+== lanes: z=8 endoflame 0 -> spreader 2 (east) -> pool 4, one coal; z=16 spreader 4 (east) fires 13 blocks to pool 17 just before the save (frozen in flight); z=24 spreader 4 aimed west with 300 mana, lone pool 10 with 123456; z=32 spreader 4 aimed north
+== A: slice-1 build d498b6e, 2026-12-07T16:47:21Z
+== A state at the save (frozen)
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 497 ticks, t=330
+  [2 100 8] Mana Spreader at [2, 100, 8]: 133/1000 mana, aim [1, 0, 0], in flight false, ticks left 0, arrival 0, t=330
+  [4 100 8] Mana Pool at [4, 100, 8]: 320/1000000 mana, t=330
+  [4 100 16] Mana Spreader at [4, 100, 16]: 0/1000 mana, aim [1, 0, 0], in flight true, ticks left 62, arrival 136, t=330
+  [17 100 16] Mana Pool at [17, 100, 16]: 0/1000000 mana, t=330
+  [4 100 24] Mana Spreader at [4, 100, 24]: 300/1000 mana, aim [-1, 0, 0], in flight false, ticks left 0, arrival 0, t=330
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, t=330
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, ticks left 0, arrival 0, t=330
+== A done
+== B: slice-2 build d5074eb on the slice-1 save, 2026-12-07T16:47:47Z
+== B right after the load (still frozen)
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 481 ticks, t=347
+  [2 100 8] Mana Spreader at [2, 100, 8]: 157/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], t=347
+  [4 100 8] Mana Pool at [4, 100, 8]: 320/1000000 mana, t=347
+  [4 100 16] Mana Spreader at [4, 100, 16]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [17, 100, 16], t=347
+  [17 100 16] Mana Pool at [17, 100, 16]: 136/1000000 mana, t=347
+  [4 100 24] Mana Spreader at [4, 100, 24]: 300/1000 mana, aim [-1, 0, 0], in flight false, receiver none, t=348
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, t=348
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], t=348
+  bursts: {"chat":["Test failed"],"ok":true,"result":0,"success":false}
+== B 1 tick after unfreeze
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 479 ticks, t=349
+  [2 100 8] Mana Spreader at [2, 100, 8]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [4, 100, 8], t=349
+  [4 100 8] Mana Pool at [4, 100, 8]: 320/1000000 mana, t=349
+  [4 100 16] Mana Spreader at [4, 100, 16]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [17, 100, 16], t=349
+  [17 100 16] Mana Pool at [17, 100, 16]: 136/1000000 mana, t=349
+  [4 100 24] Mana Spreader at [4, 100, 24]: 300/1000 mana, aim [-1, 0, 0], in flight false, receiver none, t=350
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, t=350
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], t=350
+== B 41 ticks
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 438 ticks, t=390
+  [2 100 8] Mana Spreader at [2, 100, 8]: 63/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], t=390
+  [4 100 8] Mana Pool at [4, 100, 8]: 480/1000000 mana, t=390
+  [4 100 16] Mana Spreader at [4, 100, 16]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [17, 100, 16], t=390
+  [17 100 16] Mana Pool at [17, 100, 16]: 136/1000000 mana, t=390
+  [4 100 24] Mana Spreader at [4, 100, 24]: 300/1000 mana, aim [-1, 0, 0], in flight false, receiver none, t=391
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, t=391
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], t=391
+  bursts: {"chat":["Test failed"],"ok":true,"result":0,"success":false}
+== B 241 ticks
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 237 ticks, t=591
+  [2 100 8] Mana Spreader at [2, 100, 8]: 43/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], t=591
+  [4 100 8] Mana Pool at [4, 100, 8]: 800/1000000 mana, t=591
+  [4 100 16] Mana Spreader at [4, 100, 16]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [17, 100, 16], t=591
+  [17 100 16] Mana Pool at [17, 100, 16]: 136/1000000 mana, t=591
+  [4 100 24] Mana Spreader at [4, 100, 24]: 300/1000 mana, aim [-1, 0, 0], in flight false, receiver none, t=592
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, t=592
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], t=592
+== B relaunch on the migrated save
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 128 ticks, t=701
+  [2 100 8] Mana Spreader at [2, 100, 8]: 48/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], t=701
+  [4 100 8] Mana Pool at [4, 100, 8]: 960/1000000 mana, t=701
+  [4 100 16] Mana Spreader at [4, 100, 16]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [17, 100, 16], t=701
+  [17 100 16] Mana Pool at [17, 100, 16]: 136/1000000 mana, t=701
+  [4 100 24] Mana Spreader at [4, 100, 24]: 300/1000 mana, aim [-1, 0, 0], in flight false, receiver none, t=702
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, t=702
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], t=702
+  game log panic|error botania lines: 0

@@ -1,173 +1,12 @@
 #!/bin/bash
-# Botania slice 1 in game, driven through sunrise-ctl. Launches the game itself (twice: the second launch checks what
-# the first saved), so nothing else may be using the socket or the game dir. See tests/README.md.
-#
-#   tests/ingame.sh            # writes tests/results/ingame-<short commit>.log; exit status 1 on any FAIL
-#
-# Environment (defaults in brackets): CTL [Sunrise Dev 814d486's sunrise-ctl], SOCK [$XDG_RUNTIME_DIR/botania-s1.sock],
-# GAME_DIR [~/code/botania-port/run/game-s1], RESOURCES [the pinned prepared resources], WORLD [BotaniaIngame, deleted
-# and made afresh each run]. BOTANIA_SHOW_WINDOW=1 shows the game's window; the default is --offscreen (no window,
-# no focus).
-#
-# Every check is tagged with its PARITY.md row id as the first word of its label (`PASS E4 ...`), and the run ends
-# with one line per PARITY row (pass / fail / skip counts), so the log reads straight into the Evidence column.
-#
-# The Horizon e2e's lanes, on a dirt platform at y=100 (the blocks stand at Y=100), each lane in its own row of z so
-# no flower is within 6 blocks of a spreader it is not meant to feed and no spreader aims at a foreign pool:
-#   A loop (flower 2 blocks from spreader 2 blocks from pool)   B near burst (2 blocks)   C far burst (13 blocks)
-#   D flower + pool, no spreader     R6/R7 flower with a spreader 6 / 7 blocks away     E six placed spreaders
-#   Q/Q2 fuel rules                  G/H/I what phase 2 checks      S the blocks given, placed and broken
-#
-# ASSUMPTIONS about the `/botania` output (all parsing lives in `parse`, one place to change):
-#   `/botania info <x y z>` answers on the command source's feedback, one line per query (src/state.rs `readout`):
-#     Endoflame at [x, y, z]: 12/300 mana, burn 788 ticks, t=2203
-#     Mana Spreader at [x, y, z]: 0/1000 mana, aim [1, 0, 0], in flight true, ticks left 9, arrival 160, t=2203
-#     Mana Pool at [x, y, z]: 160/1000000 mana, t=2203
-#   and the keys are found by name, in any order: `N/CAP mana` (mana, cap), `burn N` (burn), `aim [x, y, z]` (aim),
-#   `in flight true|false` (flight), `ticks left N` (left), `arrival N` (arrival), `t=N` (the level's game time;
-#   without it `time query gametime` is read). A position that is no mana block answers
-#   `[x, y, z] is not a Botania mana block.` (`... is not a mana spreader.` for aim).
-#   `/botania mana <x y z> <n>` answers `<Name> at [..]: set to N mana.`, `/botania aim <x y z> <axis>` answers
-#   `Mana Spreader at [..]: aim set to [dx, dy, dz].` An empty-hand click on a pool shows `Mana Pool: M/1000000 mana`
-#   on the action bar.
-#   The commands are tried on the console path (`sunrise-ctl command`); if that does not answer they are typed as the
-#   player (`sunrise-ctl chat`) and read back from the chat.
-set -u
-cd "$(dirname "$0")/.." || exit 2
-SDK=$HOME/.local/share/sunrise-dev/814d486/sunrise-linux-x86_64
-CTL=${CTL:-$SDK/sunrise-ctl}
-SOCK=${SOCK:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/botania-s1.sock}
-GAME_DIR=${GAME_DIR:-$HOME/code/botania-port/run/game-s1}
-RESOURCES=${RESOURCES:-$SDK/.local/sunrise-client/26.3}
-# The game renders offscreen: no window, so it never takes the mouse or the focus. BOTANIA_SHOW_WINDOW=1 shows it.
-WINDOW_ARGS=(--offscreen)
-[ "${BOTANIA_SHOW_WINDOW:-}" = 1 ] && WINDOW_ARGS=()
-WORLD=${WORLD:-BotaniaIngame}
-COMMIT=$(git rev-parse --short HEAD)
-[ -z "$(git status --porcelain -- src data assets)" ] || COMMIT="$COMMIT-dirty"
-mkdir -p tests/results "$GAME_DIR"
-LOG=tests/results/ingame-$COMMIT.log
-GAMELOG=$GAME_DIR/../$(basename "$GAME_DIR").log
-exec > >(tee "$LOG") 2>&1
-
-c(){ "$CTL" --socket "$SOCK" --timeout 90 "$@" </dev/null; }
-pass=0; fail=0; skips=0
-declare -A ROW_PASS ROW_FAIL ROW_SKIP
-ok(){ pass=$((pass+1)); ROW_PASS[${1%% *}]=$(( ${ROW_PASS[${1%% *}]:-0} + 1 )); echo "PASS $1"; }
-no(){ fail=$((fail+1)); ROW_FAIL[${1%% *}]=$(( ${ROW_FAIL[${1%% *}]:-0} + 1 )); echo "FAIL $1: $(echo "$2" | head -c 400)"; }
-skip(){ skips=$((skips+1)); ROW_SKIP[${1%% *}]=$(( ${ROW_SKIP[${1%% *}]:-0} + 1 )); echo "SKIP $1"; }
-check(){ if echo "$2" | grep -q -- "$3"; then ok "$1"; else no "$1" "$2"; fi; }
-nocheck(){ if echo "$2" | grep -q -- "$3"; then no "$1" "$2"; else ok "$1"; fi; }
-same(){ if [ "$2" = "$3" ]; then ok "$1 (=$2)"; else no "$1" "got [$2], want [$3]"; fi; }
-isnum(){ case ${1:-} in ''|-|*[!0-9-]*) return 1;; *) return 0;; esac; }
-between(){ # LABEL VALUE LO HI
-  if ! isnum "$2"; then no "$1" "not a number: [$2]"; return; fi
-  if [ "$2" -ge "$3" ] && [ "$2" -le "$4" ]; then ok "$1 (=$2, want $3..$4)"; else no "$1" "got $2, want $3..$4"; fi
-}
-cmd(){ c command "$*" >/dev/null; }
-say(){ c command "$*"; }
-w(){ c wait "$1" >/dev/null; }
-hand(){ cmd "item replace entity @s weapon.mainhand with $1 ${2:-1}"; w 3; c select 1 >/dev/null; }
-
-# ---- The game.
-GAME_PID=
-launch(){ # [fresh]: a fresh launch also sets the world's rules; the relaunch starts ticking as soon as it can
-  cargo sunrise-mod run --resources "$RESOURCES" -- --control "${WINDOW_ARGS[@]}" --control-socket "$SOCK" --game-dir "$GAME_DIR" \
-    --world "$WORLD" --creative --test-terrain --render-distance 4 > "$GAMELOG" 2>&1 &
-  GAME_PID=$!
-  for _ in $(seq 1 150); do c hello >/dev/null 2>&1 && break; sleep 2; done
-  c --timeout 180 wait-ready >/dev/null || { echo "FAIL SETUP the game did not start; see $GAMELOG"; exit 1; }
-  if [ "${1:-}" = fresh ]; then
-    for k in "time set day" "gamerule advance_time false" "weather clear" "difficulty peaceful" "gamerule do_tile_drops true"; do cmd "$k"; done
-  fi
-}
-shutdown(){
-  [ -n "$GAME_PID" ] || return 0
-  c quit >/dev/null 2>&1
-  for _ in $(seq 1 60); do pgrep -f -- "--control-socket $SOCK" >/dev/null || break; sleep 1; done
-  pkill -f -- "--control-socket $SOCK" 2>/dev/null
-  wait "$GAME_PID" 2>/dev/null; GAME_PID=
-}
-cleanup(){ shutdown; }
-trap cleanup EXIT
-
-# ---- Reading the Horizon command surface. `parse KEY TEXT` is the ONE place that knows the output format.
-parse(){ # KEY TEXT: mana cap burn aim flight left arrival t; prints the value, nothing when absent
-  local key=$1 text=$2
-  case $key in
-    mana)   echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/ *\\?\/.*//' ;;
-    cap)    echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/^[0-9]+ *\\?\/ *([0-9]+).*/\1/' ;;
-    burn)   echo "$text" | grep -oiE 'burn[ =:]+-?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+' ;;
-    aim)    echo "$text" | grep -oiE 'aim[ =:]*[[(][^])]*[])]' | head -1 | tr -cd '0-9,-' ;;
-    flight) echo "$text" | grep -oiE 'in flight (true|false)' | head -1 | grep -oE '(true|false)$' ;;
-    left)   echo "$text" | grep -oiE 'ticks left -?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+$' ;;
-    arrival) echo "$text" | grep -oiE 'arrival -?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+$' ;;
-    t)      echo "$text" | grep -oE '(^|[^a-z_])t=[0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
-  esac
-}
-chat_lines(){ # N: the newest N chat lines, newest first, one per line
-  c messages "${1:-10}" | python3 -c '
-import json, sys
-d = json.load(sys.stdin)
-for m in d.get("chat", []):
-    print(m if isinstance(m, str) else json.dumps(m))' 2>/dev/null
-}
-bt(){ # SUBCOMMAND ARGS: `/botania ...` on the console path; typed as the player if the console path did not run it
-  local out
-  out=$(c command "botania $*" 2>&1)
-  if echo "$out" | grep -qE '"success": *false|"error"'; then
-    c chat "/botania $*" >/dev/null 2>&1; w 2; out=$(chat_lines 8)
-  fi
-  echo "$out"
-}
-Y=100
-info(){ # X Z: the raw `/botania info` answer for the block at X Y Z
-  local out
-  out=$(bt info "$1" $Y "$2")
-  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|not' || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
-  echo "$out"
-}
-now(){ # the level's game time: the t= of an info reading, else `time query gametime`
-  local t
-  t=$(parse t "$(info "${1:-$AFX}" "${2:-$AZ}")")
-  [ -n "$t" ] || t=$(say "time query gametime" | grep -oE '[0-9]+' | tail -1)
-  echo "$t"
-}
-bmana(){ bt mana "$1" $Y "$2" "$3" >/dev/null; w 1; } # X Z N
-baim(){ bt aim "$1" $Y "$2" "$3" >/dev/null; w 1; }   # X Z AXIS
-mana(){ parse mana "$(info "$@")"; }
-burn(){ parse burn "$(info "$@")"; }
-put(){ # BLOCK X Z: setblock, and only complain when it did not take
-  local b
-  c setblock "$2" $Y "$3" "$1" >/dev/null; w 2
-  b=$(c block "$2" $Y "$3")
-  # `sunrise-ctl block` reads the client's chunks: past the render distance it answers `"loaded":false`, so a
-  # botania block is then read on the server through `/botania info` instead.
-  if echo "$b" | grep -q '"loaded": *false' && [ "${1%%:*}" = botania ]; then b=$(info "$2" "$3"); fi
-  echo "$b" | grep -qE "\"$1|(Endoflame|Mana Spreader|Mana Pool) at \\[$2, $Y, $3\\]" || no "SETUP $1 at $2 $Y $3" "$b"
-}
-dropped(){ # ITEM [RADIUS]: how many of ITEM lie on the ground within RADIUS blocks of the player
-  c entities "${2:-8}" item | python3 -c '
-import json, sys
-d = json.load(sys.stdin)
-print(sum(e["item"]["count"] for e in d.get("entities", []) if e.get("item", {}).get("item") == sys.argv[1]))' "$1" 2>/dev/null || echo NaN
-}
-drop_at(){ # ITEM X Z [DX] [COUNT]: an item entity, summoned over the block at X Z (DX blocks east of it)
-  local r
-  r=$(say "summon minecraft:item $(($2 + ${4:-0})).5 $Y.3 $3.5 {Item:{id:\"$1\",count:${5:-1}}}")
-  echo "$r" | grep -q '"success": *true' || echo "  (summon $1 did not report success: $(echo "$r" | head -c 200))"
-}
-stand(){ c tp "$1.5" $Y "$(($2 + 4)).5" >/dev/null; w 4; } # 4 blocks south of X Z, clear of the dropped items
+# Botania slice 1 in game (the Horizon e2e plus give/place/reload); lanes, row ids and environment: tests/README.md.
+# shellcheck source=tests/lib/ingame-common.sh
+source "$(dirname "$0")/lib/ingame-common.sh"
+ingame_init 1
 home(){ c tp "36.5" $Y "56.5" >/dev/null; w 4; }
 
-echo "== Botania in game: commit $COMMIT, $(date -u +%Y-%m-%dT%H:%MZ), world $WORLD in $GAME_DIR"
-c --timeout 5 hello >/dev/null 2>&1 && { echo "FAIL SETUP something already answers on $SOCK"; exit 1; }
-rm -rf "${GAME_DIR:?}/saves/${WORLD:?}"
 launch fresh
-cmd "forceload add -2 -2 40 110"; c tp 36 101 56 >/dev/null; w 40
-cmd "fill -2 99 -2 40 99 110 minecraft:dirt"
-for z0 in -2 36 74; do cmd "fill -2 100 $z0 40 108 $((z0 + 37)) minecraft:air"; done
-cmd "kill @e[type=minecraft:item]"; w 10
+ingame_platform -2 -2 40 110 36 56
 nocheck "C4 no missing texture for botania: at load (log only; the look of the blocks is not observable here)" "$(grep -i "missing texture" "$GAMELOG" | grep botania)" "botania"
 
 # Lane coordinates (x z); every block stands at Y=100.
@@ -180,7 +19,7 @@ R7F=4; R7S=11; R7Z=48                # R7: flower with a spreader 7 blocks east
 EZ=56                                # E: placed spreaders at x 4 8 12 16 20 24
 QX=24; QZ=64; Q2Z=72                 # Q, Q2: flowers for the fuel rules
 GX=4; GZ=80                          # G: flower for phase 2
-HX=4; HPX=30; HZ=88                  # H: spreader (aim west, no pool) and a lone pool
+HX=36; HZ=88; HPX=30; HPZ=96         # H: spreader with no receiver within 20 blocks on any axis, a lone pool off its axes
 IX=4; IPX=17; IZ=96                  # I: spreader and a pool 13 blocks east
 SZ=104                               # S: the three blocks placed by the player, then broken
 
@@ -247,7 +86,7 @@ put botania:endoflame $R6F $R6Z;  put botania:mana_spreader $R6S $R6Z
 put botania:endoflame $R7F $R7Z;  put botania:mana_spreader $R7S $R7Z
 put botania:endoflame $QX $QZ;    put botania:endoflame $QX $Q2Z
 put botania:endoflame $GX $GZ
-put botania:mana_spreader $HX $HZ; put botania:mana_pool $HPX $HZ
+put botania:mana_spreader $HX $HZ; put botania:mana_pool $HPX $HPZ
 put botania:mana_spreader $IX $IZ; put botania:mana_pool $IPX $IZ
 for s in "$ASX $AZ" "$BSX $BZ" "$CSX $CZ" "$R6S $R6Z" "$R7S $R7Z" "$IX $IZ"; do
   # shellcheck disable=SC2086
@@ -317,22 +156,34 @@ same "S4 once the pool has room the burst goes (spreader empty)" "$(mana $BSX $B
 same "S4 and the pool got it" "$(mana $BPX $BZ)" 160
 sample_a
 
-echo "== S3 lane C: a burst 13 blocks away arrives with 136 (160 - 6 x 4 from flight tick 60)"
+echo "== S6 lane B: receiver is the first receiver the traced burst reaches; walls stop it"
+same "S6 lane B's traced receiver is the pool 2 blocks east" "$(parse receiver "$(info $BSX $BZ)")" "$BPX,$Y,$BZ"
+cmd "setblock $((BSX + 1)) $Y $BZ minecraft:stone"; w 3
+same "S6 a stone wall in the path clears the traced receiver" "$(parse receiver "$(info $BSX $BZ)")" none
+bmana $BSX $BZ 160; w 20
+same "S6 with a wall in the way, the spreader does not fire" "$(mana $BSX $BZ)" 160
+same "S6 and the pool behind the wall is unchanged" "$(mana $BPX $BZ)" 160
+cmd "setblock $((BSX + 1)) $Y $BZ minecraft:air"; w 30
+same "S6 removing the wall restores the traced receiver" "$(parse receiver "$(info $BSX $BZ)")" "$BPX,$Y,$BZ"
+same "S6 and the burst fires and lands" "$(mana $BPX $BZ)" 320
+same "S6 leaving the spreader empty" "$(mana $BSX $BZ)" 0
+sample_a
+
+echo "== S3 lane C: a burst 13 blocks away arrives with 148 (burst tick 63, -4/t on ticks 60-62)"
+same "S6 lane C's traced receiver is the pool 13 blocks east" "$(parse receiver "$(info $CSX $CZ)")" "$CPX,$Y,$CZ"
 bmana $CSX $CZ 160; w 90
-same "S3 the pool 13 blocks away got 136" "$(mana $CPX $CZ)" 136
+same "S3 the pool 13 blocks away got 148" "$(mana $CPX $CZ)" 148
 same "S3 the spreader is empty" "$(mana $CSX $CZ)" 0
 sample_a
 echo "== S4 lane C: one burst in flight at a time"
 bmana $CSX $CZ 1000; w 3
 IC=$(info $CSX $CZ)
 same "S4 a full spreader fired one burst (1000 - 160)" "$(parse mana "$IC")" 840
-fl=$(parse flight "$IC"); fleft=$(parse left "$IC")
-if [ "$fl" = true ] && isnum "$fleft" && [ "$fleft" -gt 0 ]; then ok "S4 and that burst is in flight (ticks left $fleft)"
-else no "S4 and that burst is in flight" "$IC"; fi
+same "S4 and that burst is in flight" "$(parse flight "$IC")" true
 w 30
 same "S4 30 ticks on, still one burst out: no second one fired" "$(mana $CSX $CZ)" 840
 w 50
-same "S4 after the first lands the pool holds 2 x 136" "$(mana $CPX $CZ)" 272
+same "S4 after the first lands the pool holds 2 x 148" "$(mana $CPX $CZ)" 296
 same "S4 and the second burst has gone out (680 left)" "$(mana $CSX $CZ)" 680
 bmana $CSX $CZ 0
 sample_a
@@ -392,12 +243,14 @@ IH=$(info $HX $HZ)
 same "S1 a spreader set past its capacity clamps to 1000" "$(parse mana "$IH")" 1000
 bmana $HX $HZ 700
 same "H2 /botania mana sets the spreader to 700" "$(mana $HX $HZ)" 700
-bmana $HPX $HZ 4242
-same "H2 /botania mana sets the pool to 4242" "$(mana $HPX $HZ)" 4242
+bmana $HPX $HPZ 4242
+same "H2 /botania mana sets the pool to 4242" "$(mana $HPX $HPZ)" 4242
 for ax in "north 0,0,-1" "south 0,0,1" "east 1,0,0" "west -1,0,0" "up 0,1,0" "down 0,-1,0"; do
   read -r name vec <<< "$ax"
   baim $HX $HZ "$name"
-  same "H2 /botania aim $name" "$(parse aim "$(info $HX $HZ)")" "$vec"
+  IH=$(info $HX $HZ)
+  same "H2 /botania aim $name" "$(parse aim "$IH")" "$vec"
+  same "S10 setup: lane H's spreader aimed $name has no receiver (it must not fire during the cycle)" "$(parse receiver "$IH")" none
 done
 baim $HX $HZ west
 baim $HX $HZ sideways
@@ -412,11 +265,10 @@ c interact "$DPX" $Y "$DZ" >/dev/null; w 4
 check "P4 the action bar reads Mana Pool: 4242/1000000" "$(c messages 6)" "Mana Pool: *4242 */ *1000000"
 same "P4 the click was claimed: the pool's mana is untouched" "$(mana $DPX $DZ)" 4242
 bmana $DPX $DZ 0
-skip "P5 comparator output is missing: nothing to observe"
-skip "S6 receiver = first pool along the aim is a deliberate difference: no upstream behaviour to compare"
-skip "S7 no burst entity (missing)"
-skip "S8 the spreader pulling from a pool (missing)"
-skip "S9 the spreader's moving core (missing; a rendering row)"
+skip "P5 comparator output is checked in tests/ingame-s2.sh (2P1)"
+skip "S7 burst entity is checked in tests/ingame-s2.sh (2B1, 2F1)"
+skip "S8 adjacent-pool pull is checked in tests/ingame-s2.sh (2S4)"
+skip "S9 spreader core renderer is checked in tests/ingame-s2.sh (2R1, 2R2)"
 skip "H3 dedicated server + client join needs a second game; this suite drives one singleplayer game"
 
 echo "== S5: a spreader placed with the item aims the way the placer looked (facing set by tp rotation)"
@@ -466,30 +318,27 @@ else no "E5 one coal from empty makes about 1197 mana" "unreadable: pool=[$fin_p
 echo "== left for phase 2"
 # G: a burning flower (burn and mana part-way); H: spreader aim west + 700 mana, pool 4242 (set above) -> 123456;
 # I: a spreader that fires a 13-block burst now, frozen while it is in flight.
-bmana $HPX $HZ 123456
+bmana $HPX $HPZ 123456
 drop_at minecraft:coal $GX $GZ
+w 20
 bmana $IX $IZ 160
-w 40
+w 20
 cmd "tick freeze"
 sleep 1
 G0=$(info $GX $GZ); gt_a=$(parse t "$G0"); sleep 2; gt_b=$(parse t "$(info $GX $GZ)")
 if isnum "$gt_a" && [ "$gt_a" = "$gt_b" ]; then echo "  (ticking is frozen at game time $gt_a while the state is read and saved)"; else echo "  (tick freeze did not hold: game time $gt_a -> $gt_b; the burst may land before the save)"; fi
 G_MANA=$(parse mana "$G0"); G_BURN=$(parse burn "$G0"); G_T=$(parse t "$G0")
-H_S=$(info $HX $HZ); H_P=$(info $HPX $HZ); I_S=$(info $IX $IZ); I_P=$(info $IPX $IZ)
+H_S=$(info $HX $HZ); H_P=$(info $HPX $HPZ); I_S=$(info $IX $IZ); I_P=$(info $IPX $IZ)
 echo "  G: $G0"; echo "  H: $H_S | $H_P"; echo "  I: $I_S | $I_P"
 check "E10 setup: the flower is burning with mana at the save" "burn=$G_BURN mana=$G_MANA" "burn=[1-9]"
 same "S10 setup: the spreader is set to 700 mana, aim west" "$(parse mana "$H_S") $(parse aim "$H_S")" "700 -1,0,0"
 same "P6 setup: the pool holds 123456" "$(parse mana "$H_P")" 123456
-I_FL=$(parse flight "$I_S"); I_LEFT=$(parse left "$I_S"); I_P0=$(parse mana "$I_P")
-if [ "$I_FL" = true ] && isnum "$I_LEFT" && [ "$I_P0" = 0 ]; then IN_FLIGHT=1; ok "S10 setup: a burst is in flight at the save ($I_LEFT ticks left, pool still 0)"
-else IN_FLIGHT=0; skip "S10 in-flight burst: none in flight at the save (flight=[$I_FL] left=[$I_LEFT] pool=[$I_P0]; the in-flight check needs a frozen game)"; fi
-c save >/dev/null; sleep 3
-shutdown
-
-echo "== phase 2: the same world relaunched"
-launch
+I_FL=$(parse flight "$I_S"); I_P0=$(parse mana "$I_P")
+if [ "$I_FL" = true ] && [ "$I_P0" = 0 ]; then IN_FLIGHT=1; ok "S10 setup: a burst is in flight at the save (pool still 0)"
+else IN_FLIGHT=0; skip "S10 in-flight burst: none in flight at the save (flight=[$I_FL] pool=[$I_P0]; the in-flight check needs a frozen game)"; fi
+save_and_relaunch
 I_S2=$(info $IX $IZ); I_P2=$(info $IPX $IZ)
-G2=$(info $GX $GZ); H_S2=$(info $HX $HZ); H_P2=$(info $HPX $HZ)
+G2=$(info $GX $GZ); H_S2=$(info $HX $HZ); H_P2=$(info $HPX $HPZ)
 cmd "tick unfreeze"
 echo "  I right after the load: $I_S2 | $I_P2"
 check "SETUP the spreader block entity of lane I loaded again" "$I_S2" "/1000"
@@ -513,18 +362,10 @@ for _ in $(seq 1 60); do
   w 10; p=$(mana $IPX $IZ); [ "$p" != 0 ] && break
 done
 if [ "$IN_FLIGHT" = 1 ]; then
-  same "S10 the burst in flight at the save landed after the restart with 136" "$p" 136
+  same "S10 the burst in flight at the save landed after the restart with 148" "$p" 148
   w 40
-  same "S10 and it landed once (the pool is still 136)" "$(mana $IPX $IZ)" 136
+  same "S10 and it landed once (the pool is still 148)" "$(mana $IPX $IZ)" 148
   same "S10 the spreader is still empty" "$(mana $IX $IZ)" 0
 else skip "S10 in-flight burst after the restart (it was not in flight at the save)"; fi
 shutdown
-
-echo "== rows"
-for r in $(grep -oE '^\| [A-Z][0-9]+ ' PARITY.md | tr -d '| '); do
-  p=${ROW_PASS[$r]:-0}; f=${ROW_FAIL[$r]:-0}; s=${ROW_SKIP[$r]:-0}
-  if [ "$f" -gt 0 ]; then st=FAIL; elif [ "$p" -gt 0 ]; then st=ok; elif [ "$s" -gt 0 ]; then st=skipped; else st="no check"; fi
-  printf 'ROW %-3s %-8s pass=%s fail=%s skip=%s\n' "$r" "$st" "$p" "$f" "$s"
-done
-echo "RESULT pass=$pass fail=$fail skip=$skips"
-[ "$fail" -eq 0 ]
+ingame_finish

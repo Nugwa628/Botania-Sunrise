@@ -104,6 +104,9 @@ directory is reported as a tracked and a history match, exit 1 under `--strict`)
 One thing the tool skips by design: empty files. `page/.gitkeep` (0 bytes) has the same hash as the resources'
 `.mcassetsroot` marker files, which carries no content. Run it again before the release: `tools/policy_audit.py`.
 
+The audit also hashes what the content manifests generate, so it needs the pinned Botania jar (`$BOTANIA_JAR`, or
+the default under `~/.cache/botania-sunrise/`). Without the jar it stops with exit 2 and audits nothing.
+
 What the repository does hold from or about Minecraft, and why that is not a Minecraft asset:
 
 - `assets/botania/` textures, models and blockstates are Botania's own, from the Botania 1.20.1-456 jar (`NOTICE`).

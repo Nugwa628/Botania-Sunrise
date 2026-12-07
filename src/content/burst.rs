@@ -1,0 +1,363 @@
+//! The mana burst (`ManaBurstEntity`): a general entity flying from a spreader to the first receiver its path hits.
+use std::sync::OnceLock;
+
+use mod_api::{
+    AttachmentCodec, AttachmentDescriptor, AttachmentError, AttachmentKey, BlockKey, ClipBlock,
+    ClipFluid, ClipOutcome, CodecContext, CollisionContext, Compound, EntityPart, EntityRef,
+    EntitySpawn, EntityTypeKey, GeneralEntityCategory, GeneralEntityTickEvent, GeneralSavePolicy,
+    Holder, Host, LevelRef, Registrar, RegistrationContext, ServerHost, SpawnBody, Tag, TagKey,
+};
+
+use crate::client::fx;
+use crate::content::spreader;
+use crate::mana;
+use crate::module::BotaniaModule;
+use crate::runtime::{self, BlockClip, BurstStep, BurstWorld};
+use crate::state::{self, key, read_bool, read_float, read_int};
+
+/// `BotaniaEntities.MANA_BURST`.
+pub const KIND: &str = "botania:mana_burst";
+
+/// Upstream's `TAG_*` keys, plus the port's float loss accumulator.
+pub const KEY_MANA: &str = "mana";
+pub const KEY_STARTING_MANA: &str = "startingMana";
+pub const KEY_MIN_MANA_LOSS: &str = "minManaLoss";
+pub const KEY_MANA_LOSS_TICK: &str = "manaLossTick";
+pub const KEY_ACCUMULATED_LOSS: &str = "accumulatedLoss";
+pub const KEY_TICKS_EXISTED: &str = "ticksExisted";
+pub const KEY_COLOR: &str = "color";
+pub const KEY_SPREADER: [&str; 3] = ["spreaderX", "spreaderY", "spreaderZ"];
+pub const KEY_LEFT_SOURCE: &str = "leftSource";
+pub const KEY_LAST_COLLISION: [&str; 3] = ["lastCollisionX", "lastCollisionY", "lastCollisionZ"];
+
+/// The burst's own state (`botania:burst_state`); position and velocity are the entity's.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BurstState {
+    pub mana: i32,
+    pub starting_mana: i32,
+    pub min_mana_loss: i32,
+    pub loss_per_tick: f32,
+    pub accumulated_loss: f32,
+    pub ticks_existed: i32,
+    pub color: u32,
+    pub source: [i32; 3],
+    pub left_source: bool,
+    pub last_collision: Option<[i32; 3]>,
+}
+
+impl BurstState {
+    #[must_use]
+    pub fn fields(&self) -> Compound {
+        let mut nbt = Compound::new();
+        let mut put = |name: &str, tag: Tag| {
+            nbt.insert(key(name), tag);
+        };
+        put(KEY_MANA, Tag::Int(self.mana));
+        put(KEY_STARTING_MANA, Tag::Int(self.starting_mana));
+        put(KEY_MIN_MANA_LOSS, Tag::Int(self.min_mana_loss));
+        put(KEY_MANA_LOSS_TICK, Tag::Float(self.loss_per_tick.to_bits()));
+        put(
+            KEY_ACCUMULATED_LOSS,
+            Tag::Float(self.accumulated_loss.to_bits()),
+        );
+        put(KEY_TICKS_EXISTED, Tag::Int(self.ticks_existed));
+        put(KEY_COLOR, Tag::Int(self.color.cast_signed()));
+        for (name, value) in KEY_SPREADER.iter().zip(self.source) {
+            put(name, Tag::Int(value));
+        }
+        put(KEY_LEFT_SOURCE, Tag::Byte(i8::from(self.left_source)));
+        if let Some(at) = self.last_collision {
+            for (name, value) in KEY_LAST_COLLISION.iter().zip(at) {
+                put(name, Tag::Int(value));
+            }
+        }
+        nbt
+    }
+
+    #[must_use]
+    pub fn read(nbt: &Compound) -> Self {
+        let has_collision = KEY_LAST_COLLISION
+            .iter()
+            .all(|name| matches!(nbt.get(&key(name)), Some(Tag::Int(_))));
+        Self {
+            mana: read_int(nbt, KEY_MANA),
+            starting_mana: read_int(nbt, KEY_STARTING_MANA),
+            min_mana_loss: read_int(nbt, KEY_MIN_MANA_LOSS),
+            loss_per_tick: read_float(nbt, KEY_MANA_LOSS_TICK),
+            accumulated_loss: read_float(nbt, KEY_ACCUMULATED_LOSS),
+            ticks_existed: read_int(nbt, KEY_TICKS_EXISTED),
+            color: read_int(nbt, KEY_COLOR).cast_unsigned(),
+            source: KEY_SPREADER.map(|name| read_int(nbt, name)),
+            left_source: read_bool(nbt, KEY_LEFT_SOURCE, false),
+            last_collision: has_collision
+                .then(|| KEY_LAST_COLLISION.map(|name| read_int(nbt, name))),
+        }
+    }
+}
+
+/// `botania:burst_state`, once registered.
+static STATE: OnceLock<AttachmentKey<BurstState>> = OnceLock::new();
+
+static TYPE: OnceLock<EntityTypeKey> = OnceLock::new();
+static LEAVES: OnceLock<TagKey> = OnceLock::new();
+
+/// Spawn a burst from the spreader at `spreader_pos` along `aim`; answers the entity and its UUID.
+pub fn spawn(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    spreader_pos: [i32; 3],
+    aim: [i32; 3],
+) -> Option<(EntityRef, u128)> {
+    let key = STATE.get()?;
+    let mut spawn = EntitySpawn::new(SpawnBody::General);
+    spawn.velocity = runtime::burst_velocity(aim);
+    spawn.rotation = Some(runtime::burst_rotation(aim));
+    let entity = level.spawn_entity(host, KIND, runtime::burst_origin(spreader_pos), &spawn)?;
+    let state = runtime::new_burst(spreader_pos);
+    let holder = Holder::Entity(entity.id());
+    let uuid = key
+        .set(host, holder, state)
+        .ok()
+        .and_then(|()| entity.uuid(host));
+    let Some(uuid) = uuid else {
+        entity.discard(host);
+        return None;
+    };
+    Some((entity, uuid))
+}
+
+/// Whether `entity` is a mana burst.
+#[must_use]
+pub fn is_burst(host: &dyn Host, entity: EntityRef) -> bool {
+    TYPE.get().is_some_and(|ty| entity.kind(host) == Some(*ty))
+}
+
+fn encode(state: &BurstState, _: &CodecContext) -> Result<Option<Compound>, AttachmentError> {
+    Ok(Some(state.fields()))
+}
+
+fn decode(nbt: &Compound, _: &CodecContext) -> Result<BurstState, AttachmentError> {
+    Ok(BurstState::read(nbt))
+}
+
+pub struct BurstModule;
+
+impl BotaniaModule for BurstModule {
+    /// `BotaniaEntities.MANA_BURST` (`BotaniaEntities:29–34`): `sized(0, 0)`, `updateInterval(10)`, `clientTrackingRange(6)`.
+    fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+        if let Ok(ty) = r.declare_general_entity(
+            "mana_burst",
+            GeneralEntityCategory::Misc,
+            0.0,
+            0.0,
+            None,
+            GeneralSavePolicy::Save,
+            false,
+            false,
+            false,
+            None,
+            6,
+            10,
+            1,
+            &[],
+        ) {
+            let _ = TYPE.set(ty);
+        }
+        let descriptor =
+            AttachmentDescriptor::new("botania:burst_state", || runtime::new_burst([0; 3]))
+                .serialize(AttachmentCodec::new(encode, decode));
+        if let Ok(state) = r.register_attachment_type(descriptor) {
+            let _ = STATE.set(state);
+        }
+        let _ = LEAVES.set(r.tag_key("minecraft:leaves"));
+        r.entity_part(KIND, BurstPart);
+    }
+}
+
+/// The live level as a burst tick reads it; with no `burst`, as the spreader's trace reads it.
+pub struct LiveLevel<'a> {
+    pub host: &'a dyn Host,
+    pub level: LevelRef,
+    pub burst: Option<EntityRef>,
+}
+
+impl BurstWorld for LiveLevel<'_> {
+    fn clip(&mut self, from: [f64; 3], to: [f64; 3]) -> BlockClip {
+        let context = self
+            .burst
+            .map_or(CollisionContext::Empty, CollisionContext::Entity);
+        match self.level.clip(
+            self.host,
+            from,
+            to,
+            ClipBlock::Collider,
+            ClipFluid::None,
+            context,
+        ) {
+            Ok(ClipOutcome::Hit(hit)) if !hit.miss => BlockClip::Hit {
+                block: hit.block,
+                location: hit.location,
+            },
+            Ok(ClipOutcome::Unloaded { .. }) | Err(_) => BlockClip::Unloaded,
+            Ok(_) => BlockClip::Miss,
+        }
+    }
+
+    /// `Projectile.canHitEntity` with no owner: alive and not a spectator. Items and other bursts stand in for vanilla's unpickable kinds.
+    fn hits_entity(&mut self, from: [f64; 3], to: [f64; 3]) -> bool {
+        let Some(burst) = self.burst else {
+            return false;
+        };
+        let host = self.host;
+        let mut accept = |entity: EntityRef| {
+            entity.is_alive(host) == Some(true)
+                && entity.spectator(host) != Some(true)
+                && host.item_entity(entity).is_none()
+                && !is_burst(host, entity)
+        };
+        matches!(
+            self.level
+                .ray_trace_nearest_entity(host, from, to, 0.3, Some(burst), &mut accept),
+            Ok(Some(_))
+        )
+    }
+
+    fn is_leaves(&mut self, pos: [i32; 3]) -> bool {
+        let Some(leaves) = LEAVES.get() else {
+            return false;
+        };
+        self.level.block_state(self.host, pos).is_some_and(|state| {
+            state.is_in_tag(self.host.tags(), leaves.typed::<BlockKey>()) == Some(true)
+        })
+    }
+
+    fn is_receiver(&mut self, pos: [i32; 3]) -> bool {
+        mana::receiver_at(self.host, self.level, pos).is_some()
+    }
+}
+
+/// `ManaBurstEntity.tick`: one [`runtime::burst_step`], then the writes it calls for.
+struct BurstPart;
+
+#[mod_api::sunrise_part]
+impl EntityPart for BurstPart {
+    fn general_entity_tick(&self, event: &mut GeneralEntityTickEvent<'_>) {
+        let Some(key) = STATE.get() else {
+            return;
+        };
+        let subject = &mut event.subject;
+        let Some((entity, mut pos, [yaw, pitch], uuid)) = subject
+            .with_view(|view| (view.handle(), view.position(), view.rotation(), view.uuid()))
+        else {
+            return;
+        };
+        // Fluids neither slow nor push a burst (`Burst:215`, `:220`): the facing keeps the true velocity.
+        let velocity = runtime::burst_velocity(runtime::aim_away_from(yaw, pitch));
+        let holder = Holder::Entity(entity.id());
+        let host = subject.host();
+        let Some(level) = entity.level(&*host) else {
+            return;
+        };
+        let Ok(Some(mut state)) = key.get_existing(host, holder, |state| state.copied()) else {
+            entity.discard(host);
+            return;
+        };
+        let previous = pos;
+        let step = runtime::burst_step(
+            &mut LiveLevel {
+                host: &*host,
+                level,
+                burst: Some(entity),
+            },
+            &mut pos,
+            velocity,
+            &mut state,
+        );
+        match step {
+            BurstStep::Held => {
+                fx::send_trail(
+                    host,
+                    level,
+                    pos,
+                    pos,
+                    velocity,
+                    &state,
+                    fx::trail_seed_for(uuid),
+                );
+                subject.with_view(|mut view| view.set_delta_movement(velocity));
+            }
+            BurstStep::Flying => {
+                let _ = entity.set_pos(host, pos);
+                let _ = key.set(host, holder, state);
+                spreader::ping(host, level, state.source, uuid, pos);
+                fx::send_trail(
+                    host,
+                    level,
+                    pos,
+                    previous,
+                    velocity,
+                    &state,
+                    fx::trail_seed_for(uuid),
+                );
+                subject.with_view(|mut view| view.set_delta_movement(velocity));
+            }
+            BurstStep::Spent => {
+                spreader::release(host, level, state.source, uuid);
+                entity.discard(host);
+            }
+            BurstStep::Landed { at, receiver, mana } => {
+                let _ = subject.transaction(|scope, _| {
+                    let host = scope.host();
+                    if receiver && !deliver(host, level, at, mana) {
+                        return Err(());
+                    }
+                    spreader::release(host, level, state.source, uuid);
+                    let size = state.mana as f32 / state.starting_mana.max(1) as f32;
+                    fx::impact(host, level, pos, state.color, size);
+                    if entity.discard(host) {
+                        Ok(())
+                    } else {
+                        Err(())
+                    }
+                });
+            }
+        }
+    }
+}
+
+/// `onReceiverImpact`: the receiver at `at` takes `mana`, clamped to its capacity (no full check at impact).
+pub fn deliver(host: &mut dyn ServerHost, level: LevelRef, at: [i32; 3], mana: i32) -> bool {
+    let Some(mut receiver) = mana::receiver_at(&*host, level, at) else {
+        return false;
+    };
+    receiver.receive(mana);
+    host.block_entity(level, at).is_some_and(|entity| {
+        entity
+            .merge_data(host, state::mana_field(receiver.current_mana()))
+            .is_ok()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_burst_state_round_trips_through_its_keys() {
+        let mut state = BurstState {
+            mana: 148,
+            starting_mana: 160,
+            min_mana_loss: 60,
+            loss_per_tick: 4.0,
+            accumulated_loss: 0.5,
+            ticks_existed: 62,
+            color: 0x20FF20,
+            source: [3, 64, -7],
+            left_source: true,
+            last_collision: Some([10, 64, -7]),
+        };
+        assert_eq!(BurstState::read(&state.fields()), state);
+        state.last_collision = None;
+        assert_eq!(BurstState::read(&state.fields()), state);
+    }
+}

@@ -1,45 +1,118 @@
 # Tests
 
-## `ingame.sh` — slice 1 in game
+The in-game suites drive a real Sunrise (Dev 2026-12-02 `814d486`) through `sunrise-ctl`. Each slice has one suite,
+and every suite sources the shared harness `tests/lib/ingame-common.sh`:
 
-Drives a real Sunrise (Dev 2026-12-02 `814d486`) through `sunrise-ctl`, reproduces the Horizon e2e
-(`docs/horizon/VALIDATION.md` §3), and adds give/place/drop, placement aim, the commands and a save/reload phase.
+| Suite | Slice | PARITY section | Log |
+|---|---|---|---|
+| `tests/ingame.sh` | 1, the mana loop | `## Slice 1:` | `tests/results/ingame-<commit>.log` |
+| `tests/ingame-s2.sh` | 2, the burst and pool polish | `## Slice 2:` | `tests/results/ingame-s2-<commit>.log` |
+| `tests/ingame-sN.sh` | N ≥ 3 | `## Slice N:` | `tests/results/ingame-sN-<commit>.log` |
 
 ```
-cargo sunrise-mod build            # the suite launches the game with `cargo sunrise-mod run`
+cargo sunrise-mod build            # a suite launches the game with `cargo sunrise-mod run`
 tests/ingame.sh                    # exit 1 if any check FAILs
 BOTANIA_SHOW_WINDOW=1 tests/ingame.sh   # show the window (default: --offscreen, no window, no focus)
 ```
 
-It launches its own game twice (phase 1, then the same world again for phase 2) and needs the socket and the game dir
-to itself; it refuses to start if something already answers on the socket. It never touches another game.
+A suite launches its own game (twice when it checks save and reload) and needs the socket and the game dir to itself;
+it refuses to start if something already answers on the socket. It never touches another game, and it drives one
+singleplayer game only: no dedicated server, no second client. Run one suite at a time.
 
-| Variable | Default |
+| Variable | Default (N is the slice) |
 |---|---|
-| `SOCK` | `$XDG_RUNTIME_DIR/botania-s1.sock` |
-| `GAME_DIR` | `~/code/botania-port/run/game-s1` |
-| `WORLD` | `BotaniaIngame` (deleted and recreated on every run) |
+| `SOCK` | `$XDG_RUNTIME_DIR/botania-sN.sock` |
+| `GAME_DIR` | `~/code/botania-port/run/game-sN` |
+| `WORLD` | `BotaniaIngame` for slice 1, `BotaniaIngameSN` after (deleted and recreated on every run) |
 | `CTL` | the pinned SDK's `sunrise-ctl` |
 | `RESOURCES` | the pinned SDK's prepared 26.3 resources |
 | `BOTANIA_SHOW_WINDOW` | unset; `1` shows the window |
 
-The log goes to `tests/results/ingame-<short commit>.log` (`-dirty` when `src`, `data` or `assets` have uncommitted
-changes). Each check prints `PASS`, `FAIL` or `SKIP` followed by its **PARITY row id** and what it checked, for example
-`PASS E4 one coal burns 800 ticks: ...`. Lines that start with two spaces are measurements (the value Horizon recorded
-as 771-778, the 1197 total mana from one coal, and so on). The run ends with one `ROW` line per `PARITY.md` row
-(`ok`, `FAIL`, `skipped` or `no check`) and `RESULT pass=N fail=N skip=N`. **A row is "Same" only when its ROW line says
-`ok` and the log is cited in the Evidence column**; a `SKIP` is never a pass.
+The log name gets `-dirty` when `src`, `data`, `assets` or `content` have uncommitted changes. **Everything a suite
+prints passes through one filter that writes `$HOME` as `~`** (the header's game dir, `SETUP` lines, the socket, any
+error text), so a committed log never holds a home path.
+
+Each check prints `PASS`, `FAIL` or `SKIP` followed by its **PARITY row id** and what it checked, for example
+`PASS E4 one coal burns 800 ticks: ...` or `PASS 2S1 ...`. Lines that start with two spaces are measurements. The run
+ends with one `ROW` line per row of the suite's own PARITY section (`ok`, `FAIL`, `skipped` or `no check`) and
+`RESULT pass=N fail=N skip=N`. **A row is "Same" only when its ROW line says `ok` and the log is cited in the Evidence
+column**; a `SKIP` is never a pass. `SETUP` lines are not PARITY rows: they report a lane that could not be built or a
+game that did not start.
+
+## The shared harness: `tests/lib/ingame-common.sh`
+
+A new slice suite is:
+
+```bash
+#!/bin/bash
+# shellcheck source=tests/lib/ingame-common.sh
+source "$(dirname "$0")/lib/ingame-common.sh"
+ingame_init 2                              # slice 2: defaults, log, header, busy-socket refusal, fresh world
+launch fresh
+ingame_platform -2 -2 40 110 36 56         # dirt at y=99, air above, the player parked at 36 56
+put botania:mana_spreader 4 16; ...        # build lanes, then checks tagged 2<letter><n>
+save_and_relaunch                          # optional phase 2 on the same world
+shutdown
+ingame_finish                              # ROW lines for "## Slice 2:", RESULT, exit 1 on any FAIL
+```
+
+Sourcing it `cd`s to the repo root and sets `set -u`, `Y=100` (the level the blocks stand on) and the counters.
+
+| Group | Function | What it does |
+|---|---|---|
+| run | `ingame_init N` | sets `SLICE`, `CTL`, `SOCK`, `GAME_DIR`, `RESOURCES`, `WORLD`, `COMMIT`, `LOG`, `GAMELOG`; opens the `~`-filtered log; prints the header; exits on a busy socket; deletes the world; traps `shutdown` on exit |
+| | `launch fresh\|again` | starts the game and waits until it is ready; `fresh` also sets day, no daylight cycle, clear weather, peaceful, tile drops |
+| | `shutdown` | quits the game this suite started (by its socket only) |
+| | `save_and_relaunch` | `save`, `shutdown`, prints `== phase 2`, `launch again` |
+| | `ingame_platform X0 Z0 X1 Z1 PX PZ` | forceloads the area, parks the player, lays dirt at `Y-1`, clears air to `Y+8`, kills dropped items |
+| | `ingame_rows` / `ingame_finish` | the row ids of `## Slice $SLICE:` / the ROW report, `RESULT` and the exit status |
+| checks | `ok L`, `no L DETAIL`, `skip L` | count a result against the row id that is `L`'s first word |
+| | `check L TEXT RE`, `nocheck L TEXT RE` | TEXT matches / does not match the grep pattern |
+| | `same L GOT WANT`, `between L V LO HI`, `isnum V` | exact value, inclusive range, integer test |
+| control | `c ARGS` | `sunrise-ctl --socket $SOCK --timeout 90 ARGS` |
+| | `cmd LINE`, `say LINE` | a console command, quiet / with its JSON answer |
+| | `w TICKS` | wait that many game ticks |
+| | `hand ITEM [N]` | put ITEM in the main hand and select it |
+| readouts | `bt SUB ARGS` | `/botania SUB ARGS` on the console, typed as the player if the console path did not run it |
+| | `info X Z` | the raw `/botania info X Y Z` answer |
+| | `parse KEY TEXT` | `mana cap burn aim flight receiver t` from a readout; nothing when absent |
+| | `mana X Z`, `burn X Z`, `now X Z` | one key read at X Z; `now` is the game time (`t=`, else `time query gametime`) |
+| | `bmana X Z N`, `baim X Z AXIS` | `/botania mana` and `/botania aim` |
+| world | `put BLOCK X Z` | `setblock`, a `FAIL SETUP` only when it did not take |
+| | `drop_at ITEM X Z [DX] [COUNT]` | summon an item entity over X Z (DX blocks east) |
+| | `dropped ITEM [RADIUS]` | how many of ITEM lie within RADIUS of the player |
+| | `stand X Z` | tp the player 4 blocks south of X Z |
+
+New readout keys go into `parse` (the one function that knows the format); a helper only one slice needs stays in
+that slice's suite.
+
+## `ingame.sh` — slice 1 in game
+
+Reproduces the Horizon e2e (`docs/horizon/VALIDATION.md` §3) and adds give/place/drop, placement aim, the commands
+and a save/reload phase.
 
 ### How state is read
 
 Everything is read through the Horizon command surface, on the console path (`sunrise-ctl command`), falling back to
 typing the line as the player (`sunrise-ctl chat`) and reading the chat:
 
-- `/botania info <x> <y> <z>`: mana, capacity, burn, aim, burst in flight, game time
+- `/botania info <x> <y> <z>`: mana, capacity, burn, aim, burst in flight, traced receiver, game time
 - `/botania mana <x> <y> <z> <n>` and `/botania aim <x> <y> <z> <axis>`: set state
+- `/botania trail`: the server-sent burst trail's counters in this process (burst ticks a trail was sent for, wisps
+  queued to nearby players and those refused); 2F1 checks that wisps rose during a flight
 
-The reading is parsed loosely, by key name (`N/CAP mana`, `burn N`, `aim [x, y, z]`, `in flight true|false`, `ticks left N`, `arrival N`, `t=N`), in the one
-function `parse` in `ingame.sh`. If the Rust lane's output changes shape, change only that function.
+`/botania info` answers one line per query, for example:
+
+```
+Endoflame at [x, y, z]: 12/300 mana, burn 788 ticks, t=2203
+Mana Spreader at [x, y, z]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [6, 100, 16], t=2203
+Mana Pool at [x, y, z]: 160/1000000 mana, t=2203
+```
+
+A position that is no mana block answers `[x, y, z] is not a Botania mana block.`; one whose chunk the server has not
+loaded answers `[x, y, z] is not loaded.` (2B9 uses it to tell a real unload from a loaded, non-ticking chunk). The reading is parsed loosely, by
+key name (`N/CAP mana`, `burn N`, `aim [x, y, z]`, `in flight true|false`, `receiver [x, y, z]|none`, `t=N`), in
+the one function `parse` in `tests/lib/ingame-common.sh`. If the Rust output changes shape, change only that function.
 
 ### Layout
 
@@ -49,13 +122,13 @@ One dirt platform at y=99, blocks at y=100, one lane per z row (8 apart) so noth
 |---|---|---|---|
 | S | 104 | the 3 blocks given, placed, broken; a pool broken by hand in survival | C1-C3, C5, C6, C8, C9 |
 | A | 8 | flower, spreader, pool, 2 blocks apart: the full loop, one coal | E4, E5, E9, P3 |
-| B | 16 | spreader and pool 2 blocks apart | S2, S4, P1 |
-| C | 24 | spreader and pool 13 blocks apart | S3, S4 |
+| B | 16 | spreader and pool 2 blocks apart | S2, S4, S6, P1 |
+| C | 24 | spreader and pool 13 blocks apart | S3, S4, S6 |
 | D | 32 | flower and pool, no spreader | E5, E6, P2, P4 |
 | R6, R7 | 40, 48 | flower with a spreader 6 / 7 blocks away | E9 |
 | E | 56 | six spreaders placed by the player, one facing each way | S5 |
 | Q, Q2 | 64, 72 | fuel rules; a stack of 3 | E1, E2, E3, E7, E8 |
-| G, H, I | 80, 88, 96 | what phase 2 reads back | E10, S10, P6 |
+| G, H, I | 80, 88, 96 | what phase 2 reads back; H's spreader is at x=36 with no receiver within 20 blocks on any axis, its pool at (30, 96) | E10, S10, P6 |
 
 Items are put on the ground with `summon minecraft:item` (the player stays away from them), not dropped by the player.
 
@@ -82,31 +155,70 @@ Items are put on the ground with `summon minecraft:item` (the player stays away 
 | E10 | burn and mana survive the restart (phase 2) |
 | S1 | capacity 1,000 (reported, and a larger value is clamped) |
 | S2 | a pool 2 blocks away gets exactly 160 |
-| S3 | a pool 13 blocks away gets 136 |
+| S3 | a pool 13 blocks away gets 148 |
 | S4 | one burst at a time; nothing fires below 160 or at a full pool; it fires once the pool has room |
 | S5 | a spreader placed while looking along each of the six axes (set by `tp @s ... yaw pitch`) aims that way |
-| S6-S9 | SKIP: deliberate difference or missing, nothing to observe |
-| S10 | spreader mana, aim and the burst in flight survive the restart (phase 2) |
+| S6 | traced receiver is reported; a stone wall clears it and blocks firing until removed |
+| S7-S9 | SKIP: covered in `tests/ingame-s2.sh` |
+| S10 | spreader mana, aim and the burst in flight survive the restart (phase 2, lands 148) |
 | P1 | capacity 1,000,000 (reported, and a larger value is clamped) |
 | P2 | a pool with no spreader stays 0 |
 | P3 | the pool grows only in whole 160-mana bursts and ends on 7 of them from one coal |
 | P4 | an empty-hand right click on a pool puts `Mana Pool: N/1000000` on the action bar and leaves the mana alone |
-| P5 | SKIP: comparator output is missing |
+| P5 | SKIP: covered in `tests/ingame-s2.sh` (2P1) |
 | P6 | the pool's mana survives the restart (phase 2) |
 | H1 | `/botania info` answers on the console, typed as the player, and says so for a block that is not a mana block |
 | H2 | `/botania mana` and `/botania aim` (all six axes) change state; an unknown axis and a plain block change nothing |
 | H3 | SKIP: a dedicated server with a joined client needs a second game |
-
-`SETUP` lines are not PARITY rows: they report a lane that could not be built or a game that did not start.
 
 ### Phase 2
 
 Before the save the suite puts a flower mid-burn (G), a spreader with 700 mana aimed west and a pool with 123,456 (H),
 and a spreader that has just fired a 13-block burst (I), then runs `/tick freeze` so the burst is still in flight when
 the world is saved. The game is relaunched on the same world and the values are read back; the burst must still land
-with exactly 136 and only once. If `/tick freeze` does not hold, the in-flight check is SKIPped rather than guessed.
+with exactly 148 and only once. If `/tick freeze` does not hold, the in-flight check is SKIPped rather than guessed.
 
 ### Not covered
 
-H3 (dedicated server and joining client), P5, S6-S9, and the visual rows C4 (beyond the log), C6 (collision), C7.
-H2's op-level 2 refusal for a non-op is not tried (the suite's player is the world's owner).
+H3 (dedicated server and joining client), and the visual rows C4 (beyond the log), C6 (collision), C7. P5 and S7–S9
+are covered by `tests/ingame-s2.sh`. H2's op-level 2 refusal for a non-op is not tried (the suite's player is the
+world's owner).
+
+## `ingame-s2.sh` — slice 2 in game
+
+Covers `PARITY.md`'s `## Slice 2:` rows (`docs/slices/s2.md` §0 and §8): the real `botania:mana_burst` entity, traced
+firing, spreader-to-spreader chaining, adjacent-pool pull, pool comparator output, save/reload of an in-flight burst and
+spreader aims, plus screenshots for the spreader BER and burst particles.
+
+### Layout
+
+One dirt platform at y=99, blocks at y=100 (except lane L9's down pool at y=99 and lane U in far chunks 18–19):
+
+| Lane | z | What it holds | Rows |
+|---|---|---|---|
+| L1 | 8 | spreader and half-height pool 2 blocks east on the same Y | 2B4, 2B10, 2S5 |
+| L2 | 16 | spreader and pool 13 blocks east (entity spawn, speed, decay, `/kill` watchdog) | 2B1, 2B2, 2B3, 2B4, 2B8 |
+| L3 | 24 | spreader with pool 20 blocks east (removed mid-flight for tick-99 death), then 21 east | 2B3, 2B4, 2B8 |
+| L4 | 32 | spreader and pool 8 blocks east across a flowing water stream | 2B2 |
+| L5 | 40 | spreader and pool 8 blocks east through endoflame, `short_grass`, `oak_leaves`, player and passive mob | 2B5 |
+| L6 | 48 | spreader and pool 12 blocks east (stone placed in flight; pool filled in flight) | 2B3, 2B6, 2B7 |
+| L7 | 56 | spreader 1 → spreader 2 (5 east) with a pool behind spreader 2 | 2B12, 2S3 |
+| L8 | 64 | spreader and pool 6 blocks east with a toggled stone wall between | 2S1, 2S2 |
+| L9 | 72 | spreader beside its receiver pool and a non-receiver pool; second spreader with down/north/south pools for pull order | 2S4 |
+| L10 | 80 | spreader, pool, comparator (`facing=west`), and an adjacent spreader to drain the pool | 2P1 |
+| U | 8 (x=302..312) | cross-chunk spreader (chunk 18) and pool (chunk 19), un-forceloaded mid-flight then reloaded; the unload half is a SKIP unless the server really unloads chunk 19 within 1200 ticks | 2B9 |
+| R | 88 | six spreaders aimed along each axis + two spreaders for aim change and phase-2 reload | 2R1, 2R2, 2R3 |
+| F | 96 | spreader and pool 13 blocks east (trail and impact screenshots, phase-2 in-flight burst) | 2F1, 2F2, 2B11 |
+
+### Screenshots and visual/audio rows
+
+Visual and audio rows (`2S5`, `2R1`, `2R2`, `2F1`, `2F2`) are never marked `PASS` from logs alone; they record `SKIP`
+after saving rendered frames to `tests/results/` for inspection (2F1 also checks the trail's wisp counter). Shots taken
+from further than reach turn with `look-at X Y Z` (`face`), since `look-at block` needs a face within reach and leaves
+the view unchanged without one; the 2R1 and 2F1 shots hide the HUD with F1 (`hud`):
+
+- `tests/results/s2-2r1-spreaders.png`: six spreaders turned along all six axes
+- `tests/results/s2-2r2-core-a.png` and `s2-2r2-core-b.png`: the same spreader 40 ticks apart (core rotation and bob)
+- `tests/results/s2-2r3-reload.png`: spreaders after reload (paired with `/botania info` aim checks)
+- `tests/results/s2-2f1-trail.png`: a burst mid-flight with its green wisp trail
+- `tests/results/s2-2f2-impact.png`: a burst impacting a pool 4 blocks away (wisps and sparkle)

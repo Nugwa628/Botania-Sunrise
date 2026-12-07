@@ -1,0 +1,5 @@
+# Slice 2: the mana burst entity and the spreader's fire sound. Format: docs/assets.md.
+description = "Slice 2: mana burst, spreader fire sound"
+
+sounds = ["spreader_fire"]
+lang = ["entity.botania.mana_burst", "botania.subtitle.spreaderFire"]

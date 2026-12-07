@@ -5,7 +5,7 @@ edition = "2024"
 license = "LicenseRef-Botania-License"
 publish = false
 # Repo-only files the .smod does not carry.
-exclude = ["/docs/", "/tests/", "/tools/", "/ref/", "/PARITY.md"]
+exclude = ["/docs/", "/tests/", "/tools/", "/ref/", "/PARITY.md", "/content/"]
 
 [dependencies]
 # The pinned SDK's API crate, fetched into .sunrise/sdk/ by any `cargo sunrise-mod` command. Any other

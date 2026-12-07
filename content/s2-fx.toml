@@ -1,0 +1,3 @@
+description = "s2-fx: the burst's wisp trail and impact sparkle (docs/slices/s2.md §6)."
+particles = ["wisp", "sparkle"]
+textures = ["particle/wisp", "particle/sparkle_0", "particle/sparkle_1", "particle/sparkle_2", "particle/sparkle_3"]
