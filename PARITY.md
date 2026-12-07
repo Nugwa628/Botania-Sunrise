@@ -112,11 +112,45 @@ Scope: the mana burst entity, comparator output, the spreader pulling from an ad
 
 ## Slice 3: materials and crafting
 
-Suite `tests/ingame-s3.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 0 Same** (no in-game run yet).
+Suite `tests/ingame-s3.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 34 Same** (all untested). Run 1 on `20d6269`: `tests/results/ingame-s3-20d6269.log`, 290 PASS / 24 FAIL / 3 SKIP, stopped for a test fix round; it printed no ROW lines because this section had no rows yet.
 Scope: petals and mystical flowers, the Petal Apothecary, the Pure Daisy, livingrock and livingwood, Mana Pool infusion, the jar recipes for the slice-1 blocks. Row ids `3<letter><n>`.
 
 | # | Behaviour | Baseline | Status | Evidence |
 |---|---|---|---|---|
+| 3F1 | 16 mystical flowers, 16 tall flowers, 16 petals, 16 petal blocks, 16 buried petals and the fertilizer register with jar names and textures | jar lang, models | untested | |
+| 3F2 | Flower → 2 petals, tall → 4; 9 petals ↔ petal block; petal → its vanilla dye | jar recipes | untested | |
+| 3F3 | Bone meal on a flower with air above grows its tall flower | `Flower:80–92` | untested | |
+| 3F4 | Floral fertilizer places 3–4 mystical flowers on empty dirt-topped cells within x/z ±3, y ±2; uses one | `Fertilizer:54–89` | untested | |
+| 3F5 | A petal places its buried petals; breaking them drops the petal | `Petal:22`, jar loot | untested | |
+| 3F6 | Mystical flower stew effects per colour (4 s) | `Flower:41–57` | untested | |
+| 3W1 | `/place feature botania:mystical_flowers` on grass makes a one-colour patch, ~5 % tall | jar worldgen, `FlowerFeature:38–58` | untested | |
+| 3W2 | New overworld chunks carry mystical flower patches; mushroom fields do not | biome modifiers | untested | |
+| 3A1 | Apothecary registers, crafts from cobblestone + a petal, drops itself and its contents | jar recipe/loot, `ApothBlock:213–216` | untested | |
+| 3A2 | A thrown water/lava bucket fills an empty apothecary and comes back empty | `Apoth:75–97` | untested | |
+| 3A3 | In water, thrown items enter one per slot, max 16; a full apothecary refuses | `Apoth:135–152`, `:298–301` | untested | |
+| 3A4 | Correct petals + seed: the flower pops out at y + 1.5, inventory clears, water empties, 1 seed used | `Apoth:105–131` | untested | |
+| 3A5 | Wrong petals + seed: the seed is stored, no craft | `PetalsRecipe:57–80` | untested | |
+| 3A6 | Lava sets thrown items on fire | `Apoth:100–102` | untested | |
+| 3A7 | Empty hand: take back the last item; after a craft, refill from the last recipe | `ApothBlock:119–131`, `Apoth:192–202` | untested | |
+| 3A8 | Comparator 15 with water, 0 otherwise | `ApothBlock:226–231` | untested | |
+| 3A9 | Rain fills an empty apothecary (1/20 per precipitation tick); snow does not | `ApothBlock:139–142` | untested | |
+| 3A10 | The client draws the water or lava in the bowl and the items inside | `PetalApothecaryBlockEntityRenderer` | untested | |
+| 3D1 | Pure Daisy converts stone → livingrock and logs → livingwood logs (axis kept) in 1 193–1 200 ticks per cell | `Daisy:61–117`, `DaisyRecipe:120` | untested | |
+| 3D2 | Cells are visited in the fixed 8-cell order, one per tick; air or a non-matching block resets that cell's timer | `Daisy:38`, `:83–111` | untested | |
+| 3D3 | Timers survive save/reload | `Daisy:164–177` | untested | |
+| 3D4 | The vanilla conversions (netherrack, soul sand, ice, packed ice, water, end stone) | jar `pure_daisy/` | untested | |
+| 3L1 | The livingrock and livingwood families register, drop correctly (slabs 2 when double) and craft/stonecut as the jar | jar recipes/loot | untested | |
+| 3I1 | Manasteel, mana pearl, mana diamond, both blocks, mana powder: output at y + 1.5 for the recipe's mana | `PoolBE:182–202` | untested | |
+| 3I2 | Not enough mana: no craft, the item stays | `PoolBE:186` | untested | |
+| 3I3 | A stack infuses one item per tick while mana lasts | `PoolBE:184–202` | untested | |
+| 3I4 | Infused outputs are not infused again | `PoolBE:178–179`, `:194` | untested | |
+| 3I5 | Infusion lowers the comparator signal | `PoolBE:142–146` | untested | |
+| 3I6 | Craft sound `botania:mana_pool_craft` (subtitle) at most every 6 ticks | `PoolBE:210–212` | untested | |
+| 3K1 | Mana spreader crafts from livingwood logs, copper ingot and a petal (gog_alternation `base`) | `Gog:32–40`, `mana_spreader.json` | untested | |
+| 3K2 | Mana pool from 5 livingrock; endoflame from the apothecary | jar recipes | untested | |
+| 3K3 | Floral fertilizer from bone meal + 4 dyes (`base`: 1 fertilizer) | `fertilizer_dye.json` | untested | |
+| 3K4 | Apothecary and infusion crafts award the recipe to the throwing player | `Apoth:121–123`, `PoolBE:195–197` | untested | |
+| 3K5 | The slice's crafting recipes appear in the vanilla recipe book | §8 of `docs/engine-checks.md` | untested | |
 
 ## Slice 4: wand and lexicon
 
