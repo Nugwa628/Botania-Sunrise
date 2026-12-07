@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""Regenerate assets/ and data/ from the content manifests (content/*.toml) and the pinned Botania jar.
+
+Every file under assets/ and data/ comes from a manifest: copied byte for byte from the jar, re-spelled from a jar
+file into 26.3's format, merged from several manifests (lang, tags, sounds.json), or authored in the manifest
+itself. The manifest format is in docs/assets.md. Standard library only.
+
+  tools/import_assets.py [--jar PATH] [--out DIR] [--check] [--fetch] [--list]
+
+The jar is Botania 1.20.1-456 (Forge), pinned by SHA-256. It is never committed: it is read from $BOTANIA_JAR, or
+from ~/.cache/botania-sunrise/Botania-1.20.1-456-FORGE.jar, which --fetch downloads from Modrinth and verifies.
+
+Default: rewrite assets/ and data/ under --out (the repo root) to exactly the generated set, deleting any other
+file there. --check writes nothing and exits 1 if the tree differs. --list prints each generated path and the
+manifest(s) it came from."""
+import argparse, hashlib, json, os, re, sys, tomllib, urllib.request, zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+JAR_NAME = "Botania-1.20.1-456-FORGE.jar"
+JAR_SHA256 = "3cf540357c9cb5e460266b17a02617656df6cc7090a565fca2a462b1c3aba4ae"
+JAR_URL = "https://cdn.modrinth.com/data/pfjLUfGv/versions/npY4sRWF/" + JAR_NAME
+NS = "botania"
+LANG = f"assets/{NS}/lang/en_us.json"
+SOUNDS = f"assets/{NS}/sounds.json"
+TREES = ("assets", "data")
+TAG_DIRS = {"block": "blocks", "item": "items", "fluid": "fluids", "entity_type": "entity_types",
+            "game_event": "game_events"}
+VANILLA_RECIPES = {"minecraft:crafting_shaped", "minecraft:crafting_shapeless", "minecraft:stonecutting",
+                   "minecraft:smelting", "minecraft:blasting", "minecraft:smoking", "minecraft:campfire_cooking"}
+SIMPLE_KINDS = {
+    "blockstates": (f"assets/{NS}/blockstates/{{}}.json", None),
+    "block_models": (f"assets/{NS}/models/block/{{}}.json", None),
+    "item_models": (f"assets/{NS}/models/item/{{}}.json", None),
+    "textures": (f"assets/{NS}/textures/{{}}.png", None),
+    "particles": (f"assets/{NS}/particles/{{}}.json", None),
+    "loot_blocks": (f"data/{NS}/loot_tables/blocks/{{}}.json", f"data/{NS}/loot_table/blocks/{{}}.json"),
+    "recipes": (f"data/{NS}/recipes/{{}}.json", f"data/{NS}/recipe/{{}}.json"),
+}
+TOP_KEYS = set(SIMPLE_KINDS) | {"description", "items", "lang", "lang_authored", "tags", "sounds", "files", "authored"}
+
+
+class ManifestError(Exception):
+    pass
+
+
+def default_jar() -> Path:
+    env = os.environ.get("BOTANIA_JAR")
+    return Path(env).expanduser() if env else Path.home() / ".cache/botania-sunrise" / JAR_NAME
+
+
+def dumps(obj, sort=False) -> bytes:
+    return (json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=sort) + "\n").encode()
+
+
+class Jar:
+    def __init__(self, path: Path):
+        if not path.is_file():
+            raise ManifestError(f"no jar at {path}: set BOTANIA_JAR or run tools/import_assets.py --fetch")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != JAR_SHA256:
+            raise ManifestError(f"{path} has SHA-256 {digest}, not the pinned {JAR_SHA256}")
+        self.zip = zipfile.ZipFile(path)
+        self.names = set(self.zip.namelist())
+
+    def read(self, name: str) -> bytes:
+        if name not in self.names:
+            raise ManifestError(f"{name} is not in the jar")
+        return self.zip.read(name)
+
+    def json(self, name: str):
+        return json.loads(self.read(name))
+
+
+def respell_condition(cond: dict) -> dict:
+    """A 1.20 loot condition ({"condition": id, ...}) as 26.3's {"type": id, ...}; composites recurse."""
+    rest = dict(cond)
+    kind = rest.pop("condition")
+    if kind == "minecraft:alternative":
+        kind = "minecraft:any_of"
+    if kind in ("minecraft:any_of", "minecraft:all_of"):
+        rest["terms"] = [respell_condition(t) for t in rest.pop("terms")]
+    elif kind == "minecraft:inverted":
+        rest["term"] = respell_condition(rest.pop("term"))
+    if rest.keys() - {"terms", "term"}:
+        raise ManifestError(f"loot condition {kind} has fields {sorted(rest)} the re-spelling does not know")
+    return {"type": kind, **rest}
+
+
+def respell_conditions(obj: dict, where: str) -> dict:
+    """The 1.20 `conditions` list becomes 26.3's single `condition` (an all_of for several), appended last."""
+    if "functions" in obj:
+        raise ManifestError(f"{where}: loot functions are not re-spelled yet; author the file instead")
+    out = {k: v for k, v in obj.items() if k != "conditions"}
+    if "conditions" in obj:
+        terms = [respell_condition(c) for c in obj["conditions"]]
+        out["condition"] = terms[0] if len(terms) == 1 else {"type": "minecraft:all_of", "terms": terms}
+    return out
+
+
+def respell_entry(entry: dict, where: str) -> dict:
+    known = {"type", "name", "conditions", "children", "weight", "quality"}
+    if entry.keys() - known - {"functions"}:
+        raise ManifestError(f"{where}: loot entry fields {sorted(entry.keys() - known)} are not re-spelled yet")
+    out = respell_conditions(entry, where)
+    if "children" in out:
+        out["children"] = [respell_entry(c, where) for c in out["children"]]
+    return out
+
+
+def respell_loot(table: dict, name: str) -> dict:
+    where = f"loot table {name}"
+    if table.keys() - {"type", "pools", "random_sequence", "functions"}:
+        raise ManifestError(f"{where}: top-level fields {sorted(table)} are not re-spelled yet")
+    out = respell_conditions(table, where)
+    pools = []
+    for pool in table.get("pools", []):
+        if pool.keys() - {"bonus_rolls", "rolls", "entries", "conditions", "functions"}:
+            raise ManifestError(f"{where}: pool fields {sorted(pool)} are not re-spelled yet")
+        pool = respell_conditions(pool, where)
+        pool["entries"] = [respell_entry(e, where) for e in pool["entries"]]
+        pools.append(pool)
+    out["pools"] = pools
+    out.setdefault("random_sequence", f"{NS}:blocks/{name}")
+    return out
+
+
+def respell_ingredient(ing, where: str):
+    if isinstance(ing, list):
+        ids = [respell_ingredient(i, where) for i in ing]
+        if any(i.startswith("#") for i in ids):
+            raise ManifestError(f"{where}: 26.3 takes a list of item ids or one tag, not a list with a tag")
+        return ids
+    if isinstance(ing, dict) and ing.keys() == {"item"}:
+        return ing["item"]
+    if isinstance(ing, dict) and ing.keys() == {"tag"}:
+        return "#" + ing["tag"]
+    raise ManifestError(f"{where}: ingredient {ing} has no 26.3 spelling here")
+
+
+def respell_recipe(recipe: dict, name: str) -> dict:
+    where = f"recipe {name}"
+    kind = recipe.get("type")
+    if kind not in VANILLA_RECIPES:
+        raise ManifestError(f"{where}: type {kind} is not re-spelled; give transform = \"copy\" or author it")
+    known = {"type", "category", "group", "key", "pattern", "result", "show_notification", "ingredients",
+             "ingredient", "cookingtime", "experience", "count"}
+    if recipe.keys() - known:
+        raise ManifestError(f"{where}: fields {sorted(recipe.keys() - known)} are not re-spelled yet")
+    out = {k: v for k, v in recipe.items() if k not in ("count", "result")}
+    if "key" in out:
+        out["key"] = {k: respell_ingredient(v, where) for k, v in out["key"].items()}
+    if "ingredients" in out:
+        out["ingredients"] = [respell_ingredient(i, where) for i in out["ingredients"]]
+    if "ingredient" in out:
+        out["ingredient"] = respell_ingredient(out["ingredient"], where)
+    result = recipe["result"]
+    if isinstance(result, str):
+        result = {"item": result, **({"count": recipe["count"]} if "count" in recipe else {})}
+    if result.keys() - {"item", "count"}:
+        raise ManifestError(f"{where}: result fields {sorted(result)} are not re-spelled yet")
+    out["result"] = dict(sorted(("id" if k == "item" else k, v) for k, v in result.items()))
+    return {"type": kind, **dict(sorted((k, v) for k, v in out.items() if k != "type"))}
+
+
+def entries(manifest: str, kind: str, value) -> list:
+    """A kind's list: each item a name, or a table {name, transform}."""
+    if not isinstance(value, list):
+        raise ManifestError(f"{manifest}: `{kind}` must be a list")
+    out = []
+    for item in value:
+        if isinstance(item, str):
+            out.append((item, None))
+        elif isinstance(item, dict) and item.keys() <= {"name", "transform"} and "name" in item:
+            out.append((item["name"], item.get("transform")))
+        else:
+            raise ManifestError(f"{manifest}: `{kind}` entry {item!r} is not a name or {{name, transform}}")
+    return out
+
+
+class Build:
+    def __init__(self, jar: Jar):
+        self.jar = jar
+        self.files = {}
+        self.sources = {}
+        self.lang = {}
+        self.tags = {}
+        self.sounds = {}
+
+    def put(self, path: str, data: bytes, manifest: str):
+        if path in (LANG, SOUNDS):
+            raise ManifestError(f"{manifest}: {path} is merged from `lang`/`sounds`; do not write it directly")
+        if path in self.files and self.files[path] != data:
+            raise ManifestError(f"{path}: {manifest} and {', '.join(self.sources[path])} generate different bytes")
+        self.files[path] = data
+        self.sources.setdefault(path, []).append(manifest)
+
+    def add_lang(self, key: str, value: str, manifest: str):
+        if self.lang.get(key, (value,))[0] != value:
+            raise ManifestError(f"{manifest}: lang key {key} conflicts with {self.lang[key][1]}")
+        self.lang.setdefault(key, (value, manifest))
+
+    def simple(self, manifest: str, kind: str, value):
+        jar_pattern, out_pattern = SIMPLE_KINDS[kind]
+        for name, transform in entries(manifest, kind, value):
+            src = jar_pattern.format(name)
+            dst = (out_pattern or jar_pattern).format(name)
+            if kind == "loot_blocks" and transform is None:
+                data = dumps(respell_loot(self.jar.json(src), name))
+            elif kind == "recipes" and transform is None:
+                data = dumps(respell_recipe(self.jar.json(src), name))
+            elif kind == "item_models" and transform == "drop_overrides":
+                model = self.jar.json(src)
+                model.pop("overrides", None)
+                data = dumps(model)
+            elif transform in (None, "copy"):
+                data = self.jar.read(src)
+            else:
+                raise ManifestError(f"{manifest}: `{kind}` has no transform {transform!r}")
+            self.put(dst, data, manifest)
+            if kind == "textures" and src + ".mcmeta" in self.jar.names:
+                self.put(dst + ".mcmeta", self.jar.read(src + ".mcmeta"), manifest)
+
+    def tag(self, manifest: str, spec: dict):
+        if not isinstance(spec, dict) or spec.keys() - {"registry", "tag", "values", "authored_values"} \
+                or not {"registry", "tag"} <= spec.keys():
+            raise ManifestError(f"{manifest}: a [[tags]] entry needs registry and tag, then values/authored_values")
+        registry, tag = spec["registry"], spec["tag"]
+        if registry not in TAG_DIRS:
+            raise ManifestError(f"{manifest}: tag registry {registry} is not one of {sorted(TAG_DIRS)}")
+        ns, _, path = tag.partition(":")
+        key = (f"data/{ns}/tags/{registry}/{path}.json", f"data/{ns}/tags/{TAG_DIRS[registry]}/{path}.json")
+        jar_values, picked = None, set()
+        if "values" in spec:
+            jar_tag = self.jar.json(key[1])
+            if jar_tag.get("replace"):
+                raise ManifestError(f"{manifest}: jar tag {tag} replaces; author it instead")
+            jar_values = jar_tag["values"]
+            wanted = spec["values"]
+            if wanted == "*":
+                picked = {json.dumps(v, sort_keys=True) for v in jar_values}
+            else:
+                picked = {json.dumps(v, sort_keys=True) for v in wanted}
+                missing = picked - {json.dumps(v, sort_keys=True) for v in jar_values}
+                if missing:
+                    raise ManifestError(f"{manifest}: {sorted(missing)} not in the jar's {tag}; use authored_values")
+        entry = self.tags.setdefault(key[0], {"jar": None, "picked": set(), "authored": set(), "by": set()})
+        if jar_values is not None:
+            entry["jar"] = jar_values
+        entry["picked"] |= picked
+        entry["authored"] |= set(spec.get("authored_values", []))
+        entry["by"].add(manifest)
+
+    def sound(self, manifest: str, event: str):
+        jar_sounds = self.jar.json(SOUNDS)
+        if event not in jar_sounds:
+            raise ManifestError(f"{manifest}: sound event {event} is not in the jar's sounds.json")
+        self.sounds[event] = (jar_sounds[event], manifest)
+        for s in self.sounds[event][0]["sounds"]:
+            s = {"name": s} if isinstance(s, str) else s
+            ns, _, path = s["name"].partition(":")
+            if s.get("type", "file") == "file" and ns == NS:
+                ogg = f"assets/{NS}/sounds/{path}.ogg"
+                self.put(ogg, self.jar.read(ogg), manifest)
+
+    def manifest(self, path: Path):
+        name = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.name
+        with path.open("rb") as f:
+            m = tomllib.load(f)
+        unknown = m.keys() - TOP_KEYS
+        if unknown:
+            raise ManifestError(f"{name}: unknown keys {sorted(unknown)}")
+        for kind in SIMPLE_KINDS:
+            if kind in m:
+                self.simple(name, kind, m[kind])
+        for item, transform in entries(name, "items", m.get("items", [])):
+            if transform is not None:
+                raise ManifestError(f"{name}: `items` takes no transform")
+            self.put(f"assets/{NS}/items/{item}.json",
+                     dumps({"model": {"type": "minecraft:model", "model": f"{NS}:item/{item}"}}), name)
+        if m.get("lang"):
+            jar_lang = self.jar.json(LANG)
+            for key in m["lang"]:
+                if key not in jar_lang:
+                    raise ManifestError(f"{name}: lang key {key} is not in the jar; put it in lang_authored")
+                self.add_lang(key, jar_lang[key], name)
+        for key, value in m.get("lang_authored", {}).items():
+            self.add_lang(key, value, name)
+        for spec in m.get("tags", []):
+            self.tag(name, spec)
+        for event in m.get("sounds", []):
+            self.sound(name, event)
+        for spec in m.get("files", []):
+            if not isinstance(spec, dict) or spec.keys() != {"from", "to"}:
+                raise ManifestError(f"{name}: a [[files]] entry is exactly {{from, to}}")
+            self.put(spec["to"], self.jar.read(spec["from"]), name)
+        for out, body in m.get("authored", {}).items():
+            if not out.endswith(".json") or not isinstance(body, dict):
+                raise ManifestError(f"{name}: authored {out} must be a .json path with a table body")
+            self.put(out, dumps(body, sort=True), name)
+
+    def finish(self) -> dict:
+        if self.lang:
+            self.files[LANG] = dumps({k: v for k, (v, _) in sorted(self.lang.items())})
+            self.sources[LANG] = sorted({m for _, m in self.lang.values()})
+        if self.sounds:
+            self.files[SOUNDS] = dumps({k: v for k, (v, _) in sorted(self.sounds.items())})
+            self.sources[SOUNDS] = sorted({m for _, m in self.sounds.values()})
+        for path, t in self.tags.items():
+            ordered = [v for v in (t["jar"] or []) if json.dumps(v, sort_keys=True) in t["picked"]]
+            ordered += sorted(t["authored"] - {v for v in ordered if isinstance(v, str)})
+            self.files[path] = dumps({"values": ordered})
+            self.sources[path] = sorted(t["by"])
+        for path in self.files:
+            if not path.startswith(tuple(t + "/" for t in TREES)):
+                raise ManifestError(f"{path}: generated files must be under assets/ or data/")
+        self.check_references()
+        return self.files
+
+    def check_references(self):
+        """Every botania: model, parent, texture and subtitle a generated file names is generated too."""
+        def need(path, by):
+            if path not in self.files:
+                raise ManifestError(f"{by} names {path}, which no manifest generates")
+
+        def ref(rid, folder, ext, by):
+            ns, _, p = rid.partition(":")
+            if p and ns == NS:
+                need(f"assets/{NS}/{folder}/{p}{ext}", by)
+
+        for path, data in list(self.files.items()):
+            if not path.endswith(".json") or not path.startswith(f"assets/{NS}/"):
+                continue
+            doc = json.loads(data)
+            if "/blockstates/" in path:
+                variants = list(doc.get("variants", {}).values()) + [m.get("apply") for m in doc.get("multipart", [])]
+                for v in variants:
+                    for model in v if isinstance(v, list) else [v]:
+                        ref(model["model"], "models", ".json", path)
+            elif "/models/" in path:
+                if "parent" in doc:
+                    ref(doc["parent"], "models", ".json", path)
+                for tex in doc.get("textures", {}).values():
+                    if not tex.startswith("#"):
+                        ref(tex, "textures", ".png", path)
+            elif "/items/" in path:
+                ref(doc["model"]["model"], "models", ".json", path)
+            elif "/particles/" in path:
+                for tex in doc.get("textures", []):
+                    ref(tex, "textures/particle", ".png", path)
+        for path, t in self.tags.items():
+            registry = path.split("/")[3]
+            for v in t["jar"] or []:
+                rid = v["id"] if isinstance(v, dict) else v
+                if json.dumps(v, sort_keys=True) in t["picked"] and rid.startswith(f"#{NS}:"):
+                    need(f"data/{NS}/tags/{registry}/{rid[len(NS) + 2:]}.json", path)
+            for rid in t["authored"]:
+                if rid.startswith(f"#{NS}:"):
+                    need(f"data/{NS}/tags/{registry}/{rid[len(NS) + 2:]}.json", path)
+        for event, (spec, _) in self.sounds.items():
+            if "subtitle" in spec and spec["subtitle"] not in self.lang:
+                raise ManifestError(f"sound {event}: subtitle {spec['subtitle']} is in no manifest's lang")
+
+
+def manifests() -> list:
+    return sorted((ROOT / "content").glob("*.toml"))
+
+
+def build(jar_path: Path) -> tuple:
+    """(path -> bytes, path -> manifests) for every generated file."""
+    b = Build(Jar(jar_path))
+    for m in manifests():
+        b.manifest(m)
+    return b.finish(), b.sources
+
+
+def tree(root: Path) -> dict:
+    out = {}
+    for t in TREES:
+        for dirpath, _, names in os.walk(root / t):
+            for n in names:
+                f = Path(dirpath) / n
+                out[f.relative_to(root).as_posix()] = f
+    return out
+
+
+def fetch(dest: Path):
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    req = urllib.request.Request(JAR_URL, headers={"User-Agent": "botania-sunrise-import-assets"})
+    data = urllib.request.urlopen(req).read()
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != JAR_SHA256:
+        raise ManifestError(f"downloaded {JAR_URL} has SHA-256 {digest}, not the pinned {JAR_SHA256}")
+    dest.write_bytes(data)
+    print(f"fetched {JAR_NAME} ({len(data)} bytes, SHA-256 verified) to {dest}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--jar", type=Path, default=default_jar(), help="the pinned Botania jar")
+    ap.add_argument("--out", type=Path, default=ROOT, help="directory whose assets/ and data/ are regenerated")
+    ap.add_argument("--check", action="store_true", help="write nothing; exit 1 if the tree differs")
+    ap.add_argument("--fetch", action="store_true", help="download and verify the jar first")
+    ap.add_argument("--list", action="store_true", help="print each generated path and its manifests")
+    args = ap.parse_args()
+    try:
+        if args.fetch:
+            fetch(args.jar)
+        files, sources = build(args.jar)
+    except ManifestError as e:
+        print(f"import_assets: {e}", file=sys.stderr)
+        return 2
+    if args.list:
+        for path in sorted(files):
+            print(f"{path}  <- {', '.join(sources[path])}")
+    have = tree(args.out)
+    extra = sorted(set(have) - set(files))
+    changed = sorted(p for p in files if p not in have or have[p].read_bytes() != files[p])
+    if args.check:
+        for p in extra:
+            print(f"extra    {p}")
+        for p in changed:
+            print(f"{'differs' if p in have else 'missing'}  {p}")
+        print(f"{len(files)} generated from {len(manifests())} manifest(s); {len(changed)} differ or missing, "
+              f"{len(extra)} extra")
+        return 1 if (extra or changed) else 0
+    for p in extra:
+        have[p].unlink()
+    for p in changed:
+        dst = args.out / p
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(files[p])
+    for t in TREES:
+        for dirpath, _, _ in sorted(os.walk(args.out / t), reverse=True):
+            if not os.listdir(dirpath):
+                os.rmdir(dirpath)
+    print(f"{len(files)} files from {len(manifests())} manifest(s): {len(changed)} written, {len(extra)} removed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
