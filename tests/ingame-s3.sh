@@ -709,6 +709,7 @@ check "3K4 apothecary craft awarded petal_apothecary/pure_daisy to thrower" "$(s
 CRAFTED_RECIPES["petal_apothecary/pure_daisy"]=1
 cmd "kill @e[type=minecraft:item]"; w 2
 
+pstand $SX $SZ  # throw_as_player left the thrower on the bowl, inside pickup range of the next drops and the output
 bowl_drop minecraft:water_bucket $SX $SZ; w 10
 cmd "kill @e[type=minecraft:item]"; w 2
 bowl_drop botania:brown_petal $SX $SZ 2
