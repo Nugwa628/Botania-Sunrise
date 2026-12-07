@@ -1,8 +1,10 @@
 //! One part of the mod (a block, the commands, ...); the root's `impl Hooks` forwards each hook here to every module.
 use mod_api::{
-    ClientHost, Flow, HostSide, RegisterBlockTintSourcesEvent, RegisterCommandsEvent,
-    RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterParticleProvidersEvent,
-    Registrar, RegistrationContext, RenderGuiPostEvent, RightClickBlockEvent, ServerHost,
+    ClientHost, ClientReloadHost, ClientResourcesReloadedEvent, ClientSetupContext,
+    ClientSetupEvent, ClientTickPostEvent, Flow, HostSide, RegisterBlockTintSourcesEvent,
+    RegisterCommandsEvent, RegisterEntityRenderersEvent, RegisterGuiLayersEvent,
+    RegisterParticleProvidersEvent, Registrar, RegistrationContext, RenderGuiPostEvent,
+    RightClickBlockEvent, ServerHost, StandaloneModelsEvent,
 };
 
 use crate::mana::ManaBlock;
@@ -67,6 +69,30 @@ pub trait BotaniaModule: Sync {
 
     /// `Hooks::render_gui_post` (client).
     fn render_gui_post(&self, host: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {
+        let _ = (host, event);
+    }
+
+    /// `Hooks::standalone_models` (client).
+    fn standalone_models(&self, cx: &RegistrationContext, event: &mut StandaloneModelsEvent<'_>) {
+        let _ = (cx, event);
+    }
+
+    /// `Hooks::client_setup` (client, once per game process).
+    fn client_setup(&self, cx: &mut dyn ClientSetupContext, event: &mut ClientSetupEvent) {
+        let _ = (cx, event);
+    }
+
+    /// `Hooks::client_resources_reloaded` (client, every reload after the first load).
+    fn client_resources_reloaded(
+        &self,
+        cx: &dyn ClientReloadHost,
+        event: &mut ClientResourcesReloadedEvent,
+    ) {
+        let _ = (cx, event);
+    }
+
+    /// `Hooks::client_tick_post` (client).
+    fn client_tick_post(&self, host: &mut dyn ClientHost, event: &mut ClientTickPostEvent) {
         let _ = (host, event);
     }
 }

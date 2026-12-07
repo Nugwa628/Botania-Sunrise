@@ -17,9 +17,11 @@ pub mod runtime;
 pub mod state;
 
 use mod_api::{
-    self, ClientHost, Flow, Hooks, HostSide, RegisterBlockTintSourcesEvent, RegisterCommandsEvent,
-    RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterParticleProvidersEvent,
-    Registrar, RegistrationContext, RenderGuiPostEvent, RightClickBlockEvent, ServerHost,
+    self, ClientHost, ClientReloadHost, ClientResourcesReloadedEvent, ClientSetupContext,
+    ClientSetupEvent, ClientTickPostEvent, Flow, Hooks, HostSide, RegisterBlockTintSourcesEvent,
+    RegisterCommandsEvent, RegisterEntityRenderersEvent, RegisterGuiLayersEvent,
+    RegisterParticleProvidersEvent, Registrar, RegistrationContext, RenderGuiPostEvent,
+    RightClickBlockEvent, ServerHost, StandaloneModelsEvent,
 };
 use module::BotaniaModule;
 
@@ -102,5 +104,25 @@ impl Hooks for Botania {
 
     fn render_gui_post(&self, host: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {
         modules().for_each(|module| module.render_gui_post(host, event));
+    }
+
+    fn standalone_models(&self, cx: &RegistrationContext, event: &mut StandaloneModelsEvent<'_>) {
+        modules().for_each(|module| module.standalone_models(cx, event));
+    }
+
+    fn client_setup(&self, cx: &mut dyn ClientSetupContext, event: &mut ClientSetupEvent) {
+        modules().for_each(|module| module.client_setup(cx, event));
+    }
+
+    fn client_resources_reloaded(
+        &self,
+        cx: &dyn ClientReloadHost,
+        event: &mut ClientResourcesReloadedEvent,
+    ) {
+        modules().for_each(|module| module.client_resources_reloaded(cx, event));
+    }
+
+    fn client_tick_post(&self, host: &mut dyn ClientHost, event: &mut ClientTickPostEvent) {
+        modules().for_each(|module| module.client_tick_post(host, event));
     }
 }

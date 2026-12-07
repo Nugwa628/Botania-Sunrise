@@ -87,7 +87,7 @@ fn run_aim(
     if !mana::block_at(&*host, level, pos).is_some_and(|(kind, _)| kind.id == spreader::ID) {
         return Err(not_a(pos, "mana spreader"));
     }
-    state::merge_data(host, level, pos, spreader::aim_fields(aim));
+    spreader::set_aim(host, level, pos, aim);
     feedback(
         host,
         format!("Mana Spreader at {pos:?}: aim set to {aim:?}."),

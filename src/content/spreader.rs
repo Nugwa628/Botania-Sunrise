@@ -2,10 +2,12 @@
 use std::sync::OnceLock;
 
 use mod_api::{
-    self, BlockEntityPart, BlockEntityTickEvent, BlockPart, Compound, ItemKey, ItemPart,
-    OnBlockPlacedByEvent, Registrar, RegistrationContext, ServerHost, Tag,
+    self, BlockEntityPart, BlockEntityTickEvent, BlockEntityUpdateTagEvent, BlockPart, Compound,
+    ItemKey, ItemPart, LevelRef, OnBlockPlacedByEvent, Registrar, RegistrationContext, ServerHost,
+    Tag,
 };
 
+use crate::content::pool;
 use crate::mana::{self, ManaBlock, ManaReceiver};
 use crate::module::BotaniaModule;
 use crate::runtime::{
@@ -91,10 +93,40 @@ pub fn fields(spreader: &Spreader) -> Vec<(&'static str, Tag)> {
 #[must_use]
 pub fn aim_fields(aim: [i32; 3]) -> Compound {
     let (rotation_x, rotation_y) = runtime::rotation_for_aim(aim);
+    rotation_fields(rotation_x, rotation_y)
+}
+
+fn rotation_fields(rotation_x: f32, rotation_y: f32) -> Compound {
     let mut data = Compound::new();
     data.insert(key(KEY_ROTATION_X), Tag::Float(rotation_x.to_bits()));
     data.insert(key(KEY_ROTATION_Y), Tag::Float(rotation_y.to_bits()));
     data
+}
+
+/// Turn the spreader at `pos` to `aim` and send the new aim to clients (the renderer reads it).
+pub fn set_aim(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], aim: [i32; 3]) -> bool {
+    let changed = state::merge_data(host, level, pos, aim_fields(aim));
+    if let Some(entity) = host.block_entity(level, pos) {
+        let _ = entity.sync(host);
+    }
+    changed
+}
+
+/// `/botania info`'s spreader line; `receiver` is the traced target, if any.
+#[must_use]
+pub fn readout_line(
+    saved: &SavedSpreader,
+    pos: [i32; 3],
+    receiver: Option<[i32; 3]>,
+    time: i64,
+) -> String {
+    let receiver = receiver.map_or_else(|| "none".to_owned(), |at| format!("{at:?}"));
+    format!(
+        "{NAME} at {pos:?}: {}/{SPREADER_CAPACITY} mana, aim {:?}, in flight {}, receiver {receiver}, t={time}",
+        saved.spreader.mana,
+        saved.aim(),
+        !saved.spreader.can_shoot,
+    )
 }
 
 /// `/botania aim`'s six axis words.
@@ -124,16 +156,13 @@ impl ManaReceiver for SavedSpreader {
         self.spreader.receive(mana)
     }
 
+    /// `canReceiveManaFromBursts`: a spreader takes bursts, so spreaders chain.
+    fn can_receive_from_bursts(&self) -> bool {
+        true
+    }
+
     fn readout(&self, pos: [i32; 3], time: i64) -> String {
-        let spreader = self.spreader;
-        format!(
-            "{NAME} at {pos:?}: {}/{SPREADER_CAPACITY} mana, aim {:?}, in flight {}, ticks left {}, arrival {}, t={time}",
-            spreader.mana,
-            self.aim(),
-            !spreader.can_shoot,
-            spreader.ticks_left,
-            spreader.arrival,
-        )
+        readout_line(self, pos, None, time)
     }
 }
 
@@ -173,6 +202,15 @@ impl BlockEntityPart for SpreaderPart {
         let mut spreader = saved.spreader;
         // `checkForReceiver`: a spreader with no receiver in its path fires nothing.
         let receiver = find_receiver(host, level, pos, saved.aim());
+        let room = SPREADER_CAPACITY - spreader.mana;
+        let pulled = pool::pull_adjacent(
+            host,
+            level,
+            pos,
+            receiver.and_then(|target| target.pos),
+            room,
+        );
+        spreader.receive(pulled);
         let tick = spreader.tick(receiver);
         if tick.arrived > 0
             && let Some(at) = receiver.and_then(|target| target.pos)
@@ -183,6 +221,18 @@ impl BlockEntityPart for SpreaderPart {
             state::merge_data(host, level, at, state::mana_field(target.current_mana()));
         }
         state::write_back(event, fields(&spreader));
+    }
+
+    /// The aim, for the client's renderer; placement and `/botania aim` sync after writing it.
+    fn block_entity_update_tag(
+        &self,
+        event: &mut BlockEntityUpdateTagEvent<'_>,
+    ) -> Option<Compound> {
+        let nbt = event.entity.nbt();
+        Some(rotation_fields(
+            read_float(nbt, KEY_ROTATION_X),
+            read_float(nbt, KEY_ROTATION_Y),
+        ))
     }
 }
 
@@ -217,12 +267,7 @@ impl ItemPart for SpreaderPlacementPart {
             return;
         };
         let [yaw, pitch] = placer.entity().rotation(&*host).unwrap_or([0.0, 0.0]);
-        state::merge_data(
-            host,
-            event.level,
-            event.pos,
-            aim_fields(aim_away_from(yaw, pitch)),
-        );
+        set_aim(host, event.level, event.pos, aim_away_from(yaw, pitch));
     }
 }
 
@@ -268,5 +313,12 @@ mod tests {
             assert_eq!(saved.aim(), aim, "{name}");
         }
         assert_eq!(axis_from_name("sideways"), None);
+    }
+
+    #[test]
+    fn a_spreader_receives_bursts() {
+        let saved = read(&Compound::new());
+        assert!(saved.can_receive_from_bursts());
+        assert!(BLOCK.load(&Compound::new()).can_receive_from_bursts());
     }
 }

@@ -156,7 +156,7 @@ mod tests {
         }
         assert_eq!(
             spreader::BLOCK.load(&aimed).readout(pos, 7),
-            "Mana Spreader at [1, 64, -3]: 40/1000 mana, aim [0, 0, 1], in flight true, ticks left 9, arrival 160, t=7"
+            "Mana Spreader at [1, 64, -3]: 40/1000 mana, aim [0, 0, 1], in flight true, receiver none, t=7"
         );
         assert_eq!(
             pool::BLOCK.load(&mana_field(320)).readout(pos, 7),

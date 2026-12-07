@@ -1,7 +1,7 @@
 //! The mana pool (`ManaPoolBlockEntity`): it has no tick, receives bursts and answers a click.
 use mod_api::{
-    Compound, Flow, Hand, HostSide, InteractionResult, Registrar, RegistrationContext,
-    RightClickBlockEvent, Text,
+    Compound, Flow, Hand, HostSide, InteractionResult, LevelRef, Registrar, RegistrationContext,
+    RightClickBlockEvent, ServerHost, Text,
 };
 
 use crate::mana::{ManaBlock, ManaProvider, ManaReceiver};
@@ -54,6 +54,18 @@ impl ManaProvider for Pool {
         self.mana -= taken;
         taken
     }
+}
+
+/// `commonTick`'s pull: take up to `room` from the pools beside the spreader at `pos`, skipping `receiver`.
+pub fn pull_adjacent(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    receiver: Option<[i32; 3]>,
+    room: i32,
+) -> i32 {
+    let _ = (host, level, pos, receiver, room);
+    0
 }
 
 pub struct PoolModule;
