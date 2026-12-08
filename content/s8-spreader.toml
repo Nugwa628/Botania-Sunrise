@@ -1,0 +1,30 @@
+# Slice 8, lane s8-spreader: the Elven Mana Spreader (docs/slices/s8.md §3.2). The block entity type stays botania:mana_spreader.
+# Needs #botania:dreamwood_logs (s8-dreamwood) and #botania:elementium_ingots (s8-tools) from their lanes' manifests.
+description = "s8-spreader: Elven Mana Spreader block, models, textures and recipe (docs/slices/s8.md §3.2)."
+
+blockstates = ["elven_spreader"]
+block_models = ["elven_spreader", "elven_spreader_core", "elven_spreader_scaffolding"]
+item_models = ["elven_spreader"]
+items = ["elven_spreader"]
+textures = [
+  "block/elven_spreader_back", "block/elven_spreader_core", "block/elven_spreader_side",
+  "block/elven_spreader_scaffolding_bottom", "block/elven_spreader_scaffolding_side", "block/elven_spreader_scaffolding_top",
+  "block/dreamwood_log_3", "block/stripped_dreamwood_log_3",
+]
+loot_blocks = ["elven_spreader"]
+recipes = ["elven_spreader"]
+lang = ["block.botania.elven_spreader"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/axe"
+values = ["botania:elven_spreader"]
+
+# Upstream's `BotaniaBlocks.elvenSpreader` has the mana spreader's properties.
+[authored."data/botania/sunrise/block/elven_spreader.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 2.0, hardness = 2.0, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:oak_planks" }
+state_properties = { has_scaffolding = { type = "boolean" } }
+default_state = { has_scaffolding = "false" }
+shapes = { default = [[0.125, 0.125, 0.125, 0.875, 0.875, 0.875]] }
+collision_shapes = { default = [[0.125, 0.125, 0.125, 0.875, 0.875, 0.875]] }

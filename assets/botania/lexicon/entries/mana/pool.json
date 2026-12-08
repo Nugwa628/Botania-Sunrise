@@ -60,6 +60,13 @@
     },
     {
       "recipes": [
+        "botania:mana_infusion/mana_glass"
+      ],
+      "text": "botania.page.pool11",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
         "botania:mana_infusion/mana_string"
       ],
       "text": "botania.page.pool12",

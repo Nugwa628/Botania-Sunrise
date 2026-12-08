@@ -1,0 +1,46 @@
+{
+  "category": "alfhomancy",
+  "icon": "minecraft:writable_book",
+  "name": "botania.entry.elvenLore",
+  "pages": [
+    {
+      "text": "botania.page.elvenLore0",
+      "type": "text"
+    },
+    {
+      "right_side": true,
+      "text": "botania.page.elvenLore1",
+      "type": "lore_page"
+    },
+    {
+      "left_side": true,
+      "text": "botania.page.elvenLore2",
+      "type": "lore_page"
+    },
+    {
+      "right_side": true,
+      "text": "botania.page.elvenLore3",
+      "type": "lore_page"
+    },
+    {
+      "left_side": true,
+      "text": "botania.page.elvenLore4",
+      "type": "lore_page"
+    },
+    {
+      "right_side": true,
+      "text": "botania.page.elvenLore5",
+      "type": "lore_page"
+    },
+    {
+      "left_side": true,
+      "text": "botania.page.elvenLore6",
+      "type": "lore_page"
+    },
+    {
+      "right_side": true,
+      "text": "botania.page.elvenLore7",
+      "type": "lore_page"
+    }
+  ]
+}

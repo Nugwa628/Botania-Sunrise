@@ -70,12 +70,15 @@ fn item_key(host: &dyn Host, id: &str) -> Option<ItemKey> {
     host.item_key(&Identifier::parse(id).ok()?)
 }
 
-/// The first stack of `item` in a hand, else in the inventory.
-fn carried(host: &dyn Host, player: PlayerRef, item: ItemKey) -> Option<ItemStack> {
+/// The first stack matching any of `items` in a hand, else in the inventory.
+fn carried_any(host: &dyn Host, player: PlayerRef, items: &[ItemKey]) -> Option<ItemStack> {
     let held = [Hand::Main, Hand::Off].into_iter().find_map(|hand| {
         LivingRef::new(player.entity())
             .with_hand_item(host, hand, |stack| {
-                (stack.item() == item).then(|| stack.project()).flatten()
+                items
+                    .contains(&stack.item())
+                    .then(|| stack.project())
+                    .flatten()
             })
             .flatten()
     });
@@ -84,7 +87,7 @@ fn carried(host: &dyn Host, player: PlayerRef, item: ItemKey) -> Option<ItemStac
             .with_inventory(host, |inventory| {
                 inventory
                     .iter()
-                    .find(|(_, stack)| stack.item() == item)
+                    .find(|(_, stack)| items.contains(&stack.item()))
                     .and_then(|(_, stack)| stack.project())
             })
             .flatten()
@@ -116,8 +119,12 @@ fn draw_recipe(
         if let Some(livingrock) = item_key(host, LIVINGROCK) {
             draw.item(livingrock, [(cx + 40) as f32, (cy + 8) as f32], 16.0);
         }
-        let wand = item_key(host, wand::ID)
-            .and_then(|key| carried(host, player, key).or_else(|| Some(ItemStack::of(key))));
+        let wand_keys: Vec<ItemKey> = wand::WandKind::ALL
+            .into_iter()
+            .filter_map(|kind| item_key(host, kind.id()))
+            .collect();
+        let wand = carried_any(host, player, &wand_keys)
+            .or_else(|| item_key(host, wand::ID).map(ItemStack::of));
         if let Some(wand) = wand {
             draw.item_stack(&wand, [(cx + 48) as f32, (cy + 8) as f32], 16.0);
         }
@@ -173,7 +180,8 @@ fn draw_altar_hud(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
             .iter()
             .find(|recipe| recipe.matches(host, &stacks))
         {
-            draw_recipe(host, draw, player, level, &altar, &recipe.output);
+            let output = recipe.assemble(host, &stacks);
+            draw_recipe(host, draw, player, level, &altar, &output);
         }
         for (stack, at) in stacks.iter().zip(ring(centre, len)) {
             draw.item_stack(stack, at, 16.0);

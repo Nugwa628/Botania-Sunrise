@@ -1,5 +1,7 @@
 {
   "values": [
+    "#c:storage_blocks/dragonstone",
+    "#c:storage_blocks/elementium",
     "botania:black_petal_block",
     "botania:blue_petal_block",
     "botania:brown_petal_block",

@@ -2,6 +2,7 @@
 pub mod apothecary;
 pub mod core;
 pub mod daisy;
+pub mod elven_trade;
 pub mod infusion;
 pub mod mana_upgrade;
 pub mod runic;

@@ -1,0 +1,42 @@
+# Slice 8, lane s8-portal: Elven Gateway Core block, models, loot and recipe (docs/slices/s8.md §1).
+description = "s8-portal: Elven Gateway Core block, models, loot and recipe (docs/slices/s8.md §1)."
+
+blockstates = ["alfheim_portal"]
+block_models = ["alfheim_portal", "alfheim_portal_activated"]
+item_models = ["alfheim_portal"]
+items = ["alfheim_portal"]
+# The swirl is drawn by the block entity renderer; its and the activated texture's .mcmeta come with the png.
+textures = ["block/alfheim_portal", "block/alfheim_portal_activated", "block/alfheim_portal_swirl"]
+loot_blocks = ["alfheim_portal"]
+recipes = [
+  "alfheim_portal",
+  { name = "elven_trade/dreamwood", transform = "copy" },
+  { name = "elven_trade/dreamwood_log", transform = "copy" },
+  { name = "elven_trade/diamond_return", transform = "copy" },
+  { name = "elven_trade/diamond_block_return", transform = "copy" },
+  { name = "elven_trade/iron_return", transform = "copy" },
+  { name = "elven_trade/iron_block_return", transform = "copy" },
+  { name = "elven_trade/ender_pearl_return", transform = "copy" },
+  { name = "elven_trade/lexicon_elven", transform = "copy" },
+]
+lang = ["block.botania.alfheim_portal"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/axe"
+values = ["botania:alfheim_portal"]
+
+# BotaniaBlocks.alfPortal: Properties.copy(livingwood).strength(10).sound(WOOD).lightLevel(state != off ? 15 : 0).
+[authored."data/botania/sunrise/block/alfheim_portal.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 10.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+state_properties = { state = { type = "enum", values = ["off", "on_x", "on_z"] } }
+default_state = { state = "off" }
+state_light = { properties = ["state"], values = { off = 0, on_x = 15, on_z = 15 } }
+
+# The two 3x3 planes at z = 5/16 (0.3125) and 11/16 (0.6875) over the frame's interior; portal_render lifts by +2 Y and rotates 90 deg for on_x.
+[authored."assets/botania/models/block/alfheim_portal_swirl.json"]
+textures = { particle = "#swirl", swirl = "botania:block/alfheim_portal_swirl" }
+elements = [
+  { from = [-16, -16, 5], to = [32, 32, 11], faces = { north = { uv = [16, 16, 0, 0], texture = "#swirl" }, south = { uv = [16, 16, 0, 0], texture = "#swirl" } } },
+]

@@ -1,6 +1,14 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "botania:item/lexicon"
+    "on_false": {
+      "model": "botania:item/lexicon",
+      "type": "minecraft:model"
+    },
+    "on_true": {
+      "model": "botania:item/lexicon_elven",
+      "type": "minecraft:model"
+    },
+    "property": "botania:elven",
+    "type": "minecraft:condition"
   }
 }

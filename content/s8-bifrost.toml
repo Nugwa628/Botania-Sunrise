@@ -1,0 +1,184 @@
+# Slice 8, lane s8-bifrost: the Rod of the Bifrost, the bifrost blocks, and the shimmerrock and shimmerwood families (docs/slices/s8.md §7).
+description = "s8-bifrost: Rod of the Bifrost, temporary and permanent bifrost blocks, bifrost pane, shimmerrock and shimmerwood families"
+
+blockstates = [
+  "bifrost", "bifrost_perm", "bifrost_pane", "shimmerrock", "shimmerrock_slab", "shimmerrock_stairs",
+  "shimmerwood_planks", "shimmerwood_planks_slab", "shimmerwood_planks_stairs",
+]
+block_models = [
+  "bifrost", "bifrost_perm", "bifrost_pane_noside", "bifrost_pane_noside_alt", "bifrost_pane_post",
+  "bifrost_pane_side", "bifrost_pane_side_alt", "shimmerrock", "shimmerrock_slab", "shimmerrock_slab_top",
+  "shimmerrock_stairs", "shimmerrock_stairs_inner", "shimmerrock_stairs_outer", "shimmerwood_planks",
+  "shimmerwood_planks_slab", "shimmerwood_planks_slab_top", "shimmerwood_planks_stairs",
+  "shimmerwood_planks_stairs_inner", "shimmerwood_planks_stairs_outer",
+]
+# The temporary bifrost block has no item (BotaniaBlocks.registerItemBlocks).
+item_models = [
+  "rainbow_rod", "bifrost_perm", "bifrost_pane", "shimmerrock", "shimmerrock_slab", "shimmerrock_stairs",
+  "shimmerwood_planks", "shimmerwood_planks_slab", "shimmerwood_planks_stairs",
+]
+items = [
+  "rainbow_rod", "bifrost_perm", "bifrost_pane", "shimmerrock", "shimmerrock_slab", "shimmerrock_stairs",
+  "shimmerwood_planks", "shimmerwood_planks_slab", "shimmerwood_planks_stairs",
+]
+textures = ["item/rainbow_rod", "block/bifrost", "block/bifrost_pane", "block/shimmerrock", "block/shimmerwood_planks"]
+# The temporary block's table is empty (it drops nothing); slabs drop 2 when double (re-spelled by the importer).
+loot_blocks = [
+  "bifrost", "bifrost_perm", "bifrost_pane", "shimmerrock", "shimmerrock_slab", "shimmerrock_stairs",
+  "shimmerwood_planks", "shimmerwood_planks_slab", "shimmerwood_planks_stairs",
+]
+sounds = ["bifrost_rod"]
+recipes = [
+  "rainbow_rod", "bifrost_perm", "bifrost_pane", "shimmerrock", "shimmerrock_slab", "shimmerrock_stairs",
+  "shimmerwood_planks", "shimmerwood_planks_slab", "shimmerwood_planks_stairs", "slab_recombine/shimmerrock",
+  "slab_recombine/shimmerwood_planks", "stonecutting/shimmerrock_to_shimmerrock_slab",
+  "stonecutting/shimmerrock_to_shimmerrock_stairs",
+]
+lang = [
+  "item.botania.rainbow_rod", "block.botania.bifrost", "block.botania.bifrost_perm", "block.botania.bifrost_pane",
+  "block.botania.shimmerrock", "block.botania.shimmerrock_slab", "block.botania.shimmerrock_stairs",
+  "block.botania.shimmerwood_planks", "block.botania.shimmerwood_planks_slab",
+  "block.botania.shimmerwood_planks_stairs", "botania.subtitle.bifrostRod",
+]
+
+# The jar's tag also names shimmerrock; s6-plate left it out until this block existed.
+[[tags]]
+registry = "block"
+tag = "botania:terra_plate_base"
+values = ["botania:shimmerrock"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = [
+  "botania:bifrost_pane", "botania:bifrost_perm", "botania:shimmerrock", "botania:shimmerrock_slab",
+  "botania:shimmerrock_stairs",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/axe"
+values = ["botania:shimmerwood_planks", "botania:shimmerwood_planks_slab", "botania:shimmerwood_planks_stairs"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:impermeable"
+values = ["botania:bifrost", "botania:bifrost_perm"]
+
+# The jar's `forge:glass` and `forge:glass_panes` tags are read from `data/forge`, so their bifrost members are authored under the `c:` names.
+[[tags]]
+registry = "block"
+tag = "c:glass_blocks"
+authored_values = ["botania:bifrost_perm"]
+
+[[tags]]
+registry = "item"
+tag = "c:glass_blocks"
+authored_values = ["botania:bifrost_perm"]
+
+[[tags]]
+registry = "block"
+tag = "c:glass_panes"
+authored_values = ["botania:bifrost_pane"]
+
+[[tags]]
+registry = "item"
+tag = "c:glass_panes"
+authored_values = ["botania:bifrost_pane"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:planks"
+values = ["botania:shimmerwood_planks"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:planks"
+values = ["botania:shimmerwood_planks"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:slabs"
+values = ["botania:shimmerrock_slab", "botania:shimmerwood_planks_slab"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:slabs"
+values = ["botania:shimmerrock_slab", "botania:shimmerwood_planks_slab"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:stairs"
+values = ["botania:shimmerrock_stairs", "botania:shimmerwood_planks_stairs"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:stairs"
+values = ["botania:shimmerrock_stairs", "botania:shimmerwood_planks_stairs"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:wooden_slabs"
+values = ["botania:shimmerwood_planks_slab"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:wooden_slabs"
+values = ["botania:shimmerwood_planks_slab"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:wooden_stairs"
+values = ["botania:shimmerwood_planks_stairs"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:wooden_stairs"
+values = ["botania:shimmerwood_planks_stairs"]
+
+# BotaniaItems: the rod is `unstackable()`.
+[authored."data/botania/sunrise/item/rainbow_rod.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+
+# BotaniaBlocks: Properties.of().strength(-1, 0.3).lightLevel(15).sound(GLASS).instrument(HAT).noOcclusion(), no suffocation, no view blocking, no spawns.
+[authored."data/botania/sunrise/block/bifrost.json"]
+template = "minecraft:glass"
+item = false
+properties = { explosion_resistance = 0.3, hardness = -1.0, instrument = "HAT", light = 15, occludes = false, sounds = "minecraft:glass" }
+
+# The permanent block is the same with strength(0.3).
+[authored."data/botania/sunrise/block/bifrost_perm.json"]
+template = "minecraft:glass"
+properties = { explosion_resistance = 0.3, hardness = 0.3, instrument = "HAT", light = 15, occludes = false, sounds = "minecraft:glass" }
+
+# BotaniaPaneBlock copies the permanent block, light included.
+[authored."data/botania/sunrise/block/bifrost_pane.json"]
+template = "minecraft:glass_pane"
+properties = { explosion_resistance = 0.3, hardness = 0.3, instrument = "HAT", light = 15, occludes = false, sounds = "minecraft:glass" }
+
+# Shimmerrock and its slab and stairs copy livingrock (strength 2, 10; STONE; BASEDRUM; needs its tool).
+[authored."data/botania/sunrise/block/shimmerrock.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/shimmerrock_stairs.json"]
+template = "minecraft:stone_stairs"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/shimmerrock_slab.json"]
+template = "minecraft:stone_slab"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+# Shimmerwood planks and its slab and stairs copy livingwood (strength 2; WOOD sounds; BASS; never lit by lava).
+[authored."data/botania/sunrise/block/shimmerwood_planks.json"]
+template = "minecraft:oak_planks"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/shimmerwood_planks_stairs.json"]
+template = "minecraft:oak_stairs"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/shimmerwood_planks_slab.json"]
+template = "minecraft:oak_slab"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }

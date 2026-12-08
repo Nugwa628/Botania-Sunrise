@@ -113,10 +113,7 @@ fn draw_wand_hud(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
 /// `ManaSpreaderBlock$Variant.hudColor` (s5.md §5.1).
 #[must_use]
 pub const fn spreader_colour(variant: SpreaderVariant) -> u32 {
-    match variant {
-        SpreaderVariant::Mana => 0x00_FF00,
-        SpreaderVariant::Redstone => 0xFF_0000,
-    }
+    variant.hud_colour()
 }
 
 /// The spreader HUD's box and rows (`ManaSpreaderBlockEntity$WandHud:91–143`); rows are offsets from the GUI centre's y.
@@ -210,10 +207,7 @@ pub fn draw_spreader(
         .and_then(SpreaderVariant::from_block_id)
         .unwrap_or_default();
     let colour = spreader_colour(variant);
-    let id = match variant {
-        SpreaderVariant::Mana => spreader::ID,
-        SpreaderVariant::Redstone => spreader::REDSTONE_ID,
-    };
+    let id = variant.block_id();
     let name = bars::block_name(id);
     let receiver = flowers::read_pos(data, spreader::KEY_RECEIVER).and_then(|at| {
         let block = level.block(host, at)?;

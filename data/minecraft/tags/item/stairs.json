@@ -1,5 +1,8 @@
 {
   "values": [
+    "botania:dreamwood_planks_stairs",
+    "botania:dreamwood_stairs",
+    "botania:elf_quartz_stairs",
     "botania:livingrock_bricks_stairs",
     "botania:livingrock_stairs",
     "botania:livingwood_planks_stairs",
@@ -7,6 +10,9 @@
     "botania:mana_quartz_stairs",
     "botania:mossy_livingrock_bricks_stairs",
     "botania:polished_livingrock_stairs",
+    "botania:shimmerrock_stairs",
+    "botania:shimmerwood_planks_stairs",
+    "botania:stripped_dreamwood_stairs",
     "botania:stripped_livingwood_stairs"
   ]
 }

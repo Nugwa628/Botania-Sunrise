@@ -1,0 +1,18 @@
+{
+  "category": "mana",
+  "icon": "botania:elven_spreader",
+  "name": "botania.entry.dreamwoodSpreader",
+  "pages": [
+    {
+      "text": "botania.page.dreamwoodSpreader0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:elven_spreader"
+      ],
+      "text": "botania.page.dreamwoodSpreader1",
+      "type": "crafting"
+    }
+  ]
+}

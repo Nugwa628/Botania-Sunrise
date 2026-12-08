@@ -1,4 +1,4 @@
-//! The Wand of the Forest (`WandOfTheForestItem`): binding, wand clicks and block rotation (s4.md §1; lane s4-wand).
+//! Both Wands of the Forest (`WandOfTheForestItem`): binding, wand clicks and block rotation (s4.md §1, s8.md §3.3).
 use std::sync::OnceLock;
 
 use mod_api::text::TextStyle;
@@ -18,6 +18,55 @@ use crate::state::{key, whole_number};
 
 /// `botania:twig_wand`.
 pub const ID: &str = "botania:twig_wand";
+
+/// `botania:dreamwood_wand`.
+pub const DREAMWOOD_ID: &str = "botania:dreamwood_wand";
+
+/// The two wand items, which differ only in their name and its mode colour (`BotaniaItems`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WandKind {
+    Livingwood,
+    Dreamwood,
+}
+
+impl WandKind {
+    /// In declaration order, so `kind as usize` indexes a `map` of it.
+    pub const ALL: [Self; 2] = [Self::Livingwood, Self::Dreamwood];
+
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Livingwood => ID,
+            Self::Dreamwood => DREAMWOOD_ID,
+        }
+    }
+
+    #[must_use]
+    pub fn from_id(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|kind| kind.id() == id)
+    }
+
+    const fn name_key(self) -> &'static str {
+        match self {
+            Self::Livingwood => "item.botania.twig_wand",
+            Self::Dreamwood => "item.botania.dreamwood_wand",
+        }
+    }
+
+    /// `modeChatFormatting`.
+    const fn mode_colour(self) -> &'static str {
+        match self {
+            Self::Livingwood => "dark_green",
+            Self::Dreamwood => "light_purple",
+        }
+    }
+}
+
+/// Whether the item `id` is a wand.
+#[must_use]
+pub fn is_wand(id: &str) -> bool {
+    WandKind::from_id(id).is_some()
+}
 
 /// The stack data component holding upstream's NBT keys.
 pub const COMPONENT: &str = "botania:wand";
@@ -45,7 +94,7 @@ const UNBOUND_POS: [i32; 3] = [0, i32::MIN, 0];
 /// `setBlockAndUpdate`: neighbours and clients.
 const UPDATE_ALL: BlockUpdateFlags = BlockUpdateFlags::from_bits_retain(3);
 
-static WAND: OnceLock<mod_api::ItemKey> = OnceLock::new();
+static WANDS: OnceLock<[mod_api::ItemKey; 2]> = OnceLock::new();
 static UNWANDABLE_TAG: OnceLock<TagKey> = OnceLock::new();
 
 /// A block the wand can select and bind (upstream's `WandBindable`), acting on its saved block entity.
@@ -790,8 +839,8 @@ fn client_use_on(host: &dyn Host, event: &UseOnEvent<'_>) -> Option<InteractionR
     succeeds.then_some(InteractionResult::Success)
 }
 
-/// The wand's item Parts.
-struct WandPart;
+/// A wand's item Parts.
+struct WandPart(WandKind);
 
 #[mod_api::sunrise_part]
 impl ItemPart for WandPart {
@@ -861,35 +910,35 @@ impl ItemPart for WandPart {
         });
     }
 
-    /// `getName` (`Wand:486–489`): the name, then the mode in dark green in brackets.
+    /// `getName` (`Wand:486–489`): the name, then the mode in the kind's colour in brackets.
     fn item_name(&self, _: &dyn LoopContext, event: &mut ItemNameEvent<'_>) {
-        let mode = if view_data(&event.stack).bind_mode() {
-            "bind"
-        } else {
-            "function"
-        };
-        let mut style = TextStyle::default();
-        style.color = Some("dark_green".into());
-        let name = Text::translate("item.botania.twig_wand", Vec::new())
-            .append(Text::literal(" ("))
-            .append(
-                Text::translate(format!("botaniamisc.wandMode.{mode}"), Vec::new())
-                    .with_style(style),
-            )
-            .append(Text::literal(")"));
-        *event.name = Some(name);
+        *event.name = Some(wand_name(self.0, view_data(&event.stack).bind_mode()));
     }
 }
 
-/// The wand item, its component, model property, tint source and clicks.
+fn wand_name(kind: WandKind, bind_mode: bool) -> Text {
+    let mode = if bind_mode { "bind" } else { "function" };
+    let mut style = TextStyle::default();
+    style.color = Some(kind.mode_colour().into());
+    Text::translate(kind.name_key(), Vec::new())
+        .append(Text::literal(" ("))
+        .append(
+            Text::translate(format!("botaniamisc.wandMode.{mode}"), Vec::new()).with_style(style),
+        )
+        .append(Text::literal(")"))
+}
+
+/// The wand items, their component, model property, tint source and clicks.
 pub struct WandModule;
 
 impl BotaniaModule for WandModule {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let _ = UNWANDABLE_TAG.set(r.tag_key(UNWANDABLE));
-        let wand = r.item_key(ID);
-        let _ = WAND.set(wand);
-        r.item_part(wand, WandPart);
+        let wands = WandKind::ALL.map(|kind| r.item_key(kind.id()));
+        let _ = WANDS.set(wands);
+        for (kind, wand) in WandKind::ALL.into_iter().zip(wands) {
+            r.item_part(wand, WandPart(kind));
+        }
     }
 
     fn component_types(&self, _: &RegistrationContext, event: &mut ComponentTypesEvent<'_>) {
@@ -944,14 +993,14 @@ pub fn petal_colour(id: i32) -> u32 {
         .unwrap_or(PETAL_COLOURS[0])
 }
 
-/// Whether `hand`'s stack is a wand: the HUD's gate.
+/// Whether `hand`'s stack is either wand: the HUD's gate.
 #[must_use]
 pub fn holds_wand(host: &dyn Host, player: PlayerRef, hand: Hand) -> bool {
-    let Some(wand) = WAND.get() else {
+    let Some(wands) = WANDS.get() else {
         return false;
     };
     LivingRef::new(player.entity())
-        .with_hand_item(host, hand, |stack| stack.item() == *wand)
+        .with_hand_item(host, hand, |stack| wands.contains(&stack.item()))
         .unwrap_or(false)
 }
 
@@ -1038,6 +1087,46 @@ mod tests {
             Some(busy)
         );
         assert_eq!(mod_api::Component::decode(&codec, &Tag::Int(3)), None);
+    }
+
+    #[test]
+    fn both_wands_count_as_a_wand_and_nothing_else_does() {
+        assert!(is_wand("botania:twig_wand"));
+        assert!(is_wand("botania:dreamwood_wand"));
+        assert!(!is_wand("botania:dreamwood_twig"));
+        assert!(!is_wand("botania:livingwood_twig"));
+        for (index, kind) in WandKind::ALL.into_iter().enumerate() {
+            assert_eq!(kind as usize, index);
+            assert_eq!(WandKind::from_id(kind.id()), Some(kind));
+        }
+    }
+
+    #[test]
+    fn each_wand_is_named_by_its_id_with_its_own_mode_colour() {
+        let expected = |item: &str, mode: &str, colour: &str| {
+            let mut style = TextStyle::default();
+            style.color = Some(colour.into());
+            Text::translate(item, Vec::new())
+                .append(Text::literal(" ("))
+                .append(Text::translate(mode, Vec::new()).with_style(style))
+                .append(Text::literal(")"))
+        };
+        assert_eq!(
+            wand_name(WandKind::Livingwood, true),
+            expected(
+                "item.botania.twig_wand",
+                "botaniamisc.wandMode.bind",
+                "dark_green"
+            )
+        );
+        assert_eq!(
+            wand_name(WandKind::Dreamwood, false),
+            expected(
+                "item.botania.dreamwood_wand",
+                "botaniamisc.wandMode.function",
+                "light_purple"
+            )
+        );
     }
 
     #[test]

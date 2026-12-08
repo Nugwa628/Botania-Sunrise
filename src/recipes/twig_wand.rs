@@ -1,4 +1,4 @@
-//! `botania:twig_wand`, the wand's crafting kind (`WandOfTheForestRecipe`; s4.md §1.1, O1-A; lane s4-wand).
+//! `botania:twig_wand`, both wands' crafting kind (`WandOfTheForestRecipe`; s4.md §1.1, O1-A; s8.md §3.3).
 //!
 //! Engine gap: `decode` and `matches` cannot turn an id into an `ItemKey` or `TagKey`, so `register`
 //! resolves the ingredient, petal and result keys up front and `decode` refuses any other id.
@@ -9,20 +9,27 @@ use mod_api::{
 };
 
 use crate::content::petals::COLOURS;
-use crate::content::wand::{self, WandComponent, WandData};
+use crate::content::wand::{WandComponent, WandData, WandKind};
 use crate::module::BotaniaModule;
 
 /// The serializer id, the recipe file's `type`.
 pub const SERIALIZER: &str = "twig_wand";
 
 const PETALS: &str = "botania:petals";
-const TWIG: &str = "botania:livingwood_twig";
 
-/// What a pattern cell takes: the only two ingredients `twig_wand.json` names.
+/// The twig of a wand's wood.
+const fn twig(wood: WandKind) -> &'static str {
+    match wood {
+        WandKind::Livingwood => "botania:livingwood_twig",
+        WandKind::Dreamwood => "botania:dreamwood_twig",
+    }
+}
+
+/// What a pattern cell takes: the ingredients the two jar recipes name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cell {
     Petal,
-    Twig,
+    Twig(WandKind),
 }
 
 impl Cell {
@@ -38,8 +45,11 @@ impl Cell {
         };
         match id.strip_prefix('#') {
             Some(tag) => Self::from_tag(tag),
-            None if id == TWIG => Ok(Self::Twig),
-            None => Err(format!("ingredient {id} is not supported")),
+            None => WandKind::ALL
+                .into_iter()
+                .find(|wood| twig(*wood) == id)
+                .map(Self::Twig)
+                .ok_or_else(|| format!("ingredient {id} is not supported")),
         }
     }
 
@@ -54,7 +64,15 @@ impl Cell {
     const fn id(self) -> &'static str {
         match self {
             Self::Petal => "#botania:petals",
-            Self::Twig => TWIG,
+            Self::Twig(wood) => twig(wood),
+        }
+    }
+
+    const fn symbol(self) -> char {
+        match self {
+            Self::Petal => 'P',
+            Self::Twig(WandKind::Livingwood) => 'S',
+            Self::Twig(WandKind::Dreamwood) => 'D',
         }
     }
 }
@@ -180,19 +198,66 @@ pub fn colours(petals: impl IntoIterator<Item = Option<usize>>) -> (i32, i32) {
     (first, second)
 }
 
+/// One decoded recipe: the shape and which wand it makes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WandRecipe {
+    pub pattern: Pattern,
+    pub wand: WandKind,
+}
+
+impl WandRecipe {
+    pub fn decode(json: &str) -> Result<Self, String> {
+        let value: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
+        let result = value.get("result").ok_or("recipe has no result")?;
+        let id = result
+            .get("id")
+            .or_else(|| result.get("item"))
+            .and_then(Value::as_str)
+            .ok_or("result has no item")?;
+        let wand = WandKind::from_id(id).ok_or_else(|| format!("result {id} is not a wand"))?;
+        let pattern = Pattern::parse(&value)?;
+        Ok(Self { pattern, wand })
+    }
+
+    #[must_use]
+    pub fn encode(&self) -> String {
+        let mut keys = Map::new();
+        let rows: Vec<String> = self
+            .pattern
+            .cells
+            .chunks(self.pattern.width.max(1))
+            .map(|row| {
+                row.iter()
+                    .map(|cell| match cell {
+                        None => ' ',
+                        Some(cell) => {
+                            keys.insert(cell.symbol().to_string(), json!(cell.id()));
+                            cell.symbol()
+                        }
+                    })
+                    .collect()
+            })
+            .collect();
+        json!({ "key": keys, "pattern": rows, "result": { "id": self.wand.id() } }).to_string()
+    }
+}
+
 /// The kind, with every key its recipes may name resolved at registration.
 struct TwigWand {
     petals: TagKey<ItemKey>,
-    twig: ItemKey,
-    wand: ItemKey,
+    twigs: [ItemKey; 2],
+    wands: [ItemKey; 2],
     petal_items: [ItemKey; 16],
 }
 
 impl TwigWand {
     fn cell(&self, context: &dyn LoopContext, stack: &ItemStack) -> Option<Cell> {
         let item = stack.item();
-        if item == self.twig {
-            Some(Cell::Twig)
+        let twig = WandKind::ALL
+            .into_iter()
+            .find(|wood| self.twigs[*wood as usize] == item);
+        if let Some(wood) = twig {
+            Some(Cell::Twig(wood))
         } else if context.is_in_tag(item, self.petals) == Some(true) {
             Some(Cell::Petal)
         } else {
@@ -223,54 +288,27 @@ impl TwigWand {
 }
 
 impl CraftingRecipeKind for TwigWand {
-    type Value = Pattern;
+    type Value = WandRecipe;
 
-    fn decode(&self, json: &str) -> Result<Pattern, String> {
-        let value: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
-        let result = value.get("result").ok_or("recipe has no result")?;
-        let id = result
-            .get("id")
-            .or_else(|| result.get("item"))
-            .and_then(Value::as_str)
-            .ok_or("result has no item")?;
-        if id != wand::ID {
-            return Err(format!("result {id} is not {}", wand::ID));
-        }
-        Pattern::parse(&value)
+    fn decode(&self, json: &str) -> Result<WandRecipe, String> {
+        WandRecipe::decode(json)
     }
 
-    fn write(&self, value: &Pattern) -> Result<String, String> {
-        let mut keys = Map::new();
-        let rows: Vec<String> = value
-            .cells
-            .chunks(value.width.max(1))
-            .map(|row| {
-                row.iter()
-                    .map(|cell| match cell {
-                        None => ' ',
-                        Some(cell) => {
-                            let symbol = if *cell == Cell::Petal { 'P' } else { 'S' };
-                            keys.insert(symbol.to_string(), json!(cell.id()));
-                            symbol
-                        }
-                    })
-                    .collect()
-            })
-            .collect();
-        Ok(json!({ "key": keys, "pattern": rows, "result": { "id": wand::ID } }).to_string())
+    fn write(&self, value: &WandRecipe) -> Result<String, String> {
+        Ok(value.encode())
     }
 
-    fn matches(&self, context: &dyn LoopContext, value: &Pattern, grid: CraftingGrid) -> bool {
-        self.matches_grid(context, value, &grid)
+    fn matches(&self, context: &dyn LoopContext, value: &WandRecipe, grid: CraftingGrid) -> bool {
+        self.matches_grid(context, &value.pattern, &grid)
     }
 
     fn assemble(
         &self,
         context: &dyn LoopContext,
-        value: &Pattern,
+        value: &WandRecipe,
         grid: CraftingGrid,
     ) -> Option<ItemStack> {
-        if !self.matches_grid(context, value, &grid) {
+        if !self.matches_grid(context, &value.pattern, &grid) {
             return None;
         }
         let petal_colour = |stack: &Option<ItemStack>| {
@@ -278,7 +316,7 @@ impl CraftingRecipeKind for TwigWand {
             self.petal_items.iter().position(|petal| *petal == item)
         };
         let (color1, color2) = colours(grid.cells.iter().map(petal_colour));
-        let mut stack = ItemStack::of(self.wand);
+        let mut stack = ItemStack::of(self.wands[value.wand as usize]);
         stack
             .set(&WandComponent, WandData::with_colors(color1, color2))
             .ok()?;
@@ -293,8 +331,8 @@ impl BotaniaModule for TwigWandModule {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let kind = TwigWand {
             petals: r.tag_key(PETALS).typed(),
-            twig: r.item_key(TWIG),
-            wand: r.item_key(wand::ID),
+            twigs: WandKind::ALL.map(|wood| r.item_key(twig(wood))),
+            wands: WandKind::ALL.map(|kind| r.item_key(kind.id())),
             petal_items: COLOURS.map(|colour| r.item_key(&format!("botania:{colour}_petal"))),
         };
         r.register_crafting_recipe_serializer(SERIALIZER, kind);
@@ -306,18 +344,27 @@ mod tests {
     use super::*;
 
     const P: Option<Option<Cell>> = Some(Some(Cell::Petal));
-    const S: Option<Option<Cell>> = Some(Some(Cell::Twig));
+    const S: Option<Option<Cell>> = Some(Some(Cell::Twig(WandKind::Livingwood)));
+    const D: Option<Option<Cell>> = Some(Some(Cell::Twig(WandKind::Dreamwood)));
     const E: Option<Option<Cell>> = None;
     const X: Option<Option<Cell>> = Some(None);
 
-    fn jar() -> Pattern {
-        let json = mod_api::serde_json::json!({
+    fn jar_json(twig: &str, wand: &str) -> String {
+        json!({
             "type": "botania:twig_wand",
-            "key": { "P": { "tag": "botania:petals" }, "S": { "item": "botania:livingwood_twig" } },
+            "key": { "P": { "tag": "botania:petals" }, "S": { "item": twig } },
             "pattern": [" PS", " SP", "S  "],
-            "result": { "item": "botania:twig_wand" },
-        });
-        Pattern::parse(&json).unwrap()
+            "result": { "item": wand },
+        })
+        .to_string()
+    }
+
+    fn jar_recipe(wood: WandKind) -> WandRecipe {
+        WandRecipe::decode(&jar_json(twig(wood), wood.id())).unwrap()
+    }
+
+    fn jar() -> Pattern {
+        jar_recipe(WandKind::Livingwood).pattern
     }
 
     #[test]
@@ -325,7 +372,7 @@ mod tests {
         let pattern = jar();
         assert_eq!((pattern.width, pattern.height), (3, 3));
         assert_eq!(pattern.cells[1], Some(Cell::Petal));
-        assert_eq!(pattern.cells[6], Some(Cell::Twig));
+        assert_eq!(pattern.cells[6], Some(Cell::Twig(WandKind::Livingwood)));
         let stick = mod_api::serde_json::json!({
             "key": { "S": { "item": "minecraft:stick" } }, "pattern": ["S"],
         });
@@ -335,8 +382,26 @@ mod tests {
         });
         assert_eq!(
             Pattern::parse(&respelled).unwrap().cells,
-            vec![Some(Cell::Petal), Some(Cell::Twig)]
+            vec![Some(Cell::Petal), Some(Cell::Twig(WandKind::Livingwood))]
         );
+        let stick_result = jar_json("botania:livingwood_twig", "minecraft:stick");
+        assert!(WandRecipe::decode(&stick_result).is_err());
+    }
+
+    #[test]
+    fn the_recipe_json_decides_the_twig_and_the_wand() {
+        let elven = jar_recipe(WandKind::Dreamwood);
+        assert_eq!(elven.wand, WandKind::Dreamwood);
+        assert!(elven.pattern.matches(3, 3, &[E, P, D, E, D, P, D, E, E]));
+        assert!(!elven.pattern.matches(3, 3, &[E, P, S, E, S, P, S, E, E]));
+        assert!(!elven.pattern.matches(3, 3, &[E, P, D, E, S, P, D, E, E]));
+        let living = jar_recipe(WandKind::Livingwood);
+        assert_eq!(living.wand, WandKind::Livingwood);
+        assert!(!living.pattern.matches(3, 3, &[E, P, D, E, D, P, D, E, E]));
+        let crossed = jar_json("botania:dreamwood_twig", "botania:twig_wand");
+        let crossed = WandRecipe::decode(&crossed).unwrap();
+        assert_eq!(crossed.wand, WandKind::Livingwood);
+        assert_eq!(crossed.pattern, elven.pattern);
     }
 
     #[test]
@@ -375,23 +440,16 @@ mod tests {
 
     #[test]
     fn write_gives_back_what_decode_reads() {
-        let pattern = jar();
-        let rows: Vec<String> = pattern
-            .cells
-            .chunks(3)
-            .map(|row| {
-                row.iter()
-                    .map(|c| match c {
-                        None => ' ',
-                        Some(Cell::Petal) => 'P',
-                        Some(Cell::Twig) => 'S',
-                    })
-                    .collect()
-            })
-            .collect();
-        let json = mod_api::serde_json::json!({
-            "key": { "P": Cell::Petal.id(), "S": Cell::Twig.id() }, "pattern": rows,
+        for wood in WandKind::ALL {
+            let recipe = jar_recipe(wood);
+            assert_eq!(WandRecipe::decode(&recipe.encode()), Ok(recipe));
+        }
+        let mixed = json!({
+            "key": { "S": "botania:livingwood_twig", "D": "botania:dreamwood_twig" },
+            "pattern": ["SD"],
+            "result": { "id": "botania:dreamwood_wand" },
         });
-        assert_eq!(Pattern::parse(&json).unwrap(), pattern);
+        let mixed = WandRecipe::decode(&mixed.to_string()).unwrap();
+        assert_eq!(WandRecipe::decode(&mixed.encode()), Ok(mixed));
     }
 }

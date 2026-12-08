@@ -8,7 +8,8 @@ lang = [
   "botania.page.sparks0", "botania.page.sparks1", "botania.page.sparks2", "botania.entry.sparks",
   "botania.page.sparkUpgrades0", "botania.page.sparkUpgrades1", "botania.page.sparkUpgrades2",
   "botania.page.sparkUpgrades3", "botania.page.sparkUpgrades4", "botania.entry.sparkUpgrades",
-  "botania.page.sparkChanger0", "botania.page.sparkChanger1", "botania.entry.sparkChanger", "botania.page.pylon0",
+  "botania.page.sparkChanger0", "botania.page.sparkChanger1", "botania.page.sparkChanger2",
+  "botania.entry.sparkChanger", "botania.page.pylon0",
   "botania.page.pylon1", "botania.entry.pylon", "botania.page.manaAlchemy0", "botania.page.manaAlchemy1",
   "botania.page.manaAlchemy2", "botania.page.manaAlchemy29", "botania.page.manaAlchemy3",
   "botania.page.manaAlchemy30", "botania.page.manaAlchemy4", "botania.page.manaAlchemyFroglightCycle.title",
@@ -25,7 +26,8 @@ lang = [
   "botania.page.manaAlchemy40", "botania.page.manaAlchemy25", "botania.page.manaAlchemyDripleafShrinking",
   "botania.page.manaAlchemy23", "botania.page.manaAlchemy44", "botania.page.manaAlchemy41",
   "botania.page.manaAlchemy28", "botania.page.manaAlchemy42", "botania.page.manaAlchemy43",
-  "botania.entry.manaAlchemy", "botania.page.manaConjuration0", "botania.page.manaConjuration2",
+  "botania.entry.manaAlchemy", "botania.page.manaConjuration0", "botania.page.manaConjuration1",
+  "botania.page.manaConjuration2",
   "botania.page.manaConjuration3", "botania.page.manaConjuration4", "botania.page.manaConjuration5",
   "botania.page.manaConjuration6", "botania.page.manaConjuration7", "botania.page.manaConjuration8",
   "botania.page.manaConjuration9", "botania.page.manaConjuration12", "botania.page.manaConjuration10",
@@ -36,6 +38,8 @@ lang = [
 ]
 
 [lang_authored]
+# The jar's `"heading": ""`: an untitled grid, where a page without `title` is headed by its output's name.
+"botania.lexicon.noHeading" = ""
 "botania.page.terrasteel0.port" = "$(item)Terrasteel$(0) is a complex and useful magical alloy, infused with ridiculous amounts of $(thing)Mana$(0). Synthesizing it proves to be no small task. For starters, its creation requires a $(item)Terrestrial Agglomeration Plate$(0) placed over a checkerboard pattern of $(item)Lapis Lazuli Blocks$(0) and $(l:basics/pure_daisy)$(item)Livingrock$(0)$(/l). This block then needs to be provided with $(thing)Mana$(0), with $(l:mana/sparks)$(item)Sparks$(0)$(/l) being the most efficient mode of transfer."
 "botania.page.sparks3.port" = "Sparks can be dyed with $(item)Dye$(0); sparks with different colors will never interact."
 "botania.page.manaEnchanting1.port" = "A $(item)Mana Enchanter$(0) takes up an area around 11x7 in size, and is constructed from 17 $(item)Obsidian$(0) blocks, 10 $(l:basics/flowers)$(item)Mystical Flowers$(0)$(/l) of any color, 6 $(l:devices/pylon)$(item)Mana Pylons$(0)$(/l), and one $(item)Lapis Lazuli Block$(0)."
@@ -74,20 +78,26 @@ pages = [
   { type = "crafting", text = "botania.page.sparks2", recipes = ["botania:spark"] },
 ]
 
-# No recipe pages: the augments need pixie dust (O1-A).
 [authored."assets/botania/lexicon/entries/mana/spark_upgrades.json"]
 name = "botania.entry.sparkUpgrades"
 category = "mana"
 icon = "botania:spark_upgrade_dispersive"
 pages = [
   { type = "text", text = "botania.page.sparkUpgrades0" },
-  { type = "text", text = "botania.page.sparkUpgrades1" },
-  { type = "text", text = "botania.page.sparkUpgrades2" },
-  { type = "text", text = "botania.page.sparkUpgrades3" },
-  { type = "text", text = "botania.page.sparkUpgrades4" },
+  { type = "crafting_multi", title = "botania.lexicon.noHeading", text = "botania.page.sparkUpgrades1", recipes = [
+    "botania:spark_upgrade_dispersive",
+  ] },
+  { type = "crafting_multi", title = "botania.lexicon.noHeading", text = "botania.page.sparkUpgrades2", recipes = [
+    "botania:spark_upgrade_dominant",
+  ] },
+  { type = "crafting_multi", title = "botania.lexicon.noHeading", text = "botania.page.sparkUpgrades3", recipes = [
+    "botania:spark_upgrade_recessive",
+  ] },
+  { type = "crafting_multi", title = "botania.lexicon.noHeading", text = "botania.page.sparkUpgrades4", recipes = [
+    "botania:spark_upgrade_isolated",
+  ] },
 ]
 
-# No recipe page: the Spark Tinkerer needs elementium (O1-A).
 [authored."assets/botania/lexicon/entries/mana/spark_changer.json"]
 name = "botania.entry.sparkChanger"
 category = "mana"
@@ -95,6 +105,7 @@ icon = "botania:spark_changer"
 pages = [
   { type = "text", text = "botania.page.sparkChanger0" },
   { type = "text", text = "botania.page.sparkChanger1" },
+  { type = "crafting", text = "botania.page.sparkChanger2", recipes = ["botania:spark_changer"] },
 ]
 
 [authored."assets/botania/lexicon/entries/devices/pylon.json"]
@@ -106,7 +117,7 @@ pages = [
   { type = "crafting", text = "botania.page.pylon1", recipes = ["botania:mana_pylon"] },
 ]
 
-# The jar's recipe groups are listed out; the seven quartz deconstructs of unshipped quartz are left out.
+# The jar's recipe groups are listed out; the five quartz deconstructs of unshipped quartz are left out.
 [authored."assets/botania/lexicon/entries/devices/mana_alchemy.json"]
 name = "botania.entry.manaAlchemy"
 category = "devices"
@@ -140,7 +151,8 @@ pages = [
     "botania:mana_infusion/glowstone_deconstruct",
   ] },
   { type = "mana_infusion", title = "botania.page.manaAlchemy31", text = "botania.page.manaAlchemy6", recipes = [
-    "botania:mana_infusion/quartz_deconstruct",
+    "botania:mana_infusion/quartz_deconstruct", "botania:mana_infusion/mana_quartz_deconstruct",
+    "botania:mana_infusion/elf_quartz_deconstruct",
   ] },
   { type = "mana_infusion", text = "botania.page.manaAlchemy7", recipes = [
     "botania:mana_infusion/chiseled_stone_bricks",
@@ -220,13 +232,14 @@ pages = [
   ] },
 ]
 
-# No recipe page for the catalyst (O1-A). The `minecraft:grass` copy is authored below.
+# The `minecraft:grass` copy is authored below.
 [authored."assets/botania/lexicon/entries/devices/mana_conjuration.json"]
 name = "botania.entry.manaConjuration"
 category = "devices"
 icon = "botania:conjuration_catalyst"
 pages = [
   { type = "text", text = "botania.page.manaConjuration0" },
+  { type = "crafting", text = "botania.page.manaConjuration1", recipes = ["botania:conjuration_catalyst"] },
   { type = "mana_infusion", text = "botania.page.manaConjuration2", recipes = ["botania:mana_infusion/redstone_dupe"] },
   { type = "mana_infusion", text = "botania.page.manaConjuration3", recipes = [
     "botania:mana_infusion/glowstone_dupe",
@@ -299,6 +312,30 @@ to = "assets/botania/lexicon/recipes/terra_plate/terrasteel_ingot.json"
 [[files]]
 from = "data/botania/recipes/spark.json"
 to = "assets/botania/lexicon/recipes/spark.json"
+
+[[files]]
+from = "data/botania/recipes/spark_upgrade_dispersive.json"
+to = "assets/botania/lexicon/recipes/spark_upgrade_dispersive.json"
+
+[[files]]
+from = "data/botania/recipes/spark_upgrade_dominant.json"
+to = "assets/botania/lexicon/recipes/spark_upgrade_dominant.json"
+
+[[files]]
+from = "data/botania/recipes/spark_upgrade_recessive.json"
+to = "assets/botania/lexicon/recipes/spark_upgrade_recessive.json"
+
+[[files]]
+from = "data/botania/recipes/spark_upgrade_isolated.json"
+to = "assets/botania/lexicon/recipes/spark_upgrade_isolated.json"
+
+[[files]]
+from = "data/botania/recipes/spark_changer.json"
+to = "assets/botania/lexicon/recipes/spark_changer.json"
+
+[[files]]
+from = "data/botania/recipes/conjuration_catalyst.json"
+to = "assets/botania/lexicon/recipes/conjuration_catalyst.json"
 
 [[files]]
 from = "data/botania/recipes/mana_pylon.json"
@@ -395,6 +432,14 @@ to = "assets/botania/lexicon/recipes/mana_infusion/glowstone_deconstruct.json"
 [[files]]
 from = "data/botania/recipes/mana_infusion/quartz_deconstruct.json"
 to = "assets/botania/lexicon/recipes/mana_infusion/quartz_deconstruct.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/mana_quartz_deconstruct.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/mana_quartz_deconstruct.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/elf_quartz_deconstruct.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/elf_quartz_deconstruct.json"
 
 [[files]]
 from = "data/botania/recipes/mana_infusion/chiseled_stone_bricks.json"

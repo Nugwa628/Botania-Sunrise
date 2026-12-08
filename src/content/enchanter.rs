@@ -1176,7 +1176,7 @@ fn held_kind(host: &dyn Host, stack: Option<&ItemStack>) -> Held {
         return Held::Nothing;
     };
     let id = stack.item().id(host).unwrap_or_default();
-    if id == wand::ID {
+    if wand::is_wand(id) {
         Held::Wand
     } else if stack.count() == 1 && id != BOOK && stack_enchantable(host, stack) {
         Held::Enchantable

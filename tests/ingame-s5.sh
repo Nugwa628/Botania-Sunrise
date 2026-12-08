@@ -37,17 +37,6 @@ grew(){ # LABEL BEFORE AFTER LO HI: AFTER - BEFORE in range
 positive(){ if isnum "$2" && [ "$2" -gt 0 ]; then ok "$1 (=$2)"; else no "$1" "got [$2], want > 0"; fi; } # LABEL VALUE
 field(){ parse "$1" "$(info "$2" "$3")"; } # KEY X Z
 same_num(){ if isnum "$3"; then same "$@"; else no "$1" "no number to compare with: [$3]"; fi; } # LABEL GOT WANT
-count_blocks(){ # REGEX X1 Y1 Z1 X2 Y2 Z2: blocks in the box whose id matches REGEX
-  c blocks "$2" "$3" "$4" "$5" "$6" "$7" | python3 -c '
-import json, re, sys
-d = json.load(sys.stdin)
-blocks = d.get("blocks")
-if isinstance(blocks, list):
-    print(sum(1 for e in blocks if re.search(sys.argv[1], str(e[3]).split("[", 1)[0])))
-else:
-    print(sum(int(n) for b, n in d.get("counts", {}).items() if re.search(sys.argv[1], b)))
-' "$1" 2>/dev/null
-}
 chest_has(){ test_count "items block $1 $Y $2 container.* $3"; } # X Z ITEM
 hold(){ cmd "item replace entity @s hotbar.0 with $1 ${2:-1}"; w 2; c select 1 >/dev/null; w 2; } # ITEM [N]
 empty_hand(){ c select 9 >/dev/null; w 2; }
@@ -162,10 +151,12 @@ for f in hydroangeas thermalily gourmaryllis munchdew rosa_arcana jaded_amaranth
 done
 air_at $AX $AZ
 
-echo "== 5X1: Kekimurus has no recipe until pixie dust ships"
+echo "== 5X1: Kekimurus crafts in an apothecary now that pixie dust ships (slice 8, 8D1)"
 same "5X1 control: the recipe manager knows petal_apothecary/hydroangeas" "$(recipe_known botania:petal_apothecary/hydroangeas)" yes
-same "5X1 the recipe manager has no petal_apothecary/kekimurus" "$(recipe_known botania:petal_apothecary/kekimurus)" no
-same "5X1 no shipped recipe makes botania:kekimurus" "$(grep -rl '"botania:kekimurus"' data/botania/recipe | wc -l)" 0
+same "5X1 the recipe manager has petal_apothecary/kekimurus" "$(recipe_known botania:petal_apothecary/kekimurus)" yes
+same "5X1 one shipped recipe makes botania:kekimurus" "$(makes botania:kekimurus)" 1
+apothecary_craft 5X1 kekimurus
+air_at $AX $AZ
 
 echo "== 5G2: Hydroangeas drinks a lone water source, keeps an infinite one, faster in rain"
 wipe
@@ -550,8 +541,8 @@ nocheck "5A1 no missing botania texture so far" "$(grep -i "missing texture" "$G
 put minecraft:crafting_table $CTX $CTZ
 craft_data 5A1 runic_altar
 craft_data 5A1 runic_altar_alt
-same "5A1 16 runic altar recipes ship" "$(find data/botania/recipe/runic_altar -name '*.json' 2>/dev/null | wc -l)" 16
-same "5A1 none of them is the head recipe" "$(grep -rl 'botania:runic_altar_head' data/botania/recipe | wc -l)" 0
+same "5A1 17 runic altar recipes ship (16 and the head recipe of slice 8)" "$(find data/botania/recipe/runic_altar -name '*.json' 2>/dev/null | wc -l)" 17
+same "5A1 one of them is the head recipe (checked in tests/ingame-s8.sh, 8D4)" "$(grep -rl 'botania:runic_altar_head' data/botania/recipe | wc -l)" 1
 
 # Survival from here: a creative crafter gets no runes back.
 cmd "gamemode survival"; cmd "clear @s"
@@ -631,9 +622,10 @@ same "5A4 after 400 ticks nothing is refilled" "$(altar_items)" 0
 same "5A4 and the inventory keeps the inputs" "$(inv_count minecraft:feather)" 1
 cmd "clear @s"
 
-echo "== 5A1, 5A2: all 16 jar recipes; runes used as inputs come back"
+echo "== 5A1, 5A2: the 16 jar recipes that need no name tag; runes used as inputs come back"
 for file in data/botania/recipe/runic_altar/*.json; do
   name=$(basename "$file" .json)
+  [ "$name" = head ] && continue
   if ! parsed=$(resolve_recipe "$file"); then no "5A1 runic recipe $name" "missing or unresolvable"; continue; fi
   read -r kind result count cost rest <<< "$parsed"
   read -r -a ings <<< "$rest"
@@ -886,7 +878,7 @@ drop_y "$Y.8" minecraft:iron_ingot $AX $AZ; w 10
 same "5P2 infusion draws from it too" "$(held_and_dropped botania:manasteel_ingot)" 1
 same "5P2 and it is still full" "$(field mana $AX $AZ)" 1000000
 
-echo "== 5P3, 5X2: the Fabulous Mana Pool is a mana pool with a rainbow render and no recipe"
+echo "== 5P3, 5X2: the Fabulous Mana Pool is a mana pool with a rainbow render and its shimmerrock recipes"
 wipe
 cmd "clear @s"; gives_as 5P3 botania:fabulous_pool "Fabulous Mana Pool"
 cmd "clear @s"
@@ -902,7 +894,10 @@ ptp "$AX.5" $Y "$((AZ + 2)).5"; w 3; c look-at block $AX $Y $AZ >/dev/null; empt
 shot s5-fabulous-a.png; w 60; shot s5-fabulous-b.png
 skip "5P3 visual: the body's hue cycles (tests/results/s5-fabulous-a.png vs s5-fabulous-b.png)"
 same "5X2 control: the recipe manager knows botania:diluted_pool" "$(recipe_known botania:diluted_pool)" yes
-same "5X2 no shipped recipe makes botania:fabulous_pool" "$(grep -rl '"botania:fabulous_pool"' data/botania/recipe | wc -l)" 0
+same "5X2 two shipped recipes make botania:fabulous_pool: the plain one and the upgrade (slice 8, 8D3)" "$(makes botania:fabulous_pool)" 2
+put minecraft:crafting_table $CTX $CTZ
+craft_data 5X2 fabulous_pool
+craft_data 5X2 fabulous_pool_upgrade
 
 echo "== 5B1: the Lexica has the slice-5 entries and the runic altar page"
 wipe

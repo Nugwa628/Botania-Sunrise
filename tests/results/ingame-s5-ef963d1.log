@@ -1,0 +1,589 @@
+== Botania in game: slice 5, commit ef963d1, 2026-12-08T15:21Z, world BotaniaIngameS5 in ~/code/botania-port/run/game-s5
+PASS SETUP the arena is a rain biome (plains)
+== 5G1: the 12 flowers register with jar names, textures and apothecary recipes
+PASS 5G1 no missing botania texture at load
+PASS 5G1 /give botania:hydroangeas names it Hydroangeas
+PASS 5G1 /give botania:thermalily names it Thermalily
+PASS 5G1 /give botania:gourmaryllis names it Gourmaryllis
+PASS 5G1 /give botania:munchdew names it Munchdew
+PASS 5G1 /give botania:kekimurus names it Kekimurus
+PASS 5G1 /give botania:rosa_arcana names it Rosa Arcana
+PASS 5G1 /give botania:jaded_amaranthus names it Jaded Amaranthus
+PASS 5G1 /give botania:hopperhock names it Hopperhock
+PASS 5G1 /give botania:clayconia names it Clayconia
+PASS 5G1 /give botania:agricarnation names it Agricarnation
+PASS 5G1 /give botania:bellethorn names it Bellethorne
+PASS 5G1 /give botania:daffomill names it Daffomill
+PASS 5G1 /give botania:redstone_root names it Redstone Root
+PASS 5G1 the apothecary makes hydroangeas from its jar recipe (=1)
+PASS 5G1 the apothecary makes thermalily from its jar recipe (=1)
+PASS 5G1 the apothecary makes gourmaryllis from its jar recipe (=1)
+PASS 5G1 the apothecary makes munchdew from its jar recipe (=1)
+PASS 5G1 the apothecary makes rosa_arcana from its jar recipe (=1)
+PASS 5G1 the apothecary makes jaded_amaranthus from its jar recipe (=1)
+PASS 5G1 the apothecary makes hopperhock from its jar recipe (=1)
+PASS 5G1 the apothecary makes clayconia from its jar recipe (=1)
+PASS 5G1 the apothecary makes agricarnation from its jar recipe (=1)
+PASS 5G1 the apothecary makes bellethorn from its jar recipe (=1)
+PASS 5G1 the apothecary makes daffomill from its jar recipe (=1)
+== 5X1: Kekimurus crafts in an apothecary now that pixie dust ships (slice 8, 8D1)
+PASS 5X1 control: the recipe manager knows petal_apothecary/hydroangeas (=yes)
+PASS 5X1 the recipe manager has petal_apothecary/kekimurus (=yes)
+PASS 5X1 one shipped recipe makes botania:kekimurus (=1)
+PASS 5X1 the apothecary makes kekimurus from its jar recipe (=1)
+== 5G2: Hydroangeas drinks a lone water source, keeps an infinite one, faster in rain
+PASS 5G2 a lone water source is removed
+PASS 5G2 one source gives 40 burn ticks of 1 mana per 3 (=13, want 13..14)
+PASS 5G2 capacity 150 (=150)
+PASS 5G2 the burn is over (=0)
+PASS 5G2 clear weather: about 1 mana per 3 ticks (=0.325, want 0.29..0.36)
+PASS 5G2 a source with two source neighbours is not removed
+PASS 5G2 rain: about 1 mana per 2 ticks (=0.492, want 0.44..0.53)
+== 5G3: Hydroangeas decays into a dead bush after 72000 ticks
+PASS 5G3 the readout shows the decay counter (=71999)
+PASS 5G3 past 72000 a dead bush takes its place
+PASS 5G3 and no flower item drops (=0)
+== 5G4: Thermalily burns lava, cools down by its strength and drives a comparator
+  5G4 burning: {"chat":["Thermalily at [20, 100, 20]: 750/750 mana, binding none, burn 568, cooldown 4400, strength 11, t=1313"],"ok":true,"result":1,"success":true}
+PASS 5G4 the lava source is removed
+PASS 5G4 drinking plays the flower's sound (the client heard botania:thermalily) (=1, want 1..1)
+PASS 5G4 one source burns 600 ticks (=568, want 500..600)
+PASS 5G4 the rolled cooldown strength is 1..15 (=11, want 1..15)
+PASS 5G4 the cooldown is 400 x strength (=4400)
+PASS 5G4 +45 a tick fills the 750 buffer (=750)
+PASS 5G4 the comparator reads 0 while burning (=0)
+PASS 5G4 ten burning ticks give 450 (=450)
+PASS 5G4 the burn ends (=0)
+PASS 5G4 after the burn the comparator reads the strength (=11)
+PASS 5G4 lava fed during the cooldown is used up
+PASS 5G4 and starts no burn (=0)
+PASS 5G4 and keeps the strength (=11)
+PASS 5G4 and restarts the cooldown (was 4351) (=4391, want 4380..4400)
+PASS 5G4 it binds to the spreader (=20,100,23)
+PASS 5G4 its mana reaches a pool through the spreader (=640)
+== 5G5: Gourmaryllis digests food; repeats yield less; six foods are remembered
+PASS 5G5 capacity 18144 (=18144)
+  5G5 digesting: {"chat":["Gourmaryllis at [20, 100, 20]: 0/18144 mana, binding none, cooldown 70, digesting 4480, streak 0, foods 1, t=1536"],"ok":true,"result":1,"success":true}
+PASS 5G5 cooked beef is eaten (=0)
+PASS 5G5 it digests 8 x 8 x 70 = 4480 (=4480)
+PASS 5G5 for food x 10 = 80 ticks (=70, want 50..75)
+PASS 5G5 no mana before it is digested (=0)
+PASS 5G5 food offered while digesting is destroyed (=0)
+PASS 5G5 and leaves the digestion as it was (=4480)
+PASS 5G5 and is not remembered (=1)
+PASS 5G5 4480 mana after the digestion (=4480)
+PASS 5G5 the same food again yields half (+2240) (=6720)
+PASS 5G5 with streak 0 (=0)
+PASS 5G5 a new food starts a streak (+630) (=7350)
+PASS 5G5 with streak 1 (=1)
+  5G5 after seven different foods: {"chat":["Gourmaryllis at [20, 100, 20]: 12887/18144 mana, binding none, cooldown -1, digesting 0, streak 6, foods 6, t=2136"],"ok":true,"result":1,"success":true}
+PASS 5G5 seven different foods leave six remembered (=6)
+PASS 5G5 breaking it drops one Gourmaryllis (=1)
+PASS 5G5 the replaced flower still remembers its foods (=6)
+PASS 5G5 and its streak (=6)
+== 5G6: Munchdew eats exposed leaves every 4 ticks, then rests
+  5G6 after the meal: {"chat":["Munchdew at [20, 100, 20]: 1440/10000 mana, binding none, cooldown 1555, ate false, t=2300"],"ok":true,"result":1,"success":true}
+PASS 5G6 all nine leaves are eaten (=0)
+PASS 5G6 160 mana a leaf (=1440)
+PASS 5G6 without drops (=0)
+PASS 5G6 the meal is over (=false)
+PASS 5G6 the 1600-tick cooldown runs (=1555, want 1500..1600)
+PASS 5G6 it eats nothing while cooling down (=1440)
+PASS 5G6 the cooldown survives a break and replace (=1507, want 1322..1522)
+== 5G7: Kekimurus eats a slice every 80 ticks, seven to a cake
+PASS 5G7 five slices in 430 ticks
+PASS 5G7 1800 mana a slice (=9000)
+PASS 5G7 with no room for 1800 it stops
+PASS 5G7 the seventh slice removes the cake
+PASS 5G7 two more slices give 3600 (=3600)
+== 5G8: Rosa Arcana takes player experience and orbs, and disenchants into orbs
+PASS 5G8 capacity 6000 (=6000)
+PASS 5G8 a player standing by it gives 50 mana a point (=550, want 500..550)
+PASS 5G8 and is left with no level (=0)
+  screenshot: tests/results/s5-rosa-nowand.png
+  screenshot: tests/results/s5-rosa-wand.png
+PASS 5G8 the Rosa Arcana wand HUD draws in its colour (1287 px of 0xFF8EF8)
+PASS 5G8 an orb of 7 gives 350 (=350)
+PASS 5G8 the enchanted book becomes a plain book (=1)
+PASS 5G8 the enchanted book is gone (=0)
+PASS 5G8 disenchanting plays its sound (the client heard botania:arcane_rose_disenchant) (=1, want 1..1)
+PASS 5G8 Sharpness V (cost 45) comes back as orbs the flower eats (=2250, want 1000..2250)
+PASS 5G8 a cursed book stays an enchanted book (=1)
+PASS 5G8 and keeps only the curse (=1)
+PASS 5G8 its other enchantment is gone (=0)
+== 5F1: functional flowers bind to the nearest pool within 10 and draw from it
+PASS 5F1 a pool 11 blocks away is out of reach (=none)
+PASS 5F1 a pool exactly 10 blocks away binds (=30,100,20)
+PASS 5F1 it fills its 640 buffer (=640)
+PASS 5F1 out of that pool (=9360)
+PASS 5F1 the nearest pool wins (3 away, not 6) (=20,100,23)
+== 5F2: Jaded Amaranthus plants mystical flowers (100 each, every 30 ticks); redstone stops it
+PASS 5F2 powered: no flowers (=0)
+PASS 5F2 the readout shows the signal (=15, want 1..15)
+PASS 5F2 unpowered: flowers appear within x/z +-4 (=5, want 3..6)
+PASS 5F2 100 mana a flower (=500, want 500..500)
+== 5F3: Clayconia turns sand into clay balls (80 each, every 5 ticks)
+PASS 5F3 all six sand blocks are gone (=0)
+PASS 5F3 six clay balls lie there (=6)
+PASS 5F3 80 mana a ball (=480, want 480..480)
+== 5F4: Agricarnation binds, draws and shows; growth is engine-blocked
+PASS 5F1 the Agricarnation binds to its pool (=23,100,20)
+PASS 5F1 and fills its 200 buffer (=200)
+PASS 5F1 out of that pool (=9800)
+PASS 5F1 its readout shows no redstone signal (=0)
+  screenshot: tests/results/s5-agricarnation-nowand.png
+  screenshot: tests/results/s5-agricarnation-wand.png
+PASS 5F1 the Agricarnation wand HUD draws in its colour (2295 px of 0x8EF828)
+SKIP 5F4 engine-blocked: growth needs is_randomly_ticking, is_valid_bonemeal_target and Class::Vegetation, which the SDK does not expose
+SKIP 5F1 visual: the HUD icon is the mana pool (tests/results/s5-agricarnation-wand.png)
+== 5F5: Hopperhock moves items into inventories; range 6 / 10; frame filters; the wand cycles the filter
+PASS 5F5 without mana an item 5 away goes into the chest (=1)
+PASS 5F5 without mana an item 8 away stays (=1)
+PASS 5F5 with mana the range is 10: the item 8 away is taken (=1)
+PASS 5F5 moving it cost 1 mana (=1, want 1..1)
+PASS 5F5 capacity 20 (=20)
+PASS 5F5 powered: nothing is picked up (=1)
+PASS 5F5 unpowered again: it is (=1)
+PASS SETUP the chests joined
+PASS SETUP an item frame with an apple on the far half (=1)
+PASS 5F5 the readout shows filter 0 (=0)
+PASS 5F5 filter 0: apples taken (framed on the other half) (=1, want 1..1)
+PASS 5F5 filter 0: dirt taken (=0, want 0..0)
+PASS SETUP the wand is in function mode (=0)
+PASS 5F5 the readout shows filter 1 (=1)
+PASS 5F5 filter 1: apples taken (framed on the other half) (=0, want 0..0)
+PASS 5F5 filter 1: dirt taken (=1, want 1..1)
+PASS SETUP the wand is in function mode (=0)
+PASS 5F5 the readout shows filter 2 (=2)
+PASS 5F5 filter 2: apples taken (framed on the other half) (=1, want 1..1)
+PASS 5F5 filter 2: dirt taken (=1, want 1..1)
+PASS SETUP the wand is in function mode (=0)
+  screenshot: tests/results/s5-hopperhock-wand.png
+SKIP 5F5 visual: the filter's name under the HUD bar (tests/results/s5-hopperhock-wand.png)
+PASS 5F5 a third sneak-click cycles back to filter 0 (=0)
+== 5F6: Bellethorne hurts mobs (4; witches 20) for 24 mana a hit, never players
+PASS 5F6 it fills its 1000 buffer (=1000)
+PASS 5F6 a player in range is not hurt (=20.0)
+PASS 5F6 and costs no mana (=0, want 0..0)
+PASS 5F6 one scan leaves a zombie with 16.0 health (=16.0)
+PASS 5F6 and costs 24 (=24, want 24..24)
+PASS 5F6 repeated hits kill the zombie (=0)
+PASS 5F6 one scan leaves a witch with 23.0 health (=23.0)
+PASS 5F6 and costs 24 (=24, want 24..24)
+PASS 5F6 powered: the zombie is not hurt (=20.0)
+== 5F7: Daffomill pushes items the way it faces; the wand turns it; redstone stops it
+PASS 5F7 placed by a player looking north, it faces north (=north)
+PASS 5F7 an item in front is pushed north (=5.05, want 0.5..40)
+PASS 5F7 each 20-tick wind costs 1 mana (=10, want 9..12)
+PASS 5F7 the readout shows the running wind (=15, want 0..20)
+PASS SETUP the wand is in function mode (=0)
+PASS 5F7 a plain wand click does not turn it (=north)
+PASS 5F7 a sneaking wand click turns it clockwise: east (=east)
+PASS 5F7 now items to the east are pushed east (=5.17, want 0.5..40)
+PASS 5F7 and items to the north no longer move (=-0.00, want -0.1..0.1)
+PASS 5F7 powered: the readout says so (=true)
+PASS 5F7 powered: no push (=0.00, want -0.1..0.1)
+== 5A1: the Runic Altar and its 16 runes
+PASS 5A1 /give botania:runic_altar names it Runic Altar
+PASS 5A1 /give botania:rune_water names it Rune of Water
+PASS 5A1 /give botania:rune_fire names it Rune of Fire
+PASS 5A1 /give botania:rune_earth names it Rune of Earth
+PASS 5A1 /give botania:rune_air names it Rune of Air
+PASS 5A1 /give botania:rune_spring names it Rune of Spring
+PASS 5A1 /give botania:rune_summer names it Rune of Summer
+PASS 5A1 /give botania:rune_autumn names it Rune of Autumn
+PASS 5A1 /give botania:rune_winter names it Rune of Winter
+PASS 5A1 /give botania:rune_mana names it Rune of Mana
+PASS 5A1 /give botania:rune_lust names it Rune of Lust
+PASS 5A1 /give botania:rune_gluttony names it Rune of Gluttony
+PASS 5A1 /give botania:rune_greed names it Rune of Greed
+PASS 5A1 /give botania:rune_sloth names it Rune of Sloth
+PASS 5A1 /give botania:rune_wrath names it Rune of Wrath
+PASS 5A1 /give botania:rune_envy names it Rune of Envy
+PASS 5A1 /give botania:rune_pride names it Rune of Pride
+PASS 5A1 no missing botania texture so far
+PASS 5A1 craft runic_altar -> 1 x botania:runic_altar (=1)
+PASS 5A1 craft runic_altar_alt -> 1 x botania:runic_altar (=1)
+PASS 5A1 17 runic altar recipes ship (16 and the head recipe of slice 8) (=17)
+PASS 5A1 one of them is the head recipe (checked in tests/ingame-s8.sh, 8D4) (=1)
+PASS 5A3 an idle altar reads 0 of 0 mana (=0/0)
+PASS 5A3 and takes no burst (=320)
+PASS 5A3 comparator 0 when idle (=0)
+PASS 5A1 a right-click puts one item in (=minecraft:feather)
+PASS 5A1 and takes it from the hand (=1)
+PASS 5A1 an empty hand takes it back (=0)
+PASS 5A1 into the inventory (=2)
+PASS 5A1 livingrock is not stored (=0)
+PASS 5A1 it is dropped on top (=1)
+  5A1 charging: {"chat":["Runic Altar at [20, 100, 20]: 320/5200 mana, items [botania:mana_powder, botania:manasteel_ingot, minecraft:white_carpet, minecraft:feather, minecraft:string], signal 1, cooldown 0, t=5790"],"ok":true,"result":1,"success":true}
+PASS 5A1 thrown items fill the slots (=5)
+PASS 5A1 the Rune of Air recipe asks for 5200 mana (=5200)
+PASS 5A1 a matched recipe plays its start sound (the client heard botania:rune_altar_start) (=1, want 1..1)
+PASS 5A3 a charging altar takes the bursts (=320)
+PASS 5A3 and empties the spreader (=0)
+PASS 5A3 signal 1 while charging (=1)
+PASS 5A3 comparator 1 while charging (=1)
+  screenshot: tests/results/s5-altar-charging.png
+PASS 5A3 signal 2 when full (=2)
+PASS 5A3 comparator 2 when full (=2)
+PASS 5A3 a full altar takes no burst (=160)
+  screenshot: tests/results/s5-altar-full.png
+SKIP 5A5 visual: the items ring, the progress and the output (tests/results/s5-altar-charging.png, s5-altar-full.png)
+  5A1 crafted: {"chat":["Runic Altar at [20, 100, 20]: 0/0 mana, items [], signal 0, cooldown 47, t=5907"],"ok":true,"result":1,"success":true}
+PASS 5A1 livingrock + wand makes 2 Runes of Air (=2)
+PASS 5A1 and uses one livingrock of two (=1)
+PASS 5A1 the slots are cleared (=0)
+PASS 5A1 the mana is used (=0)
+PASS 5A1 the altar cools down (=47, want 1..60)
+PASS 5A1 crafting plays its sound (the client heard botania:rune_altar_craft) (=1, want 1..1)
+  screenshot: tests/results/s5-altar-crafted.png
+== 5A4: an empty hand refills the last recipe within 400 ticks
+PASS 5A4 the five inputs go back in (=5)
+PASS 5A4 out of the inventory (=0)
+PASS 5A4 and craft again (=2)
+PASS 5A4 after 400 ticks nothing is refilled (=0)
+PASS 5A4 and the inventory keeps the inputs (=1)
+== 5A1, 5A2: the 16 jar recipes that need no name tag; runes used as inputs come back
+PASS 5A1 air asks for 5200 mana (=5200)
+PASS 5A1 air makes 2 x botania:rune_air (=2)
+PASS 5A1 autumn asks for 8000 mana (=8000)
+PASS 5A1 autumn makes 1 x botania:rune_autumn (=1)
+PASS 5A2 autumn gives back its botania:rune_fire (=1)
+PASS 5A2 autumn gives back its botania:rune_air (=1)
+PASS 5A2 autumn uses up its other inputs (spider eye) (=0)
+PASS 5A2 and the leaves (=0)
+PASS 5A1 earth asks for 5200 mana (=5200)
+PASS 5A1 earth makes 2 x botania:rune_earth (=2)
+PASS 5A1 envy asks for 12000 mana (=12000)
+PASS 5A1 envy makes 1 x botania:rune_envy (=1)
+PASS 5A2 envy gives back its botania:rune_winter (=1)
+PASS 5A2 envy gives back its botania:rune_water (=1)
+PASS 5A1 fire asks for 5200 mana (=5200)
+PASS 5A1 fire makes 2 x botania:rune_fire (=2)
+PASS 5A1 gluttony asks for 12000 mana (=12000)
+PASS 5A1 gluttony makes 1 x botania:rune_gluttony (=1)
+PASS 5A2 gluttony gives back its botania:rune_winter (=1)
+PASS 5A2 gluttony gives back its botania:rune_fire (=1)
+PASS 5A1 greed asks for 12000 mana (=12000)
+PASS 5A1 greed makes 1 x botania:rune_greed (=1)
+PASS 5A2 greed gives back its botania:rune_spring (=1)
+PASS 5A2 greed gives back its botania:rune_water (=1)
+PASS 5A1 lust asks for 12000 mana (=12000)
+PASS 5A1 lust makes 1 x botania:rune_lust (=1)
+PASS 5A2 lust gives back its botania:rune_summer (=1)
+PASS 5A2 lust gives back its botania:rune_air (=1)
+PASS 5A1 mana asks for 8000 mana (=8000)
+PASS 5A1 mana makes 1 x botania:rune_mana (=1)
+PASS 5A1 pride asks for 12000 mana (=12000)
+PASS 5A1 pride makes 1 x botania:rune_pride (=1)
+PASS 5A2 pride gives back its botania:rune_summer (=1)
+PASS 5A2 pride gives back its botania:rune_fire (=1)
+PASS 5A1 sloth asks for 12000 mana (=12000)
+PASS 5A1 sloth makes 1 x botania:rune_sloth (=1)
+PASS 5A2 sloth gives back its botania:rune_autumn (=1)
+PASS 5A2 sloth gives back its botania:rune_air (=1)
+PASS 5A1 spring asks for 8000 mana (=8000)
+PASS 5A1 spring makes 1 x botania:rune_spring (=1)
+PASS 5A2 spring gives back its botania:rune_water (=1)
+PASS 5A2 spring gives back its botania:rune_fire (=1)
+PASS 5A1 summer asks for 8000 mana (=8000)
+PASS 5A1 summer makes 1 x botania:rune_summer (=1)
+PASS 5A2 summer gives back its botania:rune_earth (=1)
+PASS 5A2 summer gives back its botania:rune_air (=1)
+PASS 5A1 water asks for 5200 mana (=5200)
+PASS 5A1 water makes 2 x botania:rune_water (=2)
+PASS 5A1 winter asks for 8000 mana (=8000)
+PASS 5A1 winter makes 1 x botania:rune_winter (=1)
+PASS 5A2 winter gives back its botania:rune_water (=1)
+PASS 5A2 winter gives back its botania:rune_earth (=1)
+PASS 5A1 wrath asks for 12000 mana (=12000)
+PASS 5A1 wrath makes 1 x botania:rune_wrath (=1)
+PASS 5A2 wrath gives back its botania:rune_winter (=1)
+PASS 5A2 wrath gives back its botania:rune_earth (=1)
+PASS 5A1 breaking the altar drops its feather (=1)
+PASS 5A1 and its string (=1)
+== 5S1: the Pulse Mana Spreader fires once per rising edge, with or without a receiver
+PASS 5S1 /give botania:redstone_spreader names it Pulse Mana Spreader
+PASS 5S1 craft redstone_spreader -> 1 x botania:redstone_spreader (=1)
+PASS 5S1 the readout shows the redstone variant (=redstone)
+PASS 5S1 unpowered it does not fire (=1000)
+PASS 5S1 a rising edge fires one burst (=840)
+PASS 5S1 which lands (=160)
+PASS 5S1 staying powered fires no second burst (=840)
+PASS 5S1 the next rising edge fires again (=320)
+PASS 5S1 it fires at a full receiver too (=0)
+PASS 5S1 aimed up it has no receiver (=none)
+PASS 5S1 and fires all the same (=0)
+PASS 5S1 it pulls from the pool it is aimed at (=1000)
+PASS 5S1 out of that pool (=4000)
+  screenshot: tests/results/s5-pulse-hud-nowand.png
+  screenshot: tests/results/s5-pulse-hud-wand.png
+PASS 5S1 the pulse spreader's HUD draws in red (3888 px of 0xFF0000)
+== 5S2: an ordinary spreader does not fire while powered
+PASS 5S2 the readout shows the mana variant (=mana)
+PASS 5S2 powered: the spreader keeps its mana (=160)
+PASS 5S2 and the pool stays empty (=0)
+PASS 5S2 unpowered: it fires (=160)
+== 5S3: right-click inserts, swaps and removes lenses, padding and scaffolding
+PASS 5S3 a new spreader has no lens (=none)
+PASS 5S3 holding a lens inserts it (=botania:lens_speed)
+PASS 5S3 and takes it from the hand (=0)
+PASS 5S3 inserting plays its sound (the client heard botania:spreader_add_lens) (=1, want 1..1)
+PASS 5S3 another lens swaps in (=botania:lens_power)
+PASS 5S3 and the old one returns to the inventory (=1)
+  screenshot: tests/results/s5-spreader-lens-wand.png
+SKIP 5S3 visual: the lens in the renderer and the HUD's lens line (tests/results/s5-spreader-lens-wand.png)
+PASS 5S3 an empty hand takes the lens out (=none)
+PASS 5S3 into the inventory (=1)
+PASS 5S3 removing plays its sound (the client heard botania:spreader_remove_lens) (=1, want 1..1)
+PASS 5S3 wool pads the spreader (taken from the hand) (=0)
+PASS 5S3 paddingColor is saved (white is 0) (=0)
+PASS 5S3 padding plays its sound (the client heard botania:spreader_cover) (=1, want 1..1)
+PASS 5S3 another wool swaps and returns the old padding (=1)
+PASS 5S3 and the padding is now red (14) (=14)
+PASS 5S3 scaffolding sets has_scaffolding
+PASS 5S3 and takes one (=1)
+PASS 5S3 scaffolding plays its sound (the client heard botania:spreader_scaffold) (=1, want 1..1)
+  screenshot: tests/results/s5-spreader-padded.png
+SKIP 5S3 visual: padding and scaffolding models (tests/results/s5-spreader-padded.png)
+PASS 5S3 a sneaking empty hand removes the scaffolding
+PASS 5S3 and returns it (=1)
+PASS 5S3 removing scaffolding plays its sound (the client heard botania:spreader_un_scaffold) (=1, want 1..1)
+PASS 5S3 with no lens an empty hand removes the padding (=1)
+PASS 5S3 removing padding plays its sound (the client heard botania:spreader_uncover) (=1, want 1..1)
+== 5L1: the lenses change the burst as s5.md §5.4
+PASS 5L1 /give botania:lens_normal names it Mana Lens
+PASS 5L1 /give botania:lens_speed names it Velocity Lens
+PASS 5L1 /give botania:lens_power names it Potency Lens
+PASS 5L1 /give botania:lens_time names it Resistance Lens
+PASS 5L1 /give botania:lens_efficiency names it Efficiency Lens
+PASS 5L1 /give botania:lens_bounce names it Bounce Lens
+PASS 5L1 /give botania:lens_gravity names it Gravity Lens
+PASS 5L1 craft lens_normal -> 1 x botania:lens_normal (=1)
+PASS 5L1 craft lens_speed -> 1 x botania:lens_speed (=1)
+PASS 5L1 craft lens_power -> 1 x botania:lens_power (=1)
+PASS 5L1 craft lens_time -> 1 x botania:lens_time (=1)
+PASS 5L1 craft lens_efficiency -> 1 x botania:lens_efficiency (=1)
+PASS 5L1 craft lens_bounce -> 1 x botania:lens_bounce (=1)
+PASS 5L1 craft lens_gravity -> 1 x botania:lens_gravity (=1)
+PASS 5L1 lens_normal is in the spreader (=botania:lens_normal)
+PASS 5L1 Mana Lens at 13 blocks (unchanged: 160, loss from tick 60): spends 160 (=0)
+PASS 5L1 Mana Lens at 13 blocks (unchanged: 160, loss from tick 60): the pool gets 148 (=148)
+PASS 5L1 lens_speed is in the spreader (=botania:lens_speed)
+PASS 5L1 Velocity Lens: 0.4 blocks a tick (=0.400, want 0.36..0.44)
+PASS 5L1 Velocity Lens at 13 blocks (120 mana, -8 from tick 20): the pool gets 24 (=24)
+PASS 5L1 lens_power is in the spreader (=botania:lens_power)
+PASS 5L1 Potency Lens at 13 blocks (320 mana, 0.17 b/t, -8 from tick 60): spends 320 (=0)
+PASS 5L1 Potency Lens at 13 blocks (320 mana, 0.17 b/t, -8 from tick 60): the pool gets 208 (=208)
+PASS 5L1 lens_time is in the spreader (=botania:lens_time)
+PASS 5L1 Resistance Lens at 13 blocks (no loss before tick 135): spends 160 (=0)
+PASS 5L1 Resistance Lens at 13 blocks (no loss before tick 135): the pool gets 160 (=160)
+PASS 5L1 lens_efficiency is in the spreader (=botania:lens_efficiency)
+PASS 5L1 Efficiency Lens at 20 blocks (-0.8 from tick 66): spends 160 (=0)
+PASS 5L1 Efficiency Lens at 20 blocks (-0.8 from tick 66): the pool gets 135 (=135)
+PASS 5L1 Gravity Lens control: without it the trace misses the sunken pool (=none)
+PASS 5L1 Gravity Lens: the trace curves down into the pool (=24,98,20)
+PASS 5L1 Gravity Lens: the burst falls in flight (=100.1525234344881, want 97..100.48)
+PASS 5L1 Gravity Lens: the sunken pool gets 160 (=160)
+== 5L2: the Bounce Lens reflects a burst off a wall into a pool behind the spreader
+PASS SETUP the pulse spreader fired (=1)
+PASS 5L2 control: without a lens the burst dies at the wall (=0)
+PASS SETUP the pulse spreader fired (=1)
+PASS 5L2 Bounce Lens: the burst comes back and lands in the pool behind (=152, want 140..160)
+PASS 5L2 the wall is untouched
+== 5L3: a spreader with a lens fires only with the lens's burst mana
+PASS 5L1 lens_power is in the spreader (=botania:lens_power)
+PASS 5L3 Potency Lens: 319 mana does not fire (=319)
+PASS 5L3 and the pool stays empty (=0)
+PASS 5L3 Potency Lens with 320: spends 320 (=0)
+PASS 5L3 Potency Lens with 320: the pool gets 320 (=320)
+== 5P1: the Diluted Mana Pool caps at 10000
+PASS 5P1 /give botania:diluted_pool names it Diluted Mana Pool
+PASS 5P1 craft diluted_pool -> 1 x botania:diluted_pool (=1)
+PASS 5P1 capacity 10000 (=10000)
+PASS 5P1 comparator 7 at half (=7)
+PASS 5P1 a burst past the cap stops at 10000 (=10000)
+PASS 5P1 manaCap is saved (=10000)
+PASS 5P1 comparator 15 when full (=15)
+== 5P2: the Everlasting Guilty Pool always reports 1000000
+PASS 5P2 /give botania:creative_pool names it The Everlasting Guilty Pool
+PASS 5P2 with 0 stored it reports 1000000 (=1000000)
+PASS 5P2 comparator 15 (=15)
+PASS 5P2 it takes no bursts (=160)
+PASS 5P2 a flower draws from it (=640)
+PASS 5P2 without emptying it (=1000000)
+PASS 5P2 infusion draws from it too (=1)
+PASS 5P2 and it is still full (=1000000)
+== 5P3, 5X2: the Fabulous Mana Pool is a mana pool with a rainbow render and its shimmerrock recipes
+PASS 5P3 /give botania:fabulous_pool names it Fabulous Mana Pool
+PASS 5P3 capacity 1000000 (=1000000)
+PASS 5P3 a burst adds its mana (=500160)
+  screenshot: tests/results/s5-fabulous-a.png
+  screenshot: tests/results/s5-fabulous-b.png
+SKIP 5P3 visual: the body's hue cycles (tests/results/s5-fabulous-a.png vs s5-fabulous-b.png)
+PASS 5X2 control: the recipe manager knows botania:diluted_pool (=yes)
+PASS 5X2 two shipped recipes make botania:fabulous_pool: the plain one and the upgrade (slice 8, 8D3) (=2)
+PASS 5X2 craft fabulous_pool -> 1 x botania:fabulous_pool (=1)
+PASS 5X2 craft fabulous_pool_upgrade -> 1 x botania:fabulous_pool (=1)
+== 5B1: the Lexica has the slice-5 entries and the runic altar page
+PASS 5B1 the book ships generating_flowers/hydroangeas
+PASS 5B1 the book ships generating_flowers/thermalily
+PASS 5B1 the book ships generating_flowers/gourmaryllis
+PASS 5B1 the book ships generating_flowers/munchdew
+PASS 5B1 the book ships generating_flowers/kekimurus
+PASS 5B1 the book ships generating_flowers/arcanerose
+PASS 5B1 the book ships functional_flowers/jaded_amaranthus
+PASS 5B1 the book ships functional_flowers/hopperhock
+PASS 5B1 the book ships functional_flowers/clayconia
+PASS 5B1 the book ships functional_flowers/agricarnation
+PASS 5B1 the book ships functional_flowers/bellethorne
+PASS 5B1 the book ships functional_flowers/daffomill
+PASS 5B1 the book ships basics/rune_altar
+PASS 5B1 the book ships mana/redstone_spreader
+PASS 5B1 the book ships mana/lens
+PASS 5B1 the book ships mana/diluted_pool
+PASS 5B1 the rune altar entry has runic altar pages
+PASS 5B1 a pool page shows the diluted pool recipe
+PASS 5B1 no book file was skipped at load
+  screenshot: tests/results/s5-book-generating_flowers-hydroangeas-list.png
+  screenshot: tests/results/s5-book-generating_flowers-hydroangeas-0.png
+PASS 5B1 generating_flowers/hydroangeas opens from the book
+  screenshot: tests/results/s5-book-generating_flowers-hydroangeas-1.png
+  screenshot: tests/results/s5-book-generating_flowers-hydroangeas-2.png
+  screenshot: tests/results/s5-book-generating_flowers-hydroangeas-3.png
+  screenshot: tests/results/s5-book-generating_flowers-thermalily-list.png
+  screenshot: tests/results/s5-book-generating_flowers-thermalily-0.png
+PASS 5B1 generating_flowers/thermalily opens from the book
+  screenshot: tests/results/s5-book-generating_flowers-thermalily-1.png
+  screenshot: tests/results/s5-book-generating_flowers-thermalily-2.png
+  screenshot: tests/results/s5-book-generating_flowers-thermalily-3.png
+  screenshot: tests/results/s5-book-generating_flowers-gourmaryllis-list.png
+  screenshot: tests/results/s5-book-generating_flowers-gourmaryllis-0.png
+PASS 5B1 generating_flowers/gourmaryllis opens from the book
+  screenshot: tests/results/s5-book-generating_flowers-gourmaryllis-1.png
+  screenshot: tests/results/s5-book-generating_flowers-gourmaryllis-2.png
+  screenshot: tests/results/s5-book-generating_flowers-gourmaryllis-3.png
+  screenshot: tests/results/s5-book-generating_flowers-munchdew-list.png
+  screenshot: tests/results/s5-book-generating_flowers-munchdew-0.png
+PASS 5B1 generating_flowers/munchdew opens from the book
+  screenshot: tests/results/s5-book-generating_flowers-munchdew-1.png
+  screenshot: tests/results/s5-book-generating_flowers-munchdew-2.png
+  screenshot: tests/results/s5-book-generating_flowers-munchdew-3.png
+  screenshot: tests/results/s5-book-generating_flowers-kekimurus-list.png
+  screenshot: tests/results/s5-book-generating_flowers-kekimurus-0.png
+PASS 5B1 generating_flowers/kekimurus opens from the book
+  screenshot: tests/results/s5-book-generating_flowers-kekimurus-1.png
+  screenshot: tests/results/s5-book-generating_flowers-kekimurus-2.png
+  screenshot: tests/results/s5-book-generating_flowers-kekimurus-3.png
+  screenshot: tests/results/s5-book-generating_flowers-arcanerose-list.png
+  screenshot: tests/results/s5-book-generating_flowers-arcanerose-0.png
+PASS 5B1 generating_flowers/arcanerose opens from the book
+  screenshot: tests/results/s5-book-generating_flowers-arcanerose-1.png
+  screenshot: tests/results/s5-book-generating_flowers-arcanerose-2.png
+  screenshot: tests/results/s5-book-generating_flowers-arcanerose-3.png
+  screenshot: tests/results/s5-book-functional_flowers-jaded_amaranthus-list.png
+  screenshot: tests/results/s5-book-functional_flowers-jaded_amaranthus-0.png
+PASS 5B1 functional_flowers/jaded_amaranthus opens from the book
+  screenshot: tests/results/s5-book-functional_flowers-jaded_amaranthus-1.png
+  screenshot: tests/results/s5-book-functional_flowers-jaded_amaranthus-2.png
+  screenshot: tests/results/s5-book-functional_flowers-jaded_amaranthus-3.png
+  screenshot: tests/results/s5-book-functional_flowers-hopperhock-list.png
+  screenshot: tests/results/s5-book-functional_flowers-hopperhock-0.png
+PASS 5B1 functional_flowers/hopperhock opens from the book
+  screenshot: tests/results/s5-book-functional_flowers-hopperhock-1.png
+  screenshot: tests/results/s5-book-functional_flowers-hopperhock-2.png
+  screenshot: tests/results/s5-book-functional_flowers-hopperhock-3.png
+  screenshot: tests/results/s5-book-functional_flowers-clayconia-list.png
+  screenshot: tests/results/s5-book-functional_flowers-clayconia-0.png
+PASS 5B1 functional_flowers/clayconia opens from the book
+  screenshot: tests/results/s5-book-functional_flowers-clayconia-1.png
+  screenshot: tests/results/s5-book-functional_flowers-clayconia-2.png
+  screenshot: tests/results/s5-book-functional_flowers-clayconia-3.png
+  screenshot: tests/results/s5-book-functional_flowers-agricarnation-list.png
+  screenshot: tests/results/s5-book-functional_flowers-agricarnation-0.png
+PASS 5B1 functional_flowers/agricarnation opens from the book
+  screenshot: tests/results/s5-book-functional_flowers-agricarnation-1.png
+  screenshot: tests/results/s5-book-functional_flowers-agricarnation-2.png
+  screenshot: tests/results/s5-book-functional_flowers-agricarnation-3.png
+  screenshot: tests/results/s5-book-functional_flowers-bellethorne-list.png
+  screenshot: tests/results/s5-book-functional_flowers-bellethorne-0.png
+PASS 5B1 functional_flowers/bellethorne opens from the book
+  screenshot: tests/results/s5-book-functional_flowers-bellethorne-1.png
+  screenshot: tests/results/s5-book-functional_flowers-bellethorne-2.png
+  screenshot: tests/results/s5-book-functional_flowers-bellethorne-3.png
+  screenshot: tests/results/s5-book-functional_flowers-daffomill-list.png
+  screenshot: tests/results/s5-book-functional_flowers-daffomill-0.png
+PASS 5B1 functional_flowers/daffomill opens from the book
+  screenshot: tests/results/s5-book-functional_flowers-daffomill-1.png
+  screenshot: tests/results/s5-book-functional_flowers-daffomill-2.png
+  screenshot: tests/results/s5-book-functional_flowers-daffomill-3.png
+  screenshot: tests/results/s5-book-basics-rune_altar-list.png
+  screenshot: tests/results/s5-book-basics-rune_altar-0.png
+PASS 5B1 basics/rune_altar opens from the book
+  screenshot: tests/results/s5-book-basics-rune_altar-1.png
+  screenshot: tests/results/s5-book-basics-rune_altar-2.png
+  screenshot: tests/results/s5-book-basics-rune_altar-3.png
+  screenshot: tests/results/s5-book-mana-redstone_spreader-list.png
+  screenshot: tests/results/s5-book-mana-redstone_spreader-0.png
+PASS 5B1 mana/redstone_spreader opens from the book
+  screenshot: tests/results/s5-book-mana-redstone_spreader-1.png
+  screenshot: tests/results/s5-book-mana-redstone_spreader-2.png
+  screenshot: tests/results/s5-book-mana-redstone_spreader-3.png
+  screenshot: tests/results/s5-book-mana-lens-list.png
+  screenshot: tests/results/s5-book-mana-lens-0.png
+PASS 5B1 mana/lens opens from the book
+  screenshot: tests/results/s5-book-mana-lens-1.png
+  screenshot: tests/results/s5-book-mana-lens-2.png
+  screenshot: tests/results/s5-book-mana-lens-3.png
+  screenshot: tests/results/s5-book-mana-diluted_pool-list.png
+  screenshot: tests/results/s5-book-mana-diluted_pool-0.png
+PASS 5B1 mana/diluted_pool opens from the book
+  screenshot: tests/results/s5-book-mana-diluted_pool-1.png
+  screenshot: tests/results/s5-book-mana-diluted_pool-2.png
+  screenshot: tests/results/s5-book-mana-diluted_pool-3.png
+SKIP 5B1 visual: jar text and recipe pages, the runic altar page above all (tests/results/s5-book-*.png)
+== left for phase 2
+PASS SETUP the daffomill faces west before the save (=west)
+== phase 2: the same world relaunched
+PASS 5S3 the lens survived the restart (=botania:lens_time)
+PASS 5A1 the altar's items survived the restart (=5)
+PASS 5A3 and its mana (=1234)
+PASS 5F5 the filter survived the restart (=2)
+PASS 5F7 the facing survived the restart (=west)
+PASS 5P1 the diluted pool kept its mana (=4321)
+PASS 5P1 and its capacity (=10000)
+PASS 5G1 no missing botania texture over the whole run
+== rows
+ROW 5G1  ok       pass=26 fail=0 skip=0
+ROW 5G2  ok       pass=7 fail=0 skip=0
+ROW 5G3  ok       pass=3 fail=0 skip=0
+ROW 5G4  ok       pass=16 fail=0 skip=0
+ROW 5G5  ok       pass=17 fail=0 skip=0
+ROW 5G6  ok       pass=7 fail=0 skip=0
+ROW 5G7  ok       pass=5 fail=0 skip=0
+ROW 5G8  ok       pass=12 fail=0 skip=0
+ROW 5F1  ok       pass=10 fail=0 skip=1
+ROW 5F2  ok       pass=4 fail=0 skip=0
+ROW 5F3  ok       pass=3 fail=0 skip=0
+ROW 5F4  skipped  pass=0 fail=0 skip=1
+ROW 5F5  ok       pass=18 fail=0 skip=1
+ROW 5F6  ok       pass=9 fail=0 skip=0
+ROW 5F7  ok       pass=11 fail=0 skip=0
+ROW 5A1  ok       pass=72 fail=0 skip=0
+ROW 5A2  ok       pass=24 fail=0 skip=0
+ROW 5A3  ok       pass=11 fail=0 skip=0
+ROW 5A4  ok       pass=5 fail=0 skip=0
+ROW 5A5  skipped  pass=0 fail=0 skip=1
+ROW 5S1  ok       pass=14 fail=0 skip=0
+ROW 5S2  ok       pass=4 fail=0 skip=0
+ROW 5S3  ok       pass=23 fail=0 skip=2
+ROW 5L1  ok       pass=34 fail=0 skip=0
+ROW 5L2  ok       pass=3 fail=0 skip=0
+ROW 5L3  ok       pass=4 fail=0 skip=0
+ROW 5P1  ok       pass=9 fail=0 skip=0
+ROW 5P2  ok       pass=8 fail=0 skip=0
+ROW 5P3  ok       pass=3 fail=0 skip=1
+ROW 5B1  ok       pass=35 fail=0 skip=1
+ROW 5X1  ok       pass=4 fail=0 skip=0
+ROW 5X2  ok       pass=4 fail=0 skip=0
+RESULT pass=415 fail=0 skip=8

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#botania:dreamwood_logs"
+  },
+  "pattern": [
+    " W",
+    "W "
+  ],
+  "result": {
+    "id": "botania:dreamwood_twig"
+  },
+  "show_notification": true
+}

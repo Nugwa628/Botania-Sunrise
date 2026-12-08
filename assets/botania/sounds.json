@@ -24,6 +24,16 @@
     ],
     "subtitle": "botania.subtitle.arcane_rose_disenchant"
   },
+  "bifrost_rod": {
+    "sounds": [
+      {
+        "name": "botania:bifrostrod",
+        "volume": 0.5,
+        "pitch": 0.25
+      }
+    ],
+    "subtitle": "botania.subtitle.bifrostRod"
+  },
   "ding": {
     "sounds": [
       "botania:ding"
@@ -55,6 +65,15 @@
       }
     ],
     "subtitle": "botania.subtitle.enchanterForm"
+  },
+  "equip_elementium": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.armor.equip_iron"
+      }
+    ],
+    "subtitle": "botania.subtitle.equipElementium"
   },
   "equip_manasteel": {
     "sounds": [

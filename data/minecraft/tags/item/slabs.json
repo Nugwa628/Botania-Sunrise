@@ -1,5 +1,8 @@
 {
   "values": [
+    "botania:dreamwood_planks_slab",
+    "botania:dreamwood_slab",
+    "botania:elf_quartz_slab",
     "botania:livingrock_bricks_slab",
     "botania:livingrock_slab",
     "botania:livingwood_planks_slab",
@@ -7,6 +10,9 @@
     "botania:mana_quartz_slab",
     "botania:mossy_livingrock_bricks_slab",
     "botania:polished_livingrock_slab",
+    "botania:shimmerrock_slab",
+    "botania:shimmerwood_planks_slab",
+    "botania:stripped_dreamwood_slab",
     "botania:stripped_livingwood_slab"
   ]
 }

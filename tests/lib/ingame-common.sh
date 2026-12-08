@@ -100,7 +100,7 @@ ingame_platform(){ # X0 Z0 X1 Z1 PX PZ: forceload, the player at PX PZ, dirt at 
 parse(){ # KEY TEXT: mana cap burn aim flight receiver binding rotation outputting t ...; prints the value, nothing when absent
   local key=$1 text=$2 r
   case $key in
-    cooldown|strength|decay|digesting|streak|foods|wind|redstone|signal|comparator|outgoing|inbound|stageTicks)
+    cooldown|strength|decay|digesting|streak|foods|wind|redstone|signal|comparator|outgoing|inbound|stageTicks|ticksOpen|ticksSinceLastItem|stacks)
               echo "$text" | grep -oE "[ ,]$key -?[0-9]+" | head -1 | grep -oE -- '-?[0-9]+$' ;;
     ate|powered|platform|activated|invis)
               echo "$text" | grep -oE "[ ,]$key (true|false)" | head -1 | grep -oE '(true|false)$' ;;
@@ -114,7 +114,8 @@ parse(){ # KEY TEXT: mana cap burn aim flight receiver binding rotation outputti
               case $r in *none) echo none ;; *\[*\]) echo "$r" | tr -cd '0-9,-' ;; esac ;;
     filter)   echo "$text" | grep -oE '[ ,]filter [0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
     facing)   echo "$text" | grep -oiE '[ ,]facing (north|south|east|west|up|down)' | head -1 | grep -oiE '[a-z]+$' | tr '[:upper:]' '[:lower:]' ;;
-    variant)  echo "$text" | grep -oE '[ ,]variant (mana|redstone)' | head -1 | grep -oE '[a-z]+$' ;;
+    variant)  echo "$text" | grep -oE '[ ,]variant (mana|redstone|elven)' | head -1 | grep -oE '[a-z]+$' ;;
+    state)    echo "$text" | grep -oE '[ ,]state (off|on_x|on_z)' | head -1 | grep -oE '(off|on_x|on_z)$' ;;
     lens)     echo "$text" | grep -oE '[ ,]lens [a-z0-9_.:]+' | head -1 | sed -E 's/^.lens //' ;;
     mana|cap) # `N/CAP mana`, or the enchanter's `mana N/REQUIRED` (REQUIRED is -1 until it is computed)
               r=$(echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana|mana [0-9]+ *\\?/ *-?[0-9]+' | head -1 | sed -E 's/^mana //; s/ *mana$//')
@@ -154,7 +155,7 @@ bt(){ # SUBCOMMAND ARGS: `/botania ...` on the console path; typed as the player
 info(){ # X Z: the raw `/botania info` answer for the block at X Y Z
   local out
   out=$(bt info "$1" $Y "$2")
-  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|fluid |timers |augment |activated |stage |not' || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
+  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|fluid |timers |augment |activated |stage |state (off|on_)|not' || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
   echo "$out"
 }
 spark_info(){ # X Z: the spark line `/botania info` adds under the attachable at X Y Z; nothing without a spark
@@ -359,13 +360,15 @@ def resolve_ing(ing):
 doc = json.loads(Path(sys.argv[1]).read_text())
 rtype = doc.get("type", "")
 res = doc.get("result") or doc.get("output") or {}
+if isinstance(res, list):
+    res = res[0] if res else {}
 if isinstance(res, str):
     res_id, res_cnt = res, int(doc.get("count", 1))
 else:
     res_id = res.get("id") or res.get("item") or ""
     res_cnt = int(res.get("count", doc.get("count", 1)))
 
-if rtype in ("minecraft:crafting_shaped", "botania:mana_upgrade"):
+if rtype in ("minecraft:crafting_shaped", "botania:mana_upgrade", "botania:twig_wand"):
     cells = []
     key = doc.get("key", {})
     for r, row in enumerate(doc.get("pattern", [])):
@@ -410,7 +413,14 @@ elif rtype == "botania:mana_infusion":
         print("INFUSION_CATALYST", res_id, res_cnt, item, int(doc.get("mana", 0)), cat_name)
     else:
         print("INFUSION", res_id, res_cnt, item, int(doc.get("mana", 0)))
-elif rtype == "botania:runic_altar":
+elif rtype == "botania:elven_trade":
+    ings = [resolve_ing(i) for i in doc.get("ingredients", [])]
+    if not ings or any(not x for x in ings):
+        sys.exit(2)
+    print("ELVEN_TRADE", res_id, res_cnt, " ".join(ings))
+elif rtype == "botania:elven_trade_lexicon":
+    print("ELVEN_TRADE_LEXICON botania:lexicon 1")
+elif rtype in ("botania:runic_altar", "botania:runic_altar_head"):
     ings = [resolve_ing(i) for i in doc.get("ingredients", [])]
     if not ings or any(not x for x in ings):
         sys.exit(2)
@@ -661,6 +671,8 @@ n = 0
 for p in Path("data/botania/recipe").rglob("*.json"):
     d = json.loads(p.read_text())
     r = d.get("result") or d.get("output") or {}
+    if isinstance(r, list):
+        r = r[0] if r else {}
     n += (r if isinstance(r, str) else r.get("id") or r.get("item")) == sys.argv[1]
 print(n)
 PY
@@ -750,6 +762,68 @@ book_entry(){ # ROW PREFIX CATEGORY ENTRY: open the book, click through to the e
   if pictures_differ "tests/results/$name-list.png" "tests/results/$name-0.png"; then ok "$1 $3/$4 opens from the book"
   else no "$1 $3/$4 opens from the book" "the click changed nothing"; fi
   for k in 1 2 3; do c key right tap >/dev/null; w 5; shot "$name-$k.png"; done
+}
+
+# ---- Shared by the slice-7+ suites (moved from ingame-s7.sh and ingame-s5.sh in slice 8).
+frozen(){ cmd "tick freeze"; sleep 1; } # stops the world, never the player: a rate of a carried item is not measured under it
+thaw(){ cmd "tick unfreeze"; w 3; }
+with_mana(){ echo "$1[botania:mana_item={mana:$2}]"; }              # ITEM MANA
+gametime(){ say "time query gametime" | grep -oE '"result": *[0-9]+' | grep -oE '[0-9]+'; }
+default_is(){ # ITEM COMPONENT VALUE: 1 when VALUE is the item's own default: a patch equal to it is not saved on the stack
+  cmd "clear @s"
+  slot_set 0 "$1[$2=$3]"; w 2
+  if [ "$(slot_item 0)" = "$1" ] && [ "$(slot_data 0 .components)" = absent ]; then echo 1; else echo 0; fi
+}
+wear(){ slot_set 103 "botania:$1_helmet"; slot_set 102 "botania:$1_chestplate"; slot_set 101 "botania:$1_leggings"; slot_set 100 "botania:$1_boots"; } # SET: all four pieces
+bottle_seed(){ # INDEX: the first seed whose java.util.Random(seed).nextInt(15) is INDEX
+  python3 - "$1" <<'PY'
+import sys
+
+mask = (1 << 48) - 1
+
+def next_int(seed, bound):
+    s = (seed ^ 0x5DEECE66D) & mask
+    def nxt(bits):
+        nonlocal s
+        s = (s * 0x5DEECE66D + 0xB) & mask
+        return s >> (48 - bits)
+    r = nxt(31); m = bound - 1
+    if bound & m == 0:
+        return (bound * r) >> 31
+    u = r
+    while True:
+        r = u % bound
+        if u - r + m < (1 << 31):
+            return r
+        u = nxt(31)
+
+want = int(sys.argv[1])
+print(next(s for s in range(1, 10000) if next_int(s, 15) == want))
+PY
+}
+drink(){ # SWIGS SEED: a survival player drinks one bottle of that state from the main hand
+  cmd "effect clear @s"
+  slot_set 0 "botania:mana_bottle[botania:mana_bottle={swigsLeft:$1,randomSeed:${2}L}]"; w 2
+  c select 1 >/dev/null; w 2
+  c use-item --hold 1.7 >/dev/null; w 6
+}
+count_blocks(){ # REGEX X1 Y1 Z1 X2 Y2 Z2: blocks in the box whose id matches REGEX
+  c blocks "$2" "$3" "$4" "$5" "$6" "$7" | python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)
+blocks = d.get("blocks")
+if isinstance(blocks, list):
+    print(sum(1 for e in blocks if re.search(sys.argv[1], str(e[3]).split("[", 1)[0])))
+else:
+    print(sum(int(n) for b, n in d.get("counts", {}).items() if re.search(sys.argv[1], b)))
+' "$1" 2>/dev/null
+}
+block_light(){ # X Y Z: the stored block light (0-15) of that cell; nothing when its chunk is not loaded
+  c light "$1" "$2" "$3" "$1" "$2" "$3" | python3 -c '
+import json, sys
+v = str(json.load(sys.stdin).get("block", "")).strip()
+if v and v != ".":
+    print(int(v[0], 16))' 2>/dev/null
 }
 
 # ---- The report.

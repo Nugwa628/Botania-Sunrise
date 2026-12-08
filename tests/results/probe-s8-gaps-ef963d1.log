@@ -1,0 +1,16 @@
+== slice-8 probes on ef963d1, sunrise-ctl, offscreen, single player, 2026-12-08T14:55Z
+== 8A1 equip sound: right-click equips a held piece
+  botania:elementium_helmet: worn "botania:elementium_helmet"  botania:equip_elementium 0 -> 1  generic 0 -> 0
+  botania:elementium_chestplate: worn "botania:elementium_chestplate"  botania:equip_elementium 1 -> 2  generic 0 -> 0
+  botania:elementium_leggings: worn "botania:elementium_leggings"  botania:equip_elementium 2 -> 3  generic 0 -> 0
+  botania:elementium_boots: worn "botania:elementium_boots"  botania:equip_elementium 3 -> 4  generic 0 -> 0
+== 8A1 set tooltip: the full set worn, the cursor over the helmet slot
+  helmet slot centre (GUI px): 195.0 83.0
+  screenshot: tests/results/probe-s8-tooltip.png
+  screenshot: tests/results/probe-s8-tooltip-set.png
+== 8B2 permanent bifrost: sparkles, and the beacon beam's colour over time
+  screenshot: tests/results/probe-s8-beacon-1.png
+  screenshot: tests/results/probe-s8-beacon-2.png
+  screenshot: tests/results/probe-s8-sparkles.png
+  game log panics: 0
+== done

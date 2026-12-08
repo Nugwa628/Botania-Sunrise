@@ -1,0 +1,14 @@
+# Slice 8, lane s8-pixie: the Pixie entity and the pixie spawn chance attribute (docs/slices/s8.md §4). Format: docs/assets.md.
+description = "s8-pixie: Pixie entity texture, entity name and attribute lang"
+
+textures = ["model/pixie"]
+lang = ["entity.botania.pixie"]
+
+# The engine names a mod attribute attribute.name.<namespace>:<path> in tooltips, not by the jar's camel-case key.
+[lang_authored]
+"attribute.name.botania:pixie_spawn_chance" = "Pixie Spawn Chance"
+
+# Entity renderer stitches from textures/entity/, not textures/model/.
+[[files]]
+from = "assets/botania/textures/model/pixie.png"
+to = "assets/botania/textures/entity/pixie.png"

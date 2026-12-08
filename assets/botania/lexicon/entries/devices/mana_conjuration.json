@@ -9,6 +9,13 @@
     },
     {
       "recipes": [
+        "botania:conjuration_catalyst"
+      ],
+      "text": "botania.page.manaConjuration1",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
         "botania:mana_infusion/redstone_dupe"
       ],
       "text": "botania.page.manaConjuration2",

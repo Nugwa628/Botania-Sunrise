@@ -1,0 +1,220 @@
+== slice-7 save (f9a1aad, v0.7.0-alpha.1) loaded by the slice-8 build ef963d1, sunrise-ctl, offscreen, single player
+== game dir ~/code/botania-port/run/game-s8oldsave, world BotaniaS7Old
+== A: v0.7.0-alpha.1 build, 2026-12-08T15:30Z
+  A client mod: 95ea483ca6cbbf74
+PASS SETUP the pool at 4 32 is outputting before the upgrade (=true)
+PASS SETUP the spark on 12 100 60 (=none/red)
+PASS SETUP the spark on 6 100 60 (=recessive/red)
+PASS SETUP the spark on 26 100 60 (=dominant/blue)
+PASS SETUP the spark on 40 100 60 (=isolated/lime)
+PASS SETUP the spark on 6 100 74 (=dispersive/yellow)
+PASS SETUP the enchanter formed
+PASS SETUP the spark on 20 100 94 (=none/white)
+PASS SETUP the enchanter waits for mana before the save (=gathermana)
+PASS SETUP the mirror in the chest is bound to the pool at 36 8
+== A: the same world reloaded by v0.7.0-alpha.1, so the comparison is reload against reload
+== A state at the save (frozen)
+  Endoflame at [2, 100, 6]: 0/300 mana, burn 622 ticks, binding [2, 100, 8], t=935
+  Mana Spreader at [2, 100, 8]: 107/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], rotation [180.0, 0.0], variant mana, lens none, t=935
+  Mana Pool at [4, 100, 8]: 160/1000000 mana, outputting false, t=935
+  Mana Spreader at [4, 100, 24]: 700/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=935
+  Mana Pool at [10, 100, 24]: 123456/1000000 mana, outputting false, t=935
+  Diluted Mana Pool at [20, 100, 24]: 4321/10000 mana, outputting false, t=935
+  The Everlasting Guilty Pool at [26, 100, 24]: 1000000/1000000 mana, outputting false, t=935
+  Fabulous Mana Pool at [32, 100, 24]: 55555/1000000 mana, outputting false, t=935
+  Runic Altar at [40, 100, 24]: 0/5200 mana, items [botania:mana_powder, botania:manasteel_ingot, minecraft:white_carpet, minecraft:feather, minecraft:string], signal 1, cooldown 0, t=935
+  Mana Pool at [4, 100, 32]: 200000/1000000 mana, outputting true, t=935
+  Mana Spreader at [20, 100, 32]: 0/1000 mana, aim [0, 1, 0], in flight false, receiver none, rotation [0.0, 90.0], variant mana, lens botania:lens_time, t=935
+  Mana Spreader at [26, 100, 32]: 0/1000 mana, aim [0, 1, 0], in flight false, receiver none, rotation [0.0, 90.0], variant mana, lens none, t=935
+  Pulse Mana Spreader at [32, 100, 32]: 0/1000 mana, aim [-1, 0, 0], in flight false, receiver [26, 100, 32], rotation [0.0, 0.0], variant redstone, lens none, t=935
+  Petal Apothecary at [40, 100, 32]: fluid water, items [botania:white_petal, botania:red_petal], t=935
+  Mana Spreader at [4, 100, 40]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [17, 100, 40], rotation [180.0, 0.0], variant mana, lens none, t=935
+  Mana Pool at [17, 100, 40]: 0/1000000 mana, outputting false, t=935
+  Hopperhock at [4, 100, 48]: 0/20 mana, binding none, filter 2, t=935
+  Daffomill at [14, 100, 48]: 0/100 mana, binding none, facing north, wind 0, powered false, t=935
+  Thermalily at [24, 100, 48]: 222/750 mana, binding none, burn 0, cooldown 0, strength 15, t=935
+  Kekimurus at [34, 100, 48]: 333/9001 mana, binding none, t=935
+  Pure Daisy at [44, 100, 48]: position 0, timers [-1, -1, -1, -1, -1, 69, -1, -1], t=935
+  Mana Pool at [6, 100, 60]: 0/1000000 mana, outputting false, t=935 / Spark above [6, 100, 60]: network red, upgrade recessive, outgoing 1, inbound 0, invis false
+  Mana Pool at [12, 100, 60]: 500000/1000000 mana, outputting false, t=935 / Spark above [12, 100, 60]: network red, upgrade none, outgoing 0, inbound 0, invis false
+  Mana Pool at [26, 100, 60]: 111000/1000000 mana, outputting false, t=935 / Spark above [26, 100, 60]: network blue, upgrade dominant, outgoing 0, inbound 0, invis false
+  Mana Pool at [40, 100, 60]: 222000/1000000 mana, outputting false, t=935 / Spark above [40, 100, 60]: network lime, upgrade isolated, outgoing 0, inbound 0, invis false
+  Spark Tinkerer at [52, 100, 60]: augment botania:spark_upgrade_dominant, powered true, comparator 3
+  Mana Pool at [6, 100, 74]: 300000/1000000 mana, outputting false, t=935 / Spark above [6, 100, 74]: network yellow, upgrade dispersive, outgoing 0, inbound 0, invis false
+  Mana Pool at [20, 100, 74]: 5000/1000000 mana, outputting false, t=935
+  Mana Pool at [28, 100, 74]: 6000/1000000 mana, outputting false, t=935
+  Terrestrial Agglomeration Plate at [44, 100, 74]: 123000/500000 mana, platform true, recipe botania:terra_plate/terrasteel_ingot, comparator 3, t=935
+  Mana Enchanter at [20, 100, 94]: stage 2, stageTicks 256, mana 0/24937, item minecraft:diamond_sword, enchants [minecraft:sharpness=1], axis z, t=935 / Spark above [20, 100, 94]: network white, upgrade none, outgoing 0, inbound 0, invis false
+  Mana Pool at [16, 100, 118]: 150000/1000000 mana, outputting false, t=935
+  Mana Pool at [24, 100, 118]: 150000/1000000 mana, outputting false, t=935
+  loop pool 160, flower binding 2,100,8, burn 622
+PASS SETUP a burst is in flight at the save (=true/0)
+PASS SETUP no botania error in the v0.7.0-alpha.1 game log
+== A done
+== B: slice-8 build ef963d1 on the slice-7 save, 2026-12-08T15:31Z
+  B client mod: 998ca2459e050d1b
+== B after the load (frozen)
+  Endoflame at [2, 100, 6]: 3/300 mana, burn 605 ticks, binding [2, 100, 8], t=953
+  Mana Spreader at [2, 100, 8]: 131/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], rotation [180.0, 0.0], variant mana, lens none, t=953
+  Mana Pool at [4, 100, 8]: 160/1000000 mana, outputting false, t=953
+  Mana Spreader at [4, 100, 24]: 700/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=953
+  Mana Pool at [10, 100, 24]: 123456/1000000 mana, outputting false, t=953
+  Diluted Mana Pool at [20, 100, 24]: 4321/10000 mana, outputting false, t=953
+  The Everlasting Guilty Pool at [26, 100, 24]: 1000000/1000000 mana, outputting false, t=953
+  Fabulous Mana Pool at [32, 100, 24]: 55555/1000000 mana, outputting false, t=953
+  Runic Altar at [40, 100, 24]: 0/5200 mana, items [botania:mana_powder, botania:manasteel_ingot, minecraft:white_carpet, minecraft:feather, minecraft:string], signal 1, cooldown 0, t=953
+  Mana Pool at [4, 100, 32]: 200000/1000000 mana, outputting true, t=953
+  Mana Spreader at [20, 100, 32]: 0/1000 mana, aim [0, 1, 0], in flight false, receiver none, rotation [0.0, 90.0], variant mana, lens botania:lens_time, t=953
+  Mana Spreader at [26, 100, 32]: 0/1000 mana, aim [0, 1, 0], in flight false, receiver none, rotation [0.0, 90.0], variant mana, lens none, t=953
+  Pulse Mana Spreader at [32, 100, 32]: 0/1000 mana, aim [-1, 0, 0], in flight false, receiver [26, 100, 32], rotation [0.0, 0.0], variant redstone, lens none, t=953
+  Petal Apothecary at [40, 100, 32]: fluid water, items [botania:white_petal, botania:red_petal], t=953
+  Mana Spreader at [4, 100, 40]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [17, 100, 40], rotation [180.0, 0.0], variant mana, lens none, t=953
+  Mana Pool at [17, 100, 40]: 0/1000000 mana, outputting false, t=953
+  Hopperhock at [4, 100, 48]: 0/20 mana, binding none, filter 2, t=953
+  Daffomill at [14, 100, 48]: 0/100 mana, binding none, facing north, wind 0, powered false, t=953
+  Thermalily at [24, 100, 48]: 222/750 mana, binding none, burn 0, cooldown 0, strength 15, t=953
+  Kekimurus at [34, 100, 48]: 333/9001 mana, binding none, t=953
+  Pure Daisy at [44, 100, 48]: position 1, timers [-1, -1, -1, -1, -1, 67, -1, -1], t=953
+  Mana Pool at [6, 100, 60]: 0/1000000 mana, outputting false, t=953 / Spark above [6, 100, 60]: network red, upgrade recessive, outgoing 1, inbound 0, invis false
+  Mana Pool at [12, 100, 60]: 500000/1000000 mana, outputting false, t=953 / Spark above [12, 100, 60]: network red, upgrade none, outgoing 0, inbound 0, invis false
+  Mana Pool at [26, 100, 60]: 111000/1000000 mana, outputting false, t=953 / Spark above [26, 100, 60]: network blue, upgrade dominant, outgoing 0, inbound 0, invis false
+  Mana Pool at [40, 100, 60]: 222000/1000000 mana, outputting false, t=953 / Spark above [40, 100, 60]: network lime, upgrade isolated, outgoing 0, inbound 0, invis false
+  Spark Tinkerer at [52, 100, 60]: augment botania:spark_upgrade_dominant, powered true, comparator 3
+  Mana Pool at [6, 100, 74]: 300000/1000000 mana, outputting false, t=953 / Spark above [6, 100, 74]: network yellow, upgrade dispersive, outgoing 0, inbound 0, invis false
+  Mana Pool at [20, 100, 74]: 5000/1000000 mana, outputting false, t=953
+  Mana Pool at [28, 100, 74]: 6000/1000000 mana, outputting false, t=953
+  Terrestrial Agglomeration Plate at [44, 100, 74]: 123000/500000 mana, platform true, recipe botania:terra_plate/terrasteel_ingot, comparator 3, t=953
+  Mana Enchanter at [20, 100, 94]: stage 2, stageTicks 273, mana 0/24937, item minecraft:diamond_sword, enchants [minecraft:sharpness=1], axis z, t=953 / Spark above [20, 100, 94]: network white, upgrade none, outgoing 0, inbound 0, invis false
+  Mana Pool at [16, 100, 118]: 150000/1000000 mana, outputting false, t=953
+  Mana Pool at [24, 100, 118]: 150000/1000000 mana, outputting false, t=953
+  compared 64 snapshot lines, 9 differ, line counts 64/64
+  A: 2 100 6 | botania:endoflame | {mana: 0, ticksExisted: 805, burnTime: 622, x: 2, binding: {X: 2, Y: 100, Z: 8}, y: 100, z: 6, id: "botania:endoflame"}
+  B: 2 100 6 | botania:endoflame | {mana: 3, ticksExisted: 822, burnTime: 605, x: 2, binding: {X: 2, Y: 100, Z: 8}, y: 100, z: 6, id: "botania:endoflame"}
+  A: 2 100 8 | botania:mana_spreader[has_scaffolding=false] | {pingbackTicks: 19, canShootBurst: 1b, lastPingbackZ: 8.5d, lastPingbackY: 100.4990234375d, burstUuid: [I; 652262694, -882750487, -1661800461, -1630736896], lastPingbackX: 3.9000000208616257d, rotationX: 180.0f, rotationY: 0.0f, mana: 107, x: 2, y: 100, z: 8, id: "botania:mana_spreader"}
+  B: 2 100 8 | botania:mana_spreader[has_scaffolding=false] | {pingbackTicks: 19, canShootBurst: 1b, lastPingbackZ: 8.5d, lastPingbackY: 100.4990234375d, burstUuid: [I; 652262694, -882750487, -1661800461, -1630736896], lastPingbackX: 3.9000000208616257d, rotationX: 180.0f, rotationY: 0.0f, mana: 131, x: 2, y: 100, z: 8, id: "botania:mana_spreader"}
+  A: 4 100 40 | botania:mana_spreader[has_scaffolding=false] | {pingbackTicks: 19, canShootBurst: 0b, lastPingbackZ: 40.5d, lastPingbackY: 100.4990234375d, burstUuid: [I; -860211221, 730678057, -1135311805, -1986507837], lastPingbackX: 6.900000035762787d, rotationX: 180.0f, rotationY: 0.0f, mana: 0, x: 4, y: 100, z: 40, id: "botania:mana_spreader"}
+  B: 4 100 40 | botania:mana_spreader[has_scaffolding=false] | {pingbackTicks: 19, canShootBurst: 0b, lastPingbackZ: 40.5d, lastPingbackY: 100.4990234375d, burstUuid: [I; -860211221, 730678057, -1135311805, -1986507837], lastPingbackX: 10.500000089406967d, rotationX: 180.0f, rotationY: 0.0f, mana: 0, x: 4, y: 100, z: 40, id: "botania:mana_spreader"}
+  A: 4 100 48 | botania:hopperhock | {mana: 0, ticksExisted: 657, x: 4, y: 100, z: 48, id: "botania:hopperhock", filterType: 2}
+  B: 4 100 48 | botania:hopperhock | {mana: 0, ticksExisted: 674, x: 4, y: 100, z: 48, id: "botania:hopperhock", filterType: 2}
+  A: 14 100 48 | botania:daffomill | {windTicks: 0, orientation: 2, mana: 0, powered: 0b, ticksExisted: 654, x: 14, y: 100, z: 48, id: "botania:daffomill"}
+  B: 14 100 48 | botania:daffomill | {windTicks: 0, orientation: 2, mana: 0, powered: 0b, ticksExisted: 671, x: 14, y: 100, z: 48, id: "botania:daffomill"}
+  A: 24 100 48 | botania:thermalily | {mana: 222, ticksExisted: 653, burnTime: 0, cooldown: 0, x: 24, y: 100, cooldownStrength: 15, z: 48, id: "botania:thermalily"}
+  B: 24 100 48 | botania:thermalily | {mana: 222, ticksExisted: 670, burnTime: 0, cooldown: 0, x: 24, y: 100, cooldownStrength: 15, z: 48, id: "botania:thermalily"}
+  A: 34 100 48 | botania:kekimurus | {mana: 333, ticksExisted: 650, x: 34, y: 100, z: 48, id: "botania:kekimurus"}
+  B: 34 100 48 | botania:kekimurus | {mana: 333, ticksExisted: 667, x: 34, y: 100, z: 48, id: "botania:kekimurus"}
+  A: 44 100 48 | botania:pure_daisy | {ticksRemaining2: -1, ticksRemaining3: -1, ticksRemaining0: -1, ticksRemaining1: -1, ticksRemaining6: -1, ticksRemaining7: -1, ticksRemaining4: -1, ticksRemaining5: 69, x: 44, y: 100, z: 48, position: 0, id: "botania:pure_daisy"}
+  B: 44 100 48 | botania:pure_daisy | {ticksRemaining2: -1, ticksRemaining3: -1, ticksRemaining0: -1, ticksRemaining1: -1, ticksRemaining6: -1, ticksRemaining7: -1, ticksRemaining4: -1, ticksRemaining5: 67, x: 44, y: 100, z: 48, position: 1, id: "botania:pure_daisy"}
+  A: 20 100 94 | botania:enchanter[axis=z] | {item: {count: 1, id: "minecraft:diamond_sword"}, stage3EndTicks: 0, mana: 0, stage: 2, manaRequired: 24937, stageTicks: 256, enchantsToApply: "minecraft:sharpness=1", x: 20, y: 100, z: 94, id: "botania:enchanter", axis: "z"}
+  B: 20 100 94 | botania:enchanter[axis=z] | {item: {count: 1, id: "minecraft:diamond_sword"}, stage3EndTicks: 0, mana: 0, stage: 2, manaRequired: 24937, stageTicks: 273, enchantsToApply: "minecraft:sharpness=1", x: 20, y: 100, z: 94, id: "botania:enchanter", axis: "z"}
+PASS OLD every compared block state, block datum, spark and inventory stack matches but for running counters
+  compared (A):
+    2 100 6 | botania:endoflame | {mana: 0, ticksExisted: 805, burnTime: 622, x: 2, binding: {X: 2, Y: 100, Z: 8}, y: 100, z: 6, id: "botania:endoflame"}
+    2 100 8 | botania:mana_spreader[has_scaffolding=false] | {pingbackTicks: 19, canShootBurst: 1b, lastPingbackZ: 8.5d, lastPingbackY: 100.4990234375d, burstUuid: [I; 652262694, -882750487, -1661800461, -1630736896], lastPingbackX: 3.9000000208616257d, rotationX: 180.0f, rotationY: 0.0f, mana: 107, x: 2, y: 100, z: 8, id: "botania:mana_spreader"}
+    4 100 8 | botania:mana_pool | {manaCap: 1000000, mana: 160, x: 4, y: 100, z: 8, id: "botania:mana_pool"}
+    4 100 24 | botania:mana_spreader[has_scaffolding=false] | {lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, rotationX: 0.0f, rotationY: 0.0f, mana: 700, pingbackTicks: 0, x: 4, y: 100, z: 24, id: "botania:mana_spreader", canShootBurst: 1b}
+    10 100 24 | botania:mana_pool | {manaCap: 1000000, mana: 123456, x: 10, y: 100, z: 24, id: "botania:mana_pool"}
+    20 100 24 | botania:diluted_pool | {manaCap: 10000, mana: 4321, x: 20, y: 100, z: 24, id: "botania:mana_pool"}
+    26 100 24 | botania:creative_pool | {manaCap: 1000000, x: 26, y: 100, z: 24, id: "botania:mana_pool"}
+    32 100 24 | botania:fabulous_pool | {manaCap: 1000000, mana: 55555, x: 32, y: 100, z: 24, id: "botania:mana_pool"}
+    40 100 24 | botania:runic_altar[waterlogged=false] | {cooldownUntil: 0L, mana: 0, recipeKeepUntil: 0L, manaToGet: 5200, x: 40, y: 100, Items: [{count: 1, Slot: 0b, id: "botania:mana_powder"}, {count: 1, Slot: 1b, id: "botania:manasteel_ingot"}, {count: 1, Slot: 2b, id: "minecraft:white_carpet"}, {count: 1, Slot: 3b, id: "minecraft:feather"}, {count: 1, Slot: 4b, id: "minecraft:string"}], z: 24, id: "botania:runic_altar"}
+    4 100 32 | botania:mana_pool | {manaCap: 1000000, mana: 200000, x: 4, y: 100, z: 32, id: "botania:mana_pool", outputting: 1b}
+    20 100 32 | botania:mana_spreader[has_scaffolding=false] | {pingbackTicks: 0, canShootBurst: 1b, lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, rotationX: 0.0f, rotationY: 90.0f, mana: 0, x: 20, y: 100, Items: [{count: 1, Slot: 0b, id: "botania:lens_time"}], z: 32, id: "botania:mana_spreader"}
+    26 100 32 | botania:mana_spreader[has_scaffolding=false] | {pingbackTicks: 0, paddingColor: 6, canShootBurst: 1b, lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, rotationX: 0.0f, rotationY: 90.0f, mana: 0, x: 26, y: 100, z: 32, id: "botania:mana_spreader"}
+    32 100 32 | botania:redstone_spreader[has_scaffolding=false] | {lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, mana: 0, pingbackTicks: 0, x: 32, y: 100, z: 32, id: "botania:mana_spreader", canShootBurst: 1b}
+    40 100 32 | botania:apothecary_default[fluid=water] | {x: 40, y: 100, Items: [{count: 1, Slot: 0b, id: "botania:white_petal"}, {count: 1, Slot: 1b, id: "botania:red_petal"}], z: 32, id: "botania:apothecary_default"}
+    4 100 40 | botania:mana_spreader[has_scaffolding=false] | {pingbackTicks: 19, canShootBurst: 0b, lastPingbackZ: 40.5d, lastPingbackY: 100.4990234375d, burstUuid: [I; -860211221, 730678057, -1135311805, -1986507837], lastPingbackX: 6.900000035762787d, rotationX: 180.0f, rotationY: 0.0f, mana: 0, x: 4, y: 100, z: 40, id: "botania:mana_spreader"}
+    17 100 40 | botania:mana_pool | {manaCap: 1000000, x: 17, y: 100, z: 40, id: "botania:mana_pool"}
+    4 100 48 | botania:hopperhock | {mana: 0, ticksExisted: 657, x: 4, y: 100, z: 48, id: "botania:hopperhock", filterType: 2}
+    14 100 48 | botania:daffomill | {windTicks: 0, orientation: 2, mana: 0, powered: 0b, ticksExisted: 654, x: 14, y: 100, z: 48, id: "botania:daffomill"}
+    24 100 48 | botania:thermalily | {mana: 222, ticksExisted: 653, burnTime: 0, cooldown: 0, x: 24, y: 100, cooldownStrength: 15, z: 48, id: "botania:thermalily"}
+    34 100 48 | botania:kekimurus | {mana: 333, ticksExisted: 650, x: 34, y: 100, z: 48, id: "botania:kekimurus"}
+    44 100 48 | botania:pure_daisy | {ticksRemaining2: -1, ticksRemaining3: -1, ticksRemaining0: -1, ticksRemaining1: -1, ticksRemaining6: -1, ticksRemaining7: -1, ticksRemaining4: -1, ticksRemaining5: 69, x: 44, y: 100, z: 48, position: 0, id: "botania:pure_daisy"}
+    6 100 60 | botania:mana_pool | {manaCap: 1000000, mana: 0, x: 6, y: 100, z: 60, id: "botania:mana_pool"}
+    12 100 60 | botania:mana_pool | {manaCap: 1000000, mana: 500000, x: 12, y: 100, z: 60, id: "botania:mana_pool"}
+    26 100 60 | botania:mana_pool | {manaCap: 1000000, mana: 111000, x: 26, y: 100, z: 60, id: "botania:mana_pool"}
+    40 100 60 | botania:mana_pool | {manaCap: 1000000, mana: 222000, x: 40, y: 100, z: 60, id: "botania:mana_pool"}
+    52 100 60 | botania:spark_changer[powered=true,waterlogged=false] | {"sunrise:stack_limit": 1, x: 52, y: 100, Items: [{count: 1, Slot: 0b, id: "botania:spark_upgrade_dominant"}], z: 60, id: "botania:spark_changer"}
+    6 100 74 | botania:mana_pool | {manaCap: 1000000, mana: 300000, x: 6, y: 100, z: 74, id: "botania:mana_pool"}
+    20 100 74 | botania:mana_pool | {manaCap: 1000000, mana: 5000, x: 20, y: 100, z: 74, id: "botania:mana_pool"}
+    28 100 74 | botania:mana_pool | {manaCap: 1000000, mana: 6000, x: 28, y: 100, z: 74, id: "botania:mana_pool"}
+    44 100 74 | botania:terra_plate[waterlogged=false] | {mana: 123000, manaToGet: 500000, recipe: "botania:terra_plate/terrasteel_ingot", x: 44, y: 100, z: 74, id: "botania:terra_plate", platform: 1b}
+    20 100 94 | botania:enchanter[axis=z] | {item: {count: 1, id: "minecraft:diamond_sword"}, stage3EndTicks: 0, mana: 0, stage: 2, manaRequired: 24937, stageTicks: 256, enchantsToApply: "minecraft:sharpness=1", x: 20, y: 100, z: 94, id: "botania:enchanter", axis: "z"}
+    17 101 90 | botania:mana_pylon[waterlogged=false] | {center: [I; 20, 100, 94], x: 17, y: 101, z: 90, id: "botania:mana_pylon", activated: 1b}
+    17 101 98 | botania:mana_pylon[waterlogged=false] | {center: [I; 20, 100, 94], x: 17, y: 101, z: 98, id: "botania:mana_pylon", activated: 1b}
+    20 101 89 | botania:mana_pylon[waterlogged=false] | {center: [I; 20, 100, 94], x: 20, y: 101, z: 89, id: "botania:mana_pylon", activated: 1b}
+    20 101 99 | botania:mana_pylon[waterlogged=false] | {center: [I; 20, 100, 94], x: 20, y: 101, z: 99, id: "botania:mana_pylon", activated: 1b}
+    23 101 90 | botania:mana_pylon[waterlogged=false] | {center: [I; 20, 100, 94], x: 23, y: 101, z: 90, id: "botania:mana_pylon", activated: 1b}
+    23 101 98 | botania:mana_pylon[waterlogged=false] | {center: [I; 20, 100, 94], x: 23, y: 101, z: 98, id: "botania:mana_pylon", activated: 1b}
+    44 100 8 | minecraft:chest[facing=north,type=single,waterlogged=false] | {components: {}, x: 44, y: 100, Items: [{components: {"botania:mana_item": {mana: 123456}}, count: 1, Slot: 0b, id: "botania:mana_tablet"}, {components: {"botania:mana_item": {creative: 1b}}, count: 1, Slot: 1b, id: "botania:mana_tablet"}, {count: 1, Slot: 2b, id: "botania:mana_ring"}, {components: {"botania:mana_item": {mana: 777}}, count: 1, Slot: 3b, id: "botania:mana_ring_greater"}, {count: 1, Slot: 4b, id: "botania:aura_ring"}, {count: 1, Slot: 5b, id: "botania:aura_ring_greater"}, {components: {"botania:mana_bottle": {randomSeed: 28L, swigsLeft: 4}}, count: 1, Slot: 6b, id: "botania:mana_bottle"}, {count: 5, Slot: 7b, id: "botania:mana_cookie"}, {components: {"minecraft:damage": 7}, count: 1, Slot: 8b, id: "botania:glass_pickaxe"}, {components: {"minecraft:enchantments": {"minecraft:sharpness": 2}, "minecraft:damage": 9}, count: 1, Slot: 9b, id: "botania:manasteel_sword"}, {count: 3, Slot: 10b, id: "botania:manaweave_cloth"}, {count: 1, Slot: 11b, id: "botania:manaweave_helmet"}, {count: 1, Slot: 12b, id: "botania:manaweave_boots"}, {count: 8, Slot: 13b, id: "botania:mana_quartz"}, {count: 2, Slot: 14b, id: "botania:mana_string"}, {count: 6, Slot: 15b, id: "botania:quartz_mana"}, {components: {"botania:mana_item": {mana: 90000, pos: {pos: [I; 36, 100, 8], dimension: "minecraft:overworld"}, maxMana: 1000000}}, count: 1, Slot: 16b, id: "botania:mana_mirror"}], z: 8, id: "minecraft:chest"}
+    48 100 8 | minecraft:chest[facing=north,type=single,waterlogged=false] | {components: {}, x: 48, y: 100, Items: [{count: 4, Slot: 0b, id: "botania:manasteel_ingot"}], z: 8, id: "minecraft:chest"}
+    16 100 118 | botania:mana_pool | {manaCap: 1000000, mana: 150000, x: 16, y: 100, z: 118, id: "botania:mana_pool"}
+    24 100 118 | botania:mana_pool | {manaCap: 1000000, mana: 150000, x: 24, y: 100, z: 118, id: "botania:mana_pool"}
+    52 100 8 | botania:livingrock | -
+    52 100 10 | botania:livingwood_log[axis=y] | -
+    52 100 12 | botania:manasteel_block | -
+    52 100 14 | botania:white_mystical_flower | -
+    52 100 18 | botania:mana_diamond_block | -
+    52 100 20 | botania:blue_petal_block | -
+    52 100 22 | botania:mana_quartz | -
+    52 100 24 | botania:chiseled_mana_quartz | -
+    52 100 26 | botania:mana_quartz_pillar[axis=y] | -
+    52 100 28 | botania:mana_quartz_stairs[facing=north,half=bottom,shape=straight,waterlogged=false] | -
+    19 100 115 | botania:livingwood_log[axis=y] | -
+    21 100 115 | botania:livingwood_log[axis=y] | -
+    20 99 74 | botania:alchemy_catalyst | -
+    28 99 74 | botania:conjuration_catalyst | -
+    spark 6 60 | Spark above [6, 100, 60]: network red, upgrade recessive, outgoing 1, inbound 0, invis false
+    spark 12 60 | Spark above [12, 100, 60]: network red, upgrade none, outgoing 0, inbound 0, invis false
+    spark 26 60 | Spark above [26, 100, 60]: network blue, upgrade dominant, outgoing 0, inbound 0, invis false
+    spark 40 60 | Spark above [40, 100, 60]: network lime, upgrade isolated, outgoing 0, inbound 0, invis false
+    spark 6 74 | Spark above [6, 100, 74]: network yellow, upgrade dispersive, outgoing 0, inbound 0, invis false
+    spark 20 94 | Spark above [20, 100, 94]: network white, upgrade none, outgoing 0, inbound 0, invis false
+    inventory | [{components: {"botania:wand": {color1: 14, color2: 11, bindMode: 1b}}, count: 1, Slot: 0b, id: "botania:twig_wand"}, {count: 1, Slot: 1b, id: "botania:lexicon"}, {count: 5, Slot: 2b, id: "botania:manasteel_ingot"}, {count: 2, Slot: 3b, id: "botania:terrasteel_ingot"}, {count: 3, Slot: 4b, id: "botania:spark"}, {count: 1, Slot: 5b, id: "botania:spark_upgrade_recessive"}, {count: 3, Slot: 9b, id: "botania:rune_water"}, {count: 1, Slot: 10b, id: "botania:lens_speed"}, {components: {"minecraft:enchantments": {"minecraft:sharpness": 1}}, count: 1, Slot: 11b, id: "minecraft:diamond_sword"}, {components: {"minecraft:damage": 11}, count: 1, Slot: 12b, id: "botania:manasteel_pick"}, {count: 1, Slot: 13b, id: "botania:manasteel_axe"}, {count: 1, Slot: 14b, id: "botania:manasteel_shears"}]
+    equipment | {head: {components: {"minecraft:damage": 3}, count: 1, id: "botania:manasteel_helmet"}, feet: {components: {"minecraft:damage": 2}, count: 1, id: "botania:manasteel_boots"}, chest: {count: 1, id: "botania:manaweave_chestplate"}, legs: {count: 1, id: "botania:manasteel_leggings"}}
+    sparks=6
+PASS OLD a new block is available in the old world (=yes)
+PASS OLD the chest still holds every slice-7 stack (=17)
+PASS OLD the red spark pair holds the same total mana (=500000)
+PASS OLD the outputting pool is still outputting with its mana (=true/200000)
+PASS OLD the enchanter keeps its stage, item and enchantment (=gathermana/minecraft:diamond_sword/24937/minecraft:sharpness=1)
+PASS OLD the plate keeps its mana and recipe (=123000/botania:terra_plate/terrasteel_ingot)
+PASS OLD the Tinkerer keeps its augment (=botania:spark_upgrade_dominant)
+PASS OLD the burst saved mid-flight lands once (13 blocks: 148 of 160) (=148)
+PASS OLD and only once (=148)
+PASS OLD the mana loop keeps running (160 -> 480)
+PASS OLD the old spark pair keeps transferring (target) (=500000, want 100000..500000)
+PASS OLD and conserves mana (=500000)
+PASS OLD a Dispersive spark gives a player with no mana item nothing (=300000)
+== B: behaviour on the old blocks
+  screenshot: tests/results/s8-oldsave-tmp.png
+PASS OLD the old outputting pool charges a new tablet 1000 a tick (=3000, want 3000..3000)
+PASS OLD the old Dispersive spark now charges a carried tablet (=3000, want 3000..3000)
+PASS OLD the old damaged gear is repaired from the tablet (=0/0/0)
+PASS OLD the tablet holds the 3000 less 5 armour points at 140 and 11 pick points at 120 (=980)
+PASS SETUP the spark on 28 100 94 (=none/white)
+PASS OLD the old enchanter finishes once its network has mana (=idle)
+PASS SETUP the spark on 50 100 74 (=none/white)
+PASS SETUP the spark on 44 100 74 (=none/white)
+PASS OLD the old plate finishes its terrasteel once sparked (=1)
+PASS OLD and the ingot can be picked up (=1)
+PASS OLD the enchanted sword comes back with Sharpness I
+PASS OLD no error, panic or skipped botania data in the slice-8 game log
+  game log lines naming error/panic (any mod): 0
+== B: slice 8 on the old world: the old livingwood frame becomes a gateway fed by old pools
+PASS OLD the bottle is in hand with the 4 swigs v0.7.0 saved (=4)
+PASS OLD the bottle saved by v0.7.0 drinks its Pixie Friend swig (4 -> 3) (=3)
+PASS OLD and the pixie it summons is gone (=0)
+PASS OLD the old livingwood frame opens as a gateway (=on_z)
+PASS OLD the old pools paid 100000 each (=50000/50000)
+PASS OLD the manasteel ingots saved by v0.7.0 are still there (=4)
+PASS OLD two manasteel ingots trade for elementium (=1)
+PASS OLD no error, panic or skipped botania data after the slice-8 use
+== phase 2: the same world relaunched
+PASS OLD2 the lens persists after the upgrade save (=botania:lens_time)
+PASS OLD2 the diluted pool kept its mana and cap (=4321/10000)
+PASS OLD2 the spark on the old pool persists (=dominant/blue)
+PASS OLD2 the altar keeps its items (=botania:mana_powder,botania:manasteel_ingot,minecraft:white_carpet,minecraft:feather,minecraft:string)
+PASS OLD2 the pool is still outputting (=true)
+PASS OLD2 the gateway built on the old frame is still open (=on_z)
+PASS OLD2 no botania error in the relaunch log
+RESULT pass=53 fail=0 skip=0

@@ -1,0 +1,35 @@
+{
+  "default_state": {
+    "state": "off"
+  },
+  "properties": {
+    "explosion_resistance": 10.0,
+    "hardness": 10.0,
+    "ignited_by_lava": false,
+    "instrument": "BASS",
+    "map_color": 34,
+    "requires_tool": false,
+    "sounds": "minecraft:oak_planks"
+  },
+  "state_light": {
+    "properties": [
+      "state"
+    ],
+    "values": {
+      "off": 0,
+      "on_x": 15,
+      "on_z": 15
+    }
+  },
+  "state_properties": {
+    "state": {
+      "type": "enum",
+      "values": [
+        "off",
+        "on_x",
+        "on_z"
+      ]
+    }
+  },
+  "template": "minecraft:stone"
+}

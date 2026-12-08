@@ -1,6 +1,7 @@
 //! The blocks and entities, one module each; the coordinator adds each new module's `mod` line and `MODULES` entry.
 pub mod apothecary;
 pub mod armor;
+pub mod bifrost;
 pub mod bottle;
 pub mod burst;
 pub mod catalyst;
@@ -14,7 +15,9 @@ pub mod mana_items;
 pub mod materials;
 pub mod particles;
 pub mod petals;
+pub mod pixie;
 pub mod pool;
+pub mod portal;
 pub mod pure_daisy;
 pub mod pylon;
 pub mod runic_altar;
@@ -61,6 +64,9 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &catalyst::CatalystModule,
     &pylon::PylonModule,
     &enchanter::EnchanterModule,
+    &portal::PortalModule,
+    &pixie::PixieModule,
+    &bifrost::BifrostModule,
     &terra_plate::TerraPlateModule,
     &crate::mana_item::ManaItemModule,
     &mana_items::ManaItemsModule,

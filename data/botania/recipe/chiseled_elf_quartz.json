@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "botania:quartz_chiseled",
+  "key": {
+    "Q": "botania:elf_quartz_slab"
+  },
+  "pattern": [
+    "Q",
+    "Q"
+  ],
+  "result": {
+    "id": "botania:chiseled_elf_quartz"
+  },
+  "show_notification": true
+}

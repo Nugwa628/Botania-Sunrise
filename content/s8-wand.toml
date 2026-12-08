@@ -1,0 +1,42 @@
+# docs/slices/s8.md §3.3; the twig recipe's #botania:dreamwood_logs tag comes from s8-dreamwood.
+description = "s8-wand: Dreamwood Twig, Wand of the Elven Forest and their recipes"
+
+item_models = [{ name = "dreamwood_wand", transform = "drop_overrides" }, "dreamwood_wand_bind", "dreamwood_twig"]
+items = ["dreamwood_twig"]
+textures = [
+  "item/dreamwood_wand", "item/dreamwood_wand_top", "item/dreamwood_wand_bottom", "item/dreamwood_wand_bind",
+  "item/dreamwood_twig",
+]
+# dreamwood_wand keeps the jar's JSON: its 26.3 form is the botania:twig_wand kind's own decode.
+recipes = ["dreamwood_twig", { name = "dreamwood_wand", transform = "copy" }]
+lang = ["item.botania.dreamwood_wand", "item.botania.dreamwood_twig"]
+
+# BotaniaItems.dreamwoodWand: unstackable, rare.
+[authored."data/botania/sunrise/item/dreamwood_wand.json"]
+template = "minecraft:stick"
+max_stack_size = 1
+rarity = "rare"
+
+[authored."data/botania/sunrise/item/dreamwood_twig.json"]
+template = "minecraft:stick"
+
+# The jar registers one ItemColor for both wands (ColorHandler:125–127), so the tints match twig_wand's.
+[authored."assets/botania/items/dreamwood_wand.json".model]
+type = "minecraft:condition"
+property = "botania:bindmode"
+
+[authored."assets/botania/items/dreamwood_wand.json".model.on_true]
+type = "minecraft:model"
+model = "botania:item/dreamwood_wand_bind"
+tints = [
+  { type = "minecraft:constant", value = -1 }, { type = "botania:wand_color", slot = 1 },
+  { type = "botania:wand_color", slot = 2 }, { type = "minecraft:constant", value = -1 },
+]
+
+[authored."assets/botania/items/dreamwood_wand.json".model.on_false]
+type = "minecraft:model"
+model = "botania:item/dreamwood_wand"
+tints = [
+  { type = "minecraft:constant", value = -1 }, { type = "botania:wand_color", slot = 1 },
+  { type = "botania:wand_color", slot = 2 },
+]

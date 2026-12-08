@@ -1,0 +1,114 @@
+description = "s8-armor: Elementium armour items, textures, sounds and set lang (docs/slices/s8.md §5.5)"
+
+item_models = ["elementium_helmet", "elementium_chestplate", "elementium_leggings", "elementium_boots"]
+items = ["elementium_helmet", "elementium_chestplate", "elementium_leggings", "elementium_boots"]
+textures = [
+  "item/elementium_helmet", "item/elementium_chestplate", "item/elementium_leggings", "item/elementium_boots",
+  # The 64x128 texture of the custom model (src/client/armor_render.rs).
+  "model/armor_elementium",
+]
+recipes = ["elementium_helmet", "elementium_chestplate", "elementium_leggings", "elementium_boots"]
+sounds = ["equip_elementium"]
+lang = [
+  "item.botania.elementium_helmet", "item.botania.elementium_chestplate", "item.botania.elementium_leggings",
+  "item.botania.elementium_boots", "botania.armorset.elementium.name", "botania.armorset.elementium.desc",
+  "botania.subtitle.equipElementium",
+]
+
+[[tags]]
+registry = "item"
+tag = "botania:mana_using_items"
+values = [
+  "botania:elementium_boots", "botania:elementium_chestplate", "botania:elementium_helmet", "botania:elementium_leggings",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:head_armor"
+authored_values = ["botania:elementium_helmet"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:chest_armor"
+authored_values = ["botania:elementium_chestplate"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:leg_armor"
+authored_values = ["botania:elementium_leggings"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:foot_armor"
+authored_values = ["botania:elementium_boots"]
+
+[authored."assets/botania/equipment/elementium.json".layers]
+humanoid = [{ texture = "botania:elementium" }]
+humanoid_baby = [{ texture = "botania:elementium" }]
+humanoid_leggings = [{ texture = "botania:elementium" }]
+
+[[files]]
+from = "assets/botania/textures/model/armor_elementium.png"
+to = "assets/botania/textures/entity/equipment/humanoid/elementium.png"
+
+[[files]]
+from = "assets/botania/textures/model/armor_elementium.png"
+to = "assets/botania/textures/entity/equipment/humanoid_baby/elementium.png"
+
+[[files]]
+from = "assets/botania/textures/model/armor_elementium.png"
+to = "assets/botania/textures/entity/equipment/humanoid_leggings/elementium.png"
+
+# ArmorMat ELEMENTIUM: durability 18x of 13/15/16/11 (feet to head), defence 2/5/6/2 (feet to head), enchantability 18, toughness 0.
+# Each piece's pixie modifier (helmet 0.11, chestplate 0.17, leggings 0.15, boots 0.09) is add-value under botania:pixie_spawn_chance/<slot> (D2).
+[authored."data/botania/sunrise/item/elementium_helmet.json"]
+template = "minecraft:iron_helmet"
+
+[authored."data/botania/sunrise/item/elementium_helmet.json".components]
+"minecraft:max_damage" = 198
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "#botania:elementium_ingots" }
+"minecraft:equippable" = { slot = "head", equip_sound = "botania:equip_elementium", asset_id = "botania:elementium" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.helmet", amount = 2.0, operation = "add_value", slot = "head" },
+  { type = "botania:pixie_spawn_chance", id = "botania:pixie_spawn_chance/head", amount = 0.11, operation = "add_value", slot = "head" },
+]
+
+[authored."data/botania/sunrise/item/elementium_chestplate.json"]
+template = "minecraft:iron_chestplate"
+
+[authored."data/botania/sunrise/item/elementium_chestplate.json".components]
+"minecraft:max_damage" = 288
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "#botania:elementium_ingots" }
+"minecraft:equippable" = { slot = "chest", equip_sound = "botania:equip_elementium", asset_id = "botania:elementium" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.chestplate", amount = 6.0, operation = "add_value", slot = "chest" },
+  { type = "botania:pixie_spawn_chance", id = "botania:pixie_spawn_chance/chest", amount = 0.17, operation = "add_value", slot = "chest" },
+]
+
+[authored."data/botania/sunrise/item/elementium_leggings.json"]
+template = "minecraft:iron_leggings"
+
+[authored."data/botania/sunrise/item/elementium_leggings.json".components]
+"minecraft:max_damage" = 270
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "#botania:elementium_ingots" }
+"minecraft:equippable" = { slot = "legs", equip_sound = "botania:equip_elementium", asset_id = "botania:elementium" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.leggings", amount = 5.0, operation = "add_value", slot = "legs" },
+  { type = "botania:pixie_spawn_chance", id = "botania:pixie_spawn_chance/legs", amount = 0.15, operation = "add_value", slot = "legs" },
+]
+
+[authored."data/botania/sunrise/item/elementium_boots.json"]
+template = "minecraft:iron_boots"
+
+[authored."data/botania/sunrise/item/elementium_boots.json".components]
+"minecraft:max_damage" = 234
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "#botania:elementium_ingots" }
+"minecraft:equippable" = { slot = "feet", equip_sound = "botania:equip_elementium", asset_id = "botania:elementium" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.boots", amount = 2.0, operation = "add_value", slot = "feet" },
+  { type = "botania:pixie_spawn_chance", id = "botania:pixie_spawn_chance/feet", amount = 0.09, operation = "add_value", slot = "feet" },
+]

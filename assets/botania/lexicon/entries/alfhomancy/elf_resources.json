@@ -1,0 +1,73 @@
+{
+  "category": "alfhomancy",
+  "icon": "botania:dragonstone",
+  "name": "botania.entry.elfResources",
+  "pages": [
+    {
+      "text": "botania.page.elfResources0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:elven_trade/dreamwood"
+      ],
+      "text": "botania.page.elfResources1",
+      "type": "elven_trade"
+    },
+    {
+      "recipes": [
+        "botania:dreamwood_twig",
+        "botania:dreamwood_wand"
+      ],
+      "text": "item.botania.dreamwood_wand",
+      "title": "botania.page.elfResources2.title",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:elven_trade/elementium",
+        "botania:elven_trade/elementium_block"
+      ],
+      "text": "botania.page.elfResources3",
+      "type": "elven_trade"
+    },
+    {
+      "recipes": [
+        "botania:elven_trade/pixie_dust"
+      ],
+      "text": "botania.page.elfResources4",
+      "type": "elven_trade"
+    },
+    {
+      "recipes": [
+        "botania:elven_trade/dragonstone",
+        "botania:elven_trade/dragonstone_block"
+      ],
+      "text": "botania.page.elfResources5",
+      "type": "elven_trade"
+    },
+    {
+      "text": "botania.page.elfResources6",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:elven_trade/elf_quartz"
+      ],
+      "text": "botania.page.elfResources7",
+      "type": "elven_trade"
+    },
+    {
+      "text": "botania.page.elfResources8",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:elven_trade/elf_glass"
+      ],
+      "text": "botania.page.elfResources9",
+      "type": "elven_trade"
+    }
+  ],
+  "priority": true
+}

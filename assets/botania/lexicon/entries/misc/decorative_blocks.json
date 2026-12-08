@@ -1,0 +1,71 @@
+{
+  "category": "misc",
+  "icon": "botania:livingrock_bricks",
+  "name": "botania.entry.decorativeBlocks",
+  "pages": [
+    {
+      "text": "botania.page.decorativeBlocks0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:livingrock_bricks",
+        "botania:livingrock_slate"
+      ],
+      "text": "botania.page.decorativeBlocks1",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:mossy_livingrock_bricks",
+        "botania:mossy_livingrock_bricks_vine"
+      ],
+      "text": "botania.page.decorativeBlocks2",
+      "type": "crafting_multi"
+    },
+    {
+      "recipes": [
+        "botania:chiseled_livingrock_bricks"
+      ],
+      "text": "botania.page.decorativeBlocks4",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:livingwood_planks"
+      ],
+      "text": "botania.page.decorativeBlocks5",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:mossy_livingwood_planks",
+        "botania:mossy_livingwood_planks_vine"
+      ],
+      "text": "botania.page.decorativeBlocks6",
+      "type": "crafting_multi"
+    },
+    {
+      "recipes": [
+        "botania:framed_livingwood"
+      ],
+      "text": "botania.page.decorativeBlocks7",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:pattern_framed_livingwood"
+      ],
+      "text": "botania.page.decorativeBlocks8",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:glimmering_livingwood",
+        "botania:glimmering_livingwood_log"
+      ],
+      "text": "botania.page.decorativeBlocks9",
+      "type": "crafting"
+    }
+  ]
+}
