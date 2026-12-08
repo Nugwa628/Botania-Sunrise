@@ -25,10 +25,11 @@ use mod_api::{
     RegisterBlockTintSourcesEvent, RegisterClientItemExtensionsEvent,
     RegisterClientTooltipComponentFactoriesEvent, RegisterCommandsEvent, RegisterEntityLayersEvent,
     RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
-    RegisterParticleProvidersEvent, Registrar, RegistrationContext, ReloadContext,
-    RenderGuiPostEvent, RightClickBlockEvent, ScreenClosingEvent, ScreenInitPostEvent,
-    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
-    ScreenRenderPostEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
+    RegisterParticleProvidersEvent, RegisterRangeSelectItemModelPropertyEvent, Registrar,
+    RegistrationContext, ReloadContext, RenderGuiPostEvent, RightClickBlockEvent,
+    ScreenClosingEvent, ScreenInitPostEvent, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
+    ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
 };
 use module::BotaniaModule;
 
@@ -163,6 +164,14 @@ impl Hooks for Botania {
 
     fn item_model_property(&self, host: &dyn ClientHost, event: &mut ItemModelPropertyEvent<'_>) {
         modules().for_each(|module| module.item_model_property(host, event));
+    }
+
+    fn register_range_select_item_model_property(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut RegisterRangeSelectItemModelPropertyEvent<'_>,
+    ) {
+        content::bottle::register_range_select_item_model_property(cx, event);
     }
 
     fn add_client_reload_listeners(

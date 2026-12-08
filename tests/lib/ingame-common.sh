@@ -422,6 +422,8 @@ elif rtype == "botania:terra_plate":
     print("TERRA_PLATE", res_id, res_cnt, int(doc.get("mana", 0)), " ".join(ings))
 elif rtype in ("botania:pure_daisy", "botania:state_copying_pure_daisy"):
     print("DAISY", res_id, res_cnt)
+elif rtype in ("botania:mana_upgrade", "botania:mana_upgrade_shapeless"):
+    print("MANA_UPGRADE", res_id, res_cnt)
 else:
     print("OTHER", rtype)
 PY

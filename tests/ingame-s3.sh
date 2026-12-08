@@ -997,6 +997,10 @@ if [ -d data/botania/recipe ]; then
         ok "$row manifest terra_plate $rel covered by slice-6 6P1"
         CRAFTED_RECIPES["$rel"]=1
         ;;
+      MANA_UPGRADE)
+        ok "$row manifest mana_upgrade $rel covered by slice-7 7M4"
+        CRAFTED_RECIPES["$rel"]=1
+        ;;
       *)
         no "$row manifest recipe $rel" "unhandled recipe type: $parsed"
         ;;

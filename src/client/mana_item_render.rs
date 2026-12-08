@@ -7,12 +7,12 @@ use mod_api::{
     EntityRenderLayer, EntityRenderState, FrameModel, Identifier, ItemDisplayContext, ItemKey,
     ItemStack, ItemTintInput, LayerTarget, PlayerModel,
     RegisterClientTooltipComponentFactoriesEvent, RegisterEntityLayersEvent,
-    RegisterItemTintSourcesEvent, RegistrationContext, StockLayerDraw, TooltipComponentData,
-    TooltipFont,
+    RegisterItemTintSourcesEvent, RegistrationContext, StockLayerDraw, TooltipFont,
 };
 
+use crate::content::mana_items::{ManaBarTooltip, fraction};
 use crate::mana::hsv_to_rgb;
-use crate::mana_item::{self, MANA_ITEMS, ManaData, ManaItem};
+use crate::mana_item::{self, MANA_ITEMS, ManaItem};
 use crate::module::BotaniaModule;
 
 /// The item tint source id: layer colour `hsv(0.528, mana / max, 1)` (`Colors` lambdas 8 and 9).
@@ -37,34 +37,6 @@ const HIP_TURN: f32 = 90.0;
 const HIP_SCALE: f32 = 0.375;
 const MODEL_ORIGIN_Y: f32 = 1.501;
 const TEXELS: f32 = 16.0;
-
-/// The `ManaBarTooltip` payload `ItemPart::tooltip_image` hands over as `TooltipComponent::custom(..)`.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct ManaBarTooltip {
-    pub fraction: f32,
-}
-
-impl TooltipComponentData for ManaBarTooltip {}
-
-impl ManaBarTooltip {
-    /// `ManaBarTooltip.fromManaItem`: the bar of `item`'s stack holding `data`, `count` deep.
-    #[must_use]
-    pub fn of(item: &dyn ManaItem, data: &ManaData, count: i32) -> Self {
-        Self {
-            fraction: fraction(item, data, count),
-        }
-    }
-}
-
-/// `getMana() / getMaxMana()`, 0 for an item with no capacity.
-#[must_use]
-pub fn fraction(item: &dyn ManaItem, data: &ManaData, count: i32) -> f32 {
-    let max = item.max_mana(data, count);
-    if max <= 0 {
-        return 0.0;
-    }
-    item.mana(data, count) as f32 / max as f32
-}
 
 /// `Colors` lambdas 8 and 9: `hsvToRgb(0.528, mana / max, 1)`, opaque.
 #[must_use]
@@ -335,6 +307,7 @@ impl BotaniaModule for ManaItemRenderModule {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::mana_item::ManaData;
 
     fn rgb(argb: u32) -> [u32; 3] {
         [argb >> 16 & 0xFF, argb >> 8 & 0xFF, argb & 0xFF]
@@ -402,10 +375,9 @@ mod tests {
 
     #[test]
     fn fraction_is_mana_over_max_and_zero_without_capacity() {
-        let data = ManaData::default();
+        let data = mana_item::ManaData::default();
         assert_eq!(fraction(&Fixed(250_000, 500_000), &data, 1), 0.5);
         assert_eq!(fraction(&Fixed(5, 0), &data, 1), 0.0);
-        assert_eq!(ManaBarTooltip::of(&Fixed(1, 4), &data, 1).fraction, 0.25);
     }
 
     #[test]
