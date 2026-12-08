@@ -50,7 +50,7 @@ quartz and elf glass families, bifrost blocks, shimmerrock family, the Rainbow R
 Mana Spreader (slice-5 `ELVEN` variant: 240 burst mana, 1 000 capacity, colour `0xFF45C4`), the elven Lexica edition, and the slice-5
 deferrals: the Kekimurus recipe, both fabulous-pool recipes and the `runic_altar_head` recipe. About 62 ids by the
 jar's names. Mechanics: the portal multiblock (livingwood frame, glimmering livingwood, pylons on pools) that costs
-200 000 mana once at opening (at tick 50) and 500 mana per trade output (with no per-tick upkeep), item-entity consumption and trade, a portal render. **Engine checks:** a translucent animated
+200 000 mana once at opening (at tick 50) and 500 mana per trade (with no per-tick upkeep), item-entity consumption and trade, a portal render. **Engine checks:** a translucent animated
 block render for the portal plane; reading and spawning item entities near a block every tick at a fixed rate (slice
 3's apothecary already does a smaller version). Alfheim is not a dimension in this version: no dimension API needed.
 Rough size **≈ 2 600** (much of it data).
