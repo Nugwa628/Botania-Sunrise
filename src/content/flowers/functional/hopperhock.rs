@@ -182,7 +182,7 @@ impl SavedHopperhock {
             if level.capability(host, &STORAGE, at, Some(side)).is_none() {
                 continue;
             }
-            let filter = filter_for_inventory(host, level, at, true);
+            let filter = filter_for(host, level, at);
             if !can_accept_item(
                 &stack,
                 &filter,
@@ -288,6 +288,15 @@ pub const fn pickup_ready(from_recipe: bool, usable: bool, age: i32, delay: i32)
     } else {
         usable && age > INHERENT_DELAY + delay
     }
+}
+
+/// `getFilterForInventory(level, pos, true)`: the items framed on the block's faces and any connected chest half.
+pub(crate) fn filter_for(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+) -> Vec<ItemStack> {
+    filter_for_inventory(host, level, pos, true)
 }
 
 /// `getFilterForInventory` (`Hopper:293–386`): the items framed on the inventory's faces, and on the other half of a double chest.

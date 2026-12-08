@@ -159,7 +159,7 @@ impl SavedBellethorne {
         }
         sync |= syncs_on(self.flower.ticks_existed);
         if scans_on(self.flower.ticks_existed) {
-            let mobs = mobs_in_range(host, level, pos);
+            let mobs = mobs_in_range(host, level, pos, RANGE, default_selector);
             let seen: Vec<(String, i32)> = mobs
                 .iter()
                 .map(|mob| {
@@ -183,10 +183,22 @@ impl SavedBellethorne {
     }
 }
 
-/// `getEntitiesOfClass(LivingEntity, box, not a player)`: the living non-players in `pos ± 6`, to `+ 7`.
-fn mobs_in_range(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Vec<EntityRef> {
-    let min = pos.map(|c| f64::from(c - RANGE));
-    let max = pos.map(|c| f64::from(c + RANGE + 1));
+/// Default Bellethorne selector: living non-players (`Belle:54`).
+pub(crate) fn default_selector(host: &dyn ServerHost, entity: EntityRef) -> bool {
+    host.living(entity)
+        .is_some_and(|living| living.player(host).is_none())
+}
+
+/// `getEntitiesOfClass(LivingEntity, box, selector)`: the matching entities in `pos ± range`, to `+ range + 1`.
+pub(crate) fn mobs_in_range(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [i32; 3],
+    range: i32,
+    mut select: impl FnMut(&dyn ServerHost, EntityRef) -> bool,
+) -> Vec<EntityRef> {
+    let min = pos.map(|c| f64::from(c - range));
+    let max = pos.map(|c| f64::from(c + range + 1));
     let mut entities: Vec<EntityRef> = Vec::new();
     let _ = level.visit_entities_in(&*host, min, max, &mut |entity| {
         entities.push(entity);
@@ -194,10 +206,7 @@ fn mobs_in_range(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> V
     });
     entities
         .into_iter()
-        .filter(|entity| {
-            host.living(*entity)
-                .is_some_and(|living| living.player(&*host).is_none())
-        })
+        .filter(|entity| select(&*host, *entity))
         .collect()
 }
 

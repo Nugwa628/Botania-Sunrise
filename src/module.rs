@@ -3,9 +3,10 @@ use mod_api::{
     AddClientReloadListenersEvent, BlockDropsEvent, BreakBlockEvent, ClientHost, ClientReloadHost,
     ClientReloadListenerContext, ClientResourcesReloadedEvent, ClientSetupContext,
     ClientSetupEvent, ClientTickPostEvent, ComponentTypesEvent, DataLoadContext,
-    EntityInteractEvent, Flow, HitHost, HostSide, InteractionResult, ItemModelPropertyEvent,
-    LevelHost, LevelRef, LevelTickPostEvent, LivingDamagePostEvent, LivingDropsEvent,
-    LivingEntityUseItemFinishEvent, LootDropsEvent, LootTableLoadEvent,
+    EnderEntityTeleportEvent, EntityInteractEvent, EntityJoinLevelEvent, FinalizeSpawnEvent, Flow,
+    HitHost, Host, HostSide, InteractionResult, ItemModelPropertyEvent, LevelHost, LevelRef,
+    LevelTickPostEvent, LivingDamagePostEvent, LivingDropsEvent, LivingEntityUseItemFinishEvent,
+    LoopContext, LootDropsEvent, LootTableLoadEvent, MobDespawnEvent, PlaySoundEvent,
     RegisterBlockTintSourcesEvent, RegisterClientItemExtensionsEvent,
     RegisterClientTooltipComponentFactoriesEvent, RegisterCommandsEvent, RegisterEntityLayersEvent,
     RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
@@ -13,6 +14,7 @@ use mod_api::{
     RenderGuiPostEvent, RightClickBlockEvent, ScreenClosingEvent, ScreenInitPostEvent,
     ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
     ScreenRenderPostEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
+    VanillaGameEventEvent,
 };
 
 use crate::client::hud::{WandHudBlock, WandHudEntity};
@@ -298,5 +300,51 @@ pub trait BotaniaModule: Sync {
     fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
         let _ = (host, event);
         Flow::Continue
+    }
+
+    /// `Hooks::finalize_spawn` (server): every module runs in turn; any cancel cancels the spawn.
+    fn finalize_spawn(&self, host: &dyn Host, event: &mut FinalizeSpawnEvent<'_>) -> Flow {
+        let _ = (host, event);
+        Flow::Continue
+    }
+
+    /// `Hooks::entity_join_level` (server): every module runs in turn; any cancel cancels the join.
+    fn entity_join_level(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityJoinLevelEvent<'_>,
+    ) -> Flow {
+        let _ = (host, event);
+        Flow::Continue
+    }
+
+    /// `Hooks::ender_entity_teleport` (server, no host): every module runs in turn; any cancel cancels the teleport.
+    fn ender_entity_teleport(
+        &self,
+        context: &dyn LoopContext,
+        event: &mut EnderEntityTeleportEvent<'_>,
+    ) -> Flow {
+        let _ = (context, event);
+        Flow::Continue
+    }
+
+    /// `Hooks::vanilla_game_event` (server): the first module that answers `Flow::Cancel` cancels the event.
+    fn vanilla_game_event(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut VanillaGameEventEvent<'_>,
+    ) -> Flow {
+        let _ = (host, event);
+        Flow::Continue
+    }
+
+    /// `Hooks::mob_despawn` (server): every module runs in turn.
+    fn mob_despawn(&self, host: &dyn Host, event: &mut MobDespawnEvent<'_>) {
+        let _ = (host, event);
+    }
+
+    /// `Hooks::play_sound` (client): every module runs in turn.
+    fn play_sound(&self, host: &mut dyn ClientHost, event: &mut PlaySoundEvent<'_>) {
+        let _ = (host, event);
     }
 }

@@ -4,8 +4,11 @@ use mod_api::{Compound, Host, LevelRef, ServerHost, Tag};
 use crate::content::{pool, spreader};
 use crate::state::{self, KEY_MANA, compound, key, read_int};
 
+pub mod floating;
 pub mod functional;
 pub mod generating;
+pub mod potted;
+pub mod variant;
 
 /// Upstream's saved keys.
 pub const KEY_BINDING: &str = "binding";

@@ -3,7 +3,7 @@ use std::sync::OnceLock;
 
 use mod_api::{ItemKey, ItemStack, LevelRef, Registrar, RegistrationContext, ServerHost, TagKey};
 
-use super::jaded_amaranthus::FunctionalBlock;
+use super::FunctionalBlock;
 use crate::client::hud::WandHudBlock;
 use crate::content::flowers::FunctionalFlower;
 use crate::content::wand::BindableBlock;

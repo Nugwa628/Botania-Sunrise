@@ -1,7 +1,7 @@
 //! Agricarnation (`AgricarnationBlockEntity`; s5.md §3): binds and draws mana; its growth step is engine-blocked.
 use mod_api::{LevelRef, Registrar, RegistrationContext, ServerHost};
 
-use super::jaded_amaranthus::FunctionalBlock;
+use super::FunctionalBlock;
 use crate::client::hud::WandHudBlock;
 use crate::content::flowers::FunctionalFlower;
 use crate::content::wand::BindableBlock;

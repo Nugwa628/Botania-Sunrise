@@ -5,6 +5,7 @@ pub mod bifrost;
 pub mod bottle;
 pub mod burst;
 pub mod catalyst;
+pub mod cell_block;
 pub mod enchanter;
 pub mod endoflame;
 pub mod flowers;
@@ -57,6 +58,33 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &flowers::functional::hopperhock::HopperhockModule,
     &flowers::functional::bellethorn::BellethornModule,
     &flowers::functional::daffomill::DaffomillModule,
+    &flowers::generating::entropinnyum::EntropinnyumModule,
+    &flowers::generating::narslimmus::NarslimmusModule,
+    &flowers::generating::spectrolus::SpectrolusModule,
+    &flowers::generating::dandelifeon::DandelifeonModule,
+    &flowers::generating::rafflowsia::RafflowsiaModule,
+    &flowers::generating::shulk_me_not::ShulkMeNotModule,
+    &flowers::functional::bergamute::BergamuteModule,
+    &flowers::functional::bubbell::BubbellModule,
+    &flowers::functional::exoflame::ExoflameModule,
+    &flowers::functional::fallen_kanade::FallenKanadeModule,
+    &flowers::functional::heisei_dream::HeiseiDreamModule,
+    &flowers::functional::hyacidus::HyacidusModule,
+    &flowers::functional::labellia::LabelliaModule,
+    &flowers::functional::loonium::LooniumModule,
+    &flowers::functional::manastar::ManastarModule,
+    &flowers::functional::medumone::MedumoneModule,
+    &flowers::functional::orechid::OrechidModule,
+    &flowers::functional::pollidisiac::PollidisiacModule,
+    &flowers::functional::rannuncarpus::RannuncarpusModule,
+    &flowers::functional::solegnolia::SolegnoliaModule,
+    &flowers::functional::spectranthemum::SpectranthemumModule,
+    &flowers::functional::tangleberrie::TangleberrieModule,
+    &flowers::functional::tigerseye::TigerseyeModule,
+    &flowers::functional::vinculotus::VinculotusModule,
+    &cell_block::CellBlockModule,
+    &flowers::floating::FloatingModule,
+    &flowers::potted::PottedModule,
     &runic_altar::RunicAltarModule,
     &lens::LensModule,
     &spark::SparkModule,
