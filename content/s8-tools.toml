@@ -1,1 +1,187 @@
 description = "s8-tools: Elementium tools, disposable tags and beheading loot table (docs/slices/s8.md §5.3–5.4)."
+
+# The jar's shears override is an easter egg model with no 26.3 meaning here.
+item_models = [
+  "elementium_pickaxe", "elementium_shovel", "elementium_axe", "elementium_hoe", "elementium_sword",
+  { name = "elementium_shears", transform = "drop_overrides" },
+]
+items = [
+  "elementium_pickaxe", "elementium_shovel", "elementium_axe", "elementium_hoe", "elementium_sword",
+  "elementium_shears",
+]
+textures = [
+  "item/elementium_pickaxe", "item/elementium_shovel", "item/elementium_axe", "item/elementium_hoe",
+  "item/elementium_sword", "item/elementium_shears",
+]
+recipes = [
+  "elementium_pickaxe", "elementium_shovel", "elementium_axe", "elementium_hoe", "elementium_sword",
+  "elementium_shears",
+]
+lang = [
+  "item.botania.elementium_pickaxe", "item.botania.elementium_shovel", "item.botania.elementium_axe",
+  "item.botania.elementium_hoe", "item.botania.elementium_sword", "item.botania.elementium_shears",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:pickaxes"
+values = ["botania:elementium_pickaxe"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:cluster_max_harvestables"
+values = ["botania:elementium_pickaxe"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:axes"
+values = ["botania:elementium_axe"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:shovels"
+values = ["botania:elementium_shovel"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:hoes"
+values = ["botania:elementium_hoe"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:swords"
+values = ["botania:elementium_sword"]
+
+[[tags]]
+registry = "item"
+tag = "c:tools/shear"
+authored_values = ["botania:elementium_shears"]
+
+[[tags]]
+registry = "item"
+tag = "botania:mana_using_items"
+values = [
+  "botania:elementium_pickaxe", "botania:elementium_shovel", "botania:elementium_axe", "botania:elementium_hoe",
+  "botania:elementium_sword", "botania:elementium_shears",
+]
+
+[[tags]]
+registry = "item"
+tag = "botania:disposable"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:semi_disposable"
+values = "*"
+
+# Tier ELEMENTIUM: 720 uses, speed 6.2, level 3, enchantability 20; attack modifiers equal the iron templates'.
+[authored."data/botania/sunrise/item/elementium_pickaxe.json"]
+template = "minecraft:iron_pickaxe"
+components = { "minecraft:max_damage" = 720, "minecraft:enchantable" = { value = 20 }, "minecraft:repairable" = { items = "#botania:elementium_ingots" }, "minecraft:tool" = { default_mining_speed = 1.0, damage_per_block = 1, rules = [
+  { blocks = "#minecraft:incorrect_for_diamond_tool", correct_for_drops = false },
+  { blocks = "#minecraft:mineable/pickaxe", correct_for_drops = true, speed = 6.2 },
+] } }
+
+[authored."data/botania/sunrise/item/elementium_shovel.json"]
+template = "minecraft:iron_shovel"
+components = { "minecraft:max_damage" = 720, "minecraft:enchantable" = { value = 20 }, "minecraft:repairable" = { items = "#botania:elementium_ingots" }, "minecraft:tool" = { default_mining_speed = 1.0, damage_per_block = 1, rules = [
+  { blocks = "#minecraft:incorrect_for_diamond_tool", correct_for_drops = false },
+  { blocks = "#minecraft:mineable/shovel", correct_for_drops = true, speed = 6.2 },
+] } }
+
+# ElementiumAxeItem.hurtEnemy wears 1 a hit, not an axe's 2.
+[authored."data/botania/sunrise/item/elementium_axe.json"]
+template = "minecraft:iron_axe"
+components = { "minecraft:max_damage" = 720, "minecraft:enchantable" = { value = 20 }, "minecraft:repairable" = { items = "#botania:elementium_ingots" }, "minecraft:weapon" = { item_damage_per_attack = 1, disable_blocking_for_seconds = 5.0 }, "minecraft:tool" = { default_mining_speed = 1.0, damage_per_block = 1, rules = [
+  { blocks = "#minecraft:incorrect_for_diamond_tool", correct_for_drops = false },
+  { blocks = "#minecraft:mineable/axe", correct_for_drops = true, speed = 6.2 },
+] } }
+
+[authored."data/botania/sunrise/item/elementium_hoe.json"]
+template = "minecraft:iron_hoe"
+components = { "minecraft:max_damage" = 720, "minecraft:enchantable" = { value = 20 }, "minecraft:repairable" = { items = "#botania:elementium_ingots" }, "minecraft:tool" = { default_mining_speed = 1.0, damage_per_block = 1, rules = [
+  { blocks = "#minecraft:incorrect_for_diamond_tool", correct_for_drops = false },
+  { blocks = "#minecraft:mineable/hoe", correct_for_drops = true, speed = 6.2 },
+] } }
+
+# The component replaces the template's list, so the iron sword's two base modifiers are repeated.
+[authored."data/botania/sunrise/item/elementium_sword.json"]
+template = "minecraft:iron_sword"
+components = { "minecraft:max_damage" = 720, "minecraft:enchantable" = { value = 20 }, "minecraft:repairable" = { items = "#botania:elementium_ingots" }, "minecraft:attribute_modifiers" = [
+  { type = "minecraft:attack_damage", id = "minecraft:base_attack_damage", amount = 5.0, operation = "add_value", slot = "mainhand" },
+  { type = "minecraft:attack_speed", id = "minecraft:base_attack_speed", amount = -2.4, operation = "add_value", slot = "mainhand" },
+  { type = "botania:pixie_spawn_chance", id = "botania:pixie_spawn_chance/mainhand", amount = 0.05, operation = "add_value", slot = "mainhand" },
+] }
+
+# ElementiumShearsItem.isValidRepairItem takes its own ingot and, from its parent, manasteel.
+[authored."data/botania/sunrise/item/elementium_shears.json"]
+template = "minecraft:shears"
+components = { "minecraft:max_damage" = 238, "minecraft:repairable" = { items = ["botania:elementium_ingot", "botania:manasteel_ingot"] } }
+
+# The jar's elementium_axe_beheading in 26.3's spelling; its Gaia Guardian pool waits for that entity (slice 10).
+[authored."data/botania/loot_table/elementium_axe_beheading.json"]
+type = "minecraft:entity"
+
+[[authored."data/botania/loot_table/elementium_axe_beheading.json".pools]]
+rolls = 1
+condition = { type = "minecraft:all_of", terms = [
+  { type = "minecraft:entity_properties", entity = "attacking_player", predicate = { "minecraft:equipment" = { mainhand = { items = "botania:elementium_axe" } } } },
+  { type = "minecraft:entity_properties", entity = "this", predicate = { "minecraft:entity_type" = "minecraft:wither_skeleton" } },
+  { type = "minecraft:random_chance_with_enchanted_bonus", enchantment = "minecraft:looting", unenchanted_chance = 0.1154, enchanted_chance = { type = "minecraft:linear", base = 0.1539, per_level_above_first = 0.0385 } },
+] }
+entries = [{ type = "minecraft:item", name = "minecraft:wither_skeleton_skull" }]
+
+[[authored."data/botania/loot_table/elementium_axe_beheading.json".pools]]
+rolls = 1
+condition = { type = "minecraft:all_of", terms = [
+  { type = "minecraft:entity_properties", entity = "attacking_player", predicate = { "minecraft:equipment" = { mainhand = { items = "botania:elementium_axe" } } } },
+  { type = "minecraft:entity_properties", entity = "this", predicate = { "minecraft:entity_type" = "#minecraft:skeletons" } },
+  { type = "minecraft:inverted", term = { type = "minecraft:entity_properties", entity = "this", predicate = { "minecraft:entity_type" = "minecraft:wither_skeleton" } } },
+  { type = "minecraft:random_chance_with_enchanted_bonus", enchantment = "minecraft:looting", unenchanted_chance = 0.1154, enchanted_chance = { type = "minecraft:linear", base = 0.1539, per_level_above_first = 0.0385 } },
+] }
+entries = [{ type = "minecraft:item", name = "minecraft:skeleton_skull" }]
+
+[[authored."data/botania/loot_table/elementium_axe_beheading.json".pools]]
+rolls = 1
+condition = { type = "minecraft:all_of", terms = [
+  { type = "minecraft:entity_properties", entity = "attacking_player", predicate = { "minecraft:equipment" = { mainhand = { items = "botania:elementium_axe" } } } },
+  { type = "minecraft:any_of", terms = [
+    { type = "minecraft:entity_properties", entity = "this", predicate = { "minecraft:entity_type" = "minecraft:zombie" } },
+    { type = "minecraft:entity_properties", entity = "this", predicate = { "minecraft:entity_type" = "minecraft:zombie_villager" } },
+    { type = "minecraft:entity_properties", entity = "this", predicate = { "minecraft:entity_type" = "minecraft:husk" } },
+    { type = "minecraft:entity_properties", entity = "this", predicate = { "minecraft:entity_type" = "minecraft:drowned" } },
+  ] },
+  { type = "minecraft:random_chance_with_enchanted_bonus", enchantment = "minecraft:looting", unenchanted_chance = 0.0769, enchanted_chance = { type = "minecraft:linear", base = 0.1538, per_level_above_first = 0.0769 } },
+] }
+entries = [{ type = "minecraft:item", name = "minecraft:zombie_head" }]
+
+[[authored."data/botania/loot_table/elementium_axe_beheading.json".pools]]
+rolls = 1
+condition = { type = "minecraft:all_of", terms = [
+  { type = "minecraft:entity_properties", entity = "attacking_player", predicate = { "minecraft:equipment" = { mainhand = { items = "botania:elementium_axe" } } } },
+  { type = "minecraft:any_of", terms = [
+    { type = "minecraft:entity_properties", entity = "this", predicate = { "minecraft:entity_type" = "minecraft:piglin" } },
+    { type = "minecraft:entity_properties", entity = "this", predicate = { "minecraft:entity_type" = "minecraft:piglin_brute" } },
+  ] },
+  { type = "minecraft:random_chance_with_enchanted_bonus", enchantment = "minecraft:looting", unenchanted_chance = 0.0769, enchanted_chance = { type = "minecraft:linear", base = 0.1538, per_level_above_first = 0.0769 } },
+] }
+entries = [{ type = "minecraft:item", name = "minecraft:piglin_head" }]
+
+[[authored."data/botania/loot_table/elementium_axe_beheading.json".pools]]
+rolls = 1
+condition = { type = "minecraft:all_of", terms = [
+  { type = "minecraft:entity_properties", entity = "attacking_player", predicate = { "minecraft:equipment" = { mainhand = { items = "botania:elementium_axe" } } } },
+  { type = "minecraft:entity_properties", entity = "this", predicate = { "minecraft:entity_type" = "minecraft:creeper" } },
+  { type = "minecraft:random_chance_with_enchanted_bonus", enchantment = "minecraft:looting", unenchanted_chance = 0.0769, enchanted_chance = { type = "minecraft:linear", base = 0.1538, per_level_above_first = 0.0769 } },
+] }
+entries = [{ type = "minecraft:item", name = "minecraft:creeper_head" }]
+
+[[authored."data/botania/loot_table/elementium_axe_beheading.json".pools]]
+rolls = 1
+condition = { type = "minecraft:all_of", terms = [
+  { type = "minecraft:entity_properties", entity = "attacking_player", predicate = { "minecraft:equipment" = { mainhand = { items = "botania:elementium_axe" } } } },
+  { type = "minecraft:entity_properties", entity = "this", predicate = { "minecraft:entity_type" = "minecraft:player" } },
+  { type = "minecraft:random_chance_with_enchanted_bonus", enchantment = "minecraft:looting", unenchanted_chance = 0.0909, enchanted_chance = { type = "minecraft:linear", base = 0.1818, per_level_above_first = 0.0909 } },
+] }
+entries = [{ type = "minecraft:item", name = "minecraft:player_head", modifier = [{ type = "minecraft:fill_player_head", entity = "this" }] }]
