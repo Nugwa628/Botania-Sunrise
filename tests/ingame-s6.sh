@@ -126,18 +126,6 @@ recipe_known(){ # ID: yes when the server's recipe manager has it
   cmd "recipe take @s *"
   if say "recipe give @s $1" | grep -q '"success": *true'; then echo yes; else echo no; fi
 }
-makes(){ # ID: how many shipped recipes have ID as their result
-  python3 - "$1" <<'PY'
-import json, sys
-from pathlib import Path
-n = 0
-for p in Path("data/botania/recipe").rglob("*.json"):
-    d = json.loads(p.read_text())
-    r = d.get("result") or d.get("output") or {}
-    n += (r if isinstance(r, str) else r.get("id") or r.get("item")) == sys.argv[1]
-print(n)
-PY
-}
 
 launch fresh
 ingame_platform -2 -2 44 44 $AX $((AZ + 12))
