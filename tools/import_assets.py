@@ -44,7 +44,10 @@ DYE_COLOURS = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pi
                "purple", "blue", "brown", "green", "red", "black")
 COLOUR = "{colour}"
 FORGE_TAGS = {"forge:dyes": "c:dyes", "forge:seeds": "c:seeds", "forge:glass/colorless": "c:glass_blocks/colorless",
-              "forge:glass_panes/colorless": "c:glass_panes/colorless"}
+              "forge:glass_panes/colorless": "c:glass_panes/colorless", "forge:glass_panes": "c:glass_panes",
+              "forge:shears": "c:tools/shear", "forge:storage_blocks/quartz": "c:storage_blocks/quartz",
+              "forge:armors/helmets": "minecraft:head_armor", "forge:armors/chestplates": "minecraft:chest_armor",
+              "forge:armors/leggings": "minecraft:leg_armor", "forge:armors/boots": "minecraft:foot_armor"}
 ITEM_RENAMES = {"minecraft:grass": "minecraft:short_grass"}
 CUT_RECIPE_TYPES = {"botania:runic_altar_head"}
 GOG = "botania:gog_alternation"
