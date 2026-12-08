@@ -1,6 +1,6 @@
 id = "botania"
 name = "Botania"
-version = "0.6.0-alpha.1"
+version = "0.7.0-alpha.1"
 description = "Botania on Sunrise (slice 7): 7 generating & 6 functional flora, Runic Altar + 16 runes, Mana & Pulse Spreaders with 7 lenses, Mana Pools with Alchemy & Conjuration Catalysts and outputting mode, Mana Sparks + 4 augments + Spark Tinkerer, Terrestrial Agglomeration Plate & Terrasteel, Mana Pylon, Mana Enchanter, Mana Tablet/Mirror/Bands of Mana & Aura, Manasteel tools & Vitreous Pickaxe, Manasteel & Manaweave armour with custom 64x128 models, Mana in a Bottle, Biscuit of Totality, Mana Quartz, Petal Apothecary, Pure Daisy, 16 mystical flowers/petals with worldgen, Wand of the Forest, built-in Lexica Botania (43 entries), and 386 recipes. An alteration of Botania by Vazkii, ported from AdLf0208's Horizon port."
 authors = ["Sunrise port: nugwa", "Horizon port: AdLf0208", "Vazkii", "wiiv", "williewillus", "dylan4ever", "Hubry", "Alwinfy", "artemisSystem", "Falkory220", "Wormbo"]
 license = "LicenseRef-Botania-License"
