@@ -14,7 +14,7 @@ use mod_api::{HostBlockStates, HostTransaction, ItemTintInput};
 use crate::content::particles::{self, SPARKLE, SparkleData};
 use crate::content::petals::PETAL_COLOURS;
 use crate::module::BotaniaModule;
-use crate::state::key;
+use crate::state::{key, whole_number};
 
 /// `botania:twig_wand`.
 pub const ID: &str = "botania:twig_wand";
@@ -155,18 +155,13 @@ impl WandData {
 
     #[must_use]
     pub fn read(nbt: &Compound) -> Self {
-        let int = |name: &str| match nbt.get(&key(name)) {
-            Some(Tag::Int(value)) => Some(*value),
-            _ => None,
-        };
+        let number = |name: &str| nbt.get(&key(name)).and_then(whole_number);
+        let int = |name: &str| number(name).and_then(|value| i32::try_from(value).ok());
         let bound = KEY_BOUND.map(int);
         Self {
             color1: int(KEY_COLOR1).unwrap_or(0),
             color2: int(KEY_COLOR2).unwrap_or(0),
-            bind_mode: match nbt.get(&key(KEY_BIND_MODE)) {
-                Some(Tag::Byte(value)) => Some(*value != 0),
-                _ => None,
-            },
+            bind_mode: number(KEY_BIND_MODE).map(|value| value != 0),
             bound_tile: bound.iter().any(Option::is_some).then(|| {
                 [
                     bound[0].unwrap_or(0),
@@ -920,16 +915,21 @@ impl BotaniaModule for WandModule {
             return;
         };
         event.register(id, |config| {
-            let slot = match config.get("slot") {
-                Some(Tag::Int(slot)) => *slot,
-                _ => 1,
-            };
+            let slot = tint_slot(config)?;
             Ok(
                 move |_host: &dyn mod_api::ClientHost, input: &ItemTintInput<'_>| {
                     0xFF00_0000 | petal_colour(wand_data(input.stack).color(slot))
                 },
             )
         });
+    }
+}
+
+/// The `slot` of a `botania:wand_color` tint entry: 1 (top) or 2 (bottom), as any whole numeric tag.
+fn tint_slot(config: &Tag) -> Result<i32, String> {
+    match config.get("slot").and_then(whole_number) {
+        Some(slot @ (1 | 2)) => Ok(slot as i32),
+        _ => Err(format!("{COLOR_TINT}: slot must be 1 or 2, got {config:?}")),
     }
 }
 
@@ -1266,5 +1266,43 @@ mod tests {
         assert_eq!(hsv_to_rgb(1.0 / 3.0, 1.0, 1.0), 0x00_FF00);
         assert_eq!(hsv_to_rgb(0.5, 1.0, 1.0), 0x00_FFFF);
         assert_eq!(hsv_to_rgb(0.999, 1.0, 1.0) >> 16, 0xFF);
+    }
+
+    #[test]
+    fn a_client_stack_with_int_widened_keys_keeps_function_mode() {
+        let nbt = crate::state::compound(vec![
+            (KEY_COLOR1, Tag::Int(14)),
+            (KEY_COLOR2, Tag::Short(11)),
+            (KEY_BIND_MODE, Tag::Int(0)),
+        ]);
+        let data = WandData::read(&nbt);
+        assert!(!data.bind_mode());
+        assert_eq!((data.color1, data.color2), (14, 11));
+        let server = WandData::read(&crate::state::compound(vec![(KEY_BIND_MODE, Tag::Byte(0))]));
+        assert_eq!(server.bind_mode, Some(false));
+        assert_eq!(WandData::read(&data.write()), data);
+    }
+
+    #[test]
+    fn a_tint_slot_reads_from_any_whole_numeric_tag() {
+        let entry =
+            |slot: Tag| Tag::compound([("type", Tag::String(COLOR_TINT.into())), ("slot", slot)]);
+        for slot in [
+            Tag::Byte(2),
+            Tag::Short(2),
+            Tag::Int(2),
+            Tag::Long(2),
+            Tag::Float(2.0f32.to_bits()),
+            Tag::Double(2.0f64.to_bits()),
+        ] {
+            assert_eq!(tint_slot(&entry(slot.clone())), Ok(2), "{slot:?}");
+        }
+        assert_eq!(tint_slot(&entry(Tag::Double(1.0f64.to_bits()))), Ok(1));
+        assert!(tint_slot(&entry(Tag::Double(1.5f64.to_bits()))).is_err());
+        assert!(tint_slot(&entry(Tag::Int(3))).is_err());
+        assert!(tint_slot(&entry(Tag::String("2".into()))).is_err());
+        assert!(tint_slot(&Tag::compound([("type", Tag::String(COLOR_TINT.into()))])).is_err());
+        let data = WandData::with_colors(14, 11);
+        assert_eq!((data.color(1), data.color(2)), (14, 11));
     }
 }
