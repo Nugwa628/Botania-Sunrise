@@ -1,16 +1,17 @@
-summary = "Botania's mana loop and first materials, slice 3: Endoflame, Mana Spreader and Mana Pool with crafting recipes, the Petal Apothecary, the Pure Daisy, pool infusion, mystical flowers and petals, living blocks and stews. Early alpha."
+summary = "Botania's mana loop, first materials, Wand of the Forest and Lexica Botania, slice 4: Endoflame, Mana Spreader, Mana Pool, Petal Apothecary, Pure Daisy, pool infusion, mystical flowers and petals, living blocks, wand binding/HUD, and built-in guidebook. Early alpha."
 description = """
-**Early alpha: slice 3 of a port of Botania (the mana loop plus its first materials and crafting).** Mystical \
-flowers grow wild in the overworld (not in mushroom fields) in all 16 colours. They give petals, dyes, tall flowers \
-and suspicious stews, and Floral Fertilizer plants more of them. Throw a water bucket, petals and a seed into a Petal \
-Apothecary to grow a Pure Daisy or an Endoflame. A Pure Daisy turns the stone and logs around it into livingrock and \
-livingwood, which craft into slabs, stairs, walls and bricks. Items thrown into a Mana Pool infuse into manasteel, \
-mana pearls, mana diamonds and mana powder. The Endoflame burns dropped fuel into mana. The Mana Spreader fires 160-mana \
-bursts to the first receiver on its traced path and pulls from adjacent pools. The Mana Pool stores up to 1,000,000 \
-mana with comparator output. Spreader, pool, apothecary and fertilizer craft as in Botania, and the crafting recipes \
-appear in the recipe book. Everything else in Botania (the wand, the Lexicon, the other flowers, runes, tools, \
-armour, rituals) is not here yet. What matches the original and what does not is tracked row by row in PARITY.md in \
-the repository.
+**Early alpha: slice 4 of a port of Botania (the mana loop, first materials, Wand of the Forest and Lexica Botania).** \
+Mystical flowers grow wild in the overworld (not in mushroom fields) in all 16 colours. They give petals, dyes, tall \
+flowers and suspicious stews, and Floral Fertilizer plants more of them. Throw a water bucket, petals and a seed into \
+a Petal Apothecary to grow a Pure Daisy or an Endoflame. A Pure Daisy turns the stone and logs around it into \
+livingrock and livingwood, which craft into slabs, stairs, walls and bricks. Items thrown into a Mana Pool infuse into \
+manasteel, mana pearls, mana diamonds and mana powder. The Endoflame burns dropped fuel into mana and binds on its \
+first tick to the nearest Mana Spreader within 6 blocks. The Mana Spreader fires 160-mana bursts to the first receiver \
+on its traced path and pulls from adjacent pools. The Mana Pool stores up to 1,000,000 mana with comparator output. \
+The Wand of the Forest binds flowers and aims spreaders in Bind Mode, rotates blocks and toggles pool direction in \
+Function Mode, and shows the mana HUD and rainbow bind beam when held. The built-in Lexica Botania documents every \
+shipped block, item and recipe. Everything else in Botania (the other flowers, runes, tools, armour, rituals) is not \
+here yet. What matches the original and what does not is tracked row by row in PARITY.md in the repository.
 
 Botania was created by Vazkii (with wiiv, williewillus, dylan4ever, Hubry, Alwinfy, artemisSystem, Falkory220 and \
 Wormbo). This is an alteration of Botania, not Botania itself, and it is not endorsed by its authors. It is ported \
