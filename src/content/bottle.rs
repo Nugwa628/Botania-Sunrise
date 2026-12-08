@@ -10,6 +10,7 @@ use mod_api::{
     Text, TooltipEvent,
 };
 
+use crate::content::pixie::{self, PixieSpawn};
 use crate::module::BotaniaModule;
 use crate::state::{key, whole_number};
 
@@ -22,6 +23,17 @@ const UNSEEDED: i64 = -1;
 const KEY_SWIGS_LEFT: &str = "swigsLeft";
 const KEY_SEED: &str = "randomSeed";
 const TOOLTIP_KEY: &str = "botaniamisc.bottleTooltip";
+
+/// The unbound pixie of `BottledManaItem`, 1.5 blocks above the drinker (s8.md §4.6).
+fn pixie_friend_spawn([x, y, z]: [f64; 3]) -> PixieSpawn {
+    PixieSpawn {
+        at: [x, y + 1.5, z],
+        target: None,
+        summoner: None,
+        damage: 0.0,
+        effect: None,
+    }
+}
 
 /// The data of `botania:mana_bottle`, with upstream's NBT keys and defaults.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -321,8 +333,7 @@ impl Drinker {
             | Effect::Hyperspeed
             | Effect::NightVision
             | Effect::NauseaBlindness => self.add_status_effects(host, effect),
-            // The Pixie is slice 8 (decision O3): the swig is used and nothing appears.
-            Effect::PixieFriend => {}
+            Effect::PixieFriend => self.pixie_friend(host),
             Effect::DropOwnHead => self.drop_own_head(host, keys),
         }
     }
@@ -396,6 +407,13 @@ impl Drinker {
         if entity.fire_ticks(&*host).is_some_and(|now| now < ticks) {
             entity.set_remaining_fire_ticks(host, ticks);
         }
+    }
+
+    fn pixie_friend(self, host: &mut dyn ServerHost) {
+        let Some(at) = self.living.entity().position(&*host) else {
+            return;
+        };
+        pixie::spawn(host, self.level, pixie_friend_spawn(at));
     }
 
     fn mini_explosion(self, host: &mut dyn ServerHost) {
@@ -619,6 +637,25 @@ mod tests {
             assert!(value >= threshold, "{swigs_left}: {value}");
             assert!(value < threshold + 0.001, "{swigs_left}: {value}");
         }
+    }
+
+    #[test]
+    fn pixie_friend_spawns_unbound_above_the_drinker() {
+        assert_eq!(
+            pixie_friend_spawn([1.0, 64.0, -3.5]),
+            PixieSpawn {
+                at: [1.0, 65.5, -3.5],
+                target: None,
+                summoner: None,
+                damage: 0.0,
+                effect: None,
+            }
+        );
+    }
+
+    #[test]
+    fn seed_28_selects_pixie_friend() {
+        assert_eq!(Effect::of_seed(28), Effect::PixieFriend);
     }
 
     #[test]
