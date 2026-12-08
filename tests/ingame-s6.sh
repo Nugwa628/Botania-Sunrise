@@ -39,7 +39,8 @@ creative(){ cmd "gamemode creative"; cmd "clear @s"; w 2; }
 click_top(){ # X Z [sneak]: right-click the top of the block at X Y Z from 2 south
   ptp "$1.5" $Y "$(($2 + 2)).5"; w 3
   [ "${3:-}" = sneak ] && { c key shift down >/dev/null; w 2; }
-  c look-at block "$1" $Y "$2" up >/dev/null; w 2
+  c look-at block "$1" $Y "$2" up >/dev/null || c look-at "$1.5" "$Y.1" "$2.5" >/dev/null # the driver finds no face on a 3/16 block
+  w 2
   target_is "$1" "$Y" "$2" || no "SETUP crosshair on $1 $Y $2" "$(c looking-at | head -c 200)"
   c mouse right click >/dev/null; w 4
   [ "${3:-}" = sneak ] && { c key shift up >/dev/null; w 2; }
@@ -56,8 +57,7 @@ click_spark(){ # X Z [sneak]: right-click the spark above the block at X Y Z wit
   ptp "$1.5" $Y "$(($2 + 2)).5"; w 3
   [ "${3:-}" = sneak ] && { c key shift down >/dev/null; w 2; }
   c look-at "$1.5" "$((Y + 1)).5" "$2.5" >/dev/null; w 2
-  if c looking-at | grep -q '"botania:spark"'; then c mouse right click >/dev/null; w 4
-  else no "SETUP crosshair on the spark over $1 $Y $2" "$(c looking-at | head -c 200)"; fi
+  c mouse right click >/dev/null; w 4 # `looking-at` does not report general entities, so the caller's readout is the proof
   [ "${3:-}" = sneak ] && { c key shift up >/dev/null; w 2; }
   return 0
 }
@@ -191,8 +191,8 @@ done
 ALC=botania:alchemy_catalyst; CON=botania:conjuration_catalyst; BARE=minecraft:dirt
 infuse(){ # ROW UNDER INPUT OUTPUT [COUNT MANA]: INPUT thrown into a pool over UNDER; OUTPUT none means nothing happens
   local under=${2#*:}
-  air_at $AX $AZ; cmd "setblock $AX $((Y - 1)) $AZ $2"; pool_at $AX $AZ 100000
-  cmd "kill @e[type=minecraft:item]"; w 8
+  air_at $AX $AZ; cmd "setblock $AX $((Y - 1)) $AZ $2"
+  cmd "kill @e[type=minecraft:item]"; pool_at $AX $AZ 100000; w 8 # a leftover item would be infused by the new pool
   pool_drop "$3" $AX $AZ; w 12
   if [ "$4" = none ]; then
     same "$1 ${3#*:} over $under stays as it was" "$(dropped "$3" 30)" 1
