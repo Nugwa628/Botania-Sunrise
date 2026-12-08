@@ -85,6 +85,18 @@ pub fn register_with_pool_sparks(host: &mut dyn ServerHost, level: LevelRef, own
     let _ = (host, level, own);
 }
 
+/// Read the augment currently installed on `spark` (stub until s6-spark).
+#[must_use]
+pub fn upgrade_of(host: &dyn Host, spark: EntityRef) -> Option<Upgrade> {
+    let _ = (host, spark);
+    None
+}
+
+/// Install `upgrade` on `spark`, rebuilding transfer lists and notifying the network (stub until s6-spark).
+pub fn set_upgrade(host: &mut dyn ServerHost, level: LevelRef, spark: EntityRef, upgrade: Upgrade) {
+    let _ = (host, level, spark, upgrade);
+}
+
 pub struct SparkModule;
 
 impl BotaniaModule for SparkModule {}
