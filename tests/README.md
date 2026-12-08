@@ -396,14 +396,14 @@ Visual rows record `SKIP` after saving frames to `tests/results/` (the pixel che
 that compares two frames counts the subject's own colour in a box (`drawn`): clouds and spinning models move between shots, so
 a whole-frame difference passes whatever is drawn.
 
-- `s8-glass.png` (Managlass, Alfglass and the permanent bifrost block, 8D3); `s8-elven-spreader.png` (8S1)
+- `s8-glass.png` (Managlass, Alfglass and the permanent bifrost block, 8D3); `s8-elven-spreader.png`, `s8-elven-burst.png` (8S1)
 - `s8-natura-pylon-lit.png`, `s8-natura-pylon-dark.png` (8Y1)
 - `s8-portal-closed.png`, `s8-portal-early.png`, `s8-portal-open.png`, `s8-portal-open-later.png` (the swirl, 8G8)
 - `s8-pixie-empty.png`, `s8-pixie.png`, `s8-pixie-model.png` (8P3); `s8-armor-elementium.png`, `s8-armor-manasteel.png` (8A1)
 - `s8-bifrost-bridge.png` (8B1); `s8-lexicon-plain.png`, `s8-lexicon-elven.png` (the elven model, 8L1)
 - `s8-book-<category>-<entry>-0.png` to `-3.png`: each new entry's first four spreads and the pool entry (8L1)
 
-Not covered: the portal's swirl alpha curve and the open/close particle burst, the Natura pylon's wisps, the pixie's removal
-sparkles, the elementium equip sound and set tooltip, the bifrost's sparkles and beacon colour, pick-block on a temporary
-bifrost block, the elven spreader's loss and motion constants, the other beheading pools, the Lexica trade page layout, and the
-rod's longer proficiency range (8X5).
+Not covered: the portal's swirl alpha curve and the open/close particle burst, the shape of the Natura pylon's wisp orbit, the
+pixie's removal sparkles, the elementium equip sound and set tooltip, the bifrost's sparkles and beacon colour, pick-block on
+a temporary bifrost block, the other beheading pools, the Lexica trade page layout, and the rod's longer proficiency range
+(8X5).

@@ -287,9 +287,22 @@ bmana $SX $AZ 240; w 40
 same "8S1 control: the plain spreader's burst is 160, so 80 stay behind" "$(mana $SX $AZ)/$(mana $((SX + 4)) $AZ)" 80/160
 wipe; creative
 put botania:elven_spreader $SX $AZ; elven_aim $SX $AZ
+put botania:mana_pool $((SX + 23)) $AZ
+bmana $SX $AZ 240; w 2
+read -r t1 x1 _ <<< "$(burst_at)"
+w 25
+read -r t2 x2 _ <<< "$(burst_at)"
+spd=$(python3 -c 'import sys; x1, x2, t1, t2 = map(float, sys.argv[1:5]); print(f"{(x2 - x1) / (t2 - t1):.4f}")' "$x1" "$x2" "$t1" "$t2" 2>/dev/null)
+float_between "8S1 the burst flies at 0.25 blocks a tick: motion 1.25 times the plain 0.2" "$spd" 0.24 0.26
+ptp "$((SX + 12)).5" $Y "$((AZ + 5)).5"; w 2; c look-at "$((SX + 12)).5" "$Y.5" "$AZ.5" >/dev/null; w 2
+frozen; shot s8-elven-burst.png; thaw
+w 80
+between "8S1 landing near tick 90 it has paid 4 a tick after tick 80" "$(mana $((SX + 23)) $AZ)" 196 204
+wipe; creative
+put botania:elven_spreader $SX $AZ; elven_aim $SX $AZ
 ptp "$SX.5" $Y "$((AZ + 4)).5"; w 4; c look-at block $SX $Y $AZ >/dev/null; w 4
 shot s8-elven-spreader.png
-skip "8S1 visual: the elven core model and the burst colour 0xFF45C4 (tests/results/s8-elven-spreader.png); loss 80 / 4.0 and motion 1.25 are not observable through sunrise-ctl"
+skip "8S1 visual: the elven core model and the burst colour 0xFF45C4 (tests/results/s8-elven-spreader.png, s8-elven-burst.png)"
 cmd "clear @s"; gives_as 8S1 botania:elven_spreader "Elven Mana Spreader"
 wipe; table; craft_data 8S1 elven_spreader
 
