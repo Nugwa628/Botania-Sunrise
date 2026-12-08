@@ -45,7 +45,7 @@ names; a name may be a table `{ name = "...", transform = "..." }` instead.
 | `particles` | `assets/botania/particles/N.json` | same | copied |
 | `items` | none | `assets/botania/items/N.json` | 26.3 item definition: `{"model": {"type": "minecraft:model", "model": "botania:item/N"}}` |
 | `loot_blocks` | `data/botania/loot_tables/blocks/N.json` | `data/botania/loot_table/blocks/N.json` | re-spelled (below); `copy` keeps the jar's JSON |
-| `recipes` | `data/botania/recipes/N.json` | `data/botania/recipe/N.json` | re-spelled (below); `gog_base` unwraps `botania:gog_alternation`'s `base` and re-spells it; `copy` keeps the jar's JSON |
+| `recipes` | `data/botania/recipes/N.json` | `data/botania/recipe/N.json` | re-spelled (below); `gog_base` unwraps `botania:gog_alternation`'s `base` and re-spells it; `copy` keeps the jar's JSON; `copy_respell` keeps custom recipe JSON while re-spelling renamed 1.20 item ids (`minecraft:grass` → `minecraft:short_grass`) |
 | `lang` | keys of `assets/botania/lang/en_us.json` | merged into `assets/botania/lang/en_us.json` | the jar's value |
 | `[lang_authored]` | none | merged into the same file | `"key" = "value"` written here |
 | `[[tags]]` | `data/NS/tags/<plural>/PATH.json` | `data/NS/tags/<registry>/PATH.json`, merged | below |
@@ -94,8 +94,8 @@ and `sounds.json` can only come from `lang`/`sounds`, never from `[[files]]` or 
   the result becomes `{"count": n, "id": x}` (stonecutting's top-level `count` moves into it); keys are written `type`
   first, then sorted, as 26.3's own recipes are. `botania:gog_alternation` recipes require `transform = "gog_base"`,
   which unwraps `base` (Garden of Glass is never loaded) and runs the vanilla re-spelling on it under the same id.
-  Other Botania types (`botania:mana_infusion`, `botania:petal_apothecary`, `botania:pure_daisy`...) are refused unless
-  the entry says `transform = "copy"`; their 26.3 form belongs to the recipe module, so author them if it differs.
+  Other Botania types (`botania:mana_infusion`, `botania:petal_apothecary`, `botania:pure_daisy`, `botania:terra_plate`...) are refused unless
+  the entry says `transform = "copy"` (or `transform = "copy_respell"` when a 1.20 item id such as `minecraft:grass` must be renamed to `minecraft:short_grass`); their 26.3 form belongs to the recipe module, so author them if it differs.
 - **`forge:` → `c:` tags.** Both recipe tag ingredients and jar `[[tags]]` entries re-spell Forge convention tags to
   Sunrise's built-in `c:` tags (`FORGE_TAGS`: `forge:dyes` → `c:dyes`, `forge:seeds` → `c:seeds`). Any other `forge:`
   tag is rejected until added to `FORGE_TAGS` or authored.
