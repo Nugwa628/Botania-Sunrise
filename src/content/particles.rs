@@ -328,6 +328,7 @@ mod tests {
             last_collision: None,
             gravity: 0.0,
             lens: None,
+            velocity: [0.0; 3],
         }
     }
 

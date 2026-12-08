@@ -37,6 +37,7 @@ pub struct ManaBlock {
     pub name: &'static str,
     load: fn(&Compound) -> Box<dyn ManaReceiver>,
     key: OnceLock<BlockKey>,
+    sibling: Option<&'static ManaBlock>,
 }
 
 impl ManaBlock {
@@ -51,20 +52,40 @@ impl ManaBlock {
             name,
             load,
             key: OnceLock::new(),
+            sibling: None,
         }
     }
 
-    /// Resolve the block's key; registration runs before any lookup.
-    pub fn register(&self, r: &mut dyn Registrar) {
-        let _ = self.key.set(r.block_key(self.id));
+    /// Chain a variant block (a pulse spreader beside a mana spreader) that [`block_at`] and [`Self::is_at`] also answer for.
+    #[must_use]
+    pub const fn with_sibling(mut self, sibling: &'static ManaBlock) -> Self {
+        self.sibling = Some(sibling);
+        self
     }
 
-    /// Whether `pos` holds this block, by key so a hot tick allocates nothing.
+    /// Resolve the block's key, and its siblings'; registration runs before any lookup.
+    pub fn register(&self, r: &mut dyn Registrar) {
+        let _ = self.key.set(r.block_key(self.id));
+        if let Some(sibling) = self.sibling {
+            sibling.register(r);
+        }
+    }
+
+    /// Whether `pos` holds this block or one of its siblings, by key so a hot tick allocates nothing.
     #[must_use]
     pub fn is_at(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
         level
             .block(host, pos)
-            .is_some_and(|found| self.key.get() == Some(&found))
+            .is_some_and(|found| self.owner_of(&found).is_some())
+    }
+
+    /// This block or the sibling whose key is `found`.
+    fn owner_of<'a>(&'a self, found: &BlockKey) -> Option<&'a ManaBlock> {
+        if self.key.get() == Some(found) {
+            Some(self)
+        } else {
+            self.sibling?.owner_of(found)
+        }
     }
 
     #[must_use]
@@ -84,7 +105,7 @@ pub fn block_at(
     let block = crate::content::MODULES
         .iter()
         .filter_map(|module| module.mana_block())
-        .find(|block| block.key.get() == Some(&found))?;
+        .find_map(|block| block.owner_of(&found))?;
     let nbt = host.block_entity(level, pos)?.data(host)?;
     Some((block, block.load(&nbt)))
 }
@@ -99,6 +120,18 @@ pub fn receiver_at(
     block_at(host, level, pos)
         .map(|(_, receiver)| receiver)
         .filter(|receiver| receiver.can_receive_from_bursts())
+}
+
+/// What a burst finds at `pos` (`findManaReceiver`): `None` for no mana block, else whether it takes bursts right now ([`takes_burst`]).
+#[must_use]
+pub fn burst_target_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<bool> {
+    block_at(host, level, pos).map(|(_, receiver)| takes_burst(&*receiver))
+}
+
+/// `tryShootBurst`'s receiver gate: it takes bursts now (an idle altar does not) and has room.
+#[must_use]
+pub fn takes_burst(receiver: &dyn ManaReceiver) -> bool {
+    receiver.can_receive_from_bursts() && !receiver.is_full()
 }
 
 /// Upstream's wand HUD primitives (`HUDHandler`, `RenderHelper`), shared by every mana block's `WandHudBlock::draw`.
@@ -232,6 +265,13 @@ pub mod hud {
         draw.item(item, [x as f32, y as f32], 16.0);
     }
 
+    /// An item's name as it shows it (`ItemStack.getHoverName` of an unnamed stack), from its id.
+    #[must_use]
+    pub fn item_name(id: &str) -> Text {
+        let (namespace, path) = id.split_once(':').unwrap_or(("minecraft", id));
+        Text::translate(format!("item.{namespace}.{path}"), Vec::new())
+    }
+
     /// A block's name as its item shows it (`new ItemStack(block).getHoverName()`), from its id.
     #[must_use]
     pub fn block_name(id: &str) -> Text {
@@ -244,11 +284,48 @@ pub mod hud {
 mod tests {
     use mod_api::Tag;
 
-    use super::hud;
+    use super::{ManaReceiver, hud, takes_burst};
     use crate::content::flowers::GeneratingFlower;
     use crate::content::{endoflame, pool, spreader};
     use crate::runtime::{ENDOFLAME_MAX_MANA, Pool, Spreader};
     use crate::state::{KEY_MANA, compound, mana_field};
+
+    /// A receiver that takes no bursts while idle, then does once it has mana (a Runic Altar).
+    struct Altar(i32);
+
+    impl ManaReceiver for Altar {
+        fn current_mana(&self) -> i32 {
+            self.0
+        }
+
+        fn capacity(&self) -> i32 {
+            100
+        }
+
+        fn receive(&mut self, mana: i32) -> i32 {
+            let before = self.0;
+            self.0 = (self.0 + mana).clamp(0, 100);
+            self.0 - before
+        }
+
+        fn can_receive_from_bursts(&self) -> bool {
+            self.0 > 0
+        }
+
+        fn readout(&self, _: [i32; 3], _: i64) -> String {
+            String::new()
+        }
+    }
+
+    #[test]
+    fn an_idle_receiver_takes_bursts_once_it_charges_and_never_when_full() {
+        let mut altar = Altar(0);
+        assert!(!takes_burst(&altar));
+        altar.receive(40);
+        assert!(takes_burst(&altar));
+        altar.receive(60);
+        assert!(!takes_burst(&altar));
+    }
 
     #[test]
     fn an_empty_compound_is_a_fresh_block() {
@@ -319,7 +396,7 @@ mod tests {
         }
         assert_eq!(
             spreader::BLOCK.load(&aimed).readout(pos, 7),
-            "Mana Spreader at [1, 64, -3]: 40/1000 mana, aim [0, 0, 1], in flight true, receiver none, rotation [90.0, 0.0], t=7"
+            "Mana Spreader at [1, 64, -3]: 40/1000 mana, aim [0, 0, 1], in flight true, receiver none, rotation [90.0, 0.0], variant mana, lens none, t=7"
         );
         assert_eq!(
             pool::BLOCK.load(&mana_field(320)).readout(pos, 7),

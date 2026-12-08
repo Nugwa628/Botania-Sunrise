@@ -1,1 +1,46 @@
-# Slice 5, lane s5-fluid: Hydroangeas and Thermalily (docs/slices/s5.md §2).
+# Slice 5, lane s5-fluid: Hydroangeas and Thermalily (docs/slices/s5.md §2). Format: docs/assets.md.
+description = "s5-fluid: Hydroangeas and Thermalily blocks, items, models, textures, apothecary recipes and the thermalily sound"
+
+blockstates = ["hydroangeas", "thermalily"]
+block_models = ["hydroangeas", "thermalily", "shapes/cross"]
+item_models = ["hydroangeas", "thermalily"]
+items = ["hydroangeas", "thermalily"]
+textures = ["block/hydroangeas", "block/thermalily"]
+sounds = ["thermalily"]
+lang = ["block.botania.hydroangeas", "block.botania.thermalily", "botania.subtitle.thermalily"]
+
+# Botania's own type: recipe-core reads the jar's spelling. The thermalily needs the earth and fire runes (s5-altar).
+recipes = [
+  { name = "petal_apothecary/hydroangeas", transform = "copy" },
+  { name = "petal_apothecary/thermalily", transform = "copy" },
+]
+
+# BotaniaFlowerBlocks: both are FLOWER_PROPS (Properties.copy(Blocks.POPPY)), as the endoflame.
+[authored."data/botania/sunrise/block/hydroangeas.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/thermalily.json"]
+template = "minecraft:poppy"
+properties = {}
+
+# The jar's tables copy_nbt the cooldown into the item (1.20 BlockEntityTag), which the importer refuses: plain drops instead.
+[authored."data/botania/loot_table/blocks/hydroangeas.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/hydroangeas"
+
+[[authored."data/botania/loot_table/blocks/hydroangeas.json".pools]]
+bonus_rolls = 0.0
+rolls = 1.0
+entries = [{ type = "minecraft:item", name = "botania:hydroangeas" }]
+condition = { type = "minecraft:survives_explosion" }
+
+[authored."data/botania/loot_table/blocks/thermalily.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/thermalily"
+
+[[authored."data/botania/loot_table/blocks/thermalily.json".pools]]
+bonus_rolls = 0.0
+rolls = 1.0
+entries = [{ type = "minecraft:item", name = "botania:thermalily" }]
+condition = { type = "minecraft:survives_explosion" }

@@ -1,1 +1,45 @@
-# Slice 5, lane s5-func-b: Hopperhock, Bellethorne and Daffomill (docs/slices/s5.md §3).
+# Slice 5, lane s5-func-b: Hopperhock, Bellethorne and Daffomill (docs/slices/s5.md §3). Format: docs/assets.md.
+description = "s5-func-b: Hopperhock, Bellethorne and Daffomill flowers, their apothecary recipes and the filter labels"
+
+blockstates = ["hopperhock", "bellethorn", "daffomill"]
+block_models = ["hopperhock", "bellethorn", "daffomill", "shapes/cross"]
+item_models = ["hopperhock", "bellethorn", "daffomill"]
+items = ["hopperhock", "bellethorn", "daffomill"]
+textures = ["block/hopperhock", "block/bellethorn", "block/daffomill"]
+loot_blocks = ["hopperhock", "bellethorn", "daffomill"]
+
+# Botania's own type: recipe-core reads the jar's spelling. The runes and the redstone root ship in s5-altar and s5-func-a.
+recipes = [
+  { name = "petal_apothecary/hopperhock", transform = "copy" },
+  { name = "petal_apothecary/bellethorn", transform = "copy" },
+  { name = "petal_apothecary/daffomill", transform = "copy" },
+]
+
+lang = [
+  "block.botania.hopperhock", "block.botania.bellethorn", "block.botania.daffomill",
+  "botaniamisc.filter0", "botaniamisc.filter1", "botaniamisc.filter2",
+]
+
+# The jar's tags also list the floating and mini variants, which are cut.
+[[tags]]
+registry = "block"
+tag = "botania:functional_special_flowers"
+values = ["botania:hopperhock", "botania:bellethorn", "botania:daffomill"]
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_special_flowers"
+values = ["botania:hopperhock", "botania:bellethorn", "botania:daffomill"]
+
+# Upstream is Properties.copy(Blocks.POPPY), as the endoflame's.
+[authored."data/botania/sunrise/block/hopperhock.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/bellethorn.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/daffomill.json"]
+template = "minecraft:poppy"
+properties = {}

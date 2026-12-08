@@ -8,6 +8,7 @@ and every suite sources the shared harness `tests/lib/ingame-common.sh`:
 | `tests/ingame.sh` | 1, the mana loop | `## Slice 1:` | `tests/results/ingame-<commit>.log` |
 | `tests/ingame-s2.sh` | 2, the burst and pool polish | `## Slice 2:` | `tests/results/ingame-s2-<commit>.log` |
 | `tests/ingame-sN.sh` | N ≥ 3 | `## Slice N:` | `tests/results/ingame-sN-<commit>.log` |
+| `tests/ingame-s5.sh` | 5, catalogues batch 1 | `## Slice 5:` | `tests/results/ingame-s5-<commit>.log` |
 
 ```
 cargo sunrise-mod build            # a suite launches the game with `cargo sunrise-mod run`
@@ -75,13 +76,20 @@ Sourcing it `cd`s to the repo root and sets `set -u`, `Y=100` (the level the blo
 | | `hand ITEM [N]` | put ITEM in the main hand and select it |
 | readouts | `bt SUB ARGS` | `/botania SUB ARGS` on the console, typed as the player if the console path did not run it |
 | | `info X Z` | the raw `/botania info X Y Z` answer |
-| | `parse KEY TEXT` | `mana cap burn aim flight receiver t` from a readout; nothing when absent |
+| | `parse KEY TEXT` | `mana cap burn aim flight receiver t` from a readout, and slice 5's `cooldown strength decay digesting streak foods ate filter facing wind powered redstone signal items variant lens`; nothing when absent |
 | | `mana X Z`, `burn X Z`, `now X Z` | one key read at X Z; `now` is the game time (`t=`, else `time query gametime`) |
 | | `bmana X Z N`, `baim X Z AXIS` | `/botania mana` and `/botania aim` |
 | world | `put BLOCK X Z` | `setblock`, a `FAIL SETUP` only when it did not take |
 | | `drop_at ITEM X Z [DX] [COUNT]` | summon an item entity over X Z (DX blocks east) |
 | | `dropped ITEM [RADIUS]` | how many of ITEM lie within RADIUS of the player |
 | | `stand X Z` | tp the player 4 blocks south of X Z |
+| server tests | `test_count CONDITION`, `entity_count SELECTOR` | the count `execute if` reports, 0 when it fails |
+| | `data_value ARGS`, `block_nbt X Z KEY` | the value of a `data get`, without its type suffix; `absent` when there is none |
+| frozen ticks | `step TICKS` | `tick step`, then a wall-clock wait (`w` does not advance under `tick freeze`) |
+| | `burst_at` | `t x y z` of the nearest mana burst, read with ticking frozen |
+| client | `target_is X YY Z`, `sneak_air` | the crosshair is on that block; sneak-use the held item at the sky |
+| | `hud_px SHOT REF HEX` | pixels under the crosshair that differ from REF and match colour HEX |
+| recipes | `resolve_recipe FILE` | one line per recipe with each tag resolved to an item; `RUNIC result count mana inputs…` for the altar |
 
 New readout keys go into `parse` (the one function that knows the format); a helper only one slice needs stays in
 that slice's suite.
@@ -222,3 +230,31 @@ the view unchanged without one; the 2R1 and 2F1 shots hide the HUD with F1 (`hud
 - `tests/results/s2-2r3-reload.png`: spreaders after reload (paired with `/botania info` aim checks)
 - `tests/results/s2-2f1-trail.png`: a burst mid-flight with its green wisp trail
 - `tests/results/s2-2f2-impact.png`: a burst impacting a pool 4 blocks away (wisps and sparkle)
+
+## `ingame-s5.sh` — slice 5 in game
+
+Covers `PARITY.md`'s `## Slice 5:` rows (`docs/slices/s5.md` §8): six generating and six functional flowers, the Runic
+Altar and its 16 recipes, the Pulse Mana Spreader, spreader lenses, padding and scaffolding, seven lenses, the diluted,
+creative and fabulous pools and the new Lexica entries. It crafts from the shipped `data/botania/recipe` files and reads
+`assets/botania/lexicon`, so it needs the imported assets of the build under test.
+
+It uses one arena (x and z 0..40, blocks at y=100) that is wiped between cases, so no flower, pool, leaf or item
+reaches into the next one. Between cases the player waits 12 blocks south of the centre: outside pickup and orb range,
+inside the 16-block range at which sounds are sent. The crafting table stands at (38, 36).
+
+- Functional flowers and the Hydroangeas and Thermalily are not `/botania mana` blocks: they are fed from a pool, or
+  set with `data merge block`. The pulse spreader is aimed and filled with `data merge block`.
+- Counters that would take too long (decay, burn) are moved with `data merge block` under `tick freeze` and `step`.
+- Lens distances are chosen so that each lens delivers a different amount from the plain burst (`s5.md` §5.4).
+- Agricarnation growth is `engine-blocked` (5F4): its block, binding, mana draw, HUD and readout count under 5F1, and
+  5F4 only records the SKIP.
+- Phase 2 relaunches the world and reads back a spreader's lens, the altar's items and mana, the Hopperhock's filter,
+  the Daffomill's facing and a diluted pool.
+
+Visual rows record `SKIP` after saving frames to `tests/results/`:
+
+- `s5-altar-charging.png`, `s5-altar-full.png`, `s5-altar-crafted.png`: the altar's items, HUD and output (5A5)
+- `s5-spreader-lens-wand.png`, `s5-spreader-padded.png`: the lens in the renderer and the HUD, padding and scaffolding (5S3)
+- `s5-fabulous-a.png`, `s5-fabulous-b.png`: the fabulous pool's hue 60 ticks apart (5P3)
+- `s5-hopperhock-wand.png`, `s5-agricarnation-wand.png`: HUD lines and icons (5F5, 5F1)
+- `s5-book-<category>-<entry>-0.png` to `-3.png`: each new entry's first four spreads (5B1)
