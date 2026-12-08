@@ -37,18 +37,37 @@ const INDEX_DESCRIPTION: &str = "botania.lexicon.index.description";
 /// One page of `lexicon.png` (`[0, 0, 146, 180]`); the spread is a mirrored copy and the page side by side.
 const PAGE_W: f32 = 146.0;
 const PAGE_H: f32 = 180.0;
-/// The text column inside a page, from the page's outer edge and top.
+/// Patchouli's page box (`GuiBook.PAGE_WIDTH`/`PAGE_HEIGHT`), inset from the page's outer edge and top.
 const INSET_X: f32 = 14.0;
-const INSET_Y: f32 = 12.0;
+const INSET_Y: f32 = 14.0;
 const TEXT_W: f32 = 116.0;
-const TEXT_H: f32 = 152.0;
-const LINE_H: f32 = 10.0;
+const TEXT_BOTTOM: f32 = 156.0;
+/// `GuiBook.TEXT_LINE_HEIGHT`: the font's 9-px line.
+const LINE_H: f32 = 9.0;
+/// Where `PageText` starts its text: under the entry title and separator, under a page title, else 4 px up.
+const TEXT_TOP_ENTRY: f32 = 22.0;
+const TEXT_TOP_TITLED: f32 = 12.0;
+const TEXT_TOP_PLAIN: f32 = -4.0;
 const ROW_H: f32 = 11.0;
 const TEXT_ARGB: u32 = 0xFF00_0000;
-/// The arrows on `lexicon.png` (old `GuiButtonPage`/`GuiButtonBack`): `[u, v]` normal and hovered, 18 × 10.
+/// The arrows on `lexicon.png` (old `GuiButtonPage`/`GuiButtonBack`): `[u, v]` normal and hovered, and size.
 const NEXT_UV: [[f32; 2]; 2] = [[0.0, 180.0], [18.0, 180.0]];
 const PREV_UV: [[f32; 2]; 2] = [[0.0, 190.0], [18.0, 190.0]];
 const BACK_UV: [[f32; 2]; 2] = [[36.0, 189.0], [36.0, 180.0]];
+const ARROW_SIZE: [f32; 2] = [18.0, 10.0];
+const BACK_SIZE: [f32; 2] = [18.0, 9.0];
+/// `PageDoubleRecipe`: recipe offset (`getY`), height (`getRecipeHeight`), title height, and text gap above its end.
+const GRID_TOP: f32 = 4.0;
+const GRID_H: f32 = 78.0;
+const GRID_TITLE_H: f32 = 10.0;
+const GRID_TEXT_GAP: f32 = 9.0;
+/// The petal ring: the reagent's offset below the block top, and the petals' radius.
+const RING_CENTRE_Y: f32 = 52.0;
+const RING_R: f32 = 30.0;
+/// Patchouli's `crafting.png` lines: a 1-px core over a 3-px halo, and the arrow.
+const GRID_CORE_ARGB: u32 = 0x6033_3330;
+const GRID_HALO_ARGB: u32 = 0x1030_3030;
+const GRID_ARROW_ARGB: u32 = 0xFF33_3230;
 
 // --- Book data -------------------------------------------------------------------------------------------------
 
@@ -461,7 +480,13 @@ fn tokenize(text: &str) -> Vec<Token> {
 /// Word-wrap marked-up `text` into lines of runs no wider than `width`, measuring plain text with `measure`.
 /// Runs with no space between them stay together; a word wider than a line gets a line of its own.
 pub fn wrap(text: &str, width: f32, measure: &dyn Fn(&str) -> f32) -> Vec<Vec<Run>> {
+    layout(text, width, measure).0
+}
+
+/// [`wrap`], and the narrowest line width that pushed a word onto the next line (`TextLayouter.smallestOverstep`).
+fn layout(text: &str, width: f32, measure: &dyn Fn(&str) -> f32) -> (Vec<Vec<Run>>, Option<f32>) {
     let tokens = tokenize(text);
+    let mut overstep: Option<f32> = None;
     let mut lines: Vec<Vec<Run>> = Vec::new();
     let mut line: Vec<Run> = Vec::new();
     let mut used = 0.0;
@@ -488,6 +513,8 @@ pub fn wrap(text: &str, width: f32, measure: &dyn Fn(&str) -> f32) -> Vec<Vec<Ru
                 let group_w: f32 = group.iter().map(|r| measure(&r.text)).sum();
                 let gap = if space { measure(" ") } else { 0.0 };
                 if !line.is_empty() && used + gap + group_w > width {
+                    let wide = used + gap + group_w;
+                    overstep = Some(overstep.map_or(wide, |o| o.min(wide)));
                     lines.push(std::mem::take(&mut line));
                     used = 0.0;
                 } else if space {
@@ -508,7 +535,23 @@ pub fn wrap(text: &str, width: f32, measure: &dyn Fn(&str) -> f32) -> Vec<Vec<Ru
     if !line.is_empty() {
         lines.push(line);
     }
-    lines
+    (lines, overstep)
+}
+
+/// Patchouli's default `TextOverflowMode.RESIZE`: re-wrap wider until, drawn at the returned scale, it fits `room`.
+fn fit(text: &str, room: f32, measure: &dyn Fn(&str) -> f32) -> (Vec<Vec<Run>>, f32) {
+    let mut width = TEXT_W;
+    loop {
+        let (lines, overstep) = layout(text, width, measure);
+        let height = lines.len() as f32 * LINE_H;
+        let scale = TEXT_W / width;
+        match overstep {
+            Some(overstep) if room > 0.0 && height * scale > room => {
+                width = 1.0 + overstep.min((TEXT_W * height / room).floor());
+            }
+            _ => return (lines, scale),
+        }
+    }
 }
 
 /// The legacy codes that start a run: reset, colour, then italic and an underline for a live link.
@@ -606,6 +649,7 @@ enum Cmd {
     Text {
         text: String,
         at: [f32; 2],
+        scale: f32,
     },
     Item {
         item: Shown,
@@ -626,69 +670,110 @@ enum Action {
     Back,
 }
 
-/// One page's worth of laid-out content: a header (title and picture) of `header` pixels, then lines of text.
+/// One page as laid out: its text lines, drawn at `scale` when Patchouli's resize shrank them to fit.
 struct Sheet<'a> {
-    page: Option<&'a Page>,
+    page: &'a Page,
     first: bool,
     lines: Vec<Vec<Run>>,
+    scale: f32,
 }
 
-/// Split an entry's pages into page-sized sheets: a page's text continues on further sheets when it overflows.
-fn sheets<'a>(
-    book: &Book,
-    entry: &'a Entry,
-    measure: &dyn Fn(&str) -> f32,
-    tr: &dyn Fn(&str) -> String,
-) -> Vec<Sheet<'a>> {
-    let mut out = Vec::new();
-    for (n, page) in entry.pages.iter().enumerate() {
-        let header = header_height(book, page) + if n == 0 { 14.0 } else { 0.0 };
-        let mut lines = page
-            .text
-            .as_deref()
-            .map(|key| wrap(&tr(key), TEXT_W, measure))
-            .unwrap_or_default();
-        let mut room = ((TEXT_H - header) / LINE_H).max(0.0) as usize;
-        let mut first = true;
-        loop {
-            let rest = lines.split_off(room.min(lines.len()));
-            out.push(Sheet {
-                page: first.then_some(page),
-                first: first && n == 0,
+/// An entry's pages, one sheet each: a page's text is fitted to the room under its header.
+fn sheets<'a>(book: &Book, entry: &'a Entry, look: &dyn Look) -> Vec<Sheet<'a>> {
+    let measure = |s: &str| look.width(s);
+    entry
+        .pages
+        .iter()
+        .enumerate()
+        .map(|(n, page)| {
+            let room = TEXT_BOTTOM - text_top(book, look, page, n == 0);
+            let (lines, scale) = page
+                .text
+                .as_deref()
+                .map(|key| fit(&look.tr(key), room, &measure))
+                .unwrap_or((Vec::new(), 1.0));
+            Sheet {
+                page,
+                first: n == 0,
                 lines,
-            });
-            if rest.is_empty() {
-                break;
+                scale,
             }
-            lines = rest;
-            room = (TEXT_H / LINE_H) as usize;
-            first = false;
+        })
+        .collect()
+}
+
+/// Where a page's text starts, as Patchouli's pages place it.
+fn text_top(book: &Book, look: &dyn Look, page: &Page, first: bool) -> f32 {
+    let entry_title = if first { TEXT_TOP_ENTRY } else { 0.0 };
+    match &page.kind {
+        PageKind::Text if first => TEXT_TOP_ENTRY,
+        PageKind::Text if page.title.is_some() => TEXT_TOP_TITLED,
+        PageKind::Text => TEXT_TOP_PLAIN,
+        PageKind::Crafting(_) | PageKind::CraftingMulti(_) => {
+            entry_title + header_height(book, look, page) - GRID_TEXT_GAP
         }
+        _ => entry_title + header_height(book, look, page),
+    }
+}
+
+fn recipe_height(recipe: &Recipe) -> f32 {
+    match recipe {
+        Recipe::Grid { .. } => GRID_H,
+        Recipe::Apothecary { .. } => RING_CENTRE_Y + RING_R + 16.0 + 4.0,
+        Recipe::Infusion { .. } => 30.0,
+    }
+}
+
+/// The recipes a page shows now (one at a time for `crafting_multi`), each with its crafting-page title.
+fn shown_recipes<'b>(book: &'b Book, look: &dyn Look, page: &Page) -> Vec<(&'b Recipe, String)> {
+    let ids: &[String] = match &page.kind {
+        PageKind::Text | PageKind::Image(_) => &[],
+        PageKind::CraftingMulti(ids) => {
+            let at = look.tick() % ids.len().max(1);
+            ids.get(at..=at).unwrap_or_default()
+        }
+        PageKind::Crafting(ids) | PageKind::Apothecary(ids) | PageKind::Infusion(ids) => ids,
+    };
+    let recipes: Vec<&Recipe> = ids.iter().filter_map(|id| book.recipes.get(id)).collect();
+    let mut out: Vec<(&Recipe, String)> = Vec::new();
+    for (i, recipe) in recipes.into_iter().enumerate() {
+        let title = match (recipe, &page.title) {
+            (Recipe::Grid { .. }, Some(title)) if i == 0 => look.tr(title),
+            (Recipe::Grid { output, .. }, None) => look.item_name(&output.0),
+            _ => String::new(),
+        };
+        let repeated = out.first().is_some_and(|(_, first)| *first == title);
+        out.push((recipe, if repeated { String::new() } else { title }));
     }
     out
 }
 
-fn recipe_height(recipe: Option<&Recipe>) -> f32 {
+/// A recipe block's height: an untitled crafting grid gives its title's room back, as `PageDoubleRecipe` does.
+fn block_height(recipe: &Recipe, title: &str) -> f32 {
     match recipe {
-        Some(Recipe::Grid { .. }) => 60.0,
-        Some(Recipe::Apothecary { .. }) => 92.0,
-        Some(Recipe::Infusion { .. }) => 30.0,
-        None => 0.0,
+        Recipe::Grid { .. } if title.is_empty() => GRID_H - GRID_TITLE_H,
+        _ => recipe_height(recipe),
     }
 }
 
-fn header_height(book: &Book, page: &Page) -> f32 {
-    let title = if page.title.is_some() { 12.0 } else { 0.0 };
+/// Whether the page draws its own title above its body; a crafting page titles each grid instead.
+fn page_titled(page: &Page) -> bool {
+    page.title.is_some()
+        && !matches!(
+            page.kind,
+            PageKind::Crafting(_) | PageKind::CraftingMulti(_)
+        )
+}
+
+fn header_height(book: &Book, look: &dyn Look, page: &Page) -> f32 {
+    let title = if page_titled(page) { 12.0 } else { 0.0 };
     let body: f32 = match &page.kind {
         PageKind::Text => 0.0,
         PageKind::Image(_) => 104.0,
-        PageKind::Crafting(ids) | PageKind::Apothecary(ids) | PageKind::Infusion(ids) => ids
+        _ => shown_recipes(book, look, page)
             .iter()
-            .map(|id| recipe_height(book.recipes.get(id)))
+            .map(|(recipe, title)| block_height(recipe, title))
             .sum(),
-        PageKind::CraftingMulti(ids) => {
-            recipe_height(ids.first().and_then(|id| book.recipes.get(id)))
-        }
     };
     title + body
 }
@@ -697,6 +782,8 @@ fn header_height(book: &Book, page: &Page) -> f32 {
 pub trait Look {
     fn tr(&self, key: &str) -> String;
     fn width(&self, text: &str) -> f32;
+    /// An item's name as its stack shows it (`ItemStack.getHoverName`).
+    fn item_name(&self, id: &str) -> String;
     /// Whole seconds since the book opened, for cycling recipes and tag members.
     fn tick(&self) -> usize;
     /// The item to show for `choices` this second.
@@ -711,7 +798,15 @@ struct Frame {
 
 impl Frame {
     fn text(&mut self, text: String, at: [f32; 2]) {
-        self.cmds.push(Cmd::Text { text, at });
+        self.cmds.push(Cmd::Text {
+            text,
+            at,
+            scale: 1.0,
+        });
+    }
+
+    fn fill(&mut self, rect: [f32; 4], argb: u32) {
+        self.cmds.push(Cmd::Fill { rect, argb });
     }
 
     fn item(&mut self, item: Option<Shown>, at: [f32; 2], count: u32) {
@@ -725,30 +820,49 @@ impl Frame {
         }
     }
 
+    /// A header as `drawCenteredStringNoShadow` draws it, in the plain font, shrunk when wider than the page.
     fn centered(&mut self, look: &dyn Look, text: &str, x: f32, y: f32) {
         let w = look.width(text);
-        self.text(format!("§r§0§l{text}"), [x + (TEXT_W - w) / 2.0, y]);
+        let scale = if w > TEXT_W { TEXT_W / w } else { 1.0 };
+        self.cmds.push(Cmd::Text {
+            text: format!("§r§0{text}"),
+            at: [
+                x + (TEXT_W - w * scale) / 2.0,
+                y + (LINE_H - 1.0) * (1.0 - scale) / 2.0,
+            ],
+            scale,
+        });
     }
 
-    fn lines(&mut self, book: &Book, lines: &[Vec<Run>], x: f32, mut y: f32, look: &dyn Look) {
+    /// Lines of text from `at`, drawn and spaced at `scale`.
+    fn lines(
+        &mut self,
+        book: &Book,
+        lines: &[Vec<Run>],
+        at: [f32; 2],
+        scale: f32,
+        look: &dyn Look,
+    ) {
+        let mut y = at[1];
         for line in lines {
-            let mut cx = x;
+            let mut cx = at[0];
             for run in line {
                 let target = run.link.as_deref().and_then(|l| book.entry_index(l));
-                let w = look.width(&run.text);
+                let w = look.width(&run.text) * scale;
                 if let Some(entry) = target {
                     self.hits.push((
-                        [cx, y, w, LINE_H],
+                        [cx, y, w, LINE_H * scale],
                         Action::Open(View::Entry { entry, spread: 0 }),
                     ));
                 }
-                self.text(
-                    format!("{}{}", codes(run.style, target.is_some()), run.text),
-                    [cx, y],
-                );
+                self.cmds.push(Cmd::Text {
+                    text: format!("{}{}", codes(run.style, target.is_some()), run.text),
+                    at: [cx, y],
+                    scale,
+                });
                 cx += w;
             }
-            y += LINE_H;
+            y += LINE_H * scale;
         }
     }
 
@@ -775,27 +889,69 @@ impl Frame {
         self.hits.push(([at[0], at[1], TEXT_W, ROW_H], action));
     }
 
-    fn recipe(&mut self, look: &dyn Look, recipe: &Recipe, x: f32, y: f32) {
+    /// A grid line of `crafting.png`: the 1-px core with a 1-px halo either side.
+    fn grid_line(&mut self, at: [f32; 2], len: f32, vertical: bool) {
+        let (halo, core) = if vertical {
+            ([at[0] - 1.0, at[1], 3.0, len], [at[0], at[1], 1.0, len])
+        } else {
+            ([at[0], at[1] - 1.0, len, 3.0], [at[0], at[1], len, 1.0])
+        };
+        self.fill(halo, GRID_HALO_ARGB);
+        self.fill(core, GRID_CORE_ARGB);
+    }
+
+    /// `PageCrafting.drawRecipe`: title, the 3 × 3 slot frame of `crafting.png`, its arrow and the result slot.
+    fn grid(
+        &mut self,
+        look: &dyn Look,
+        cells: &[Option<Vec<Choice>>],
+        output: &(String, u32),
+        title: &str,
+        x: f32,
+        y: f32,
+    ) {
+        let mut ry = y + GRID_TOP;
+        if title.is_empty() {
+            ry -= GRID_TITLE_H;
+        } else {
+            self.centered(look, title, x, ry - GRID_TITLE_H);
+        }
+        let rx = x + 9.0;
+        for k in 0..4 {
+            let step = k as f32 * 19.0;
+            self.grid_line([rx + 1.0 + step, ry], 60.0, true);
+            self.grid_line([rx, ry + 1.0 + step], 60.0, false);
+        }
+        for k in 0..2 {
+            let step = k as f32 * 19.0;
+            self.grid_line([rx + 77.0 + step, ry + 19.0], 22.0, true);
+            self.grid_line([rx + 76.0, ry + 20.0 + step], 22.0, false);
+        }
+        for (row, width) in [1.0, 2.0, 3.0, 8.0, 9.0, 8.0, 3.0, 2.0, 1.0]
+            .into_iter()
+            .enumerate()
+        {
+            let left = if width > 3.0 { rx + 63.0 } else { rx + 67.0 };
+            self.fill([left, ry + 25.0 + row as f32, width, 1.0], GRID_ARROW_ARGB);
+        }
+        for (i, cell) in cells.iter().enumerate() {
+            let at = [
+                rx + 3.0 + (i % 3) as f32 * 19.0,
+                ry + 3.0 + (i / 3) as f32 * 19.0,
+            ];
+            self.item(cell.as_deref().and_then(|c| look.pick(c)), at, 1);
+        }
+        self.item(
+            Some(Shown::Id(output.0.clone())),
+            [rx + 79.0, ry + 22.0],
+            output.1,
+        );
+    }
+
+    fn recipe(&mut self, look: &dyn Look, recipe: &Recipe, title: &str, x: f32, y: f32) {
         let cx = x + TEXT_W / 2.0;
         match recipe {
-            Recipe::Grid { cells, output } => {
-                let gx = cx - 46.0;
-                for (i, cell) in cells.iter().enumerate() {
-                    let at = [gx + (i % 3) as f32 * 18.0, y + 2.0 + (i / 3) as f32 * 18.0];
-                    self.cmds.push(Cmd::Fill {
-                        rect: [at[0] - 1.0, at[1] - 1.0, 18.0, 18.0],
-                        argb: 0x30_00_00_00,
-                    });
-                    self.item(cell.as_deref().and_then(|c| look.pick(c)), at, 1);
-                }
-                self.text("§r§8→".into(), [gx + 60.0, y + 22.0]);
-                let at = [gx + 76.0, y + 20.0];
-                self.cmds.push(Cmd::Fill {
-                    rect: [at[0] - 1.0, at[1] - 1.0, 18.0, 18.0],
-                    argb: 0x30_00_00_00,
-                });
-                self.item(Some(Shown::Id(output.0.clone())), at, output.1);
-            }
+            Recipe::Grid { cells, output } => self.grid(look, cells, output, title, x, y),
             Recipe::Apothecary {
                 inputs,
                 reagent,
@@ -806,14 +962,14 @@ impl Frame {
                     [cx - 8.0, y + 2.0],
                     output.1,
                 );
-                let centre = [cx - 8.0, y + 52.0];
+                let centre = [cx - 8.0, y + RING_CENTRE_Y];
                 self.item(look.pick(reagent), centre, 1);
                 let n = inputs.len().max(1) as f32;
                 for (i, input) in inputs.iter().enumerate() {
                     let angle = std::f32::consts::TAU * i as f32 / n - std::f32::consts::FRAC_PI_2;
                     let at = [
-                        centre[0] + 30.0 * angle.cos(),
-                        centre[1] + 30.0 * angle.sin(),
+                        centre[0] + RING_R * angle.cos(),
+                        centre[1] + RING_R * angle.sin(),
                     ];
                     self.item(look.pick(input), at, 1);
                 }
@@ -843,38 +999,39 @@ impl Frame {
         }
     }
 
-    fn header(&mut self, book: &Book, look: &dyn Look, page: &Page, x: f32, mut y: f32) -> f32 {
-        if let Some(title) = &page.title {
+    /// A page's title, picture or recipes from `y`; page 0 of an entry drops a text page's title, as `PageText` does.
+    fn header(
+        &mut self,
+        book: &Book,
+        look: &dyn Look,
+        page: &Page,
+        first: bool,
+        x: f32,
+        mut y: f32,
+    ) {
+        let text_page = matches!(page.kind, PageKind::Text);
+        if let Some(title) = page
+            .title
+            .as_ref()
+            .filter(|_| page_titled(page) && !(first && text_page))
+        {
             self.centered(look, &look.tr(title), x, y);
             y += 12.0;
         }
-        let ids = match &page.kind {
-            PageKind::Text => return y,
-            PageKind::Image(images) => {
-                if let Some(image) = images.get(look.tick() % images.len().max(1)) {
-                    let dst = [x + (TEXT_W - 100.0) / 2.0, y, 100.0, 100.0];
-                    self.cmds.push(Cmd::Texture {
-                        id: image.clone(),
-                        dst,
-                        region: ([0.0, 0.0], [200, 200], [256, 256]),
-                    });
-                }
-                return y + 104.0;
-            }
-            PageKind::CraftingMulti(ids) => ids
-                .get(look.tick() % ids.len().max(1))
-                .into_iter()
-                .cloned()
-                .collect(),
-            PageKind::Crafting(ids) | PageKind::Apothecary(ids) | PageKind::Infusion(ids) => {
-                ids.clone()
-            }
-        };
-        for recipe in ids.iter().filter_map(|id| book.recipes.get(id)) {
-            self.recipe(look, recipe, x, y);
-            y += recipe_height(Some(recipe));
+        if let PageKind::Image(images) = &page.kind
+            && let Some(image) = images.get(look.tick() % images.len().max(1))
+        {
+            let dst = [x + (TEXT_W - 100.0) / 2.0, y, 100.0, 100.0];
+            self.cmds.push(Cmd::Texture {
+                id: image.clone(),
+                dst,
+                region: ([0.0, 0.0], [200, 200], [256, 256]),
+            });
         }
-        y
+        for (recipe, title) in shown_recipes(book, look, page) {
+            self.recipe(look, recipe, &title, x, y);
+            y += block_height(recipe, &title);
+        }
     }
 }
 
@@ -907,7 +1064,7 @@ fn frame(book: &Book, nav: &Nav, look: &dyn Look, size: [f32; 2], mouse: [f32; 2
         View::Landing => {
             f.centered(look, &look.tr(TITLE), left[0], left[1]);
             let lines = wrap(&look.tr(LANDING), TEXT_W, &measure);
-            f.lines(book, &lines, left[0], left[1] + 14.0, look);
+            f.lines(book, &lines, [left[0], left[1] + 14.0], 1.0, look);
             let mut y = right[1];
             for (i, c) in book.categories.iter().enumerate() {
                 f.row(
@@ -942,8 +1099,8 @@ fn frame(book: &Book, nav: &Nav, look: &dyn Look, size: [f32; 2], mouse: [f32; 2
             f.lines(
                 book,
                 &wrap(&description, TEXT_W, &measure),
-                left[0],
-                left[1] + 14.0,
+                [left[0], left[1] + 14.0],
+                1.0,
                 look,
             );
             let index = match nav.view {
@@ -968,23 +1125,27 @@ fn frame(book: &Book, nav: &Nav, look: &dyn Look, size: [f32; 2], mouse: [f32; 2
         }
         View::Entry { entry, spread } => {
             if let Some(e) = book.entries.get(entry) {
-                let all = sheets(book, e, &measure, &tr);
+                let all = sheets(book, e, look);
                 f.spreads = all.len().div_ceil(2).max(1);
                 for (sheet, origin) in all.iter().skip(spread * 2).take(2).zip([left, right]) {
                     let mut y = origin[1];
                     if sheet.first {
                         f.centered(look, &look.tr(&e.name), origin[0], y);
-                        y += 14.0;
+                        if !matches!(sheet.page.kind, PageKind::Text) {
+                            y += TEXT_TOP_ENTRY;
+                        }
                     }
-                    if let Some(page) = sheet.page {
-                        y = f.header(book, look, page, origin[0], y);
-                    }
-                    f.lines(book, &sheet.lines, origin[0], y, look);
+                    f.header(book, look, sheet.page, sheet.first, origin[0], y);
+                    let top = origin[1] + text_top(book, look, sheet.page, sheet.first);
+                    f.lines(book, &sheet.lines, [origin[0], top], sheet.scale, look);
                 }
+                // On the frame's bottom border, in the pages' outer corners, as `GuiBook` places its arrows.
+                let arrow_y = top + PAGE_H - ARROW_SIZE[1];
                 if spread > 0 {
                     f.button(
                         PREV_UV,
-                        [mid - PAGE_W + 10.0, top + PAGE_H + 2.0],
+                        ARROW_SIZE,
+                        [mid - PAGE_W + 4.0, arrow_y],
                         mouse,
                         Action::Turn(-1),
                     );
@@ -992,7 +1153,8 @@ fn frame(book: &Book, nav: &Nav, look: &dyn Look, size: [f32; 2], mouse: [f32; 2
                 if spread + 1 < f.spreads {
                     f.button(
                         NEXT_UV,
-                        [mid + PAGE_W - 28.0, top + PAGE_H + 2.0],
+                        ARROW_SIZE,
+                        [mid + PAGE_W - 4.0 - ARROW_SIZE[0], arrow_y],
                         mouse,
                         Action::Turn(1),
                     );
@@ -1003,7 +1165,8 @@ fn frame(book: &Book, nav: &Nav, look: &dyn Look, size: [f32; 2], mouse: [f32; 2
     if nav.view != View::Landing {
         f.button(
             BACK_UV,
-            [mid - 9.0, top + PAGE_H + 2.0],
+            BACK_SIZE,
+            [mid - BACK_SIZE[0] / 2.0, top + PAGE_H - BACK_SIZE[1] - 1.0],
             mouse,
             Action::Back,
         );
@@ -1012,10 +1175,21 @@ fn frame(book: &Book, nav: &Nav, look: &dyn Look, size: [f32; 2], mouse: [f32; 2
 }
 
 impl Frame {
-    fn button(&mut self, uv: [[f32; 2]; 2], at: [f32; 2], mouse: [f32; 2], action: Action) {
-        let rect = [at[0], at[1], 18.0, 10.0];
+    fn button(
+        &mut self,
+        uv: [[f32; 2]; 2],
+        size: [f32; 2],
+        at: [f32; 2],
+        mouse: [f32; 2],
+        action: Action,
+    ) {
+        let rect = [at[0], at[1], size[0], size[1]];
         let hovered = contains(rect, mouse);
-        let region = (uv[usize::from(hovered)], [18, 10], [256, 256]);
+        let region = (
+            uv[usize::from(hovered)],
+            [size[0] as i32, size[1] as i32],
+            [256, 256],
+        );
         self.cmds.push(Cmd::Texture {
             id: TEXTURE.into(),
             dst: rect,
@@ -1077,6 +1251,13 @@ impl Look for HostLook<'_> {
         (self.width)(text)
     }
 
+    fn item_name(&self, id: &str) -> String {
+        stack(self.host, &Shown::Id(id.to_owned()))
+            .and_then(|stack| self.host.hover_name(&stack).ok())
+            .map(|name| self.host.text_string(&name))
+            .unwrap_or_else(|| id.to_owned())
+    }
+
     fn tick(&self) -> usize {
         self.tick
     }
@@ -1130,8 +1311,15 @@ fn draw(
                 ),
                 Err(_) => Ok(()),
             },
-            Cmd::Text { text, at } => {
-                canvas.text(&Text::literal(text.clone()), *at, TEXT_ARGB, false)
+            Cmd::Text { text, at, scale } => {
+                let ops = [
+                    PoseOp::Translate(at[0], at[1]),
+                    PoseOp::Scale(*scale, *scale),
+                ];
+                let text = Text::literal(text.clone());
+                canvas.scope(&ops, None, &mut |c| {
+                    c.text(&text, [0.0, 0.0], TEXT_ARGB, false)
+                })
             }
             Cmd::Fill { rect, argb } => canvas.fill(*rect, *argb),
             Cmd::Item {
@@ -1391,6 +1579,9 @@ mod tests {
         }
         fn width(&self, text: &str) -> f32 {
             mono(text)
+        }
+        fn item_name(&self, id: &str) -> String {
+            id.to_owned()
         }
         fn tick(&self) -> usize {
             0
@@ -1688,6 +1879,137 @@ mod tests {
     }
 
     #[test]
+    fn overflowing_text_resizes_to_fit_like_patchouli() {
+        let short = "aaaa bbbb cccc";
+        assert_eq!(fit(short, 160.0, &mono), (wrap(short, TEXT_W, &mono), 1.0));
+        let long = "word ".repeat(200);
+        let (lines, scale) = fit(&long, 160.0, &mono);
+        assert!(scale < 1.0, "{scale}");
+        assert!(lines.len() as f32 * LINE_H * scale <= 160.0);
+        let widest = lines
+            .iter()
+            .map(|l| l.iter().map(|r| mono(&r.text)).sum::<f32>())
+            .fold(0.0, f32::max);
+        assert!(widest * scale <= TEXT_W, "{widest} at {scale}");
+        let (_, looser) = fit(&long, 400.0, &mono);
+        assert!(looser > scale, "more room, less shrinking");
+    }
+
+    fn entry_with(page: Value) -> Book {
+        let (book, errors) = book_of(&[
+            (
+                "categories/basics",
+                serde_json::json!({"name": "b", "description": "d"}),
+            ),
+            (
+                "entries/basics/a",
+                serde_json::json!({"name": "e", "category": "basics",
+                    "pages": [{"type": "text", "text": "t"}, page]}),
+            ),
+            (
+                "recipes/mana_pool",
+                jar_json("data/botania/recipes/mana_pool.json"),
+            ),
+            (
+                "recipes/petal_apothecary/pure_daisy",
+                jar_json("data/botania/recipes/petal_apothecary/pure_daisy.json"),
+            ),
+        ]);
+        assert!(errors.is_empty(), "{errors:?}");
+        book
+    }
+
+    fn entry_frame(book: &Book) -> Frame {
+        let mut nav = Nav::default();
+        nav.open(View::Entry {
+            entry: 0,
+            spread: 0,
+        });
+        frame(book, &nav, &FakeLook, [480.0, 270.0], [0.0, 0.0])
+    }
+
+    fn texts(f: &Frame) -> Vec<(&str, [f32; 2], f32)> {
+        f.cmds
+            .iter()
+            .filter_map(|c| match c {
+                Cmd::Text { text, at, scale } => Some((text.as_str(), *at, *scale)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn apothecary_caption_starts_below_the_ring() {
+        let book = entry_with(serde_json::json!({"type": "petal_apothecary",
+            "recipes": ["botania:petal_apothecary/pure_daisy"], "text": "caption"}));
+        let f = entry_frame(&book);
+        let ring_bottom = f
+            .cmds
+            .iter()
+            .filter_map(|c| match c {
+                Cmd::Item { at, .. } => Some(at[1] + 16.0),
+                _ => None,
+            })
+            .fold(0.0, f32::max);
+        let caption = texts(&f)
+            .into_iter()
+            .find(|t| t.0.ends_with("caption"))
+            .unwrap();
+        assert!(caption.1[1] >= ring_bottom, "{caption:?} vs {ring_bottom}");
+    }
+
+    #[test]
+    fn crafting_page_draws_title_slot_frames_and_result() {
+        let book = entry_with(
+            serde_json::json!({"type": "crafting", "recipes": ["botania:mana_pool"], "text": "x"}),
+        );
+        let f = entry_frame(&book);
+        assert!(
+            texts(&f).iter().any(|t| t.0 == "§r§0botania:mana_pool"),
+            "the output's name titles the grid"
+        );
+        let cores = f
+            .cmds
+            .iter()
+            .filter(|c| matches!(c, Cmd::Fill { argb, .. } if *argb == GRID_CORE_ARGB))
+            .count();
+        assert_eq!(cores, 8 + 4, "3 × 3 grid lines and the result box");
+        assert!(
+            f.cmds
+                .iter()
+                .any(|c| matches!(c, Cmd::Fill { argb, .. } if *argb == GRID_ARROW_ARGB))
+        );
+    }
+
+    #[test]
+    fn titles_fit_the_page_and_buttons_sit_inside_the_frame() {
+        let mut book = entry_with(serde_json::json!({"type": "text", "text": "x"}));
+        book.entries[0].name = "A very long entry title that is wider than a page".into();
+        book.entries[0].pages[0].text = Some("word ".repeat(400));
+        let third = book.entries[0].pages[1].clone();
+        book.entries[0].pages.push(third);
+        let f = entry_frame(&book);
+        let (_, at, scale) = texts(&f)[0];
+        let w = mono("A very long entry title that is wider than a page") * scale;
+        let left = 240.0 - PAGE_W + INSET_X;
+        assert!(scale < 1.0 && at[0] >= left && at[0] + w <= left + TEXT_W + 0.01);
+        let top = ((270.0 - PAGE_H - 12.0) / 2.0_f32).floor();
+        assert_eq!(f.hits.len(), 2, "next and back");
+        for (rect, _) in &f.hits {
+            assert!(rect[0] >= 240.0 - PAGE_W && rect[0] + rect[2] <= 240.0 + PAGE_W);
+            assert!(
+                rect[1] >= top && rect[1] + rect[3] <= top + PAGE_H,
+                "{rect:?}"
+            );
+        }
+        let lowest = texts(&f)
+            .iter()
+            .map(|t| t.1[1] + LINE_H * t.2)
+            .fold(0.0, f32::max);
+        assert!(lowest <= top + INSET_Y + TEXT_BOTTOM + 0.01, "{lowest}");
+    }
+
+    #[test]
     fn frames_lay_out_rows_links_and_page_buttons() {
         let long = "word ".repeat(400);
         let (mut book, _) = book_of(&[
@@ -1721,10 +2043,9 @@ mod tests {
             spread: 0,
         });
         let first = frame(&book, &nav, &FakeLook, size, [0.0, 0.0]);
-        assert!(
-            first.spreads >= 3,
-            "the long page continues over several sheets: {}",
-            first.spreads
+        assert_eq!(
+            first.spreads, 2,
+            "one sheet per page: the long page shrinks to fit its own"
         );
         let targets: Vec<Action> = first.hits.iter().map(|h| h.1).collect();
         assert_eq!(targets, [Action::Turn(1), Action::Back]);
