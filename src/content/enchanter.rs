@@ -1114,6 +1114,9 @@ impl BlockEntityPart for EnchanterPart {
             let _ = handle.set_changed(event.subject.host());
         }
         let host = event.subject.host();
+        if saved.item != before.item {
+            remember(&*host, level, pos, saved.item.as_ref());
+        }
         for effect in effects {
             match effect {
                 Effect::Pylons(active) => set_pylons(host, level, pos, saved.axis, active),

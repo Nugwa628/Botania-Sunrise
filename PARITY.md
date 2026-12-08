@@ -20,8 +20,8 @@ the same status.
 | Slice 3: materials and crafting | 31 | 0 | 1 | 0 | 3 | 35 | **88.6%** |
 | Slice 4: wand and lexicon | 18 | 3 | 1 | 0 | 1 | 23 | **78.3%** |
 | Slice 5: catalogues | 28 | 2 | 1 | 0 | 1 | 32 | **87.5%** |
-| Slice 6: sparks and terrasteel | 25 | 4 | 0 | 1 | 0 | 30 | **83.3%** |
-| **Total (Slices 1–6)** | **158** | **9** | **3** | **1** | **11** | **182** | **86.8%** |
+| Slice 6: sparks and terrasteel | 25 | 5 | 0 | 1 | 0 | 31 | **80.6%** |
+| **Total (Slices 1–6)** | **158** | **10** | **3** | **1** | **11** | **183** | **86.3%** |
 
 ## Slice 1: the mana loop (Horizon parity)
 
@@ -238,7 +238,7 @@ Scope: batch 1 of the catalogues (`docs/slices/s5.md`): six generating and six f
 
 ## Slice 6: sparks and terrasteel
 
-Suite `tests/ingame-s6.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **25 / 30 Same (83.3%)** (6C3 missing; 6X1–6X4 deliberate differences). Run on `6538c5a`: `tests/results/ingame-s6-6538c5a.log` (run 3), 322 PASS / 0 FAIL / 9 SKIP, the same checks and rows in three runs (`ingame-s6-6538c5a-run1.log`, `-run2.log`). The visual SKIPs are decided from the screenshots named in the rows. First run on `a2fc53a` (`tests/results/ingame-s6-a2fc53a.log`, 247 / 118 / 9) failed on test bugs only, fixed in `c5b206f`: no face found on a 3/16-thick block, `looking-at` not reporting the spark, and a leftover item infused by the next case's pool. Slice-5 save (`63d92c4`) on this build: `tests/results/oldsave-s5-on-s6-6538c5a.log`, 21 / 0 / 0 (the screenshot it names is not kept).
+Suite `tests/ingame-s6.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **25 / 31 Same (80.6%)** (6C3 missing; 6X1–6X5 deliberate differences). Run on `6538c5a`: `tests/results/ingame-s6-6538c5a.log` (run 3), 322 PASS / 0 FAIL / 9 SKIP, the same checks and rows in three runs (`ingame-s6-6538c5a-run1.log`, `-run2.log`). The visual SKIPs are decided from the screenshots named in the rows. First run on `a2fc53a` (`tests/results/ingame-s6-a2fc53a.log`, 247 / 118 / 9) failed on test bugs only, fixed in `c5b206f`: no face found on a 3/16-thick block, `looking-at` not reporting the spark, and a leftover item infused by the next case's pool. Slice-5 save (`63d92c4`) on this build: `tests/results/oldsave-s5-on-s6-6538c5a.log`, 21 / 0 / 0 (the screenshot it names is not kept).
 Scope: the Spark and its four augments, the Spark Tinkerer, the Alchemy and Conjuration Catalysts with the catalyst `mana_infusion` recipes, the Mana Pylon, the Mana Enchanter, the Terrestrial Agglomeration Plate, terrasteel and their Lexica entries (`docs/slices/s6.md`). Row ids `6<letter><n>`.
 
 | # | Behaviour | Baseline | Status | Evidence |
@@ -249,7 +249,7 @@ Scope: the Spark and its four augments, the Spark Tinkerer, the Alchemy and Conj
 | 6K4 | Dominant pulls from plain pool sparks; Recessive pushes to plain and dispersive; Isolated takes no part | `MSE:267–298`, `:413–452` | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6K4 ok (10 augment pairings over 10 ticks move exactly 10000 or 0; a plate registering with an isolated pool is fed; the transfer lists are rebuilt after a restart) |
 | 6K5 | Networks are by dye colour; a dye click recolours and recomputes | `MSE:375–381` | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6K5 ok (white → white moves, red → white does not, red → red moves; a dye click recolours and uses one dye, the same colour uses none) |
 | 6K6 | Dispersive: no shipped item holds mana, so it gives none; otherwise as plain | `MSE:115–183` | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6K6 ok (a player in range is given nothing; it feeds a plate like a plain spark) |
-| 6K7 | Wand sneak-click removes the augment, then the spark; plain wand click shows the network | `MSE:339–363` | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6K7 ok (a plain click changes nothing; sneak-clicks drop the augment, then the spark); `tests/results/s6-spark-indicator.png` shows the sparkle line to the network. Its sparkles wiggle and collide with blocks: upstream spawns them with `noClip`, the port's sparkle data has no such flag |
+| 6K7 | Wand sneak-click removes the augment, then the spark; plain wand click shows the network (6X5) | `MSE:339–363` | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6K7 ok (a plain click changes nothing; sneak-clicks drop the augment, then the spark); `tests/results/s6-spark-indicator.png` shows the sparkle line to the network (sparkle wiggle/collision tracked as 6X5) |
 | 6K8 | A spark with no attachable below drops itself and its augment | `MSE:100–103` | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6K8 ok (the spark goes and drops itself and its augment) |
 | 6K9 | A dispenser attaches a spark | `SparkDisp` | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6K9 ok (a dispenser attaches one spark and uses it up; with a spark there already it keeps the item) |
 | 6K10 | The spark renders (sprite, network star, rune) and its wand HUD shows name, augment, colour | `BaseSparkRenderer`, `MSE$WandHud` | **Same** | `tests/results/s6-spark-variants.png` (probe): plain and all four augments draw the pulsing sprite, the network star and a distinct rune; `s6-spark-wand.png`, `s6-spark-recessive-wand.png`: the HUD shows name, augment and colour (white, blue). `tests/results/ingame-s6-6538c5a.log`: ROW 6K10 ok (visual: SKIP). An invisible spark draws no star or rune (a sprite quad is always opaque, so the layers upstream fades to a tenth are left out); phantom ink is not shipped, so no spark can be hidden yet |
@@ -273,6 +273,7 @@ Scope: the Spark and its four augments, the Spark Tinkerer, the Alchemy and Conj
 | 6X2 | 18 catalyst recipes are deferred until their items ship | `docs/slices/s6.md` §3 | deliberate difference | `tests/results/ingame-s6-6538c5a.log`: ROW 6X2 ok (none of the 18 ships) |
 | 6X3 | The spark network indicator is sent level-wide, not to the clicker only (G1) | G1 | deliberate difference | O3 = A: the engine has no per-player particle send |
 | 6X4 | No shaders on the plate, enchanter and pylon; plain alpha overlays | `docs/slices/s6.md` §7 | deliberate difference | `tests/results/s6-plate-charging.png`, `s6-enchanter-gathering.png`: plain alpha overlays |
+| 6X5 | Spark network indicator sparkles wiggle and collide with blocks instead of spawning `noClip` | `SparkleData` (`src/content/particles.rs`) | deliberate difference | `tests/results/s6-spark-indicator.png`: indicator line renders, but `SparkleData` has no `noClip` flag yet so sparkles wiggle and collide with blocks |
 
 ## Not in a slice yet (counted separately, not in any parity line)
 
