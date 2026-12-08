@@ -376,7 +376,8 @@ and it uses the same wiped arena.
   spawn with a summoned pixie (no target) and the drink with the swig count.
 - Beheading is statistical: 100 NoAI zombies killed through `execute as ... run damage @s ... minecraft:player_attack by @p`
   (`/damage` takes one entity) with a Looting III elementium axe (about 31 heads, 12 to 52 accepted) against an iron and a
-  manasteel axe (none, with all 100 dead).
+  manasteel axe (none, with all 100 dead). The skeleton, creeper and piglin pools must give at least one head each from 40
+  kills, and wither skeletons at least 14 from 100 (vanilla alone gives about 5).
 - The rod is used from 30 blocks up over the arena's south edge under slow falling, looking north. The bridge is counted with
   `count_blocks`; the suite checks that it is 3 wide and 1 thick (upstream's segment is flat), the 750 mana, the refusal inside
   the 600-tick cooldown, that the blocks stay for 500 ticks and are gone by 610, and that the rod works again. The exact decay
@@ -405,5 +406,5 @@ a whole-frame difference passes whatever is drawn.
 
 Not covered: the portal's swirl alpha curve and the open/close particle burst, the shape of the Natura pylon's wisp orbit, the
 pixie's removal sparkles, the elementium equip sound and set tooltip, the bifrost's sparkles and beacon colour, pick-block on
-a temporary bifrost block, the other beheading pools, the Lexica trade page layout, and the rod's longer proficiency range
+a temporary bifrost block, the player beheading pool, the Lexica trade page layout, and the rod's longer proficiency range
 (8X5).

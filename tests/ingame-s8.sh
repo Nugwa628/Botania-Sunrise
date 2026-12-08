@@ -821,15 +821,15 @@ use_on_block $AX $Y $AZ up
 nocheck "8T3 control: the manasteel hoe leaves it dry" "$(block_state $AX $Y $AZ)" "moisture=7"
 
 echo "== 8T4: the elementium axe beheads, with looting"
-beheadings(){ # TOOL N: N zombies killed by the player with TOOL; prints "heads left-alive"
-  local i
+beheadings(){ # TOOL N [MOB HEAD]: N mobs killed by the player with TOOL; prints "heads left-alive"
+  local i mob=${3:-zombie} head=${4:-zombie_head}
   wipe; survival
   cmd "difficulty easy"; cmd "time set midnight"
   hold "$1"
-  for i in $(seq 1 "$2"); do cmd "summon minecraft:zombie $((AX - 3 + i % 7)).5 $Y $((AZ - 10 + i / 7)).5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"bt_hd\"]}"; done
+  for i in $(seq 1 "$2"); do cmd "summon minecraft:$mob $((AX - 3 + i % 7)).5 $Y $((AZ - 10 + i / 7)).5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,IsImmuneToZombification:1b,Tags:[\"bt_hd\"]}"; done
   w 4
-  cmd "execute as @e[type=minecraft:zombie,tag=bt_hd] run damage @s 1000 minecraft:player_attack by @p"; w 30
-  echo "$(dropped minecraft:zombie_head 30) $(entity_count "type=minecraft:zombie,tag=bt_hd")"
+  cmd "execute as @e[type=minecraft:$mob,tag=bt_hd] run damage @s 1000 minecraft:player_attack by @p"; w 30
+  echo "$(dropped "minecraft:$head" 30) $(entity_count "type=minecraft:$mob,tag=bt_hd")"
   cmd "time set day"; cmd "difficulty peaceful"
 }
 read -r n left <<< "$(beheadings "botania:elementium_axe[minecraft:enchantments={\"minecraft:looting\":3}]" 100)"
@@ -839,7 +839,14 @@ read -r n left <<< "$(beheadings minecraft:iron_axe 100)"
 same "8T4 control: an iron axe takes no heads from 100 dead zombies" "$n/$left" 0/0
 read -r n left <<< "$(beheadings botania:manasteel_axe 100)"
 same "8T4 control: neither does the manasteel axe" "$n/$left" 0/0
-skip "8T4 the other pools (skeleton, creeper, piglin, wither skeleton, player) are the same table with other entity types; only the zombie pool is sampled"
+LOOT_AXE="botania:elementium_axe[minecraft:enchantments={\"minecraft:looting\":3}]"
+for e in skeleton:skeleton_skull:40:1 creeper:creeper_head:40:1 piglin:piglin_head:40:1 wither_skeleton:wither_skeleton_skull:100:14; do
+  IFS=: read -r mob head count least <<< "$e"
+  read -r n left <<< "$(beheadings "$LOOT_AXE" "$count" "$mob" "$head")"
+  between "8T4 $count $mob kills with Looting III drop at least $least $head" "$n" "$least" "$count"
+  same "8T4 and every $mob died" "$left" 0
+done
+skip "8T4 the player pool is not sampled: it needs a second player to kill"
 
 echo "== 8T5: the shears shear on click like manasteel shears; the held-use area shearing is engine-blocked"
 wipe; survival
