@@ -503,6 +503,14 @@ w 80
 shot s8-portal-open.png
 drawn "8G8 the open core draws a swirl where the closed one shows sky" 70BB9A 30 "0.45 0.40 0.55 0.60" 5000 s8-portal-open.png s8-portal-closed.png
 drawn "8G8 the swirl is not there yet in the first ticks: it fades in" 70BB9A 30 "0.45 0.40 0.55 0.60" 5000 s8-portal-open.png s8-portal-early.png
+still=$(box_diff tests/results/s8-portal-closed.png tests/results/s8-portal-early.png -35 -35 35 35)
+moved=0
+for wait in 3 5; do # two tries: a shot can land on the same one of the swirl's 16 frames
+  w "$wait"; shot s8-portal-open-later.png
+  n=$(box_diff tests/results/s8-portal-open.png tests/results/s8-portal-open-later.png -35 -35 35 35)
+  isnum "$n" && [ "$n" -gt "$moved" ] && moved=$n
+done
+if isnum "$still" && [ "$still" -lt 500 ] && [ "$moved" -gt 500 ]; then ok "8G8 the swirl is animated ($moved px change, $still px in the empty opening)"; else no "8G8 the swirl is animated" "$moved px change, $still px in the empty opening, want over 500 and under 500"; fi
 skip "8G8 visual: translucent animated swirl, pulse and alpha (tests/results/s8-portal-closed.png, s8-portal-early.png, s8-portal-open.png)"
 home
 

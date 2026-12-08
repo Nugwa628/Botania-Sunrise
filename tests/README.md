@@ -398,7 +398,7 @@ a whole-frame difference passes whatever is drawn.
 
 - `s8-glass.png` (Managlass, Alfglass and the permanent bifrost block, 8D3); `s8-elven-spreader.png` (8S1)
 - `s8-natura-pylon-lit.png`, `s8-natura-pylon-dark.png` (8Y1)
-- `s8-portal-closed.png`, `s8-portal-early.png`, `s8-portal-open.png` (the swirl, 8G8)
+- `s8-portal-closed.png`, `s8-portal-early.png`, `s8-portal-open.png`, `s8-portal-open-later.png` (the swirl, 8G8)
 - `s8-pixie-empty.png`, `s8-pixie.png`, `s8-pixie-model.png` (8P3); `s8-armor-elementium.png`, `s8-armor-manasteel.png` (8A1)
 - `s8-bifrost-bridge.png` (8B1); `s8-lexicon-plain.png`, `s8-lexicon-elven.png` (the elven model, 8L1)
 - `s8-book-<category>-<entry>-0.png` to `-3.png`: each new entry's first four spreads and the pool entry (8L1)
