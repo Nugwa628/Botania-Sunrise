@@ -11,6 +11,16 @@
     "requires_tool": false,
     "sounds": "minecraft:oak_planks"
   },
+  "state_light": {
+    "properties": [
+      "state"
+    ],
+    "values": {
+      "off": 0,
+      "on_x": 15,
+      "on_z": 15
+    }
+  },
   "state_properties": {
     "state": {
       "type": "enum",

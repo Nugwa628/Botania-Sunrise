@@ -5,7 +5,6 @@
 description = "s4-lexicon: Lexica Botania item, recipe, sounds and book pages for slices 1-4"
 
 item_models = [{ name = "lexicon", transform = "drop_overrides" }]
-items = ["lexicon"]
 textures = [
   "item/lexicon", "gui/lexicon", "gui/entries/flowers", "gui/entries/apothecary", "gui/entries/pure_daisy",
   "gui/entries/spreader",

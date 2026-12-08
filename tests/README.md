@@ -364,16 +364,24 @@ and it uses the same wiped arena.
 - The 14 trades each toss their inputs into an open core with 1 000 000 mana in both pools and read the output; the Lexica trade
   and a Lexica that already has `botania:elven_unlock` are checked by component. The explosion (power 3, bread) is read from dirt
   blocks placed beside the core: the frame logs are too blast-resistant to show it.
-- The pixie is driven through its handler: `attribute @s botania:pixie_spawn_chance base set 1`, then
-  `damage @s 4 minecraft:mob_attack by <a cow with NoAI>`. Frozen, the queued spawn is absent until the tick ends (8X1), flies
-  0.45 a tick (8P1), hurts the cow for 4 (6 with the sword) and adds one of its four effects with the full set. A cow 140 blocks up
-  keeps a pixie flying until its 200-tick life ends. The bottle's Pixie Friend lives one tick, so 8P5 proves the spawn with
-  `/summon botania:pixie` (a pixie with no target) and the drink with the swig count.
-- Beheading is statistical: 100 NoAI zombies killed through `damage ... minecraft:player_attack by @s` with a Looting III
-  elementium axe (about 23 heads, 8 to 45 accepted) against an iron and a manasteel axe (none).
+- The pixie is driven through its handler: an offhand stick with a `botania:pixie_spawn_chance` modifier of 1 forces the
+  chance (`/attribute` cannot parse a mod attribute at this pin, `docs/issues/mod-ids-in-commands.md`), then
+  `damage @s 4 minecraft:mob_attack by <a cow with NoAI>`. Frozen, the queued spawn is absent until a tick ends (8X1), one
+  tick moves it by `(target - pos) / distance^2 x 0.45` (8P1), and it hurts the cow for 4 (6 with the sword) and adds one of
+  its four effects with the full set. The items' own chances are read from the shipped item JSON (a static check: the engine
+  keeps an equal `attribute_modifiers` patch, so `default_is` cannot read them); in game each item alone, its chance raised
+  x100 by an offhand stick, spawns on every hit (a manasteel helmet on none), and 60 hits in the full set without the stick
+  sample the sum. The player gets full knockback resistance for these hits. A wall shows that it collides, and a cow 140 blocks up keeps it flying until its 200-tick
+  life ends. `/summon botania:pixie` needs a `UUID` at this pin; the bottle's Pixie Friend lives one tick, so 8P5 proves the
+  spawn with a summoned pixie (no target) and the drink with the swig count.
+- Beheading is statistical: 100 NoAI zombies killed through `execute as ... run damage @s ... minecraft:player_attack by @p`
+  (`/damage` takes one entity) with a Looting III elementium axe (about 31 heads, 12 to 52 accepted) against an iron and a
+  manasteel axe (none, with all 100 dead).
 - The rod is used from 30 blocks up over the arena's south edge under slow falling, looking north. The bridge is counted with
-  `count_blocks`; the suite checks a 3 x 3 cross-section, the 750 mana, the refusal inside the 600-tick cooldown, that the blocks
-  stay for 500 ticks and are gone by 610, and that the rod works again.
+  `count_blocks`; the suite checks that it is 3 wide and 1 thick (upstream's segment is flat), the 750 mana, the refusal inside
+  the 600-tick cooldown, that the blocks stay for 500 ticks and are gone by 610, and that the rod works again. The exact decay
+  (a block with N ticks left goes on tick N + 1) is read under `tick freeze`.
+- The runic altar's head recipe is crafted twice: from a named name tag, and from a written book whose page is a texture hash.
 - `8T5` asserts that holding the Elementium Shears shears nothing around the player while the engine has no entity-shear call
   (`docs/issues/shear-entity.md`); when the engine gains it that check FAILs and the row moves to **Same**. `8P4` cites
   `docs/issues/flying-mob-template.md`.
@@ -382,15 +390,16 @@ and it uses the same wiped arena.
 - The earlier suites flip with this slice: `ingame-s5.sh` (5X1 crafts Kekimurus, 5X2 crafts the fabulous pool, the head recipe is
   the 17th runic altar recipe), `ingame-s6.sh` (6X1 crafts the augments, the Tinkerer and the catalyst; 106 catalyst and 12 plain
   infusions; 16 recipes stay deferred) and `ingame-s7.sh` (7X4: the Pixie Friend summons a pixie that is gone at once).
-  `ingame-s3.sh`'s manifest sweep reads `resolve_recipe` kinds; its `case` needs an `ELVEN_TRADE|ELVEN_TRADE_LEXICON` arm for the 15
-  new trade files (covered here by 8R1).
+  `ingame-s3.sh`'s manifest sweep counts the 15 `ELVEN_TRADE` and `ELVEN_TRADE_LEXICON` files as covered here by 8R1.
 
-Visual rows record `SKIP` after saving frames to `tests/results/` (the pixel checks above catch only gross failures):
+Visual rows record `SKIP` after saving frames to `tests/results/` (the pixel checks above catch only gross failures). A check
+that compares two frames counts the subject's own colour in a box (`drawn`): clouds and spinning models move between shots, so
+a whole-frame difference passes whatever is drawn.
 
 - `s8-glass.png` (Managlass, Alfglass and the permanent bifrost block, 8D3); `s8-elven-spreader.png` (8S1)
 - `s8-natura-pylon-lit.png`, `s8-natura-pylon-dark.png` (8Y1)
 - `s8-portal-closed.png`, `s8-portal-early.png`, `s8-portal-open.png` (the swirl, 8G8)
-- `s8-pixie-empty.png`, `s8-pixie.png` (8P3); `s8-armor-elementium.png`, `s8-armor-manasteel.png` (8A1)
+- `s8-pixie-empty.png`, `s8-pixie.png`, `s8-pixie-model.png` (8P3); `s8-armor-elementium.png`, `s8-armor-manasteel.png` (8A1)
 - `s8-bifrost-bridge.png` (8B1); `s8-lexicon-plain.png`, `s8-lexicon-elven.png` (the elven model, 8L1)
 - `s8-book-<category>-<entry>-0.png` to `-3.png`: each new entry's first four spreads and the pool entry (8L1)
 

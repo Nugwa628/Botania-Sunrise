@@ -6,7 +6,7 @@ use mod_api::{
     BlockEntityOnLoadEvent, BlockEntityPart, BlockEntitySideScope, BlockEntityTickEvent,
     BlockEntityUpdateTagEvent, BlockHit, BlockKey, BlockPart, BlockState, BlockUpdateFlags,
     Compound, ExplosionInteraction, ExplosionSettings, GameEventContext, Host, HostBlockStates,
-    ItemStack, LevelRandomHost, LevelRef, LightEmissionEvent, PreRemoveSideEffectsEvent, Registrar,
+    ItemStack, LevelRandomHost, LevelRef, PreRemoveSideEffectsEvent, Registrar,
     RegistrationContext, ServerHost, StateConstraint, Tag, TagKey,
 };
 
@@ -45,7 +45,6 @@ const MIN_PYLONS: usize = 2;
 const BURST_PARTICLES: usize = 36;
 const EXPLOSION_POWER: f32 = 3.0;
 const POOL_SPARKLES: usize = 25;
-const LIGHT: u8 = 15;
 
 static BLOCK: OnceLock<BlockKey> = OnceLock::new();
 static NATURA_PYLON: OnceLock<BlockKey> = OnceLock::new();
@@ -841,20 +840,6 @@ impl BlockEntityPart for PortalPart {
     }
 }
 
-/// `PortalBlock`'s light: 15 while open, 0 while off.
-struct PortalLight;
-
-#[mod_api::sunrise_part]
-impl BlockPart for PortalLight {
-    fn light_emission(&self, host: &dyn Host, event: &mut LightEmissionEvent) -> Option<u8> {
-        Some(if state_of(host, event.state) == PortalState::Off {
-            0
-        } else {
-            LIGHT
-        })
-    }
-}
-
 /// The wand opens an off core whose frame holds.
 struct PortalWand;
 
@@ -936,7 +921,6 @@ impl BotaniaModule for PortalModule {
         let _ = NATURA_PYLON.set(r.block_key(pylon::NATURA_ID));
         let block = r.block_key(ID);
         let _ = BLOCK.set(block);
-        r.block_part(block, PortalLight);
         let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
         let _ = r.block_entity_part(&ty, PortalPart);
     }

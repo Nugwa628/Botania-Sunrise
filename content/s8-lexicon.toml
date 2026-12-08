@@ -1,8 +1,10 @@
 # Slice 8, lane s8-lexicon (docs/slices/s8.md §8): as s4-lexicon.toml, a `.port` key is the port's own account of the text.
 description = "s8-lexicon: the Alfhomancy and Miscellaneous categories, elven trade and lore pages, Elementium, the Bifrost rod and dreamwood spreaders"
 
+item_models = ["lexicon_elven"]
 textures = [
-  "gui/elven_trade_overlay", "gui/paper", "gui/paper_left", "gui/entries/elven_garde_left", "block/alfheim_portal_swirl",
+  "item/lexicon_elven", "gui/elven_trade_overlay", "gui/paper", "gui/paper_left", "gui/entries/elven_garde_left",
+  "block/alfheim_portal_swirl",
 ]
 lang = [
   "botania.category.alfhomancy", "botania.category.alfhomancy.description", "botania.category.misc",
@@ -376,3 +378,10 @@ to = "assets/botania/lexicon/recipes/elven_trade/elf_quartz.json"
 [[files]]
 from = "data/botania/recipes/elven_trade/elf_glass.json"
 to = "assets/botania/lexicon/recipes/elven_trade/elf_glass.json"
+
+# The jar's `botania:elven` override on item/lexicon; `src/content/lexicon.rs` answers the property.
+[authored."assets/botania/items/lexicon.json".model]
+type = "minecraft:condition"
+property = "botania:elven"
+on_true = { type = "minecraft:model", model = "botania:item/lexicon_elven" }
+on_false = { type = "minecraft:model", model = "botania:item/lexicon" }

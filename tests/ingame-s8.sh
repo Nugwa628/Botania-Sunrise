@@ -22,6 +22,12 @@ wipe(){
   home
 }
 pool_at(){ put botania:mana_pool "$1" "$2"; bmana "$1" "$2" "$3"; } # X Z MANA
+drawn(){ # LABEL HEX TOL "BOX" MIN WITH WITHOUT: the colour fills over MIN pixels of BOX in one shot and under a tenth of that in the other
+  local a b box
+  read -ra box <<< "$4"
+  a=$(px_near "tests/results/$6" "$2" "$3" "${box[@]}"); b=$(px_near "tests/results/$7" "$2" "$3" "${box[@]}")
+  if isnum "$a" && isnum "$b" && [ "$a" -gt "$5" ] && [ "$b" -lt $(($5 / 10)) ]; then ok "$1 ($a px against $b)"; else no "$1" "got $a px against $b, want over $5 against under $(($5 / 10))"; fi
+}
 field(){ parse "$1" "$(info "$2" "$3")"; }                          # KEY X Z
 table(){ put minecraft:crafting_table $CTX $CTZ; }
 infuse(){ # ROW UNDER INPUT OUTPUT COUNT MANA: INPUT thrown into a pool of 100000 over UNDER becomes COUNT x OUTPUT for MANA
@@ -35,7 +41,6 @@ infuse(){ # ROW UNDER INPUT OUTPUT COUNT MANA: INPUT thrown into a pool of 10000
 items_of(){ entity_count "type=minecraft:item,nbt={Item:{id:\"$1\"}}"; } # ITEM: item entities of ITEM, read on the server so it also works under `tick freeze`
 mine(){ ptp "$1.5" $Y "$(($2 + 2)).5"; w 3; c break "$1" $Y "$2" >/dev/null; w 2; } # X Z: break the block at X Y Z with the held item
 use_at(){ set_at "$1" $AX $AZ; ptp "$AX.5" $Y "$((AZ + 2)).5"; w 3; use_on_block $AX $Y $AZ "${2:-up}"; } # BLOCK [FACE]: put BLOCK at AX AZ and right-click it with the held item
-dist3(){ python3 -c 'import math, sys; a = list(map(float, sys.argv[1:7])); print(f"{math.dist(a[:3], a[3:]):.3f}")' "$@"; } # X1 Y1 Z1 X2 Y2 Z2
 click_point(){ # X Z PY PZ: right-click the block at X Y Z with the crosshair on (X+.5, PY, PZ), from 2.5 south
   ptp "$1.5" $Y "$(($2 + 2)).5"; w 3
   c look-at "$1.5" "$3" "$4" >/dev/null; w 2
@@ -126,10 +131,12 @@ NAMES=("alfheim_portal:Elven Gateway Core" "natura_pylon:Natura Pylon" "elven_sp
 same "8D1 66 slice-8 items are named (the temporary bifrost block has no item)" "${#NAMES[@]}" 66
 for e in "${NAMES[@]}"; do cmd "clear @s"; gives_as 8D1 "botania:${e%%:*}" "${e#*:}"; done
 cmd "clear @s"
-set_at botania:bifrost $AX $AZ
-check "8D1 the temporary bifrost block places" "$(block_state $AX $Y $AZ)" "botania:bifrost"
-air_at $AX $AZ
-r=$(say "summon botania:pixie $AX.5 $((Y + 2)) $AZ.5")
+frozen
+cmd "setblock $AX $Y $AZ botania:bifrost"
+same "8D1 the temporary bifrost block places" "$(cell_is $AX $Y $AZ botania:bifrost)" 1
+thaw
+same "8D1 and with no time left it goes on its first tick" "$(cell_is $AX $Y $AZ minecraft:air)" 1
+r=$(say "summon botania:pixie $AX.5 $((Y + 2)) $AZ.5 {UUID:[I;8,0,0,1]}")
 if echo "$r" | grep -q '"success": *true'; then ok "8D1 botania:pixie summons"; else no "8D1 botania:pixie summons" "$r"; fi
 cmd "kill @e[type=botania:pixie]"
 RECIPES=(alfheim_portal natura_pylon elven_spreader dreamwood_twig dreamwood_wand rainbow_rod bifrost_perm bifrost_pane fabulous_pool fabulous_pool_upgrade
@@ -254,8 +261,8 @@ craft_table_cells 8W1 "craft a wand from a white and a red petal + 3 dreamwood t
 same "8W1 the crafted wand's color1 is the first petal's (white = 0)" "$(wand_field color1)" 0
 same "8W1 the crafted wand's color2 is the second petal's (red = 14)" "$(wand_field color2)" 14
 same "8W1 the Wand of the Forest recipe still makes the plain wand, one recipe each" "$(makes botania:twig_wand)/$(makes botania:dreamwood_wand)" 1/1
-same "8W1 the wand is RARE (its default rarity)" "$(default_is botania:dreamwood_wand minecraft:rarity rare)" 1
-same "8W1 control: the plain wand is not" "$(default_is botania:twig_wand minecraft:rarity rare)" 0
+same "8W1 the wand is RARE (its default rarity), as the Wand of the Forest is" "$(default_is botania:dreamwood_wand minecraft:rarity rare)/$(default_is botania:twig_wand minecraft:rarity rare)" 1/1
+same "8W1 control: a dreamwood twig is not" "$(default_is botania:dreamwood_twig minecraft:rarity rare)" 0
 wipe; creative
 pool_at $AX $AZ 123000
 hold botania:dreamwood_wand
@@ -317,8 +324,9 @@ ptp "${PYX[0]}.5" $Y "$((PYZ[0] + 4)).5"; w 4; c look-at "${PYX[0]}.5" "$((Y + 1
 shot s8-natura-pylon-lit.png
 cmd "setblock $PX $((Y + 4)) $PZ minecraft:air"; w 6
 same "8Y1 a broken frame darkens the pylons again" "$(pyl_lit)" false/false
+w 60 # the wisps already thrown die out
 shot s8-natura-pylon-dark.png
-if pictures_differ tests/results/s8-natura-pylon-lit.png tests/results/s8-natura-pylon-dark.png; then ok "8Y1 a lit pylon draws differently from a dark one"; else no "8Y1 a lit pylon draws differently from a dark one" "identical frames"; fi
+drawn "8Y1 a lit pylon throws cyan wisps, a dark one none" A0FAF0 25 "0.35 0.30 0.65 0.75" 500 s8-natura-pylon-lit.png s8-natura-pylon-dark.png
 skip "8Y1 visual: orbiting wisps, the Natura colour and pylon_natura.png (tests/results/s8-natura-pylon-lit.png, s8-natura-pylon-dark.png)"
 wipe; table; craft_data 8Y1 natura_pylon
 
@@ -401,14 +409,14 @@ step 3
 same "8G3 3 quiet ticks later the trade has not run" "$(pfield stacks)/$(items_of botania:elementium_ingot)" 2/0
 step 1
 same "8G3 on the 4th the trade resolves: one elementium ingot" "$(pfield stacks)/$(items_of botania:elementium_ingot)" 0/1
-pools_paid "8G3 a trade costs 500, 250 from each pool" 250 1000000 1000000
+pools_paid "8G3 a trade costs 500, 250 from each pool (after the 100000 opening share)" 100250 1000000 1000000
 read -r ix iy iz <<< "$(entity_pos "type=minecraft:item,nbt={Item:{id:\"botania:elementium_ingot\"}},limit=1")"
 float_between "8G4 the output appears over the core (x)" "$ix" "$PX.4" "$PX.6"
 float_between "8G4 and (z)" "$iz" "$PZ.4" "$PZ.6"
 float_between "8G4 at the core + 1.0 .. 1.5 (y)" "$iy" "$((Y + 1)).0" "$((Y + 1)).5"
 step 40
 same "8G4 40 ticks later the output is still there and was never taken back" "$(items_of botania:elementium_ingot)/$(pfield stacks)" 1/0
-pools_paid "8G4 and nothing more was paid" 250 1000000 1000000
+pools_paid "8G4 and nothing more was paid" 100250 1000000 1000000
 cmd "kill @e[type=minecraft:item]"
 trade(){ # NAME OUTPUT COUNT INPUT...: the inputs tossed into the open core come back as COUNT x OUTPUT, one trade
   local name=$1 out=$2 want=$3 i
@@ -455,7 +463,7 @@ cmd "kill @e[type=minecraft:item]"
 drop_with "$((Y + 1)).5" botania:lexicon '"botania:elven_unlock":true' $PX $PZ
 step 7
 same "8R1 a Lexica that already has it is destroyed, not traded" "$(items_of botania:lexicon)/$(pfield stacks)" 0/0
-pools_paid "8R1 the 19 trades cost 500 each: 4750 from each pool" 4750 1000000 1000000
+pools_paid "8R1 the 19 trades cost 500 each: 4750 from each pool after the opening share" 104750 1000000 1000000
 thaw
 
 echo "== 8G5: bread makes the core explode"
@@ -493,19 +501,21 @@ swirl_view
 shot s8-portal-early.png
 w 80
 shot s8-portal-open.png
-n=$(box_diff tests/results/s8-portal-open.png tests/results/s8-portal-closed.png -60 -40 60 40)
-if isnum "$n" && [ "$n" -gt 200 ]; then ok "8G8 the open core draws a swirl where the closed one shows only air ($n px)"; else no "8G8 the open core draws a swirl" "$n px"; fi
-if pictures_differ tests/results/s8-portal-early.png tests/results/s8-portal-open.png; then ok "8G8 the swirl changes between the first ticks and tick 60 and after"; else no "8G8 the swirl fades in" "identical frames"; fi
+drawn "8G8 the open core draws a swirl where the closed one shows sky" 70BB9A 30 "0.45 0.40 0.55 0.60" 5000 s8-portal-open.png s8-portal-closed.png
+drawn "8G8 the swirl is not there yet in the first ticks: it fades in" 70BB9A 30 "0.45 0.40 0.55 0.60" 5000 s8-portal-open.png s8-portal-early.png
 skip "8G8 visual: translucent animated swirl, pulse and alpha (tests/results/s8-portal-closed.png, s8-portal-early.png, s8-portal-open.png)"
 home
 
 echo "== 8P1, 8P2, 8P4, 8X1, 8X2: the pixie handler and the pixie"
 wipe; survival
 cmd "difficulty easy"
-cmd "attribute @s botania:pixie_spawn_chance base set 0"
+# `/attribute` cannot parse a mod attribute at this pin (docs/issues/mod-ids-in-commands.md), so an offhand stick forces the chance
+PSTICK='minecraft:stick[minecraft:attribute_modifiers=[{type:"botania:pixie_spawn_chance",amount:1.0,operation:"add_value",id:"botania_test:pixie",slot:"offhand"}]]'
+sure(){ slot_set -106 "$PSTICK"; w 3; } # a chance of 1 whatever is worn
 cow(){ cmd "summon minecraft:cow $1 $2 $3 {NoAI:1b,NoGravity:1b,Silent:1b,Tags:[\"bt_att\"]}"; sleep 1; } # X Y Z
-hurt_by_cow(){ cmd "damage @s 4 minecraft:mob_attack by @e[type=minecraft:cow,tag=bt_att,limit=1]"; }
+hurt_by_cow(){ cmd "damage @s ${1:-4} minecraft:mob_attack by @e[type=minecraft:cow,tag=bt_att,limit=1]"; }
 pixies(){ entity_count "type=botania:pixie"; }
+pixie_at(){ entity_pos "type=botania:pixie,limit=1"; }
 cow_hp(){ entity_count "type=minecraft:cow,tag=bt_att,nbt={Health:$1f}"; } # HEALTH, as 6.0
 bad_effects(){ # how many of the four effects the full set can add the cow carries
   local e n=0 k
@@ -514,56 +524,87 @@ bad_effects(){ # how many of the four effects the full set can add the cow carri
   done
   echo "$n"
 }
-armour_slot(){ case $1 in helmet) echo 103;; chestplate) echo 102;; leggings) echo 101;; *) echo 100;; esac; }
-for e in helmet:0.109:0.111 chestplate:0.169:0.171 leggings:0.149:0.151 boots:0.089:0.091; do
-  IFS=: read -r piece lo hi <<< "$e"
-  cmd "clear @s"; slot_set "$(armour_slot "$piece")" "botania:elementium_$piece"; w 3
-  float_between "8P2 the elementium $piece adds its pixie chance (${lo}..${hi})" "$(attr_value botania:pixie_spawn_chance)" "$lo" "$hi"
+declared(){ # ITEM: the pixie chance and slot its shipped item data declares
+  python3 -c 'import json, sys
+m = json.load(open(sys.argv[1]))["components"]["minecraft:attribute_modifiers"]
+print(" ".join("%s@%s" % (x["amount"], x["slot"]) for x in m if x["type"] == "botania:pixie_spawn_chance"))' "data/botania/sunrise/item/$1.json"
+}
+for e in helmet:head:0.11 chestplate:chest:0.17 leggings:legs:0.15 boots:feet:0.09 sword:mainhand:0.05; do
+  IFS=: read -r piece slot chance <<< "$e"
+  same "8P2 the shipped elementium_$piece data declares $chance in $slot" "$(declared "elementium_$piece")" "$chance@$slot"
 done
-cmd "clear @s"; hold botania:elementium_sword
-float_between "8P2 the elementium sword in the main hand adds 0.05" "$(attr_value botania:pixie_spawn_chance)" 0.049 0.051
-empty_hand
-cmd "clear @s"; wear elementium; w 3
-float_between "8P2 the full set adds 0.11 + 0.17 + 0.15 + 0.09 = 0.52" "$(attr_value botania:pixie_spawn_chance)" 0.519 0.521
 same "8X2 the pixie modifiers carry no 1.20.1 UUID" "$(cat src/content/*.rs content/s8-*.toml 2>/dev/null | grep -cE '3c1f559c|9631121c|a87117a1|ff67d38a|995829fa')" 0
 check "8X2 the modifier ids are botania:pixie_spawn_chance/<slot>" "$(cat src/content/*.rs content/s8-*.toml 2>/dev/null | grep -oE 'botania:pixie_spawn_chance/[a-z]+' | sort -u | tr '\n' ' ')" "botania:pixie_spawn_chance/head"
 cmd "clear @s"; w 3
+cmd "effect give @s minecraft:regeneration infinite 20 true"
+cmd "attribute @s minecraft:knockback_resistance base set 1" # a hundred hits would otherwise walk the player off the arena
 cow "$AX.5" "$((Y + 2)).0" "$((AZ + 4)).5"
-hurt_by_cow; w 20
-same "8P2 with no chance (nothing worn, base 0) a hit spawns no pixie" "$(pixies)" 0
-cmd "attribute @s botania:pixie_spawn_chance base set 1"
+hits(){ # N: of N hits on the player, how many spawned a pixie
+  local i n=0 k
+  for ((i = 0; i < $1; i++)); do
+    hurt_by_cow 1; w 3
+    k=$(pixies); isnum "$k" && n=$((n + k))
+    cmd "kill @e[type=botania:pixie]"; w 10
+  done
+  echo "$n"
+}
+same "8P2 with nothing worn 10 hits spawn no pixie" "$(hits 10)" 0
+# a x100 multiplier turns any chance an item adds into a certainty, and leaves none at none
+BOOST='minecraft:stick[minecraft:attribute_modifiers=[{type:"botania:pixie_spawn_chance",amount:99.0,operation:"add_multiplied_total",id:"botania_test:boost",slot:"offhand"}]]'
+for e in 103:elementium_helmet:4 102:elementium_chestplate:4 101:elementium_leggings:4 100:elementium_boots:4 0:elementium_sword:4 103:manasteel_helmet:0; do
+  IFS=: read -r slot item want <<< "$e"
+  cmd "clear @s"; slot_set "$slot" "botania:$item"; slot_set -106 "$BOOST"; c select 1 >/dev/null; w 5
+  same "8P2 $item alone, its chance x100: of 4 hits, $want spawn a pixie" "$(hits 4)" "$want"
+done
+cmd "clear @s"; w 3
 wear elementium; w 3
+between "8P2 the full set (0.52) spawns a pixie on about half of 60 hits" "$(hits 60)" 17 45
+sure
 cmd "kill @e[tag=bt_att]"; w 2
 cow "$AX.5" "$((Y + 2)).0" "$((AZ + 4)).5"
 frozen
 hurt_by_cow
 same "8X1 right after the hit and before the tick ends the pixie is still queued" "$(pixies)" 0
 step 1
-same "8P2 the next tick end spawns one pixie (chance 1)" "$(pixies)" 1
-same "8X1 the spawn lands at the end of the tick that hurt the player" "$(pixies)" 1
+same "8X1 the end of the next tick spawns it" "$(pixies)" 1
+same "8P2 a chance of 1 spawns one pixie" "$(pixies)" 1
 step 1
-read -r ax ay az <<< "$(entity_pos "type=botania:pixie,limit=1")"
+read -r ax ay az <<< "$(pixie_at)"
 step 1
-read -r bx by bz <<< "$(entity_pos "type=botania:pixie,limit=1")"
-float_between "8P1 the pixie flies 0.45 a tick at its target" "$(dist3 "$ax" "$ay" "$az" "$bx" "$by" "$bz")" 0.43 0.47
-step 20
+read -r bx by bz <<< "$(pixie_at)"
+off=$(python3 -c 'import math, sys
+v = list(map(float, sys.argv[1:10])); p, q, aim = v[0:3], v[3:6], v[6:9]
+n = math.dist(aim, p)
+print(f"{math.dist([q[i] - p[i] for i in range(3)], [(aim[i] - p[i]) / n / n * 0.45 for i in range(3)]):.4f}")' \
+  "$ax" "$ay" "$az" "$bx" "$by" "$bz" "$AX.95" "$((Y + 2)).7" "$((AZ + 4)).95")
+float_between "8P1 one tick moves it by (target - pos) / distance^2 x 0.45, as upstream does (error in blocks)" "$off" 0 0.002
+for ((i = 0; i < 24; i++)); do [ "$(pixies)" = 0 ] && break; step 5; done # read at contact: a wither roll bites 10 ticks later
 same "8P1 on contact the pixie is gone" "$(pixies)" 0
 same "8P1 it dealt its 4 damage (cow health 10 -> 6)" "$(cow_hp 6.0)" 1
-float_between "8P2 the full set added one of its four effects" "$(bad_effects)" 1 1
+same "8P2 the full set added one of its four effects" "$(bad_effects)" 1
 thaw
-cmd "kill @e[tag=bt_att]"; cmd "clear @s"; slot_set 103 botania:elementium_helmet; hold botania:elementium_sword; w 3
-cow "$AX.5" "$((Y + 2)).0" "$((AZ + 4)).5"
-hurt_by_cow; w 40
+cmd "kill @e[tag=bt_att]"; cmd "clear @s"; slot_set 103 botania:elementium_helmet; hold botania:elementium_sword; sure
+cow "$AX.5" "$((Y + 2)).0" "$((AZ + 9)).5"
+hurt_by_cow; w 60
 same "8P2 with the sword the pixie deals 4 + 2 (cow health 10 -> 4)" "$(cow_hp 4.0)" 1
 same "8P2 and a partial set adds no effect" "$(bad_effects)" 0
-cmd "kill @e[tag=bt_att]"; cmd "clear @s"; wear elementium; w 3
+cmd "kill @e[tag=bt_att]"; cmd "clear @s"; wear elementium; sure
 cow "$AX.5" "$((Y + 2)).0" "$((AZ + 4)).5"
 frozen
 hurt_by_cow; step 2
+same "8P1 a pixie is on its way" "$(pixies)" 1
 cmd "kill @e[tag=bt_att]"
 step 2
 same "8P1 a pixie whose target is gone vanishes" "$(pixies)" 0
 thaw
+cmd "fill $((AX - 4)) $Y $((AZ + 8)) $((AX + 4)) $((Y + 6)) $((AZ + 8)) minecraft:stone"
+cow "$AX.5" "$((Y + 2)).0" "$((AZ + 4)).5"
+hurt_by_cow; w 120
+read -r ax ay az <<< "$(pixie_at)"
+float_between "8P1 a wall stops the pixie: it collides, it does not pass through (z)" "${az:-}" "$((AZ + 9)).4" "$((AZ + 10)).0"
+same "8P1 and the target behind it is unhurt" "$(cow_hp 10.0)" 1
+cmd "fill $((AX - 4)) $Y $((AZ + 8)) $((AX + 4)) $((Y + 6)) $((AZ + 8)) minecraft:air"
+cmd "kill @e[type=botania:pixie]"; cmd "kill @e[tag=bt_att]"; w 2
 cow "$AX.5" "$((Y + 140)).0" "$((AZ + 4)).5"
 hurt_by_cow; w 5
 same "8P1 a pixie sent after a far target is alive at first" "$(pixies)" 1
@@ -573,7 +614,7 @@ w 60
 same "8P1 gone after 200 ticks" "$(pixies)" 0
 same "8P1 without ever reaching the target (cow health 10)" "$(cow_hp 10.0)" 1
 cmd "kill @e[tag=bt_att]"; w 2
-cow "$AX.5" "$((Y + 2)).0" "$((AZ + 8)).5"
+cow "$AX.5" "$((Y + 2)).0" "$((AZ + 4)).5"
 frozen
 hurt_by_cow; step 2
 cmd "damage @e[type=botania:pixie,limit=1] 3 minecraft:player_attack by @s"; step 1
@@ -584,24 +625,33 @@ cmd "damage @e[type=botania:pixie,limit=1] 1 minecraft:generic"; step 1
 same "8P4 the second point kills it and it just vanishes" "$(pixies)" 0
 thaw
 cmd "kill @e[tag=bt_att]"; w 2
-cow "$AX.5" "$((Y + 2)).0" "$((AZ + 4)).5"
-ptp "$AX.5" $Y "$((AZ + 12)).5"; w 2
-c look-at "$AX.5" "$((Y + 3)).0" "$((AZ + 4)).5" >/dev/null; w 2
+cow "$AX.5" "$((Y + 2)).0" "$((AZ + 2)).5"
+pview(){ ptp "$AX.5" $Y "$((AZ + 15)).5"; w 4; c look-at "$AX.5" "$((Y + 2)).4" "$((AZ + 12)).5" >/dev/null; w 4; }
+hud
+pview
 frozen
 shot s8-pixie-empty.png
-hurt_by_cow; step 3
+ptp "$AX.5" $Y "$((AZ + 12)).5"; w 4
+hurt_by_cow; step 1
+pview
 shot s8-pixie.png
-if pictures_differ tests/results/s8-pixie-empty.png tests/results/s8-pixie.png; then ok "8P3 a pixie in flight changes the frame"; else no "8P3 a pixie in flight changes the frame" "identical frames"; fi
-skip "8P3 visual: the PixieModel with its wings and the sparkles in flight (tests/results/s8-pixie.png)"
+drawn "8P3 a pixie in flight is drawn in its pink" BA96A8 18 "0.40 0.30 0.60 0.55" 1000 s8-pixie.png s8-pixie-empty.png
+step 3
+cmd "kill @e[type=botania:pixie]"; step 20
+cmd "summon botania:pixie $AX.5 $((Y + 1)).2 $((AZ + 13)).9 {UUID:[I;8,0,0,2],Rotation:[0.0f,0.0f]}"
+ptp "$AX.5" $Y "$((AZ + 15)).5"; w 4; c look-at "$AX.5" "$((Y + 1)).6" "$((AZ + 13)).9" >/dev/null; w 6
+shot s8-pixie-model.png
+skip "8P3 visual: the PixieModel with its wings and the sparkles in flight (tests/results/s8-pixie.png, s8-pixie-model.png)"
+hud
 thaw
-cmd "attribute @s botania:pixie_spawn_chance base set 0"; cmd "kill @e[tag=bt_att]"; cmd "clear @s"
+cmd "kill @e[tag=bt_att]"; cmd "clear @s"; cmd "effect clear @s"; cmd "attribute @s minecraft:knockback_resistance base set 0"
 cmd "difficulty peaceful"
 
 echo "== 8P5: the bottle's Pixie Friend"
 wipe; survival
 S12=$(bottle_seed 12)
-r=$(say "summon botania:pixie $AX.5 $((Y + 2)) $AZ.5")
 frozen
+cmd "summon botania:pixie $AX.5 $((Y + 2)) $AZ.5 {UUID:[I;8,0,0,3]}"
 same "8P5 a pixie with no target exists right after it is summoned" "$(pixies)" 1
 step 1
 same "8P5 and vanishes on its first tick, as the bottle's does" "$(pixies)" 0
@@ -750,23 +800,24 @@ use_on_block $AX $Y $AZ up
 nocheck "8T3 control: the manasteel hoe leaves it dry" "$(block_state $AX $Y $AZ)" "moisture=7"
 
 echo "== 8T4: the elementium axe beheads, with looting"
-beheadings(){ # TOOL N: N zombies killed by the player with TOOL, the zombie heads that dropped
+beheadings(){ # TOOL N: N zombies killed by the player with TOOL; prints "heads left-alive"
   local i
   wipe; survival
   cmd "difficulty easy"; cmd "time set midnight"
   hold "$1"
   for i in $(seq 1 "$2"); do cmd "summon minecraft:zombie $((AX - 3 + i % 7)).5 $Y $((AZ - 10 + i / 7)).5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"bt_hd\"]}"; done
   w 4
-  cmd "damage @e[type=minecraft:zombie,tag=bt_hd] 1000 minecraft:player_attack by @s"; w 10
-  dropped minecraft:zombie_head 30
+  cmd "execute as @e[type=minecraft:zombie,tag=bt_hd] run damage @s 1000 minecraft:player_attack by @p"; w 30
+  echo "$(dropped minecraft:zombie_head 30) $(entity_count "type=minecraft:zombie,tag=bt_hd")"
   cmd "time set day"; cmd "difficulty peaceful"
 }
-n=$(beheadings "botania:elementium_axe[minecraft:enchantments={\"minecraft:looting\":3}]" 100)
-between "8T4 100 zombies killed with a Looting III elementium axe drop about 23 heads" "$n" 8 45
-n=$(beheadings minecraft:iron_axe 100)
-same "8T4 control: an iron axe takes no heads" "$n" 0
-n=$(beheadings botania:manasteel_axe 100)
-same "8T4 control: neither does the manasteel axe" "$n" 0
+read -r n left <<< "$(beheadings "botania:elementium_axe[minecraft:enchantments={\"minecraft:looting\":3}]" 100)"
+between "8T4 100 zombies killed with a Looting III elementium axe drop about 31 heads (0.0769 + 3 x 0.0769)" "$n" 12 52
+same "8T4 and all 100 died" "$left" 0
+read -r n left <<< "$(beheadings minecraft:iron_axe 100)"
+same "8T4 control: an iron axe takes no heads from 100 dead zombies" "$n/$left" 0/0
+read -r n left <<< "$(beheadings botania:manasteel_axe 100)"
+same "8T4 control: neither does the manasteel axe" "$n/$left" 0/0
 skip "8T4 the other pools (skeleton, creeper, piglin, wither skeleton, player) are the same table with other entity types; only the zombie pool is sampled"
 
 echo "== 8T5: the shears shear on click like manasteel shears; the held-use area shearing is engine-blocked"
@@ -841,7 +892,7 @@ ptp "$((AX - 2)).5" $Y "$((AZ + 3)).5"; w 4; c look-at "$((AX - 2)).5" "$Y.9" $A
 shot s8-armor-elementium.png
 ptp "$((AX + 2)).5" $Y "$((AZ + 3)).5"; w 4; c look-at "$((AX + 2)).5" "$Y.9" $AZ.5 >/dev/null; w 6
 shot s8-armor-manasteel.png
-if pictures_differ tests/results/s8-armor-elementium.png tests/results/s8-armor-manasteel.png; then ok "8A1 the elementium set draws differently from the manasteel set"; else no "8A1 the elementium set draws differently from the manasteel set" "identical frames"; fi
+drawn "8A1 the elementium set draws in its magenta, the manasteel set does not" AA015F 40 "0.40 0.20 0.60 0.70" 5000 s8-armor-elementium.png s8-armor-manasteel.png
 nocheck "8A1 no missing texture for the armour at load" "$(grep -i "missing texture" "$GAMELOG" | grep -iE 'armor|elementium')" "botania"
 skip "8A1 visual: the ElementiumArmorModel and armor_elementium.png (tests/results/s8-armor-elementium.png); equip sound botania:equip_elementium and the set tooltip are not observable through sunrise-ctl"
 home
@@ -858,7 +909,7 @@ rod_stand
 c use-item >/dev/null; w 6
 n=$(bridge)
 if isnum "$n" && [ "$n" -ge 9 ]; then ok "8B1 the rod builds a bridge ($n bifrost blocks in the arena)"; else no "8B1 the rod builds a bridge" "$n blocks"; fi
-same "8B1 a cross-section of the bridge is 3 x 3" "$(slice)" 9
+same "8B1 the bridge is 3 wide and 1 thick (3 blocks in one cross-section)" "$(slice)" 3
 spent "8B1 the rod costs 750 mana" 100000 "$(slot_mana 1)" 750 750
 m1=$(slot_mana 1)
 rod_stand
@@ -877,6 +928,14 @@ spent "8B1 for another 750" 100000 "$(slot_mana 1)" 1500 1500
 shot s8-bifrost-bridge.png
 skip "8B1 visual: the rainbow bridge and its sparkles (tests/results/s8-bifrost-bridge.png)"
 cmd "effect clear @s"
+wipe
+frozen
+cmd "setblock $AX $Y $AZ botania:bifrost"; cmd "data merge block $AX $Y $AZ {ticks:3}"
+step 3
+same "8B1 a block with 3 ticks left stands through 3 ticks" "$(cell_is $AX $Y $AZ botania:bifrost)" 1
+step 1
+same "8B1 and goes on the 4th, as upstream's serverTick does" "$(cell_is $AX $Y $AZ minecraft:air)" 1
+thaw
 wipe; table; craft_data 8B1 rainbow_rod
 
 echo "== 8B2: permanent bifrost is glass, and crafting it returns the rod"
@@ -886,10 +945,10 @@ same "8B2 the rod comes back from the recipe" "$(inv_count botania:rainbow_rod)"
 wipe; survival
 set_at botania:bifrost_perm $AX $AZ
 hold minecraft:iron_pickaxe; mine $AX $AZ
-same "8B2 a permanent bifrost block drops nothing, like glass" "$(held_and_dropped botania:bifrost_perm 12)" 0
+same "8B2 a permanent bifrost block drops itself (jar loot table)" "$(held_and_dropped botania:bifrost_perm 12)" 1
 skip "8B2 visual: rainbow sparkles and the beacon colour cycle (hue (gameTime x 5) % 360), and pick-block giving the rod, are not observable through sunrise-ctl"
 
-echo "== 8D4: the runic altar makes a player head from a named name tag"
+echo "== 8D4: the runic altar makes a player head from a named name tag or a written book"
 wipe; survival
 put botania:runic_altar $AX $AZ
 HEAD_IN=(minecraft:skeleton_skull botania:pixie_dust minecraft:prismarine_crystals minecraft:golden_apple)
@@ -910,6 +969,26 @@ click_point $AX $AZ "$Y.75" "$AZ.5"; w 8
 same "8D4 the wand crafts one player head" "$(held_and_dropped minecraft:player_head 12)" 1
 check "8D4 that carries the name tag's name as its profile" "$(slot_data minecraft:player_head '.components."minecraft:profile"') $(data_value "entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:player_head\"}},limit=1] Item.components")" "Botanist"
 same "8D4 the altar's slots are cleared and its mana used" "$(altar_items)/$(field mana $AX $AZ)" 0/0
+SKIN=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+book_in(){ # PAGE: a fresh altar with the four other ingredients and a written book titled Skinned
+  wipe; survival
+  put botania:runic_altar $AX $AZ
+  for i in "${HEAD_IN[@]}"; do drop_y "$Y.8" "$i" $AX $AZ; w 4; done
+  drop_with "$Y.8" minecraft:written_book "\"minecraft:written_book_content\":{title:\"Skinned\",author:\"Botanist\",pages:[\"$1\"]}" $AX $AZ; w 40
+}
+book_in "no skin here"
+same "8D4 a written book with no texture on its pages matches nothing" "$(field cap $AX $AZ)" 0
+book_in "$SKIN"
+same "8D4 a book whose page is a texture hash fills the five slots for 22500 mana" "$(altar_items)/$(field cap $AX $AZ)" 5/22500
+bmana $AX $AZ 22500; w 3
+drop_y "$Y.8" botania:livingrock $AX $AZ 1; w 3
+cmd "item replace entity @s hotbar.7 with botania:twig_wand"; w 3; c select 8 >/dev/null; w 2
+click_point $AX $AZ "$Y.75" "$AZ.5"; w 8
+same "8D4 the wand crafts one player head from the book" "$(held_and_dropped minecraft:player_head 12)" 1
+head="$(slot_data minecraft:player_head '.components."minecraft:profile"') $(data_value "entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:player_head\"}},limit=1] Item.components")"
+want=$(printf '{"textures":{"SKIN":{"url":"https://textures.minecraft.net/texture/%s"}}}' $SKIN | base64 -w0)
+check "8D4 named after the book's title" "$head" "Skinned"
+check "8D4 and wearing the skin its page names" "$head" "$want"
 home
 
 echo "== 8L1: the Lexica has the slice-8 entries, the elven trade and lore pages and the elven model"
@@ -932,11 +1011,11 @@ for e in "${BOOK_ENTRIES[@]}"; do
 done
 book_entry 8L1 s8 mana pool
 c close >/dev/null 2>&1; w 6
-hold botania:lexicon; c look 0 -45 >/dev/null; w 6
+hold botania:lexicon; c look 0 90 >/dev/null; w 6
 shot s8-lexicon-plain.png
 hold "botania:lexicon[botania:elven_unlock=true]"; w 6
 shot s8-lexicon-elven.png
-if pictures_differ tests/results/s8-lexicon-plain.png tests/results/s8-lexicon-elven.png; then ok "8L1 a Lexica with the elven unlock draws the elven model"; else no "8L1 a Lexica with the elven unlock draws the elven model" "identical frames"; fi
+drawn "8L1 a Lexica with the elven unlock draws the gold elven model in the hotbar" F3C81B 20 "0.31 0.90 0.39 1.0" 100 s8-lexicon-elven.png s8-lexicon-plain.png
 c look 0 0 >/dev/null
 skip "8L1 visual: jar text, elven trade overlay and lore pages (tests/results/s8-book-*.png)"
 home

@@ -4,11 +4,11 @@ use std::sync::{Mutex, OnceLock, PoisonError};
 
 use mod_api::{
     ActiveEffect, AttachmentDescriptor, AttachmentError, AttachmentKey, AttachmentSyncCodec,
-    AttributeTooltip, CodecContext, Compound, DimensionKey, EntityPart, EntityRef, EntitySpawn,
-    EntityTypeKey, EntityUuid, GeneralEntityCategory, GeneralEntityHurtEvent,
-    GeneralEntityTickEvent, GeneralSavePolicy, Hand, HitHost, Holder, ItemKey, LevelRef,
-    LevelTickPostEvent, LivingDamagePostEvent, LivingRef, MoveCause, Registrar,
-    RegistrationContext, Sentiment, ServerHost, SpawnBody, Tag,
+    AttributeTooltip, CodecContext, Compound, EntityPart, EntityRef, EntitySpawn, EntityTypeKey,
+    EntityUuid, GeneralEntityCategory, GeneralEntityHurtEvent, GeneralEntityTickEvent,
+    GeneralSavePolicy, Hand, HitHost, Holder, ItemKey, LevelRef, LevelTickPostEvent,
+    LivingDamagePostEvent, LivingRef, MoveCause, Registrar, RegistrationContext, Sentiment,
+    ServerHost, SpawnBody, Tag,
 };
 
 use crate::content::armor::{self, ArmorSet};
@@ -110,16 +110,10 @@ struct PlayerHit {
     sword: bool,
 }
 
-#[derive(Clone, Debug, PartialEq)]
-enum Pending {
-    Spawn(LevelRef, PixieSpawn),
-    PlayerHit(PlayerHit),
-}
-
 static TYPE: OnceLock<EntityTypeKey> = OnceLock::new();
 static STATE: OnceLock<AttachmentKey<PixieState>> = OnceLock::new();
 static SWORD: OnceLock<ItemKey> = OnceLock::new();
-static QUEUE: Mutex<Vec<(DimensionKey, Pending)>> = Mutex::new(Vec::new());
+static QUEUE: Mutex<Vec<PlayerHit>> = Mutex::new(Vec::new());
 
 /// `botania:pixie_state`, once registered: the key a renderer reads the synced `type` through.
 #[must_use]
@@ -141,25 +135,21 @@ pub fn spawn(host: &mut dyn ServerHost, level: LevelRef, spawn: PixieSpawn) -> O
     Some(entity)
 }
 
-/// Enqueue a pixie spawn from hooks whose host cannot spawn entities; drained in `level_tick_post`.
-pub fn queue(spawn: PixieSpawn, level: LevelRef) {
-    push(level.dimension(), Pending::Spawn(level, spawn));
-}
-
-fn push(dimension: DimensionKey, pending: Pending) {
-    QUEUE
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .push((dimension, pending));
-}
-
-/// The entries queued under `key`, oldest first; the rest stay.
-fn drain_for<K: PartialEq, T>(queue: &mut Vec<(K, T)>, key: &K) -> Vec<T> {
-    let (ready, rest): (Vec<_>, Vec<_>) = std::mem::take(queue)
-        .into_iter()
-        .partition(|(queued, _)| queued == key);
-    *queue = rest;
-    ready.into_iter().map(|(_, item)| item).collect()
+/// Takes the entries `level_of` places in `here`, oldest first; one it places nowhere is dropped.
+fn drain_level<T, K: PartialEq>(
+    queue: &mut Vec<T>,
+    here: &K,
+    level_of: impl Fn(&T) -> Option<K>,
+) -> Vec<T> {
+    let mut ready = Vec::new();
+    for entry in std::mem::take(queue) {
+        match level_of(&entry) {
+            Some(level) if level == *here => ready.push(entry),
+            Some(_) => queue.push(entry),
+            None => {}
+        }
+    }
+    ready
 }
 
 /// What a pixie does this tick.
@@ -386,9 +376,6 @@ fn spawn_for_hit(host: &mut dyn ServerHost, level: LevelRef, hit: PlayerHit) {
 
 /// `PixieHandler.onDamageTaken`: a player hurt by a living attacker queues a pixie with the chance they carry.
 fn on_player_hurt(level: &mut dyn HitHost) {
-    let Some(dimension) = level.dimension() else {
-        return;
-    };
     let (hit, chance) = {
         let Some(victim) = level.victim() else {
             return;
@@ -416,7 +403,10 @@ fn on_player_hurt(level: &mut dyn HitHost) {
         (hit, chance)
     };
     if level.with_random(|random| rolls_pixie(chance, random.next_double())) == Some(true) {
-        push(dimension, Pending::PlayerHit(hit));
+        QUEUE
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(hit);
     }
 }
 
@@ -457,13 +447,7 @@ impl EntityPart for PixiePart {
             }
             Step::Fly { motion } => {
                 let _ = key.set(host, holder, state);
-                if entity
-                    .move_by(host, motion, MoveCause::SelfMovement)
-                    .is_err()
-                {
-                    let to = [pos[0] + motion[0], pos[1] + motion[1], pos[2] + motion[2]];
-                    let _ = entity.set_pos(host, to);
-                }
+                let _ = entity.move_by(host, motion, MoveCause::SelfMovement);
                 subject.with_view(|mut view| {
                     view.set_delta_movement(motion);
                     view.set_rotation(yaw_of(motion), rotation[1]);
@@ -563,15 +547,12 @@ impl BotaniaModule for PixieModule {
     fn level_tick_post(&self, host: &mut dyn ServerHost, event: &mut LevelTickPostEvent) {
         let queued = {
             let mut queue = QUEUE.lock().unwrap_or_else(PoisonError::into_inner);
-            drain_for(&mut queue, &event.level.dimension())
+            drain_level(&mut queue, &event.level.dimension(), |hit| {
+                hit.player.level(&*host).map(|level| level.dimension())
+            })
         };
-        for pending in queued {
-            match pending {
-                Pending::Spawn(level, spawn_args) => {
-                    let _ = spawn(host, level, spawn_args);
-                }
-                Pending::PlayerHit(hit) => spawn_for_hit(host, event.level, hit),
-            }
+        for hit in queued {
+            spawn_for_hit(host, event.level, hit);
         }
     }
 }
@@ -728,12 +709,15 @@ mod tests {
     }
 
     #[test]
-    fn draining_takes_one_levels_entries_in_order_and_keeps_the_rest() {
-        let mut queue = vec![(1, "a"), (2, "b"), (1, "c"), (3, "d"), (2, "e")];
-        assert_eq!(drain_for(&mut queue, &1), vec!["a", "c"]);
-        assert_eq!(queue, vec![(2, "b"), (3, "d"), (2, "e")]);
-        assert_eq!(drain_for(&mut queue, &2), vec!["b", "e"]);
-        assert_eq!(drain_for(&mut queue, &9), Vec::<&str>::new());
-        assert_eq!(queue, vec![(3, "d")]);
+    fn draining_takes_one_levels_entries_in_order_and_drops_the_levelless() {
+        let level_of = |entry: &(i32, char)| (entry.0 > 0).then_some(entry.0);
+        let mut queue = vec![(1, 'a'), (2, 'b'), (1, 'c'), (0, 'd'), (2, 'e')];
+        assert_eq!(
+            drain_level(&mut queue, &1, level_of),
+            vec![(1, 'a'), (1, 'c')]
+        );
+        assert_eq!(queue, vec![(2, 'b'), (2, 'e')]);
+        assert_eq!(drain_level(&mut queue, &9, level_of), Vec::new());
+        assert_eq!(queue, vec![(2, 'b'), (2, 'e')]);
     }
 }

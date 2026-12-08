@@ -26,12 +26,13 @@ registry = "block"
 tag = "minecraft:mineable/axe"
 values = ["botania:alfheim_portal"]
 
-# BotaniaBlocks.alfPortal: Properties.copy(livingwood).strength(10).sound(WOOD).lightLevel(state != off ? 15 : 0); the 15 is a Part in src/content/portal.rs.
+# BotaniaBlocks.alfPortal: Properties.copy(livingwood).strength(10).sound(WOOD).lightLevel(state != off ? 15 : 0).
 [authored."data/botania/sunrise/block/alfheim_portal.json"]
 template = "minecraft:stone"
 properties = { explosion_resistance = 10.0, hardness = 10.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
 state_properties = { state = { type = "enum", values = ["off", "on_x", "on_z"] } }
 default_state = { state = "off" }
+state_light = { properties = ["state"], values = { off = 0, on_x = 15, on_z = 15 } }
 
 # The two 3x3 planes at z = 5/16 (0.3125) and 11/16 (0.6875) over the frame's interior; portal_render lifts by +2 Y and rotates 90 deg for on_x.
 [authored."assets/botania/models/block/alfheim_portal_swirl.json"]
