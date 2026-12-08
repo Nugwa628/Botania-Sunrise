@@ -1766,4 +1766,86 @@ mod tests {
         assert_eq!(redstone.color, 0x00FF_2020);
         assert_eq!(redstone.mana, 160);
     }
+
+    #[test]
+    fn the_elven_spreader_is_a_variant_of_its_block() {
+        assert_eq!(ELVEN_ID, "botania:elven_spreader");
+        let elven = SpreaderVariant::Elven;
+        assert_eq!(SpreaderVariant::from_block_id(ELVEN_ID), Some(elven));
+        assert_eq!(elven.block_id(), ELVEN_ID);
+        assert_eq!(elven.name(), "Elven Mana Spreader");
+        assert_eq!(elven.word(), "elven");
+        assert_eq!(elven.hud_colour(), 16_711_854);
+        for variant in [SpreaderVariant::Mana, SpreaderVariant::Redstone, elven] {
+            assert_eq!(
+                SpreaderVariant::from_block_id(variant.block_id()),
+                Some(variant)
+            );
+        }
+    }
+
+    #[test]
+    fn the_elven_burst_is_240_mana_at_motion_one_and_a_quarter() {
+        let elven = variant_props(SpreaderVariant::Elven);
+        assert_eq!(elven.mana, 240);
+        assert_eq!(elven.pre_loss, 80);
+        assert_eq!(elven.loss, 4.0);
+        assert_eq!(elven.gravity, 0.0);
+        assert_eq!(elven.motion, 1.25);
+        assert_eq!(elven.color, 16_729_540);
+        assert_eq!(elven.color, 0xFF_45C4);
+    }
+
+    #[test]
+    fn lenses_scale_the_elven_burst_from_its_own_base() {
+        assert_eq!(
+            burst_props(SpreaderVariant::Elven, None),
+            variant_props(SpreaderVariant::Elven)
+        );
+        let velocity = burst_props(SpreaderVariant::Elven, Some(LensKind::Velocity));
+        assert_eq!((velocity.mana, velocity.pre_loss), (180, 26));
+        assert_eq!((velocity.loss, velocity.motion), (8.0, 2.5));
+        let potency = burst_props(SpreaderVariant::Elven, Some(LensKind::Potency));
+        assert_eq!(potency.mana, 480);
+        assert_eq!((potency.loss, potency.motion), (8.0, 1.0625));
+        let efficiency = burst_props(SpreaderVariant::Elven, Some(LensKind::Efficiency));
+        assert_eq!((efficiency.loss, efficiency.pre_loss), (0.8, 88));
+        let resistance = burst_props(SpreaderVariant::Elven, Some(LensKind::Resistance));
+        assert_eq!((resistance.pre_loss, resistance.motion), (180, 1.0));
+    }
+
+    #[test]
+    fn an_elven_spreader_gates_like_a_mana_spreader() {
+        use SpreaderVariant::{Elven, Mana};
+        for (powered, last) in [(false, false), (false, true), (true, false), (true, true)] {
+            assert_eq!(
+                shoots(Elven, powered, last),
+                shoots(Mana, powered, last),
+                "{powered} {last}"
+            );
+        }
+        let spreader = SpreaderBlock::new(read(&Compound::new()), Elven);
+        assert!(fire_gate(Elven, true, Some(&spreader)));
+        assert!(!fire_gate(Elven, true, None));
+    }
+
+    #[test]
+    fn all_three_spreaders_share_the_one_block_entity_type_and_capacity() {
+        assert_eq!(TYPE, "mana_spreader");
+        assert_eq!(runtime::SPREADER_CAPACITY, 1000);
+        let nbt = compound(vec![(KEY_MANA, Tag::Int(5_000))]);
+        assert_eq!(
+            read(&nbt).spreader.mana,
+            1000,
+            "the elven capacity is 1 000"
+        );
+    }
+
+    #[test]
+    fn an_elven_spreader_reads_its_variant_in_the_info_line() {
+        let nbt = aim_fields([0, 1, 0]);
+        let line = readout_line(&read(&nbt), SpreaderVariant::Elven, [0, 64, 0], None, 1);
+        assert!(line.starts_with("Elven Mana Spreader at"), "{line}");
+        assert!(line.ends_with("variant elven, lens none, t=1"), "{line}");
+    }
 }

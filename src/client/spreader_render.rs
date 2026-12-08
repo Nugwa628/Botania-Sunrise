@@ -21,6 +21,8 @@ pub const REDSTONE_CORE_MODEL: &str = "botania:block/redstone_spreader_core";
 pub const ELVEN_CORE_MODEL: &str = "botania:block/elven_spreader_core";
 /// `MiscellaneousModels.manaSpreaderScaffolding`; the pulse spreader draws it too (`getScaffoldingModel`).
 pub const SCAFFOLDING_MODEL: &str = "botania:block/mana_spreader_scaffolding";
+/// `MiscellaneousModels.elvenSpreaderScaffolding`.
+pub const ELVEN_SCAFFOLDING_MODEL: &str = "botania:block/elven_spreader_scaffolding";
 
 /// The block state property upstream's `BotaniaStateProperties.HAS_SCAFFOLDING` is.
 pub const SCAFFOLDING_PROPERTY: &str = "has_scaffolding";
@@ -79,7 +81,7 @@ pub const PADDING_TURNS: [([f32; 3], f32); 2] = [(EAST, -90.0), (UP, 180.0)];
 struct Models {
     cores: [Option<ModelRef>; 3],
     paddings: [Option<ModelRef>; 16],
-    scaffolding: Option<ModelRef>,
+    scaffolding: [Option<ModelRef>; 2],
 }
 
 static MODELS: RwLock<Option<Models>> = RwLock::new(None);
@@ -107,6 +109,22 @@ const fn variant_slot(variant: SpreaderVariant) -> usize {
         SpreaderVariant::Mana => 0,
         SpreaderVariant::Redstone => 1,
         SpreaderVariant::Elven => 2,
+    }
+}
+
+/// The scaffolding model's id for `variant` (`getScaffoldingModel`): the pulse spreader shares the mana spreader's.
+#[must_use]
+pub const fn scaffolding_model_id(variant: SpreaderVariant) -> &'static str {
+    match variant {
+        SpreaderVariant::Mana | SpreaderVariant::Redstone => SCAFFOLDING_MODEL,
+        SpreaderVariant::Elven => ELVEN_SCAFFOLDING_MODEL,
+    }
+}
+
+const fn scaffolding_slot(variant: SpreaderVariant) -> usize {
+    match variant {
+        SpreaderVariant::Mana | SpreaderVariant::Redstone => 0,
+        SpreaderVariant::Elven => 1,
     }
 }
 
@@ -170,11 +188,11 @@ fn resolve_models(host: &dyn ClientReloadHost) {
         SpreaderVariant::Elven,
     ] {
         models.cores[variant_slot(variant)] = resolve(core_model_id(variant));
+        models.scaffolding[scaffolding_slot(variant)] = resolve(scaffolding_model_id(variant));
     }
     for (dye, slot) in models.paddings.iter_mut().enumerate() {
         *slot = padding_model_id(dye as i32).and_then(|id| resolve(&id));
     }
-    models.scaffolding = resolve(SCAFFOLDING_MODEL);
     if let Ok(mut current) = MODELS.write() {
         *current = Some(models);
     }
@@ -201,6 +219,7 @@ impl BotaniaModule for SpreaderRenderModule {
         event.register_model(REDSTONE_CORE_MODEL);
         event.register_model(ELVEN_CORE_MODEL);
         event.register_model(SCAFFOLDING_MODEL);
+        event.register_model(ELVEN_SCAFFOLDING_MODEL);
         for dye in 0..DYE_NAMES.len() {
             if let Some(id) = padding_model_id(dye as i32) {
                 event.register_model(&id);
@@ -278,7 +297,7 @@ impl BlockEntityPart for SpreaderRenderPart {
         }
         draw.pop();
 
-        if scaffolding && let Some(model) = models.scaffolding {
+        if scaffolding && let Some(model) = models.scaffolding[scaffolding_slot(variant)] {
             let _ = draw.model(model, WHITE);
         }
     }
@@ -317,6 +336,49 @@ mod tests {
         assert_ne!(
             variant_slot(SpreaderVariant::Mana),
             variant_slot(SpreaderVariant::Redstone)
+        );
+    }
+
+    #[test]
+    fn the_elven_spreader_draws_the_elven_core_and_scaffolding() {
+        assert_eq!(
+            core_model_id(SpreaderVariant::Elven),
+            "botania:block/elven_spreader_core"
+        );
+        assert_eq!(
+            scaffolding_model_id(SpreaderVariant::Elven),
+            "botania:block/elven_spreader_scaffolding"
+        );
+        assert_eq!(
+            scaffolding_model_id(SpreaderVariant::Redstone),
+            scaffolding_model_id(SpreaderVariant::Mana),
+            "the pulse spreader shares the mana scaffolding"
+        );
+    }
+
+    #[test]
+    fn every_variant_has_its_own_core_slot_in_range() {
+        let slots = [
+            SpreaderVariant::Mana,
+            SpreaderVariant::Redstone,
+            SpreaderVariant::Elven,
+        ]
+        .map(variant_slot);
+        assert_eq!(slots, [0, 1, 2]);
+        assert_eq!(scaffolding_slot(SpreaderVariant::Elven), 1);
+        assert_eq!(scaffolding_slot(SpreaderVariant::Redstone), 0);
+        assert!(
+            slots
+                .iter()
+                .all(|slot| *slot < Models::default().cores.len())
+        );
+    }
+
+    #[test]
+    fn the_elven_block_id_is_a_spreader_variant() {
+        assert_eq!(
+            SpreaderVariant::from_block_id(spreader::ELVEN_ID),
+            Some(SpreaderVariant::Elven)
         );
     }
 
