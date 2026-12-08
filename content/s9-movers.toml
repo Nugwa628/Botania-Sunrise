@@ -1,1 +1,42 @@
-description = "s9-movers: Spectranthemum, Tangleberrie and Jiyuulia (docs/slices/s9.md §3.15–3.16)."
+# Slice 9, lane s9-movers: Spectranthemum, Tangleberrie and Jiyuulia (docs/slices/s9.md §3.15–3.16). Format: docs/assets.md.
+description = "s9-movers: Spectranthemum, Tangleberrie and Jiyuulia flowers, their apothecary recipes and tags (petites are s9-chibi-data's, floating blocks s9-floating's)"
+
+blockstates = ["spectranthemum", "tangleberrie", "jiyuulia"]
+block_models = ["spectranthemum", "tangleberrie", "jiyuulia", "shapes/cross"]
+item_models = ["spectranthemum", "tangleberrie", "jiyuulia"]
+items = ["spectranthemum", "tangleberrie", "jiyuulia"]
+textures = ["block/spectranthemum", "block/tangleberrie", "block/jiyuulia"]
+loot_blocks = ["spectranthemum", "tangleberrie", "jiyuulia"]
+
+# Botania's own type: recipe-core reads the jar's spelling. The runes, pixie dust and redstone root ship in earlier slices.
+recipes = [
+  { name = "petal_apothecary/spectranthemum", transform = "copy" },
+  { name = "petal_apothecary/tangleberrie", transform = "copy" },
+  { name = "petal_apothecary/jiyuulia", transform = "copy" },
+]
+
+lang = ["block.botania.spectranthemum", "block.botania.tangleberrie", "block.botania.jiyuulia"]
+
+# The jar's tags also list the floating and petite variants; s9-floating and s9-chibi-data add those.
+[[tags]]
+registry = "block"
+tag = "botania:functional_special_flowers"
+values = ["botania:spectranthemum", "botania:tangleberrie", "botania:jiyuulia"]
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_special_flowers"
+values = ["botania:spectranthemum", "botania:tangleberrie", "botania:jiyuulia"]
+
+# Upstream is Properties.copy(Blocks.POPPY), as the other functional flowers'.
+[authored."data/botania/sunrise/block/spectranthemum.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/tangleberrie.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/jiyuulia.json"]
+template = "minecraft:poppy"
+properties = {}

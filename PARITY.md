@@ -19,11 +19,12 @@ the same status.
 | Slice 2: the burst and pool polish | 22 | 0 | 0 | 0 | 2 | 24 | **91.7%** |
 | Slice 3: materials and crafting | 31 | 0 | 1 | 0 | 3 | 35 | **88.6%** |
 | Slice 4: wand and lexicon | 18 | 3 | 1 | 0 | 1 | 23 | **78.3%** |
-| Slice 5: catalogues | 30 | 0 | 1 | 0 | 1 | 32 | **93.8%** |
+| Slice 5: catalogues | 29 | 0 | 1 | 0 | 2 | 32 | **90.6%** |
 | Slice 6: sparks and terrasteel | 26 | 4 | 0 | 1 | 0 | 31 | **83.9%** |
 | Slice 7: mana items and manasteel gear | 29 | 6 | 1 | 0 | 0 | 36 | **80.6%** |
 | Slice 8: Alfheim (gateway, pixie, elementium, bifrost) | 27 | 6 | 1 | 0 | 1 | 35 | **77.1%** |
-| **Total (Slices 1–8)** | **217** | **19** | **5** | **1** | **12** | **254** | **85.4%** |
+| Slice 9: the remaining flowers | 0 | 8 | 2 | 0 | 31 | 41 | **0.0%** |
+| **Total (Slices 1–9)** | **216** | **27** | **7** | **1** | **44** | **295** | **73.2%** |
 
 ## Slice 1: the mana loop (Horizon parity)
 
@@ -205,7 +206,7 @@ Scope: batch 1 of the catalogues (`docs/slices/s5.md`): six generating and six f
 
 | # | Behaviour | Baseline | Status | Evidence |
 |---|---|---|---|---|
-| 5G1 | The 12 flowers register with jar names, models, textures and apothecary recipes (Kekimurus per O1) | jar lang, `petal_apothecary/*.json` | **Same** | `tests/results/ingame-s5-240d63f.log`: ROW 5G1 ok (26 checks: jar names for the 12 flowers (and Redstone Root); the apothecary makes the 11 with a recipe; no missing `botania:` texture over the run). Models: `tests/results/s5-probe-flowers.png` |
+| 5G1 | The 12 flowers register with jar names, models, textures and apothecary recipes (Kekimurus per O1); slice 9 adds their petites, floating and potted forms | jar lang, `petal_apothecary/*.json`, `docs/slices/s9.md` §10.2 | untested | pending s9-gamerun (the new forms: 9V1–9V3). The original claim held: `tests/results/ingame-s5-240d63f.log`: ROW 5G1 ok (26 checks: jar names for the 12 flowers (and Redstone Root); the apothecary makes the 11 with a recipe; no missing `botania:` texture over the run). Models: `tests/results/s5-probe-flowers.png` |
 | 5G2 | Hydroangeas: consumes a lone water source, keeps an infinite one, 1 mana per 3 ticks (2 in rain) for 40 ticks | `FluidGen:63–101`, `Hydro:91–94` | **Same** | `tests/results/ingame-s5-240d63f.log`: ROW 5G2 ok (a lone source is removed and gives 13 mana; a source with two source neighbours stays; 0.325 mana a tick in clear weather, 0.492 in rain) |
 | 5G3 | Hydroangeas decays into a dead bush after 72 000 ticks | `Hydro:40–44` | **Same** | `tests/results/ingame-s5-240d63f.log`: ROW 5G3 ok (from a decay counter of 71999 it turns into a dead bush and drops no flower) |
 | 5G4 | Thermalily: lava → 600 ticks at 45; cooldown 400 × strength; comparator = strength | `Therm:39–97` | **Same** | `tests/results/ingame-s5-240d63f.log`: ROW 5G4 ok (16 checks: the lava goes; 600-tick burn, 450 mana in 10 ticks; cooldown 400 × strength, restarted by lava fed during it; comparator 0 while burning, then the strength; it binds a spreader and its mana reaches a pool) |
@@ -272,7 +273,7 @@ Scope: the Spark and its four augments, the Spark Tinkerer, the Alchemy and Conj
 | 6P4 | Terrasteel block/nugget conversions | jar recipes | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6P4 ok (block, 9 ingots, ingot from nuggets and 9 nuggets all craft) |
 | 6L1 | The slice-6 Lexica entries show jar text, catalyst infusion and terrasteel pages | jar entries | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6L1 ok (all 8 entries ship and open; no book file skipped); `tests/results/s6-book-basics-terrasteel-0.png` and `-2.png` (jar text, plate page), `s6-book-devices-mana_alchemy-1.png` and `-mana_conjuration-0.png` (catalyst under the input), `-pylon-list.png` (Natural Apparatus, 4 entries). Multiblock pages show only their title and the augment crafting pages are text only (`docs/slices/s6.md` §7, 6X1) |
 | 6X1 | Augment, Spark Tinkerer and Conjuration Catalyst recipes (deferred as O1-A until Alfheim) | O1 | **Same** | As 8D1: `tests/results/ingame-s8-ef963d1.log`: ROW 8D1 ok (all six load and make their item); `tests/results/ingame-s6-ef963d1.log`: ROW 6X1 ok |
-| 6X2 | 16 catalyst recipes are deferred until their items ship (17 before slice 8, 18 before slice 7) | `docs/slices/s6.md` §3 | deliberate difference | `tests/results/ingame-s6-ef963d1.log`: ROW 6X2 ok (none of the 16 ships; 106 catalyst and 12 plain infusions load) |
+| 6X2 | 5 catalyst recipes are deferred until their items ship (16 before slice 9, 17 before slice 8, 18 before slice 7) | `docs/slices/s6.md` §3, `docs/slices/s9.md` §9.2 | deliberate difference | pending s9-gamerun (the s6 suite's count of 5; the 10 `*_chibi` and `hydroangeas_motif` ship in slice 9). Before slice 9: `tests/results/ingame-s6-ef963d1.log`: ROW 6X2 ok (none of the 16 ships; 106 catalyst and 12 plain infusions load) |
 | 6X3 | The spark network indicator is sent level-wide, not to the clicker only (G1) | G1 | deliberate difference | O3 = A: the engine has no per-player particle send |
 | 6X4 | No shaders on the plate, enchanter and pylon; plain alpha overlays | `docs/slices/s6.md` §7 | deliberate difference | `tests/results/s6-plate-charging.png`, `s6-enchanter-gathering.png`: plain alpha overlays |
 | 6X5 | Spark network indicator sparkles wiggle and collide with blocks instead of spawning `noClip` | `SparkleData` (`src/content/particles.rs`) | deliberate difference | `tests/results/s6-spark-indicator.png`: indicator line renders, but `SparkleData` has no `noClip` flag yet so sparkles wiggle and collide with blocks |
@@ -363,6 +364,55 @@ Scope: the Elven Gateway Core and its elven trades, the Natura Pylon, the Elven 
 | 8X3 | The portal multiblock page is text, not a drawn layout (O5) | O5 | deliberate difference | `tests/results/ingame-s8-ef963d1.log`: ROW 8X3 ok (1 checks: the multiblock page is text); O5 = A |
 | 8X4 | The Great Fairy Ring is not in this slice (O4) | O4 | deliberate difference | `tests/results/ingame-s8-ef963d1.log`: ROW 8X4 ok (2 checks: no ring item or recipe); O4 = A |
 | 8X5 | The Rod of the Bifrost always uses the no-proficiency range and time (O2) | O2 | deliberate difference | `tests/results/ingame-s8-ef963d1.log`: ROW 8X5 ok (2 checks: bridge blocks stand at 500 ticks and are gone at 600); O2 = A |
+
+## Slice 9: the remaining flowers
+
+Suite `tests/ingame-s9.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 41 Same (0.0%)**, to be filled by s9-gamerun (9X1–9X5 and 9X8–9X10 deliberate differences, 9X6 and 9X7 engine-blocked, the other 31 rows untested until the suite runs). Every Evidence cell reads "pending s9-gamerun". The 9E, 9F, 9M, 9O and 9N rows may only go to **Same** with a ROW line `ok` in the suite's log; the visual rows also need their screenshots read (`tests/results/s9-*.png`).
+Scope: the six generating flowers, the 21 functional flowers and the Manastar, the 10 Petite flowers, the 68 floating flowers, the 87 potted flowers, the Orechid, Orechid Ignem and Marimorphosis recipe types, the Loonium's structure configs and loot, the Lexica entries, the pulled-forward `cell_block`, `fake_air`, metamorphic stones, motifs, shiny flowers and `grass_seeds`, and the earlier slices' deferred recipes (`docs/slices/s9.md`). Row ids `9<letter><n>`: E generating, F functional, M mob flowers, O orechid family, N Loonium, V variants, D data, L lexicon, X differences. Earlier rows this slice changes: 5G1 (adds the petites, floating and potted forms; **untested** until s9-gamerun, then **Same** citing 9V1–9V3) and 6X2 (5 recipes stay deferred).
+
+| # | Behaviour | Baseline | Status | Evidence |
+|---|---|---|---|---|
+| 9D1 | The 231 slice-9 ids register with jar names, models, textures, tags, loot and sounds; 160 recipes load | jar lang, models, tags | untested | pending s9-gamerun |
+| 9E1 | Entropinnyum: fuse-1 primed TNT is eaten for 6 500 (3 when unethical), no explosion; only while empty | `Gen/Entropinnyum:39–57`, `Ethical` | untested | pending s9-gamerun |
+| 9E2 | Narslimmus eats naturally spawned slimes for 1 200 · 2^min(size, 4); summoned slimes are ignored | `Gen/Narslimmus:44–102`, `NarsComp` | untested | pending s9-gamerun |
+| 9E3 | Spectrolus: sheep (+5 000, baby +1) and wool (+1 200) of the next colour only; colour cycles | `Gen/Spectrolus:56–100` | untested | pending s9-gamerun |
+| 9E4 | Dandelifeon: redstone-gated Life steps every 10 ticks; centre cells give 60 × generation; wipe after a meal | `Gen/Dandelifeon:59–158`, `CellBE` | untested | pending s9-gamerun |
+| 9E5 | Rafflowsia: eats a special flower every 40 ticks; streak table and repeat penalty | `Gen/Rafflowsia:84–107` | untested | pending s9-gamerun |
+| 9E6 | Shulk Me Not: a shulker's levitated enemy target within 8 gives 75 000, both vanish | `Gen/ShulkMeNot:43–90` | untested | pending s9-gamerun |
+| 9F1 | Bubbell: growing water-free sphere (12, petite 6) of fake air; water returns without mana | `Fun/Bubbell`, `FakeAir` | untested | pending s9-gamerun |
+| 9F2 | Exoflame keeps furnaces lit (+200 for 300) and doubles cook speed | `Fun/Exoflame:32–67` | untested | pending s9-gamerun |
+| 9F3 | Fallen Kanade regenerates players and tamed pets; Hyacidus poisons; Medumone slows | `Fun/{FallenKanade,Hyacidus,Medumone}` | untested | pending s9-gamerun |
+| 9F4 | Labellia renames mobs and items from a named name tag | `Fun/Labellia` | untested | pending s9-gamerun |
+| 9F5 | Pollidisiac feeds animals by mode (adults, babies, all) | `Fun/Pollidisiac` | untested | pending s9-gamerun |
+| 9F6 | Rannuncarpus places filtered block items on matching ground (state-sensitive toggle) | `Fun/Rannuncarpus` | untested | pending s9-gamerun |
+| 9F7 | Spectranthemum teleports items to its bind for 2 · count · √distance | `Fun/Spectranthemum` | untested | pending s9-gamerun |
+| 9F8 | Tangleberrie pulls and Jiyuulia pushes living non-players | `Fun/{Tangleberrie,Jiyuulia}` | untested | pending s9-gamerun |
+| 9F9 | Dreadthorn damages adult animals as the Bellethorn does monsters | `Fun/Dreadthorn` | untested | pending s9-gamerun |
+| 9F10 | Bergamute: sounds near it are quieter or silent on the client; redstone disables it | `Fun/Bergamute`, `SoundEngineMixin` | untested | pending s9-gamerun |
+| 9F11 | Manastar shows rising or falling neighbour pool mana | `Manastar:36–66` | untested | pending s9-gamerun |
+| 9F12 | Solegnolia registers and answers the magnet query (no reader until Slice 13) | `Fun/Solegnolia` | untested | pending s9-gamerun |
+| 9M1 | Heisei Dream turns monsters on each other | `Fun/HeiseiDream` | untested | pending s9-gamerun |
+| 9M2 | Tigerseye pacifies creepers (avoid, no player target); survives reload | `Fun/Tigerseye`, `CreeperMixin` | untested | pending s9-gamerun |
+| 9M3 | Vinculotus redirects enderman teleports to a flower within 64 for 50 | `Fun/Vinculotus` | untested | pending s9-gamerun |
+| 9O1 | Orechid turns stone or deepslate into ores with the jar weights every 100 ticks for 17 500 | `Fun/Orechid:58–181`, `OreRecipe` | untested | pending s9-gamerun |
+| 9O2 | Orechid Ignem works only in ultrawarm dimensions, netherrack to nether ores | `Fun/OrechidIgnem` | untested | pending s9-gamerun |
+| 9O3 | Marimorphosis makes metamorphic stone with an 11× biome bonus | `Fun/Marimorphosis`, `OreRecipe` | untested | pending s9-gamerun |
+| 9N1 | Loonium detects the structure, spawns its config's mob with the structure's loot as a drop, buffs and equipment; caps nearby mobs | `Fun/Loonium:170–577`, `LoonCfg` | untested | pending s9-gamerun |
+| 9N2 | Loonium mobs drop only their loot item and despawn slowly | `LoonComp`, `dropLooniumItems` | untested | pending s9-gamerun |
+| 9V1 | Petite flowers work with their smaller ranges; their 10 shrinking recipes | `*$Mini`, jar recipes | untested | pending s9-gamerun |
+| 9V2 | Floating flowers work as the ground ones and render a bobbing island; snow changes the island | `Floating`, `FloatRender` | untested | pending s9-gamerun |
+| 9V3 | Flowers pot and unpot (87 pots) | jar models | untested | pending s9-gamerun |
+| 9L1 | The slice-9 Lexica entries | jar entries | untested | pending s9-gamerun |
+| 9X1 | Dandelifeon and Shulk Me Not have no recipe until `life_essence` (Slice 10) | §9.2 | deliberate difference | pending s9-gamerun |
+| 9X2 | Unethical TNT is decided when the TNT joins the level, not inside the piston move (D1) | §2.1 | deliberate difference | pending s9-gamerun |
+| 9X3 | Heisei Dream does not edit the mob's hurt-by-target ignore list (D3) | §3.6 | deliberate difference | pending s9-gamerun |
+| 9X4 | Loonium applies the config `nbt` after `finalizeSpawn` (D4) | §3.9 | deliberate difference | pending s9-gamerun |
+| 9X5 | Loonium mobs are on a real scoreboard team (D5) | §3.9 | deliberate difference | pending s9-gamerun |
+| 9X6 | Tigerseye cannot reset a creeper's swell; a creeper on its last fuse tick may still explode (G1, D6) | G1, `docs/issues/creeper-swell.md` | engine-blocked | pending s9-gamerun |
+| 9X7 | Bergamute does not occlude vibrations (G2, O6) | G2, `docs/issues/vibration-occlusion.md` | engine-blocked | pending s9-gamerun |
+| 9X8 | Vinculotus charges its 50 mana on the flower's next tick (G3, D7) | G3, `docs/issues/ender-teleport-host.md` | deliberate difference | pending s9-gamerun |
+| 9X9 | Pots use item-on-block parts, not the engine's pot table (G4, O5) | G4, `docs/issues/potted-content.md` | deliberate difference | pending s9-gamerun |
+| 9X10 | Seeds do not change floating islands or plant grass yet (O4) | O4 | deliberate difference | pending s9-gamerun |
 
 ## Not in a slice yet (counted separately, not in any parity line)
 

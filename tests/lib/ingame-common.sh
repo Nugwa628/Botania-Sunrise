@@ -100,12 +100,12 @@ ingame_platform(){ # X0 Z0 X1 Z1 PX PZ: forceload, the player at PX PZ, dirt at 
 parse(){ # KEY TEXT: mana cap burn aim flight receiver binding rotation outputting t ...; prints the value, nothing when absent
   local key=$1 text=$2 r
   case $key in
-    cooldown|strength|decay|digesting|streak|foods|wind|redstone|signal|comparator|outgoing|inbound|stageTicks|ticksOpen|ticksSinceLastItem|stacks)
+    cooldown|strength|decay|digesting|streak|foods|wind|redstone|signal|comparator|outgoing|inbound|stageTicks|ticksOpen|ticksSinceLastItem|stacks|nextColor|radius|streakLength|range|rangeY|lastFlowerCount)
               echo "$text" | grep -oE "[ ,]$key -?[0-9]+" | head -1 | grep -oE -- '-?[0-9]+$' ;;
-    ate|powered|platform|activated|invis)
+    ate|powered|platform|activated|invis|stateSensitive)
               echo "$text" | grep -oE "[ ,]$key (true|false)" | head -1 | grep -oE '(true|false)$' ;;
-    network|upgrade|augment|item|recipe|axis)
-              echo "$text" | grep -oE "[ ,]$key [a-z0-9_.:/-]+" | head -1 | sed -E "s/^.$key //" ;;
+    network|upgrade|augment|item|recipe|axis|mode|detectedStructure|lootTable)
+              echo "$text" | grep -oiE "[ ,]$key [a-z0-9_.:/-]+" | head -1 | sed -E "s/^.$key //" | tr '[:upper:]' '[:lower:]' ;;
     stage)    r=$(echo "$text" | grep -oE '[ ,]stage [A-Za-z0-9_]+' | head -1 | sed -E 's/^.stage //' | tr -d _ | tr '[:upper:]' '[:lower:]')
               case $r in 0) r=idle ;; 1) r=gatherenchants ;; 2) r=gathermana ;; 3) r=doenchant ;; 4) r=reset ;; esac
               [ -n "$r" ] && echo "$r" ;;
@@ -115,7 +115,10 @@ parse(){ # KEY TEXT: mana cap burn aim flight receiver binding rotation outputti
     filter)   echo "$text" | grep -oE '[ ,]filter [0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
     facing)   echo "$text" | grep -oiE '[ ,]facing (north|south|east|west|up|down)' | head -1 | grep -oiE '[a-z]+$' | tr '[:upper:]' '[:lower:]' ;;
     variant)  echo "$text" | grep -oE '[ ,]variant (mana|redstone|elven)' | head -1 | grep -oE '[a-z]+$' ;;
-    state)    echo "$text" | grep -oE '[ ,]state (off|on_x|on_z)' | head -1 | grep -oE '(off|on_x|on_z)$' ;;
+    state)    echo "$text" | grep -oiE '[ ,]state [a-z0-9_]+' | head -1 | sed -E 's/^.state //' | tr '[:upper:]' '[:lower:]' ;;
+    lastFlowers) echo "$text" | sed -nE 's/.*lastFlowers[ =:]+\[([^]]*)\].*/\1/p' | head -1 | sed -E 's/, */,/g; s/^ +| +$//g' ;;
+    bind)     r=$(echo "$text" | grep -oE '[ ,]bind[ =:]*(\[[^]]*\]|none)' | head -1)
+              case $r in *none) echo none ;; *\[*\]) echo "$r" | tr -cd '0-9,-' ;; esac ;;
     lens)     echo "$text" | grep -oE '[ ,]lens [a-z0-9_.:]+' | head -1 | sed -E 's/^.lens //' ;;
     mana|cap) # `N/CAP mana`, or the enchanter's `mana N/REQUIRED` (REQUIRED is -1 until it is computed)
               r=$(echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana|mana [0-9]+ *\\?/ *-?[0-9]+' | head -1 | sed -E 's/^mana //; s/ *mana$//')
@@ -365,7 +368,7 @@ if isinstance(res, list):
 if isinstance(res, str):
     res_id, res_cnt = res, int(doc.get("count", 1))
 else:
-    res_id = res.get("id") or res.get("item") or ""
+    res_id = res.get("id") or res.get("item") or res.get("block") or ""
     res_cnt = int(res.get("count", doc.get("count", 1)))
 
 if rtype in ("minecraft:crafting_shaped", "botania:mana_upgrade", "botania:twig_wand"):
@@ -432,6 +435,9 @@ elif rtype == "botania:terra_plate":
     print("TERRA_PLATE", res_id, res_cnt, int(doc.get("mana", 0)), " ".join(ings))
 elif rtype in ("botania:pure_daisy", "botania:state_copying_pure_daisy"):
     print("DAISY", res_id, res_cnt)
+elif rtype in ("botania:orechid", "botania:orechid_ignem", "botania:marimorphosis"):
+    inp = doc.get("input") or {}
+    print("ORECHID", res_id, res_cnt, rtype.split(":")[1], inp.get("type", "?"), inp.get("block") or inp.get("tag") or "?", int(doc.get("weight", 0)), int(doc.get("biome_bonus", 0)))
 elif rtype in ("botania:mana_upgrade", "botania:mana_upgrade_shapeless"):
     print("MANA_UPGRADE", res_id, res_cnt)
 else:

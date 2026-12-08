@@ -12,12 +12,17 @@ use crate::content::wand::{BindableBlock, WandableBlock};
 use crate::module::BotaniaModule;
 use crate::state::{self, compound, key, read_int};
 
-use shared::FlowerBlock;
+use shared::VariantBlock;
 
 /// `BotaniaFlowerBlocks.HOPPERHOCK`.
 pub const ID: &str = "botania:hopperhock";
+/// `BotaniaFlowerBlocks.HOPPERHOCK_CHIBI`.
+pub const CHIBI_ID: &str = "botania:hopperhock_chibi";
+const FLOWER: &str = "hopperhock";
 const TYPE: &str = "hopperhock";
+const CHIBI_TYPE: &str = "hopperhock_chibi";
 const NAME: &str = "Hopperhock";
+const CHIBI_NAME: &str = "Petite Hopperhock";
 
 /// `HopperhockBlockEntity.getMaxMana`.
 pub const MAX_MANA: i32 = 20;
@@ -26,6 +31,9 @@ const HUD_COLOUR: u32 = 0x7F_7F7F;
 /// `RANGE` and `RANGE_MANA`: a cube of this radius, wider while the flower holds mana.
 const RANGE: i32 = 6;
 const RANGE_MANA: i32 = 10;
+/// `Hopperhock$Mini.getRange`: 2 with mana, else 1.
+const CHIBI_RANGE: i32 = 1;
+const CHIBI_RANGE_MANA: i32 = 2;
 /// `DelayHelper.FUNCTIONAL_INHERENT_DELAY`.
 const INHERENT_DELAY: i32 = 60;
 /// A recipe machine's output is taken after this many ticks, plus the modulated delay (`Hopper:79–85`).
@@ -37,7 +45,22 @@ pub const KEY_FILTER_TYPE: &str = "filterType";
 /// `botaniamisc.filter0..2`: only items in frames, only items not in frames, any item.
 const FILTER_COUNT: i32 = 3;
 
-pub static BLOCK: FlowerBlock = FlowerBlock::new(ID);
+static GROUND: VariantBlock = VariantBlock::new(FLOWER, false);
+static CHIBI: VariantBlock = VariantBlock::new(FLOWER, true);
+
+/// The block id at `pos` and whether it is a Petite Hopperhock, ground or floating.
+fn form_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<(&'static str, bool)> {
+    GROUND
+        .id_at(host, level, pos)
+        .map(|id| (id, false))
+        .or_else(|| CHIBI.id_at(host, level, pos).map(|id| (id, true)))
+}
+
+/// The flower's display name in `/botania info`.
+#[must_use]
+pub const fn name(petite: bool) -> &'static str {
+    if petite { CHIBI_NAME } else { NAME }
+}
 
 /// A saved Hopperhock: the functional-flower base and its filter mode.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -64,9 +87,9 @@ pub fn fields(saved: &SavedHopperhock) -> Vec<(&'static str, Tag)> {
 
 /// `/botania info`'s line (s5.md §9.1 item 5).
 #[must_use]
-pub fn readout(saved: &SavedHopperhock, pos: [i32; 3], time: i64) -> String {
+pub fn readout(saved: &SavedHopperhock, petite: bool, pos: [i32; 3], time: i64) -> String {
     flower_readout(
-        NAME,
+        name(petite),
         pos,
         saved.flower.mana,
         MAX_MANA,
@@ -132,23 +155,30 @@ pub fn pick_inventory(candidates: impl IntoIterator<Item = Candidate>) -> Option
 }
 
 impl SavedHopperhock {
-    /// `getRange` (`Hopper:427`).
+    /// `getRange` (`Hopper:427`, `Hopper$Mini`).
     #[must_use]
-    pub const fn range(&self) -> i32 {
-        if self.flower.mana > 0 {
-            RANGE_MANA
-        } else {
-            RANGE
+    pub const fn range(&self, petite: bool) -> i32 {
+        match (petite, self.flower.mana > 0) {
+            (false, true) => RANGE_MANA,
+            (false, false) => RANGE,
+            (true, true) => CHIBI_RANGE_MANA,
+            (true, false) => CHIBI_RANGE,
         }
     }
 
     /// One server tick (`Hopper:62–133`); answers whether to sync.
-    fn tick(&mut self, host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> bool {
+    fn tick(
+        &mut self,
+        host: &mut dyn ServerHost,
+        level: LevelRef,
+        pos: [i32; 3],
+        petite: bool,
+    ) -> bool {
         let sync = self.flower.tick_base(host, level, pos, true);
         if self.flower.redstone_signal > 0 {
             return sync;
         }
-        let range = self.range();
+        let range = self.range(petite);
         let min = pos.map(|c| f64::from(c - range));
         let max = pos.map(|c| f64::from(c + range + 1));
         let mut moved_any = false;
@@ -441,22 +471,23 @@ impl BotaniaModule for HopperhockModule {
     }
 
     fn readout(&self, host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<String> {
-        if !BLOCK.is_at(host, level, pos) {
-            return None;
-        }
+        let (_, petite) = form_at(host, level, pos)?;
         let nbt = host.block_entity(level, pos)?.data(host)?;
         Some(readout(
             &read(&nbt),
+            petite,
             pos,
             level.game_time(host).unwrap_or(0),
         ))
     }
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
-        BLOCK.register(r);
         shared::register_shared(r);
-        let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
-        let _ = r.block_entity_part(&ty, HopperhockPart);
+        for (block, ty, petite) in [(&GROUND, TYPE, false), (&CHIBI, CHIBI_TYPE, true)] {
+            block.register(r);
+            let ty = r.block_entity_type(ty).blocks(block.ids()).build();
+            let _ = r.block_entity_part(&ty, HopperhockPart { petite });
+        }
     }
 }
 
@@ -465,7 +496,7 @@ struct HopperhockWand;
 
 impl BindableBlock for HopperhockWand {
     fn is_at(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
-        BLOCK.is_at(host, level, pos)
+        form_at(host, level, pos).is_some()
     }
 
     /// `Bindable:140`: always.
@@ -486,7 +517,7 @@ impl BindableBlock for HopperhockWand {
 
 impl WandableBlock for HopperhockWand {
     fn is_at(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
-        BLOCK.is_at(host, level, pos)
+        form_at(host, level, pos).is_some()
     }
 
     /// `onUsedByWand` (`Hopper:392–406`): no player, or a sneaking one, cycles the filter and syncs; any other click fails.
@@ -519,7 +550,7 @@ impl WandableBlock for HopperhockWand {
 
 impl WandHudBlock for HopperhockWand {
     fn is_at(&self, host: &dyn ClientHost, level: LevelRef, pos: [i32; 3]) -> bool {
-        BLOCK.is_at(host, level, pos)
+        form_at(host, level, pos).is_some()
     }
 
     /// `HopperhockBlockEntity$WandHud.renderHUD` (`Hopper:238–255`): the flower's HUD in a taller box, the filter's name under the bar in the flower's colour.
@@ -543,7 +574,10 @@ impl WandHudBlock for HopperhockWand {
             right: pad,
             height: 40,
         };
-        shared::draw_hud(host, draw, level, pos, ID, HUD_COLOUR, &saved.flower, extra);
+        let Some((id, _)) = form_at(host, level, pos) else {
+            return;
+        };
+        shared::draw_hud(host, draw, level, pos, id, HUD_COLOUR, &saved.flower, extra);
         let [_, cy] = shared::hud::centre(draw);
         let x = (draw.size()[0] as i32 - width) / 2;
         shared::hud::text(draw, &label, [x, cy + 30], HUD_COLOUR);
@@ -551,7 +585,9 @@ impl WandHudBlock for HopperhockWand {
 }
 
 /// `SpecialFlowerBlockEntity.commonTick` for the Hopperhock: the base tick, then the pickup.
-struct HopperhockPart;
+struct HopperhockPart {
+    petite: bool,
+}
 
 #[mod_api::sunrise_part]
 impl BlockPart for HopperhockPart {}
@@ -565,7 +601,7 @@ impl BlockEntityPart for HopperhockPart {
         else {
             return;
         };
-        let sync = saved.tick(event.subject.host(), level, pos);
+        let sync = saved.tick(event.subject.host(), level, pos, self.petite);
         state::write_back(event, fields(&saved));
         if sync && let Some(handle) = event.subject.with_view(|view| view.handle()) {
             let _ = handle.sync(event.subject.host());
@@ -590,12 +626,15 @@ pub(super) mod shared {
     use std::sync::OnceLock;
 
     use mod_api::{
-        BlockKey, ClientHost, DrawContext, EntityRef, Host, ItemEntityRef, ItemKey, ItemStack,
-        LevelRef, Registrar, RemovalReason, ServerHost,
+        BlockKey, ClientHost, Compound, DrawContext, EntityRef, Host, ItemEntityRef, ItemKey,
+        ItemStack, LevelRef, Registrar, RemovalReason, ServerHost,
     };
 
-    use crate::content::flowers::{self, BindTarget, FunctionalFlower};
+    use super::super::FunctionalBlock;
+    use crate::client::hud::WandHudBlock;
+    use crate::content::flowers::{self, BindTarget, FunctionalFlower, variant};
     use crate::content::pool;
+    use crate::content::wand::BindableBlock;
     pub(super) use crate::mana::hud;
     use crate::recipes::core;
     use crate::state;
@@ -624,6 +663,137 @@ pub(super) mod shared {
             level
                 .block(host, pos)
                 .is_some_and(|found| self.key.get() == Some(&found))
+        }
+    }
+
+    /// One form of a flower (ground and floating, or Petite and floating Petite): its block ids from `variant::ids`, resolved at registration.
+    pub struct VariantBlock {
+        flower: &'static str,
+        petite: bool,
+        keys: OnceLock<Vec<BlockKey>>,
+    }
+
+    impl VariantBlock {
+        #[must_use]
+        pub const fn new(flower: &'static str, petite: bool) -> Self {
+            Self {
+                flower,
+                petite,
+                keys: OnceLock::new(),
+            }
+        }
+
+        /// `[id, floating_id]` of this form.
+        #[must_use]
+        pub fn ids(&self) -> &'static [&'static str] {
+            let all = variant::ids(self.flower, self.petite);
+            let (ground, petite) = all.split_at(all.len().min(2));
+            if self.petite { petite } else { ground }
+        }
+
+        pub fn register(&self, r: &mut dyn Registrar) {
+            let _ = self
+                .keys
+                .set(self.ids().iter().map(|id| r.block_key(id)).collect());
+        }
+
+        /// The id of the block at `pos` when it is one of this form's.
+        #[must_use]
+        pub fn id_at(
+            &self,
+            host: &dyn Host,
+            level: LevelRef,
+            pos: [i32; 3],
+        ) -> Option<&'static str> {
+            let found = level.block(host, pos)?;
+            let index = self.keys.get()?.iter().position(|key| *key == found)?;
+            self.ids().get(index).copied()
+        }
+    }
+
+    /// The four blocks of a flower on the `FunctionalBlock` base (ground, floating, Petite, floating Petite), answering to the wand as one.
+    pub struct FunctionalSet {
+        blocks: [FunctionalBlock; 4],
+    }
+
+    impl FunctionalSet {
+        pub const fn new(blocks: [FunctionalBlock; 4]) -> Self {
+            Self { blocks }
+        }
+
+        /// The block of form `index`: ground, floating, Petite, floating Petite.
+        #[cfg(test)]
+        #[must_use]
+        pub const fn form(&self, index: usize) -> &FunctionalBlock {
+            &self.blocks[index]
+        }
+
+        pub fn register(&'static self, r: &mut dyn Registrar) {
+            for block in &self.blocks {
+                block.register(r);
+            }
+        }
+
+        pub fn readout(
+            &self,
+            host: &dyn ServerHost,
+            level: LevelRef,
+            pos: [i32; 3],
+        ) -> Option<String> {
+            self.blocks
+                .iter()
+                .find_map(|block| block.readout(host, level, pos))
+        }
+
+        fn holder(
+            &self,
+            host: &dyn Host,
+            level: LevelRef,
+            pos: [i32; 3],
+        ) -> Option<&FunctionalBlock> {
+            self.blocks
+                .iter()
+                .find(|block| BindableBlock::is_at(*block, host, level, pos))
+        }
+    }
+
+    impl BindableBlock for FunctionalSet {
+        fn is_at(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
+            self.holder(host, level, pos).is_some()
+        }
+
+        /// `Bindable:140`: always.
+        fn can_select(&self, _: &dyn Host, _: LevelRef, _: [i32; 3], _: u128) -> bool {
+            true
+        }
+
+        fn bind_to(
+            &self,
+            host: &mut dyn ServerHost,
+            level: LevelRef,
+            pos: [i32; 3],
+            target: [i32; 3],
+        ) -> bool {
+            flowers::bind_to(host, level, pos, BindTarget::Pool, target)
+        }
+    }
+
+    impl WandHudBlock for FunctionalSet {
+        fn is_at(&self, host: &dyn ClientHost, level: LevelRef, pos: [i32; 3]) -> bool {
+            self.holder(host, level, pos).is_some()
+        }
+
+        fn draw(
+            &self,
+            host: &dyn ClientHost,
+            draw: &mut dyn DrawContext,
+            level: LevelRef,
+            pos: [i32; 3],
+            data: &Compound,
+        ) {
+            if let Some(block) = self.holder(host, level, pos) {
+                block.draw(host, draw, level, pos, data);
+            }
         }
     }
 
@@ -855,9 +1025,46 @@ mod tests {
 
     #[test]
     fn the_range_is_six_and_ten_with_mana() {
-        assert_eq!(saved(0, 0).range(), 6);
-        assert_eq!(saved(1, 0).range(), 10);
-        assert_eq!(saved(20, 0).range(), 10);
+        assert_eq!(saved(0, 0).range(false), 6);
+        assert_eq!(saved(1, 0).range(false), 10);
+        assert_eq!(saved(20, 0).range(false), 10);
+    }
+
+    #[test]
+    fn the_petite_range_is_one_and_two_with_mana() {
+        assert_eq!(saved(0, 0).range(true), 1);
+        assert_eq!(saved(1, 0).range(true), 2);
+        assert_eq!(saved(20, 2).range(true), 2);
+    }
+
+    #[test]
+    fn the_blocks_are_the_ground_and_petite_pairs() {
+        assert_eq!(
+            GROUND.ids(),
+            ["botania:hopperhock", "botania:floating_hopperhock"]
+        );
+        assert_eq!(
+            CHIBI.ids(),
+            [
+                "botania:hopperhock_chibi",
+                "botania:floating_hopperhock_chibi"
+            ]
+        );
+        assert_eq!((ID, CHIBI_ID), (GROUND.ids()[0], CHIBI.ids()[0]));
+        assert_eq!(crate::content::flowers::variant::ids(FLOWER, true).len(), 4);
+    }
+
+    #[test]
+    fn the_petite_has_its_own_name_in_the_readout() {
+        let flower = saved(3, 1);
+        assert_eq!(
+            readout(&flower, false, [0, 64, 0], 5),
+            "Hopperhock at [0, 64, 0]: 3/20 mana, binding [4, 64, -2], filter 1, t=5"
+        );
+        assert_eq!(
+            readout(&flower, true, [0, 64, 0], 5),
+            "Petite Hopperhock at [0, 64, 0]: 3/20 mana, binding [4, 64, -2], filter 1, t=5"
+        );
     }
 
     #[test]
@@ -955,13 +1162,13 @@ mod tests {
     #[test]
     fn the_readout_matches_the_slice_five_format() {
         assert_eq!(
-            readout(&saved(12, 1), [1, 64, -3], 99),
+            readout(&saved(12, 1), false, [1, 64, -3], 99),
             "Hopperhock at [1, 64, -3]: 12/20 mana, binding [4, 64, -2], filter 1, t=99"
         );
         let mut unbound = saved(0, 2);
         unbound.flower.binding = None;
         assert_eq!(
-            readout(&unbound, [0, 70, 0], 7),
+            readout(&unbound, false, [0, 70, 0], 7),
             "Hopperhock at [0, 70, 0]: 0/20 mana, binding none, filter 2, t=7"
         );
     }

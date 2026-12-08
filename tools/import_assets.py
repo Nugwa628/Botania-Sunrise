@@ -28,7 +28,7 @@ LANG = f"assets/{NS}/lang/en_us.json"
 SOUNDS = f"assets/{NS}/sounds.json"
 TREES = ("assets", "data")
 TAG_DIRS = {"block": "blocks", "item": "items", "fluid": "fluids", "entity_type": "entity_types",
-            "game_event": "game_events"}
+            "game_event": "game_events", "worldgen/biome": "worldgen/biome"}
 VANILLA_RECIPES = {"minecraft:crafting_shaped", "minecraft:crafting_shapeless", "minecraft:stonecutting",
                    "minecraft:smelting", "minecraft:blasting", "minecraft:smoking", "minecraft:campfire_cooking"}
 SIMPLE_KINDS = {
@@ -38,6 +38,7 @@ SIMPLE_KINDS = {
     "textures": (f"assets/{NS}/textures/{{}}.png", None),
     "particles": (f"assets/{NS}/particles/{{}}.json", None),
     "loot_blocks": (f"data/{NS}/loot_tables/blocks/{{}}.json", f"data/{NS}/loot_table/blocks/{{}}.json"),
+    "loot_tables": (f"data/{NS}/loot_tables/{{}}.json", f"data/{NS}/loot_table/{{}}.json"),
     "recipes": (f"data/{NS}/recipes/{{}}.json", f"data/{NS}/recipe/{{}}.json"),
 }
 DYE_COLOURS = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan",
@@ -50,12 +51,27 @@ FORGE_TAGS = {"forge:dyes": "c:dyes", "forge:seeds": "c:seeds", "forge:glass/col
               "forge:armors/leggings": "minecraft:leg_armor", "forge:armors/boots": "minecraft:foot_armor",
               "forge:ingots/elementium": "c:ingots/elementium", "forge:nuggets/elementium": "c:nuggets/elementium",
               "forge:storage_blocks/elementium": "c:storage_blocks/elementium",
-              "forge:gems/dragonstone": "c:gems/dragonstone", "forge:storage_blocks/dragonstone": "c:storage_blocks/dragonstone"}
+              "forge:gems/dragonstone": "c:gems/dragonstone", "forge:storage_blocks/dragonstone": "c:storage_blocks/dragonstone",
+              "forge:is_cold": "c:is_cold", "forge:is_coniferous": "c:is_tree/coniferous", "forge:is_desert": "c:is_desert",
+              "forge:is_mushroom": "c:is_mushroom", "forge:is_plains": "c:is_plains", "forge:is_snowy": "c:is_snowy",
+              "forge:is_swamp": "c:is_swamp", "forge:is_underground": "c:is_underground"}
 ITEM_RENAMES = {"minecraft:grass": "minecraft:short_grass"}
 CUT_RECIPE_TYPES = set()
 GOG = "botania:gog_alternation"
-LOOT_FUNCTIONS = {"minecraft:set_count": {"count", "add"}, "minecraft:explosion_decay": set()}
-TOP_KEYS = set(SIMPLE_KINDS) | {"description", "items", "lang", "lang_authored", "tags", "sounds", "files", "authored"}
+LOOT_FUNCTIONS = {"minecraft:set_count": {"count", "add"}, "minecraft:explosion_decay": set(),
+                  "minecraft:enchant_randomly": set(), "minecraft:set_nbt": {"tag"}}
+LOOT_CONDITIONS = {"minecraft:random_chance": {"chance"}, "minecraft:entity_properties": {"entity", "predicate"}}
+LOOT_TABLE_TYPES = {"minecraft:selector": "minecraft:equipment"}
+ENTITY_PREDICATES = {"type": "minecraft:entity_type", "flags": "minecraft:flags", "equipment": "minecraft:equipment",
+                     "nbt": "minecraft:nbt"}
+MOB_EFFECTS = {15: "minecraft:blindness", 25: "minecraft:levitation", 33: "minecraft:darkness"}
+POTION_EFFECT_FLAGS = {"Ambient": "ambient", "ShowParticles": "show_particles", "ShowIcon": "show_icon"}
+SNBT_TOKEN = re.compile(r'\s*([{}\[\]:,]|"(?:[^"\\]|\\.)*"|[A-Za-z0-9_.+-]+)')
+FLOATING_LOADER = f"{NS}:floating_flower"
+FLOATING_ISLAND = f"{NS}:block/islands/island_grass"
+FLOATING_SCALE, FLOATING_LIFT = 0.5, (0.0, 0.2, 0.0)
+TOP_KEYS = set(SIMPLE_KINDS) | {"description", "items", "floating_item_models", "lang", "lang_authored", "tags",
+                                "sounds", "files", "authored"}
 
 
 class ManifestError(Exception):
@@ -120,22 +136,119 @@ def respell_tag_value(value, where: str):
     return {**value, "id": rid} if isinstance(value, dict) else rid
 
 
-def respell_condition(cond: dict) -> dict:
+def respell_condition(cond: dict, where: str) -> dict:
     """A 1.20 loot condition ({"condition": id, ...}) as 26.3's {"type": id, ...}; composites recurse."""
     rest = dict(cond)
     kind = rest.pop("condition")
     if kind == "minecraft:alternative":
         kind = "minecraft:any_of"
     if kind in ("minecraft:any_of", "minecraft:all_of"):
-        rest["terms"] = [respell_condition(t) for t in rest.pop("terms")]
+        rest["terms"] = [respell_condition(t, where) for t in rest.pop("terms")]
     elif kind == "minecraft:inverted":
-        rest["term"] = respell_condition(rest.pop("term"))
+        rest["term"] = respell_condition(rest.pop("term"), where)
     elif kind == "minecraft:block_state_property" and rest.keys() <= {"block", "properties"}:
         kind = "minecraft:match_block"
         rest = {"blocks": rest["block"], **({"state": rest["properties"]} if "properties" in rest else {})}
-    elif rest:
-        raise ManifestError(f"loot condition {kind} has fields {sorted(rest)} the re-spelling does not know")
+    elif rest.keys() != LOOT_CONDITIONS.get(kind, set()):
+        raise ManifestError(f"{where}: loot condition {kind} has fields {sorted(rest)} the re-spelling does not know")
+    elif kind == "minecraft:entity_properties":
+        rest["predicate"] = respell_entity_predicate(rest["predicate"], where)
     return {"type": kind, **rest}
+
+
+def respell_entity_predicate(predicate: dict, where: str) -> dict:
+    """1.20's fixed EntityPredicate fields as 26.3's map of sub-predicate ids."""
+    if unknown := predicate.keys() - ENTITY_PREDICATES.keys():
+        raise ManifestError(f"{where}: entity predicate fields {sorted(unknown)} are not re-spelled yet")
+    if flags := predicate.get("flags", {}).keys() - {"is_baby"}:
+        raise ManifestError(f"{where}: entity flags {sorted(flags)} are not re-spelled yet")
+    for slot, item in predicate.get("equipment", {}).items():
+        if item.keys() - {"items"}:
+            raise ManifestError(f"{where}: entity equipment {slot} fields {sorted(item)} are not re-spelled yet")
+    return {ENTITY_PREDICATES[k]: v for k, v in predicate.items()}
+
+
+def parse_snbt(text: str, where: str):
+    """The SNBT subset `set_nbt` uses: compounds, lists, quoted strings and suffixed numbers."""
+    tokens, end = [], 0
+    for m in SNBT_TOKEN.finditer(text):
+        if m.start() != end:
+            break
+        tokens.append(m[1])
+        end = m.end()
+    if text[end:].strip():
+        raise ManifestError(f"{where}: SNBT {text!r} does not tokenise at offset {end}")
+    tokens.reverse()
+
+    def take(expected=None):
+        if not tokens or (expected is not None and tokens[-1] != expected):
+            raise ManifestError(f"{where}: SNBT {text!r} is malformed")
+        return tokens.pop()
+
+    def value():
+        token = take()
+        if token in ("{", "["):
+            close, out = ("}", {}) if token == "{" else ("]", [])
+            while not tokens or tokens[-1] != close:
+                if token == "{":
+                    key = take()
+                    take(":")
+                    out[json.loads(key) if key.startswith('"') else key] = value()
+                else:
+                    out.append(value())
+                if tokens and tokens[-1] != close:
+                    take(",")
+            take(close)
+            return out
+        if token.startswith('"'):
+            return json.loads(token)
+        if number := re.fullmatch(r"(-?\d+)[bBsSlL]?", token):
+            return int(number[1])
+        if number := re.fullmatch(r"(-?\d+(?:\.\d+)?)[fFdD]", token):
+            return float(number[1])
+        raise ManifestError(f"{where}: SNBT value {token!r} is not understood")
+
+    result = value()
+    if tokens:
+        raise ManifestError(f"{where}: SNBT {text!r} has trailing data")
+    return result
+
+
+def potion_effect(effect: dict, where: str) -> dict:
+    """A 1.20 `CustomPotionEffects` element (numeric id) as a 26.3 mob effect instance."""
+    rest = dict(effect)
+    number = rest.pop("Id", None)
+    if number not in MOB_EFFECTS:
+        raise ManifestError(f"{where}: potion effect id {number} is not in MOB_EFFECTS")
+    if MOB_EFFECTS[number] == "minecraft:darkness":
+        rest.pop("FactorCalculationData", None)
+    if rest.keys() != {"Amplifier", "Duration", *POTION_EFFECT_FLAGS}:
+        raise ManifestError(f"{where}: potion effect fields {sorted(rest)} are not re-spelled yet")
+    return {"id": MOB_EFFECTS[number], "amplifier": rest["Amplifier"], "duration": rest["Duration"],
+            **{new: bool(rest[old]) for old, new in POTION_EFFECT_FLAGS.items()}}
+
+
+def components_from_nbt(snbt: str, where: str) -> dict:
+    """The item components a 1.20 `set_nbt` tag stands for: armour trim, dye colour and custom potion effects."""
+    tag = parse_snbt(snbt, where)
+    out = {}
+    if "Trim" in tag:
+        trim = tag.pop("Trim")
+        if trim.keys() != {"material", "pattern"}:
+            raise ManifestError(f"{where}: Trim fields {sorted(trim)} are not re-spelled yet")
+        out["minecraft:trim"] = trim
+    if "display" in tag:
+        display = tag.pop("display")
+        if display.keys() != {"color"}:
+            raise ManifestError(f"{where}: display fields {sorted(display)} are not re-spelled yet")
+        out["minecraft:dyed_color"] = display["color"]
+    if "CustomPotionEffects" in tag:
+        potion = {"custom_color": tag.pop("CustomPotionColor")} if "CustomPotionColor" in tag else {}
+        potion["custom_effects"] = [potion_effect(e, where) for e in tag.pop("CustomPotionEffects")]
+        out["minecraft:potion_contents"] = potion
+    if tag:
+        raise ManifestError(f"{where}: set_nbt keys {sorted(tag)} have no component re-spelling")
+    return out
 
 
 def respell_function(fn: dict, where: str) -> dict:
@@ -144,6 +257,11 @@ def respell_function(fn: dict, where: str) -> dict:
     kind = rest.pop("function")
     if kind not in LOOT_FUNCTIONS or rest.keys() - LOOT_FUNCTIONS[kind] - {"conditions"}:
         raise ManifestError(f"{where}: loot function {kind} with {sorted(rest)} is not re-spelled yet")
+    if kind == "minecraft:set_nbt":
+        kind = "minecraft:set_components"
+        rest["components"] = components_from_nbt(rest.pop("tag"), where)
+    elif kind == "minecraft:enchant_randomly":
+        rest["options"] = "#minecraft:on_random_loot"
     return {"type": kind, **respell_conditions(rest, where)}
 
 
@@ -154,7 +272,7 @@ def respell_conditions(obj: dict, where: str) -> dict:
         mods = [respell_function(f, where) for f in obj["functions"]]
         out["modifier"] = mods[0] if len(mods) == 1 else mods
     if "conditions" in obj:
-        terms = [respell_condition(c) for c in obj["conditions"]]
+        terms = [respell_condition(c, where) for c in obj["conditions"]]
         out["condition"] = terms[0] if len(terms) == 1 else {"type": "minecraft:all_of", "terms": terms}
     return out
 
@@ -164,12 +282,15 @@ def respell_entry(entry: dict, where: str) -> dict:
     if entry.keys() - known - {"functions"}:
         raise ManifestError(f"{where}: loot entry fields {sorted(entry.keys() - known)} are not re-spelled yet")
     out = respell_conditions(entry, where)
+    if out["type"] == "minecraft:loot_table":
+        out["value"] = out.pop("name")
     if "children" in out:
         out["children"] = [respell_entry(c, where) for c in out["children"]]
     return out
 
 
-def respell_loot(table: dict, name: str) -> dict:
+def respell_loot(table: dict, name: str, sequence: str | None) -> dict:
+    """A 1.20 loot table as 26.3 spells it; `sequence` is its `random_sequence` when the jar names none."""
     where = f"loot table {name}"
     if table.keys() - {"type", "pools", "random_sequence", "functions"}:
         raise ManifestError(f"{where}: top-level fields {sorted(table)} are not re-spelled yet")
@@ -182,7 +303,10 @@ def respell_loot(table: dict, name: str) -> dict:
         pool["entries"] = [respell_entry(e, where) for e in pool["entries"]]
         pools.append(pool)
     out["pools"] = pools
-    out.setdefault("random_sequence", f"{NS}:blocks/{name}")
+    if "type" in out:
+        out["type"] = LOOT_TABLE_TYPES.get(out["type"], out["type"])
+    if sequence is not None:
+        out.setdefault("random_sequence", sequence)
     return out
 
 
@@ -285,6 +409,53 @@ class Build:
         self.files[path] = data
         self.sources.setdefault(path, []).append(manifest)
 
+    def resolved_model(self, rid: str, where: str) -> dict:
+        """A jar block model flattened through its botania: parents, which must end at minecraft:block/block."""
+        out, textures = {}, {}
+        while rid.startswith(f"{NS}:"):
+            model = self.jar.json(f"assets/{NS}/models/{rid.partition(':')[2]}.json")
+            if unknown := model.keys() - {"parent", "textures", "elements", "ambientocclusion", "display",
+                                          "gui_light", "__comment"}:
+                raise ManifestError(f"{where}: model {rid} fields {sorted(unknown)} are not composed yet")
+            textures = {**model.get("textures", {}), **textures}
+            for key in ("elements", "ambientocclusion", "display", "gui_light"):
+                if key in model:
+                    out.setdefault(key, model[key])
+            rid = model.get("parent", "")
+        if rid != "minecraft:block/block" or "elements" not in out:
+            raise ManifestError(f"{where}: model chain ends at {rid!r}, not elements under minecraft:block/block")
+        return {**out, "textures": textures}
+
+    def floating_item_model(self, manifest: str, name: str):
+        """The loader's item form of block/`name`, baked: grass island plus half-size flower, flower's transforms."""
+        colour = name.removesuffix("_mystical_flower")
+        item = f"floating_{name}" if colour == name else f"{colour}_floating_flower"
+        where = f"{manifest}: floating item model {name}"
+        path = f"assets/{NS}/models/item/{item}.json"
+        model = self.jar.json(path)
+        if model.get("loader") != FLOATING_LOADER or model.keys() != {"parent", "loader", "flower"} \
+                or model["flower"] != {"parent": f"{NS}:block/{name}"}:
+            raise ManifestError(f"{where}: jar {path} is not the {FLOATING_LOADER} model of block/{name}")
+        flower, island = (self.resolved_model(m, where) for m in (model["flower"]["parent"], FLOATING_ISLAND))
+        if shared := flower["textures"].keys() & island["textures"].keys():
+            raise ManifestError(f"{where}: flower and island both name textures {sorted(shared)}")
+
+        def shrink(point):
+            return [round(8 + (v - 8) * FLOATING_SCALE + 16 * lift, 4) for v, lift in zip(point, FLOATING_LIFT)]
+
+        def scaled(element):
+            if element.keys() - {"from", "to", "rotation", "shade", "faces"} \
+                    or any("uv" not in face for face in element["faces"].values()):
+                raise ManifestError(f"{where}: flower element needs explicit uv and no unknown fields to be scaled")
+            out = {**element, "from": shrink(element["from"]), "to": shrink(element["to"])}
+            if "rotation" in out:
+                out["rotation"] = {**out["rotation"], "origin": shrink(out["rotation"]["origin"])}
+            return out
+
+        composed = {"parent": "minecraft:block/block", **flower, "textures": {**island["textures"], **flower["textures"]},
+                    "elements": island["elements"] + [scaled(e) for e in flower["elements"]]}
+        self.put(path, dumps(composed), manifest)
+
     def add_lang(self, key: str, value: str, manifest: str):
         if self.lang.get(key, (value,))[0] != value:
             raise ManifestError(f"{manifest}: lang key {key} conflicts with {self.lang[key][1]}")
@@ -296,14 +467,18 @@ class Build:
             src = jar_pattern.format(name)
             dst = (out_pattern or jar_pattern).format(name)
             if kind == "loot_blocks" and transform is None:
-                data = dumps(respell_loot(self.jar.json(src), name))
+                data = dumps(respell_loot(self.jar.json(src), name, f"{NS}:blocks/{name}"))
+            elif kind == "loot_tables" and transform is None:
+                data = dumps(respell_loot(self.jar.json(src), name, None))
             elif kind == "recipes" and transform is None:
                 data = dumps(respell_recipe(self.jar.json(src), name))
             elif kind == "recipes" and transform == "gog_base":
                 recipe = self.jar.json(src)
                 if recipe.get("type") != GOG:
                     raise ManifestError(f"{manifest}: recipe {name} is {recipe.get('type')}, not {GOG}")
-                data = dumps(respell_recipe(recipe["base"], name))
+                base = recipe["base"]
+                data = dumps(respell_copied_ids(base) if base.get("type", "").startswith(f"{NS}:")
+                             else respell_recipe(base, name))
             elif kind == "item_models" and transform == "drop_overrides":
                 model = self.jar.json(src)
                 model.pop("overrides", None)
@@ -343,7 +518,8 @@ class Build:
                 missing = picked - {json.dumps(v, sort_keys=True) for v in jar_values}
                 if missing:
                     raise ManifestError(f"{manifest}: {sorted(missing)} not in the jar's {tag}; use authored_values (jar `#forge:` entries read as their `#c:` re-spelling)")
-        entry = self.tags.setdefault(key[0], {"jar": None, "picked": set(), "authored": set(), "by": set()})
+        entry = self.tags.setdefault(key[0], {"registry": registry, "jar": None, "picked": set(), "authored": set(),
+                                              "by": set()})
         if jar_values is not None:
             entry["jar"] = jar_values
         entry["picked"] |= picked
@@ -377,6 +553,10 @@ class Build:
                 raise ManifestError(f"{name}: `items` takes no transform")
             self.put(f"assets/{NS}/items/{item}.json",
                      dumps({"model": {"type": "minecraft:model", "model": f"{NS}:item/{item}"}}), name)
+        for flower, transform in entries(name, "floating_item_models", m.get("floating_item_models", [])):
+            if transform is not None:
+                raise ManifestError(f"{name}: `floating_item_models` takes no transform")
+            self.floating_item_model(name, flower)
         if m.get("lang"):
             jar_lang = self.jar.json(LANG)
             for key in (k for spec in m["lang"] for k in per_colour(spec)):
@@ -449,7 +629,7 @@ class Build:
                 for tex in doc.get("textures", []):
                     ref(tex, "textures/particle", ".png", path)
         for path, t in self.tags.items():
-            registry = path.split("/")[3]
+            registry = t["registry"]
             for v in t["jar"] or []:
                 rid = v["id"] if isinstance(v, dict) else v
                 if json.dumps(v, sort_keys=True) in t["picked"] and rid.startswith(f"#{NS}:"):

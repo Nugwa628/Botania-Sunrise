@@ -158,10 +158,8 @@ same "8D1 the 14 elven trades and the Lexica trade ship" "$(find data/botania/re
 for r in kekimurus fabulous_pool spark_upgrade_dispersive spark_upgrade_dominant spark_upgrade_recessive spark_upgrade_isolated spark_changer conjuration_catalyst; do
   same "8D1 (5X1, 5X2, 6X1) a shipped recipe makes botania:$r" "$([ "$(makes "botania:$r")" -ge 1 ] && echo yes || echo no)" yes
 done
-for r in agricarnation_chibi bellethorn_chibi bubbell_chibi clayconia_chibi hopperhock_chibi jiyuulia_chibi marimorphosis_chibi rannuncarpus_chibi \
-         solegnolia_chibi tangleberrie_chibi hydroangeas_motif blaze_quartz_deconstruct dark_quartz_deconstruct lavender_quartz_deconstruct \
-         red_quartz_deconstruct sunny_quartz_deconstruct; do
-  same "8D1 (6X2) the 16 recipes still deferred stay out: botania:mana_infusion/$r" "$(recipe_known "botania:mana_infusion/$r")" no
+for r in blaze_quartz_deconstruct dark_quartz_deconstruct lavender_quartz_deconstruct red_quartz_deconstruct sunny_quartz_deconstruct; do
+  same "8D1 (6X2) the 5 recipes still deferred stay out: botania:mana_infusion/$r" "$(recipe_known "botania:mana_infusion/$r")" no
 done
 same "8D1 the 17 runic altar recipes include the head recipe" "$(find data/botania/recipe/runic_altar -name '*.json' | wc -l)/$(find data/botania/recipe/runic_altar -name head.json | wc -l)" 17/1
 

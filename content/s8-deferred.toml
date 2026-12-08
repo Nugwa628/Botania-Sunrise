@@ -17,7 +17,7 @@ recipes = [
 
 # Still deferred (§9.3), by the slice that ships the recipe (roadmap.md); `*` stays within one directory.
 
-# Slice 9, flowers: floating_*, *_floating_flower, orechid/*, orechid_ignem/*, marimorphosis/*, mana_infusion/*_chibi, petal_apothecary/{bergamute,bubbell,dreadthorn,entropinnyum,exoflame,fallen_kanade,heisei_dream,hyacidus,jiyuulia,labellia,loonium,manastar,marimorphosis,medumone,narslimmus,orechid,orechid_ignem,pollidisiac,rafflowsia,rannuncarpus,solegnolia,spectranthemum,spectrolus,tangleberrie,tigerseye,vinculotus}
+# Slice 9's recipes are in `content/s9-deferred.toml`, with what remains deferred from them.
 
 # Slice 10, Gaia: gaia_{ingot,pylon,spreader}, terra_{axe,pick,sword}, terrasteel_{boots,chestplate,helmet,leggings}, star_sword, thunder_sword, petal_apothecary/{dandelifeon,shulk_me_not}, dynamic/{ancient_will_attach,terra_pick_tipping}
 
@@ -33,9 +33,9 @@ recipes = [
 
 # Slice 13, devices: *_light_relay, light_relay, light_launcher, red_string*, animated_torch, avatar, bellows, cacophonium, cocoon, fel_pumpkin, crafty_crate, open_crate, open_bucket, drum_{canopy,gathering,wild}, horn_{grass,leaves,snow}, mana_{bomb,detector,distributor,fluxfield,void}, pool_minecart, prism, pump, turntable, hourglass, spectral_platform, abstruse_platform, ghost_rail, starfield, teru_teru_bozu, tiny_planet_block, mana_infusion/{piston_relay,tiny_potato}
 
-# Slice 13, ingredients and seeds: phantom_ink, dynamic/{phantom_ink_apply,spell_cloth_apply,keep_ivy}, keep_ivy, spell_cloth, slime_bottle, placeholder, pattern_{1_1,1_2,1_3,2_1,2_2,2_3,3_1,3_2,donut}, {dry,golden,infused,mutated,scorched,vivid}_seeds, mana_infusion/{grass,mycel,podzol}_seeds, mushroom_stew
+# Slice 13, ingredients and seeds: phantom_ink, dynamic/{phantom_ink_apply,spell_cloth_apply,keep_ivy}, keep_ivy, spell_cloth, slime_bottle, placeholder, pattern_{1_1,1_2,1_3,2_1,2_2,2_3,3_1,3_2,donut}, {dry,golden,infused,mutated,scorched,vivid}_seeds, mana_infusion/{mycel,podzol}_seeds, mushroom_stew
 
-# Slice 13, decoration: *_pavement*, slab_recombine/*_pavement, stonecutting/*_pavement_to_*, azulejo_*, stonecutting/azulejo_*, *_shiny_flower, mushroom_{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}, apothecary_{deepslate,desert,forest,fungal,livingrock,mesa,mossy,mountain,plains,swamp,taiga}, metamorphic_*, chiseled_metamorphic_*, slab_recombine/metamorphic_*, stonecutting/*metamorphic_*, smelting/metamorphic_*, blaze_block, conversions/blazeblock_deconstruct, pure_daisy/obsidian, cell_block, ender_eye_block, mana_infusion/hydroangeas_motif, petal_apothecary/{daybloom,nightshade}_motif
+# Slice 13, decoration: *_pavement*, slab_recombine/*_pavement, stonecutting/*_pavement_to_*, azulejo_*, stonecutting/azulejo_*, mushroom_{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}, apothecary_{deepslate,desert,forest,fungal,livingrock,mesa,mossy,mountain,plains,swamp,taiga}, metamorphic_*, chiseled_metamorphic_*, slab_recombine/metamorphic_*, stonecutting/*metamorphic_*, smelting/metamorphic_*, blaze_block, conversions/blazeblock_deconstruct, pure_daisy/obsidian, cell_block, ender_eye_block
 
 # Slice 13, quartz: quartz_{blaze,dark,lavender,red,sunny}, {blaze,dark,lavender,red,sunny}_quartz*, chiseled_{blaze,dark,lavender,red,sunny}_quartz, slab_recombine/{blaze,dark,lavender,red,sunny}_quartz, stonecutting/{blaze,dark,lavender,red,sunny}_quartz_to_*, mana_infusion/{blaze,dark,lavender,red,sunny}_quartz_deconstruct
 

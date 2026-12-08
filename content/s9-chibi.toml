@@ -1,1 +1,123 @@
 description = "s9-chibi-data: Petite flowers and Dreadthorn data (docs/slices/s9.md §3.3, §3.20)."
+
+blockstates = [
+  "agricarnation_chibi", "bellethorn_chibi", "bubbell_chibi", "clayconia_chibi", "hopperhock_chibi",
+  "jiyuulia_chibi", "marimorphosis_chibi", "rannuncarpus_chibi", "solegnolia_chibi", "tangleberrie_chibi",
+  "dreadthorn",
+]
+block_models = [
+  "agricarnation_chibi", "bellethorn_chibi", "bubbell_chibi", "clayconia_chibi", "hopperhock_chibi",
+  "jiyuulia_chibi", "marimorphosis_chibi", "rannuncarpus_chibi", "solegnolia_chibi", "tangleberrie_chibi",
+  "dreadthorn", "shapes/cross",
+]
+item_models = [
+  "agricarnation_chibi", "bellethorn_chibi", "bubbell_chibi", "clayconia_chibi", "hopperhock_chibi",
+  "jiyuulia_chibi", "marimorphosis_chibi", "rannuncarpus_chibi", "solegnolia_chibi", "tangleberrie_chibi",
+  "dreadthorn",
+]
+items = [
+  "agricarnation_chibi", "bellethorn_chibi", "bubbell_chibi", "clayconia_chibi", "hopperhock_chibi",
+  "jiyuulia_chibi", "marimorphosis_chibi", "rannuncarpus_chibi", "solegnolia_chibi", "tangleberrie_chibi",
+  "dreadthorn",
+]
+textures = [
+  "block/agricarnation_chibi", "block/bellethorn_chibi", "block/bubbell_chibi", "block/clayconia_chibi",
+  "block/hopperhock_chibi", "block/jiyuulia_chibi", "block/marimorphosis_chibi", "block/rannuncarpus_chibi",
+  "block/solegnolia_chibi", "block/tangleberrie_chibi", "block/dreadthorn",
+]
+loot_blocks = [
+  "agricarnation_chibi", "bellethorn_chibi", "bubbell_chibi", "clayconia_chibi", "hopperhock_chibi",
+  "jiyuulia_chibi", "marimorphosis_chibi", "rannuncarpus_chibi", "solegnolia_chibi", "tangleberrie_chibi",
+  "dreadthorn",
+]
+recipes = [
+  { name = "mana_infusion/agricarnation_chibi", transform = "copy" },
+  { name = "mana_infusion/bellethorn_chibi", transform = "copy" },
+  { name = "mana_infusion/bubbell_chibi", transform = "copy" },
+  { name = "mana_infusion/clayconia_chibi", transform = "copy" },
+  { name = "mana_infusion/hopperhock_chibi", transform = "copy" },
+  { name = "mana_infusion/jiyuulia_chibi", transform = "copy" },
+  { name = "mana_infusion/marimorphosis_chibi", transform = "copy" },
+  { name = "mana_infusion/rannuncarpus_chibi", transform = "copy" },
+  { name = "mana_infusion/solegnolia_chibi", transform = "copy" },
+  { name = "mana_infusion/tangleberrie_chibi", transform = "copy" },
+  { name = "petal_apothecary/dreadthorn", transform = "copy" },
+]
+lang = [
+  "block.botania.agricarnation_chibi", "block.botania.bellethorn_chibi", "block.botania.bubbell_chibi",
+  "block.botania.clayconia_chibi", "block.botania.hopperhock_chibi", "block.botania.jiyuulia_chibi",
+  "block.botania.marimorphosis_chibi", "block.botania.rannuncarpus_chibi", "block.botania.solegnolia_chibi",
+  "block.botania.tangleberrie_chibi", "block.botania.dreadthorn",
+]
+
+[[tags]]
+registry = "block"
+tag = "botania:mini_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:mini_flowers"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:functional_special_flowers"
+values = [
+  "botania:agricarnation_chibi", "botania:bellethorn_chibi", "botania:bubbell_chibi", "botania:clayconia_chibi",
+  "botania:dreadthorn", "botania:hopperhock_chibi", "botania:jiyuulia_chibi", "botania:marimorphosis_chibi",
+  "botania:rannuncarpus_chibi", "botania:solegnolia_chibi", "botania:tangleberrie_chibi",
+]
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_special_flowers"
+values = [
+  "botania:agricarnation_chibi", "botania:bellethorn_chibi", "botania:bubbell_chibi", "botania:clayconia_chibi",
+  "botania:dreadthorn", "botania:hopperhock_chibi", "botania:jiyuulia_chibi", "botania:marimorphosis_chibi",
+  "botania:rannuncarpus_chibi", "botania:solegnolia_chibi", "botania:tangleberrie_chibi",
+]
+
+[authored."data/botania/sunrise/block/agricarnation_chibi.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/bellethorn_chibi.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/bubbell_chibi.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/clayconia_chibi.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/hopperhock_chibi.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/jiyuulia_chibi.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/marimorphosis_chibi.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/rannuncarpus_chibi.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/solegnolia_chibi.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/tangleberrie_chibi.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/dreadthorn.json"]
+template = "minecraft:poppy"
+properties = {}
