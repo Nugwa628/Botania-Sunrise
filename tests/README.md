@@ -9,6 +9,7 @@ and every suite sources the shared harness `tests/lib/ingame-common.sh`:
 | `tests/ingame-s2.sh` | 2, the burst and pool polish | `## Slice 2:` | `tests/results/ingame-s2-<commit>.log` |
 | `tests/ingame-sN.sh` | N ≥ 3 | `## Slice N:` | `tests/results/ingame-sN-<commit>.log` |
 | `tests/ingame-s5.sh` | 5, catalogues batch 1 | `## Slice 5:` | `tests/results/ingame-s5-<commit>.log` |
+| `tests/ingame-s6.sh` | 6, sparks and terrasteel | `## Slice 6:` | `tests/results/ingame-s6-<commit>.log` |
 
 ```
 cargo sunrise-mod build            # a suite launches the game with `cargo sunrise-mod run`
@@ -76,7 +77,8 @@ Sourcing it `cd`s to the repo root and sets `set -u`, `Y=100` (the level the blo
 | | `hand ITEM [N]` | put ITEM in the main hand and select it |
 | readouts | `bt SUB ARGS` | `/botania SUB ARGS` on the console, typed as the player if the console path did not run it |
 | | `info X Z` | the raw `/botania info X Y Z` answer |
-| | `parse KEY TEXT` | `mana cap burn aim flight receiver t` from a readout, and slice 5's `cooldown strength decay digesting streak foods ate filter facing wind powered redstone signal items variant lens`; nothing when absent |
+| | `parse KEY TEXT` | `mana cap burn aim flight receiver t` from a readout, slice 5's `cooldown strength decay digesting streak foods ate filter facing wind powered redstone signal items variant lens`, and slice 6's `network upgrade outgoing inbound invis augment comparator activated center stage stageTicks item enchants axis platform recipe`; nothing when absent. `mana`/`cap` also read the enchanter's `mana N/REQUIRED`; `stage` answers `idle gatherenchants gathermana doenchant reset` for a name or an ordinal |
+| | `spark_info X Z` | the `Spark above [x, y, z]: …` line under the block at X Y Z; nothing without a spark |
 | | `mana X Z`, `burn X Z`, `now X Z` | one key read at X Z; `now` is the game time (`t=`, else `time query gametime`) |
 | | `bmana X Z N`, `baim X Z AXIS` | `/botania mana` and `/botania aim` |
 | world | `put BLOCK X Z` | `setblock`, a `FAIL SETUP` only when it did not take |
@@ -258,3 +260,30 @@ Visual rows record `SKIP` after saving frames to `tests/results/`:
 - `s5-fabulous-a.png`, `s5-fabulous-b.png`: the fabulous pool's hue 60 ticks apart (5P3)
 - `s5-hopperhock-wand.png`, `s5-agricarnation-wand.png`: HUD lines and icons (5F5, 5F1)
 - `s5-book-<category>-<entry>-0.png` to `-3.png`: each new entry's first four spreads (5B1)
+
+## `ingame-s6.sh` — slice 6 in game
+
+Covers `PARITY.md`'s `## Slice 6:` rows (`docs/slices/s6.md` §8): the Spark and its four augments, the Spark Tinkerer,
+the two catalysts and their `mana_infusion` recipes, the Mana Pylon and Mana Enchanter, the Terrestrial Agglomeration
+Plate, terrasteel and the new Lexica entries. Like slice 5 it crafts from `data/botania/recipe` and reads
+`assets/botania/lexicon`, so it needs the imported assets of the build under test, and it uses the same wiped arena.
+
+- Sparks are only made and changed as a player does it: the item on the block, then an augment, dye or wand clicked on
+  the spark entity. Their state is read from the spark line of `/botania info` (`data get entity` does not answer for a
+  general entity at this pin).
+- Transfer rates are measured under `tick freeze` and `step`, so they are exact.
+- Pylon power is the third level cost the enchanting table offers (`sunrise-ctl menu`): at most 8 with no bookshelf,
+  16–20 with one pylon, 30 with two.
+- Phase 2 relaunches the world and reads back two sparks (and that mana still moves), a Tinkerer's augment, a charged
+  plate and an enchanter waiting for mana.
+
+Visual rows record `SKIP` after saving frames to `tests/results/`:
+
+- `s6-spark-nowand.png`, `s6-spark-wand.png`, `s6-spark-recessive-wand.png`, `s6-spark-indicator.png`: the spark, its
+  HUD and the network line (6K10, 6K7)
+- `s6-enchanter-gathering.png`, `s6-enchanter-hud.png`: pylon wisps, floating item, floor overlay, HUD (6Y2, 6E3)
+- `s6-plate-charging.png`: the plate's overlay and wisps (6P1, 6X4)
+- `s6-book-<category>-<entry>-0.png` to `-3.png`: each new entry's first four spreads (6L1)
+
+Not covered: invisible sparks (phantom ink is not shipped), Dispersive giving mana to items (none holds any), and who
+besides the clicker sees the network line (one player).
