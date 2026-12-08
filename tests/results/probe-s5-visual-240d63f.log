@@ -1,0 +1,47 @@
+== slice-5 visual probe, commit 240d63f, 2026-12-08T03:46Z, offscreen
+== pools: fabulous, mana, diluted, creative (left to right)
+  screenshot: tests/results/s5-probe-pools-a.png
+  screenshot: tests/results/s5-probe-pools-b.png
+  screenshot: tests/results/s5-probe-fabulous-hud.png
+  fabulous pool: {"chat":["Fabulous Mana Pool at [17, 100, 20]: 500000/1000000 mana, outputting false, t=193"],"ok":true,"result":1,"success":true}
+  screenshot: tests/results/s5-probe-diluted-hud.png
+  diluted pool: {"chat":["Diluted Mana Pool at [21, 100, 20]: 5000/10000 mana, outputting false, t=212"],"ok":true,"result":1,"success":true}
+  screenshot: tests/results/s5-probe-creative-hud.png
+  creative pool: {"chat":["The Everlasting Guilty Pool at [23, 100, 20]: 1000000/1000000 mana, outputting false, t=231"],"ok":true,"result":1,"success":true}
+== pulse spreader (right) and mana spreader (left), each with a lens, wool padding and scaffolding
+  spreader 21: lens botania:lens_bounce, padding 11, botania:redstone_spreader[has_scaffolding=true], variant redstone, aim 0,0,1
+  spreader 18: lens botania:lens_speed, padding 0, botania:mana_spreader[has_scaffolding=true], variant mana, aim 0,0,1
+  screenshot: tests/results/s5-probe-spreaders.png
+  screenshot: tests/results/s5-probe-pulse-side.png
+  screenshot: tests/results/s5-probe-pulse-hud.png
+  screenshot: tests/results/s5-probe-mana-hud.png
+== Hopperhock wand HUD with each filter name (the suite's own frame looks at the sky)
+  screenshot: tests/results/s5-probe-hopperhock-filter0.png
+  {"chat":["Hopperhock at [20, 100, 20]: 20/20 mana, binding [20, 100, 25], filter 0, t=430"],"ok":true,"result":1,"success":true}
+  screenshot: tests/results/s5-probe-hopperhock-filter1.png
+  {"chat":["Hopperhock at [20, 100, 20]: 20/20 mana, binding [20, 100, 25], filter 1, t=452"],"ok":true,"result":1,"success":true}
+  screenshot: tests/results/s5-probe-hopperhock-filter2.png
+  {"chat":["Hopperhock at [20, 100, 20]: 20/20 mana, binding [20, 100, 25], filter 2, t=474"],"ok":true,"result":1,"success":true}
+== runic altar HUD at 25%, 50% and full (Rune of Air, 5200)
+  screenshot: tests/results/s5-probe-altar-1300.png
+  altar at 1300: {"chat":["Runic Altar at [20, 100, 20]: 1300/5200 mana, items [botania:mana_powder, botania:manasteel_ingot, minecraft:white_carpet, minecraft:feather, minecraft:string], signal 1, cooldown 0, t=560"],"ok":true,"result":1,"success":true}
+  screenshot: tests/results/s5-probe-altar-2600.png
+  altar at 2600: {"chat":["Runic Altar at [20, 100, 20]: 2600/5200 mana, items [botania:mana_powder, botania:manasteel_ingot, minecraft:white_carpet, minecraft:feather, minecraft:string], signal 1, cooldown 0, t=585"],"ok":true,"result":1,"success":true}
+  screenshot: tests/results/s5-probe-altar-5200.png
+  altar at 5200: {"chat":["Runic Altar at [20, 100, 20]: 5200/5200 mana, items [botania:mana_powder, botania:manasteel_ingot, minecraft:white_carpet, minecraft:feather, minecraft:string], signal 2, cooldown 0, t=610"],"ok":true,"result":1,"success":true}
+== Lexica Botania: Mana index over two spreads (with the filler pack), then the shipped runic altar pages
+  screenshot: tests/results/s5-probe-book-landing.png
+  screenshot: tests/results/s5-probe-book-index-0.png
+  screenshot: tests/results/s5-probe-book-index-1.png
+  screenshot: tests/results/s5-probe-book-index-2.png
+  screenshot: tests/results/s5-probe-book-altar-0.png
+  screenshot: tests/results/s5-probe-book-altar-1.png
+  screenshot: tests/results/s5-probe-book-altar-2.png
+  screenshot: tests/results/s5-probe-book-altar-3.png
+  screenshot: tests/results/s5-probe-book-altar-4.png
+  screenshot: tests/results/s5-probe-book-altar-5.png
+  screenshot: tests/results/s5-probe-book-altar-6.png
+  filler entries seen by the book loader: 0 log lines; lexicon warnings: 
+== does 'wait 2' return under tick freeze (tests/ingame-s5.sh 5F2)
+  w 2 under freeze took 89 ms
+== done

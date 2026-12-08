@@ -1,0 +1,18 @@
+# Slice 5, lane s5-rosa: Rosa Arcana (docs/slices/s5.md §2). Format: docs/assets.md.
+description = "s5-rosa: Rosa Arcana block, item, apothecary recipe, disenchant sound"
+
+blockstates = ["rosa_arcana"]
+block_models = ["rosa_arcana", "shapes/cross"]
+item_models = ["rosa_arcana"]
+items = ["rosa_arcana"]
+textures = ["block/rosa_arcana"]
+loot_blocks = ["rosa_arcana"]
+# The recipe needs botania:rune_mana, which the s5-altar lane ships.
+recipes = [{ name = "petal_apothecary/rosa_arcana", transform = "copy" }]
+sounds = ["arcane_rose_disenchant"]
+lang = ["block.botania.rosa_arcana", "botania.subtitle.arcane_rose_disenchant"]
+
+# BotaniaFlowerBlocks: FLOWER_PROPS, as the endoflame (Properties.copy(Blocks.POPPY)).
+[authored."data/botania/sunrise/block/rosa_arcana.json"]
+template = "minecraft:poppy"
+properties = {}

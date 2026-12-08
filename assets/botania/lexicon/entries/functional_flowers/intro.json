@@ -1,0 +1,31 @@
+{
+  "category": "functional_flowers",
+  "name": "botania.entry.fIntro",
+  "pages": [
+    {
+      "text": "botania.page.fIntro0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.fIntro1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.fIntro2.port",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.fIntro3",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:redstone_root"
+      ],
+      "text": "botania.page.fIntro4",
+      "type": "crafting"
+    }
+  ],
+  "priority": true,
+  "sortnum": -10
+}

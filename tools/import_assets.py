@@ -43,7 +43,10 @@ SIMPLE_KINDS = {
 DYE_COLOURS = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan",
                "purple", "blue", "brown", "green", "red", "black")
 COLOUR = "{colour}"
-FORGE_TAGS = {"forge:dyes": "c:dyes", "forge:seeds": "c:seeds"}
+FORGE_TAGS = {"forge:dyes": "c:dyes", "forge:seeds": "c:seeds", "forge:glass/colorless": "c:glass_blocks/colorless",
+              "forge:glass_panes/colorless": "c:glass_panes/colorless"}
+ITEM_RENAMES = {"minecraft:grass": "minecraft:short_grass"}
+CUT_RECIPE_TYPES = {"botania:runic_altar_head"}
 GOG = "botania:gog_alternation"
 LOOT_FUNCTIONS = {"minecraft:set_count": {"count", "add"}, "minecraft:explosion_decay": set()}
 TOP_KEYS = set(SIMPLE_KINDS) | {"description", "items", "lang", "lang_authored", "tags", "sounds", "files", "authored"}
@@ -177,6 +180,11 @@ def respell_loot(table: dict, name: str) -> dict:
     return out
 
 
+def respell_item_id(item: str) -> str:
+    """An item id as 26.3 spells it: ids Minecraft renamed after 1.20.1 take their new name."""
+    return ITEM_RENAMES.get(item, item)
+
+
 def respell_ingredient(ing, where: str):
     if isinstance(ing, list):
         ids = [respell_ingredient(i, where) for i in ing]
@@ -184,7 +192,7 @@ def respell_ingredient(ing, where: str):
             raise ManifestError(f"{where}: 26.3 takes a list of item ids or one tag, not a list with a tag")
         return ids
     if isinstance(ing, dict) and ing.keys() == {"item"}:
-        return ing["item"]
+        return respell_item_id(ing["item"])
     if isinstance(ing, dict) and ing.keys() == {"tag"}:
         return "#" + respell_tag_id(ing["tag"], where)
     raise ManifestError(f"{where}: ingredient {ing} has no 26.3 spelling here")
@@ -213,7 +221,8 @@ def respell_recipe(recipe: dict, name: str) -> dict:
         result = {"item": result, **({"count": recipe["count"]} if "count" in recipe else {})}
     if result.keys() - {"item", "count"}:
         raise ManifestError(f"{where}: result fields {sorted(result)} are not re-spelled yet")
-    out["result"] = dict(sorted(("id" if k == "item" else k, v) for k, v in result.items()))
+    out["result"] = dict(sorted(("id" if k == "item" else k, respell_item_id(v) if k == "item" else v)
+                                for k, v in result.items()))
     return {"type": kind, **dict(sorted((k, v) for k, v in out.items() if k != "type"))}
 
 
@@ -285,6 +294,8 @@ class Build:
                 data = dumps(model)
             elif transform in (None, "copy"):
                 data = self.jar.read(src)
+                if kind == "recipes" and (cut := json.loads(data).get("type")) in CUT_RECIPE_TYPES:
+                    raise ManifestError(f"{manifest}: recipe {name} is {cut}, which is not ported")
             else:
                 raise ManifestError(f"{manifest}: `{kind}` has no transform {transform!r}")
             self.put(dst, data, manifest)

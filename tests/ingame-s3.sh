@@ -985,6 +985,10 @@ if [ -d data/botania/recipe ]; then
         ok "$row manifest pure_daisy $rel covered by daisy lane"
         CRAFTED_RECIPES["$rel"]=1
         ;;
+      RUNIC)
+        ok "$row manifest runic_altar $rel covered by slice-5 5A1"
+        CRAFTED_RECIPES["$rel"]=1
+        ;;
       *)
         no "$row manifest recipe $rel" "unhandled recipe type: $parsed"
         ;;

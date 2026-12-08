@@ -100,6 +100,13 @@ ingame_platform(){ # X0 Z0 X1 Z1 PX PZ: forceload, the player at PX PZ, dirt at 
 parse(){ # KEY TEXT: mana cap burn aim flight receiver binding rotation outputting t ...; prints the value, nothing when absent
   local key=$1 text=$2 r
   case $key in
+    cooldown|strength|decay|digesting|streak|foods|wind|redstone|signal)
+              echo "$text" | grep -oE "[ ,]$key -?[0-9]+" | head -1 | grep -oE -- '-?[0-9]+$' ;;
+    ate|powered) echo "$text" | grep -oE "[ ,]$key (true|false)" | head -1 | grep -oE '(true|false)$' ;;
+    filter)   echo "$text" | grep -oE '[ ,]filter [0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
+    facing)   echo "$text" | grep -oiE '[ ,]facing (north|south|east|west|up|down)' | head -1 | grep -oiE '[a-z]+$' | tr '[:upper:]' '[:lower:]' ;;
+    variant)  echo "$text" | grep -oE '[ ,]variant (mana|redstone)' | head -1 | grep -oE '[a-z]+$' ;;
+    lens)     echo "$text" | grep -oE '[ ,]lens [a-z0-9_.:]+' | head -1 | sed -E 's/^.lens //' ;;
     mana)     echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/ *\\?\/.*//' ;;
     cap)      echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/^[0-9]+ *\\?\/ *([0-9]+).*/\1/' ;;
     burn)     echo "$text" | grep -oiE 'burn[ =:]+-?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+' ;;
@@ -292,6 +299,12 @@ TAG_FALLBACK = {
     "minecraft:small_flowers": "minecraft:poppy",
     "minecraft:tall_flowers": "minecraft:peony",
     "minecraft:mushrooms": "minecraft:brown_mushroom",
+    "minecraft:wool_carpets": "minecraft:white_carpet",
+    "minecraft:leaves": "minecraft:oak_leaves",
+    "minecraft:saplings": "minecraft:oak_sapling",
+    "minecraft:sand": "minecraft:sand",
+    "c:glass_blocks/colorless": "minecraft:glass",
+    "c:glass_panes/colorless": "minecraft:glass_pane",
 }
 
 def resolve_tag(tag_id, seen=None):
@@ -376,6 +389,11 @@ elif rtype == "botania:mana_infusion":
     if not item:
         sys.exit(2)
     print("INFUSION", res_id, res_cnt, item, int(doc.get("mana", 0)))
+elif rtype == "botania:runic_altar":
+    ings = [resolve_ing(i) for i in doc.get("ingredients", [])]
+    if not ings or any(not x for x in ings):
+        sys.exit(2)
+    print("RUNIC", res_id, res_cnt, int(doc.get("mana", 0)), " ".join(ings))
 elif rtype in ("botania:pure_daisy", "botania:state_copying_pure_daisy"):
     print("DAISY", res_id, res_cnt)
 else:
@@ -435,6 +453,75 @@ float_between(){ # LABEL VALUE LO HI: a decimal in an inclusive range
   else
     no "$1" "got [$2], want $3..$4"
   fi
+}
+
+# ---- Server tests, saved data, frozen ticks and the HUD.
+test_count(){ # CONDITION...: the count `execute if CONDITION` reports, 0 when the test fails
+  say "execute if $*" | python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)
+chat = " ".join(str(x) for x in d.get("chat", []))
+m = re.search(r"count:\s*(\d+)", chat)
+if m:
+    print(m.group(1))
+elif "Test failed" in chat:
+    print(0)
+elif isinstance(d.get("result"), int):
+    print(d["result"])
+elif d.get("success") is False:
+    print(0)
+' 2>/dev/null
+}
+entity_count(){ test_count "entity @e[$1]"; } # SELECTOR
+data_value(){ # DATA-GET-ARGS: the value `data get ARGS` prints, its type suffix dropped; `absent` when there is none
+  say "data get $*" | python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)
+chat = " ".join(str(x) for x in d.get("chat", []))
+m = re.search(r"has the following (?:block|entity) data: (.*)$", chat)
+if not m or not d.get("success", True):
+    print("absent")
+else:
+    print(re.sub(r"(?<=[0-9])[bsLfd]$", "", m.group(1).strip()))
+' 2>/dev/null
+}
+block_nbt(){ data_value "block $1 $Y $2 $3"; } # X Z KEY
+step(){ cmd "tick step $1"; sleep $(($1 / 20 + 1)); } # TICKS: under `tick freeze`, where `w` does not advance
+burst_at(){ # "t x y z": the game time and the nearest mana burst's position, read with ticking frozen
+  local t pos
+  cmd "tick freeze"
+  t=$(say "time query gametime" | grep -oE '[0-9]+' | tail -1)
+  pos=$(entity_pos "type=botania:mana_burst,limit=1,sort=nearest")
+  cmd "tick unfreeze"
+  [ -n "$pos" ] && echo "$t $pos"
+}
+target_is(){ # X YY Z: the crosshair is on that block
+  c looking-at | python3 -c '
+import json, sys
+p = (json.load(sys.stdin).get("block") or {}).get("pos")
+sys.exit(0 if p == [int(a) for a in sys.argv[1:4]] else 1)' "$1" "$2" "$3" 2>/dev/null
+}
+sneak_air(){ # sneak-use the held item looking straight up at the sky
+  c look 0 -90 >/dev/null
+  c key shift down >/dev/null; w 2
+  c use-item >/dev/null; w 3
+  c key shift up >/dev/null; w 2
+}
+hud_px(){ # SHOT REF HEX: pixels of the HUD box under the crosshair that differ from REF and match colour HEX
+  python3 - "$1" "$2" "$3" <<'PY' 2>/dev/null || echo NaN
+import sys
+from PIL import Image
+a = Image.open(sys.argv[1]).convert("RGB"); b = Image.open(sys.argv[2]).convert("RGB")
+want = tuple(int(sys.argv[3][i:i + 2], 16) for i in (0, 2, 4))
+w, h = a.size
+n = 0
+for y in range(h // 2 + 24, h // 2 + 140):
+    for x in range(w // 2 - 240, w // 2 + 240):
+        pa, pb = a.getpixel((x, y)), b.getpixel((x, y))
+        if sum(abs(i - j) for i, j in zip(pa, pb)) > 48 and all(abs(i - j) <= 48 for i, j in zip(pa, want)):
+            n += 1
+print(n)
+PY
 }
 
 # ---- The report.

@@ -1,9 +1,28 @@
 {
+  "agricarnation": {
+    "sounds": [
+      {
+        "name": "botania:agricarnation",
+        "volume": 0.01
+      }
+    ],
+    "subtitle": "botania.subtitle.agricarnation"
+  },
   "altar_craft": {
     "sounds": [
       "botania:altarcraft"
     ],
     "subtitle": "botania.subtitle.altarCraft"
+  },
+  "arcane_rose_disenchant": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.grindstone.use",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "botania.subtitle.arcane_rose_disenchant"
   },
   "ding": {
     "sounds": [
@@ -33,10 +52,85 @@
     ],
     "subtitle": "botania.subtitle.manaPoolCraft"
   },
+  "rune_altar_craft": {
+    "sounds": [
+      "botania:runealtarcraft"
+    ],
+    "subtitle": "botania.subtitle.runeAltarCraft"
+  },
+  "rune_altar_start": {
+    "sounds": [
+      "botania:runealtarstart"
+    ],
+    "subtitle": "botania.subtitle.runeAltarStart"
+  },
+  "spreader_add_lens": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.glass.place"
+      }
+    ],
+    "subtitle": "botania.subtitle.spreaderAddLens"
+  },
+  "spreader_cover": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.wool.place"
+      }
+    ],
+    "subtitle": "botania.subtitle.spreaderCover"
+  },
   "spreader_fire": {
     "sounds": [
       "botania:spreaderfire"
     ],
     "subtitle": "botania.subtitle.spreaderFire"
+  },
+  "spreader_remove_lens": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.glass.place"
+      }
+    ],
+    "subtitle": "botania.subtitle.spreaderRemoveLens"
+  },
+  "spreader_scaffold": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.scaffolding.place"
+      }
+    ],
+    "subtitle": "botania.subtitle.spreaderScaffold"
+  },
+  "spreader_un_scaffold": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.scaffolding.break"
+      }
+    ],
+    "subtitle": "botania.subtitle.spreaderUnScaffold"
+  },
+  "spreader_uncover": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.wool.break"
+      }
+    ],
+    "subtitle": "botania.subtitle.spreaderUncover"
+  },
+  "thermalily": {
+    "sounds": [
+      {
+        "name": "botania:thermalily",
+        "volume": 0.2
+      }
+    ],
+    "subtitle": "botania.subtitle.thermalily"
   }
 }

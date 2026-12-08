@@ -12,7 +12,8 @@ use mod_api::{
 pub use super::apothecary::ApothecaryRecipe;
 pub use super::daisy::DaisyRecipe;
 pub use super::infusion::InfusionRecipe;
-use super::{apothecary, daisy, infusion};
+pub use super::runic::RunicRecipe;
+use super::{apothecary, daisy, infusion, runic};
 use crate::module::BotaniaModule;
 use crate::state::{compound, read_bool};
 
@@ -70,11 +71,13 @@ impl RawState {
 pub struct ItemFlags {
     pub apothecary_spawned: bool,
     pub infusion_spawned: bool,
+    pub runic_altar_spawned: bool,
 }
 
 /// `ItemFlagsComponent.writeToNbt` keys (`ItemFlagsComponent:55–60`).
 const KEY_APOTHECARY_SPAWNED: &str = "ApothecarySpawned";
 const KEY_INFUSION_SPAWNED: &str = "ManaInfusionSpawned";
+const KEY_RUNIC_ALTAR_SPAWNED: &str = "runicAltarSpawned";
 
 impl ItemFlags {
     fn fields(self) -> Compound {
@@ -87,6 +90,10 @@ impl ItemFlags {
                 KEY_INFUSION_SPAWNED,
                 Tag::Byte(i8::from(self.infusion_spawned)),
             ),
+            (
+                KEY_RUNIC_ALTAR_SPAWNED,
+                Tag::Byte(i8::from(self.runic_altar_spawned)),
+            ),
         ])
     }
 
@@ -94,6 +101,7 @@ impl ItemFlags {
         Self {
             apothecary_spawned: read_bool(nbt, KEY_APOTHECARY_SPAWNED, false),
             infusion_spawned: read_bool(nbt, KEY_INFUSION_SPAWNED, false),
+            runic_altar_spawned: read_bool(nbt, KEY_RUNIC_ALTAR_SPAWNED, false),
         }
     }
 }
@@ -106,6 +114,7 @@ pub static ITEM_FLAGS: OnceLock<AttachmentKey<ItemFlags>> = OnceLock::new();
 pub enum Machine {
     Apothecary,
     Infusion,
+    RunicAltar,
 }
 
 /// `SimpleInventoryBlockEntity.writePacketNBT` (`:57–58`) saves through `ContainerHelper.saveAllItems` (`m_18973_`): an `Items` list.
@@ -114,12 +123,13 @@ pub const INVENTORY_KEY: &str = "Items";
 pub const SLOT_KEY: &str = "Slot";
 
 /// The recipe types Botania declares (`BotaniaRecipeTypes`), the machines' own.
-pub const RECIPE_TYPES: [&str; 3] = [apothecary::TYPE, infusion::TYPE, daisy::TYPE];
+pub const RECIPE_TYPES: [&str; 4] = [apothecary::TYPE, infusion::TYPE, daisy::TYPE, runic::TYPE];
 
 type Check = fn(&Value) -> Result<(), String>;
 
 /// Each machine serializer and the recipe type it loads into.
-const SERIALIZERS: [(&str, &str, Check); 4] = [
+const SERIALIZERS: [(&str, &str, Check); 5] = [
+    (runic::TYPE, runic::TYPE, runic::check),
     (apothecary::TYPE, apothecary::TYPE, apothecary::check),
     (infusion::TYPE, infusion::TYPE, infusion::check),
     (daisy::TYPE, daisy::TYPE, daisy::check),
@@ -129,6 +139,7 @@ const SERIALIZERS: [(&str, &str, Check); 4] = [
 static APOTHECARY: RwLock<Option<Arc<[ApothecaryRecipe]>>> = RwLock::new(None);
 static INFUSION: RwLock<Option<Arc<[InfusionRecipe]>>> = RwLock::new(None);
 static DAISY: RwLock<Option<Arc<[DaisyRecipe]>>> = RwLock::new(None);
+static RUNIC: RwLock<Option<Arc<[RunicRecipe]>>> = RwLock::new(None);
 
 fn cached<T>(cache: &RwLock<Option<Arc<[T]>>>) -> Arc<[T]> {
     cache
@@ -158,6 +169,12 @@ pub fn infusion() -> Arc<[InfusionRecipe]> {
 #[must_use]
 pub fn daisy() -> Arc<[DaisyRecipe]> {
     cached(&DAISY)
+}
+
+/// The loaded `botania:runic_altar` recipes, in recipe-manager order.
+#[must_use]
+pub fn runic() -> Arc<[RunicRecipe]> {
+    cached(&RUNIC)
 }
 
 /// `PetalsRecipe.matches`: each slot takes the first remaining input that `accepts` it, and none may remain.
@@ -220,6 +237,7 @@ pub fn set_flag(host: &mut dyn ServerHost, item: ItemEntityRef, by: Machine) {
     match by {
         Machine::Apothecary => flags.apothecary_spawned = true,
         Machine::Infusion => flags.infusion_spawned = true,
+        Machine::RunicAltar => flags.runic_altar_spawned = true,
     }
     let _ = key.set(host, Holder::Entity(item.entity().id()), flags);
 }
@@ -390,6 +408,7 @@ impl BotaniaModule for RecipeCoreModule {
         publish(&APOTHECARY, load(cx, apothecary::TYPE, apothecary::decode));
         publish(&INFUSION, load(cx, infusion::TYPE, infusion::decode));
         publish(&DAISY, load(cx, daisy::TYPE, daisy::decode));
+        publish(&RUNIC, load(cx, runic::TYPE, runic::decode));
     }
 }
 
@@ -513,10 +532,12 @@ pub(crate) mod tests {
         let flags = ItemFlags {
             apothecary_spawned: true,
             infusion_spawned: false,
+            runic_altar_spawned: true,
         };
         let nbt = flags.fields();
         assert!(read_bool(&nbt, "ApothecarySpawned", false));
         assert!(!read_bool(&nbt, "ManaInfusionSpawned", true));
+        assert!(read_bool(&nbt, "runicAltarSpawned", false));
         assert_eq!(ItemFlags::read(&nbt), flags);
         assert_eq!(ItemFlags::read(&Compound::new()), ItemFlags::default());
     }

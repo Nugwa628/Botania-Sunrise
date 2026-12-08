@@ -1,0 +1,152 @@
+{
+  "category": "basics",
+  "icon": "botania:runic_altar",
+  "name": "botania.entry.runeAltar",
+  "pages": [
+    {
+      "text": "botania.page.runeAltar21",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.runeAltar0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.runeAltar1",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar",
+        "botania:runic_altar_alt"
+      ],
+      "text": "botania.page.runeAltar2",
+      "type": "crafting_multi"
+    },
+    {
+      "text": "botania.page.runeAltar3",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.runeAltar20",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.runeAltar22",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/water"
+      ],
+      "text": "botania.page.runeAltar4",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/earth"
+      ],
+      "text": "botania.page.runeAltar5",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/air"
+      ],
+      "text": "botania.page.runeAltar6",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/fire"
+      ],
+      "text": "botania.page.runeAltar7",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/spring"
+      ],
+      "text": "botania.page.runeAltar8",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/summer"
+      ],
+      "text": "botania.page.runeAltar9",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/autumn"
+      ],
+      "text": "botania.page.runeAltar10",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/winter"
+      ],
+      "text": "botania.page.runeAltar11",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/mana"
+      ],
+      "text": "botania.page.runeAltar12",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/lust"
+      ],
+      "text": "botania.page.runeAltar13",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/gluttony"
+      ],
+      "text": "botania.page.runeAltar14",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/greed"
+      ],
+      "text": "botania.page.runeAltar15",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/sloth"
+      ],
+      "text": "botania.page.runeAltar16",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/wrath"
+      ],
+      "text": "botania.page.runeAltar17",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/envy"
+      ],
+      "text": "botania.page.runeAltar18",
+      "type": "runic_altar"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/pride"
+      ],
+      "text": "botania.page.runeAltar19",
+      "type": "runic_altar"
+    }
+  ],
+  "priority": true
+}

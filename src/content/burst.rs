@@ -2,17 +2,18 @@
 use std::sync::OnceLock;
 
 use mod_api::{
-    AttachmentCodec, AttachmentDescriptor, AttachmentError, AttachmentKey, BlockKey, ClipBlock,
-    ClipError, ClipFluid, ClipOutcome, CodecContext, CollisionContext, Compound, EntityPart,
-    EntityRef, EntitySpawn, EntityTypeKey, GeneralEntityCategory, GeneralEntityTickEvent,
-    GeneralSavePolicy, Holder, Host, LevelRef, Registrar, RegistrationContext, ServerHost,
-    SpawnBody, Tag, TagKey,
+    AttachmentCodec, AttachmentDescriptor, AttachmentError, AttachmentKey, BlockFace, BlockKey,
+    ClipBlock, ClipError, ClipFluid, ClipOutcome, CodecContext, CollisionContext, Compound,
+    EntityPart, EntityRef, EntitySpawn, EntityTypeKey, GeneralEntityCategory,
+    GeneralEntityTickEvent, GeneralSavePolicy, Holder, Host, LevelRef, Registrar,
+    RegistrationContext, ServerHost, SpawnBody, Tag, TagKey,
 };
 
+use crate::content::lens::{self, BurstProps, LensKind};
 use crate::content::{particles, spreader};
 use crate::mana;
 use crate::module::BotaniaModule;
-use crate::runtime::{self, BlockClip, BurstStep, BurstWorld};
+use crate::runtime::{self, BlockClip, BurstStep, BurstWorld, Target};
 use crate::state::{self, key, read_bool, read_float, read_int};
 
 /// `BotaniaEntities.MANA_BURST`.
@@ -29,6 +30,10 @@ pub const KEY_COLOR: &str = "color";
 pub const KEY_SPREADER: [&str; 3] = ["spreaderX", "spreaderY", "spreaderZ"];
 pub const KEY_LEFT_SOURCE: &str = "leftSource";
 pub const KEY_LAST_COLLISION: [&str; 3] = ["lastCollisionX", "lastCollisionY", "lastCollisionZ"];
+pub const KEY_GRAVITY: &str = "gravity";
+pub const KEY_LENS_STACK: &str = "lensStack";
+/// The burst's velocity as three doubles (vanilla's `Motion`); absent in a slice-2 save.
+pub const KEY_MOTION: &str = "motion";
 
 /// The burst's own state (`botania:burst_state`); position and velocity are the entity's.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -43,6 +48,10 @@ pub struct BurstState {
     pub source: [i32; 3],
     pub left_source: bool,
     pub last_collision: Option<[i32; 3]>,
+    pub gravity: f32,
+    pub lens: Option<LensKind>,
+    /// Blocks per tick; zero marks a slice-2 save, which flies on its facing.
+    pub velocity: [f64; 3],
 }
 
 impl BurstState {
@@ -71,6 +80,25 @@ impl BurstState {
                 put(name, Tag::Int(value));
             }
         }
+        put(KEY_GRAVITY, Tag::Float(self.gravity.to_bits()));
+        if let Some(kind) = self.lens {
+            put(
+                KEY_LENS_STACK,
+                Tag::Compound(state::compound(vec![
+                    ("id", Tag::String(kind.item_id().into())),
+                    ("count", Tag::Int(1)),
+                ])),
+            );
+        }
+        put(
+            KEY_MOTION,
+            Tag::List(
+                self.velocity
+                    .iter()
+                    .map(|v| Tag::Double(v.to_bits()))
+                    .collect(),
+            ),
+        );
         nbt
     }
 
@@ -91,7 +119,33 @@ impl BurstState {
             left_source: read_bool(nbt, KEY_LEFT_SOURCE, false),
             last_collision: has_collision
                 .then(|| KEY_LAST_COLLISION.map(|name| read_int(nbt, name))),
+            gravity: read_float(nbt, KEY_GRAVITY),
+            lens: read_lens(nbt),
+            velocity: read_motion(nbt),
         }
+    }
+}
+
+fn read_motion(nbt: &Compound) -> [f64; 3] {
+    let Some(Tag::List(items)) = nbt.get(&key(KEY_MOTION)) else {
+        return [0.0; 3];
+    };
+    match items.as_slice() {
+        [Tag::Double(x), Tag::Double(y), Tag::Double(z)] => {
+            [x, y, z].map(|bits| f64::from_bits(*bits))
+        }
+        _ => [0.0; 3],
+    }
+}
+
+fn read_lens(nbt: &Compound) -> Option<LensKind> {
+    match nbt.get(&key(KEY_LENS_STACK))? {
+        Tag::Compound(stack) => match stack.get(&key("id"))? {
+            Tag::String(id) => lens::from_item(&id.to_string_lossy()),
+            _ => None,
+        },
+        Tag::String(id) => lens::from_item(&id.to_string_lossy()),
+        _ => None,
     }
 }
 
@@ -108,12 +162,31 @@ pub fn spawn(
     spreader_pos: [i32; 3],
     aim: [i32; 3],
 ) -> Option<(EntityRef, u128)> {
+    spawn_with_props(
+        host,
+        level,
+        spreader_pos,
+        aim,
+        spreader::variant_props(spreader::SpreaderVariant::Mana),
+        None,
+    )
+}
+
+/// Spawn a burst with explicit [`BurstProps`] and optional [`LensKind`]; answers the entity and its UUID.
+pub fn spawn_with_props(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    spreader_pos: [i32; 3],
+    aim: [i32; 3],
+    props: BurstProps,
+    lens: Option<LensKind>,
+) -> Option<(EntityRef, u128)> {
     let key = STATE.get()?;
+    let state = runtime::burst_from_props(spreader_pos, aim, &props, lens);
     let mut spawn = EntitySpawn::new(SpawnBody::General);
-    spawn.velocity = runtime::burst_velocity(aim);
+    spawn.velocity = state.velocity;
     spawn.rotation = Some(runtime::burst_rotation(aim));
     let entity = level.spawn_entity(host, KIND, runtime::burst_origin(spreader_pos), &spawn)?;
-    let state = runtime::new_burst(spreader_pos);
     let holder = Holder::Entity(entity.id());
     let uuid = key
         .set(host, holder, state)
@@ -225,8 +298,9 @@ impl BurstWorld for LiveLevel<'_> {
         })
     }
 
-    fn is_receiver(&mut self, pos: [i32; 3]) -> bool {
-        mana::receiver_at(self.host, self.level, pos).is_some()
+    fn target(&mut self, pos: [i32; 3]) -> Option<Target> {
+        mana::burst_target_at(self.host, self.level, pos)
+            .map(|takes| if takes { Target::Open } else { Target::Idle })
     }
 }
 
@@ -236,9 +310,23 @@ fn block_clip(outcome: Result<ClipOutcome, ClipError>) -> BlockClip {
         Ok(ClipOutcome::Hit(hit)) if !hit.miss => BlockClip::Hit {
             block: hit.block,
             location: hit.location,
+            face: face_normal(hit.face),
         },
         Ok(ClipOutcome::Unloaded { .. }) => BlockClip::Unloaded,
         Ok(_) | Err(_) => BlockClip::Miss,
+    }
+}
+
+/// The outward unit normal of a block face (`Direction.getNormal`).
+fn face_normal(face: BlockFace) -> [i32; 3] {
+    match face {
+        BlockFace::Down => [0, -1, 0],
+        BlockFace::Up => [0, 1, 0],
+        BlockFace::North => [0, 0, -1],
+        BlockFace::South => [0, 0, 1],
+        BlockFace::West => [-1, 0, 0],
+        BlockFace::East => [1, 0, 0],
+        _ => [0; 3],
     }
 }
 
@@ -257,8 +345,6 @@ impl EntityPart for BurstPart {
         else {
             return;
         };
-        // Fluids neither slow nor push a burst (`Burst:215`, `:220`): the facing keeps the true velocity.
-        let velocity = runtime::burst_velocity(runtime::aim_away_from(yaw, pitch));
         let holder = Holder::Entity(entity.id());
         let host = subject.host();
         let Some(level) = entity.level(&*host) else {
@@ -268,7 +354,11 @@ impl EntityPart for BurstPart {
             entity.discard(host);
             return;
         };
-        let previous = pos;
+        // Fluids neither slow nor push a burst (`Burst:215`, `:220`): it flies on the velocity it carries.
+        if state.velocity == [0.0; 3] {
+            state.velocity = runtime::burst_velocity(runtime::aim_away_from(yaw, pitch));
+        }
+        let (previous, velocity) = (pos, state.velocity);
         let step = runtime::burst_step(
             &mut LiveLevel {
                 host: &*host,
@@ -276,7 +366,6 @@ impl EntityPart for BurstPart {
                 burst: Some(entity),
             },
             &mut pos,
-            velocity,
             &mut state,
         );
         match step {
@@ -305,16 +394,17 @@ impl EntityPart for BurstPart {
                     &state,
                     particles::trail_seed_for(uuid),
                 );
-                subject.with_view(|mut view| view.set_delta_movement(velocity));
+                subject.with_view(|mut view| view.set_delta_movement(state.velocity));
             }
             BurstStep::Spent => {
                 spreader::release(host, level, state.source, uuid);
                 entity.discard(host);
             }
-            BurstStep::Landed { at, receiver, mana } => {
+            BurstStep::Landed { at, target, mana } => {
+                let delivers = target == Some(Target::Open) && mana > 0;
                 let _ = subject.transaction(|scope, _| {
                     let host = scope.host();
-                    if receiver && !deliver(host, level, at, mana) {
+                    if delivers && !deliver(host, level, at, mana) {
                         return Err(());
                     }
                     spreader::release(host, level, state.source, uuid);
@@ -361,10 +451,35 @@ mod tests {
             source: [3, 64, -7],
             left_source: true,
             last_collision: Some([10, 64, -7]),
+            gravity: 0.0015,
+            lens: Some(LensKind::Gravity),
+            velocity: [0.2, -0.0015, 0.0],
         };
         assert_eq!(BurstState::read(&state.fields()), state);
         state.last_collision = None;
+        state.gravity = 0.0;
+        state.lens = None;
+        state.velocity = [0.0; 3];
         assert_eq!(BurstState::read(&state.fields()), state);
+    }
+
+    #[test]
+    fn slice_two_burst_saves_default_gravity_and_lens() {
+        let mut nbt = runtime::new_burst([1, 64, 2]).fields();
+        nbt.remove(&key(KEY_GRAVITY));
+        nbt.remove(&key(KEY_LENS_STACK));
+        nbt.remove(&key(KEY_MOTION));
+        let loaded = BurstState::read(&nbt);
+        assert_eq!(loaded.gravity, 0.0);
+        assert_eq!(loaded.lens, None);
+        assert_eq!(loaded.velocity, [0.0; 3]);
+    }
+
+    #[test]
+    fn a_face_normal_points_out_of_the_block() {
+        assert_eq!(face_normal(BlockFace::East), [1, 0, 0]);
+        assert_eq!(face_normal(BlockFace::Down), [0, -1, 0]);
+        assert_eq!(face_normal(BlockFace::North), [0, 0, -1]);
     }
 
     #[test]

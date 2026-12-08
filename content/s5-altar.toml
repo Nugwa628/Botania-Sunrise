@@ -1,0 +1,124 @@
+# Slice 5, lane s5-altar: Runic Altar, 16 runes and runic altar recipes (docs/slices/s5.md §4).
+description = "s5-altar: Runic Altar, 16 runes, rune recipes and altar sounds"
+
+blockstates = ["runic_altar"]
+block_models = ["runic_altar"]
+item_models = [
+  "runic_altar", "rune_water", "rune_fire", "rune_earth", "rune_air", "rune_spring", "rune_summer", "rune_autumn",
+  "rune_winter", "rune_mana", "rune_lust", "rune_gluttony", "rune_greed", "rune_sloth", "rune_wrath", "rune_envy",
+  "rune_pride",
+]
+items = [
+  "runic_altar", "rune_water", "rune_fire", "rune_earth", "rune_air", "rune_spring", "rune_summer", "rune_autumn",
+  "rune_winter", "rune_mana", "rune_lust", "rune_gluttony", "rune_greed", "rune_sloth", "rune_wrath", "rune_envy",
+  "rune_pride",
+]
+textures = [
+  "block/runic_altar_bottom", "block/runic_altar_side", "block/runic_altar_top",
+  "item/rune_water", "item/rune_fire", "item/rune_earth", "item/rune_air", "item/rune_spring", "item/rune_summer",
+  "item/rune_autumn", "item/rune_winter", "item/rune_mana", "item/rune_lust", "item/rune_gluttony", "item/rune_greed",
+  "item/rune_sloth", "item/rune_wrath", "item/rune_envy", "item/rune_pride",
+]
+loot_blocks = ["runic_altar"]
+sounds = ["rune_altar_start", "rune_altar_craft"]
+lang = [
+  "block.botania.runic_altar",
+  "item.botania.rune_water", "item.botania.rune_fire", "item.botania.rune_earth", "item.botania.rune_air",
+  "item.botania.rune_spring", "item.botania.rune_summer", "item.botania.rune_autumn", "item.botania.rune_winter",
+  "item.botania.rune_mana", "item.botania.rune_lust", "item.botania.rune_gluttony", "item.botania.rune_greed",
+  "item.botania.rune_sloth", "item.botania.rune_wrath", "item.botania.rune_envy", "item.botania.rune_pride",
+  "botaniamisc.altarRefill0", "botaniamisc.altarRefill1",
+  "botania.subtitle.runeAltarStart", "botania.subtitle.runeAltarCraft",
+]
+
+# The copied rune recipes keep the jar's spelling for `src/recipes/runic.rs`; `runic_altar/head` is cut (pixie dust).
+recipes = [
+  "runic_altar",
+  "runic_altar_alt",
+  { name = "runic_altar/water", transform = "copy" },
+  { name = "runic_altar/fire", transform = "copy" },
+  { name = "runic_altar/earth", transform = "copy" },
+  { name = "runic_altar/air", transform = "copy" },
+  { name = "runic_altar/spring", transform = "copy" },
+  { name = "runic_altar/summer", transform = "copy" },
+  { name = "runic_altar/autumn", transform = "copy" },
+  { name = "runic_altar/winter", transform = "copy" },
+  { name = "runic_altar/mana", transform = "copy" },
+  { name = "runic_altar/lust", transform = "copy" },
+  { name = "runic_altar/gluttony", transform = "copy" },
+  { name = "runic_altar/greed", transform = "copy" },
+  { name = "runic_altar/sloth", transform = "copy" },
+  { name = "runic_altar/wrath", transform = "copy" },
+  { name = "runic_altar/envy", transform = "copy" },
+  { name = "runic_altar/pride", transform = "copy" },
+]
+
+[[tags]]
+registry = "item"
+tag = "botania:runes"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = ["botania:runic_altar"]
+
+# BotaniaBlocks.runeAltar copies livingrock; a top slab on a narrower base (`AltarBlock:43–45`), waterloggable.
+[authored."data/botania/sunrise/block/runic_altar.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, occludes = false, requires_tool = true, sounds = "minecraft:stone" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [
+  [0.0, 0.375, 0.0, 1.0, 0.75, 1.0],
+  [0.125, 0.0, 0.125, 0.875, 0.375, 0.875],
+] }
+
+# BotaniaItems: each rune is a `RuneItem` with `defaultBuilder()`.
+[authored."data/botania/sunrise/item/rune_water.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_fire.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_earth.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_air.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_spring.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_summer.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_autumn.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_winter.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_mana.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_lust.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_gluttony.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_greed.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_sloth.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_wrath.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_envy.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/rune_pride.json"]
+template = "minecraft:paper"

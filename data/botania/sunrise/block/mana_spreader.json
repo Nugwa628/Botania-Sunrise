@@ -11,6 +11,9 @@
       ]
     ]
   },
+  "default_state": {
+    "has_scaffolding": "false"
+  },
   "properties": {
     "explosion_resistance": 2.0,
     "hardness": 2.0,
@@ -30,6 +33,11 @@
         0.875
       ]
     ]
+  },
+  "state_properties": {
+    "has_scaffolding": {
+      "type": "boolean"
+    }
   },
   "template": "minecraft:stone"
 }

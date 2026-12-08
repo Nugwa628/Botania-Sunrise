@@ -2,11 +2,13 @@
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
+use mod_api::text::TextStyle;
 use mod_api::{
     AnalogOutputEvent, BlockEntityPart, BlockEntityTickEvent, BlockEntityUpdateTagEvent, BlockHit,
     BlockPart, ClientHost, Compound, DrawContext, GameEventContext, HasAnalogOutputEvent, Host,
-    ItemEntityRef, LevelHost, LevelRandomHost, LevelRef, PreRemoveSideEffectsEvent, Registrar,
-    RegistrationContext, ServerHost, SoundSource, StatType, Tag, TransactionError,
+    ItemEntityRef, ItemPart, LevelHost, LevelRandomHost, LevelRef, PreRemoveSideEffectsEvent,
+    Registrar, RegistrationContext, ServerHost, SoundSource, StatType, Tag, Text, TooltipEvent,
+    TransactionError,
 };
 
 use crate::client::hud::WandHudBlock;
@@ -21,31 +23,191 @@ use crate::state::{self, KEY_MANA, compound, key, mana_field, read_bool, read_in
 
 /// `BotaniaBlocks.MANA_POOL`.
 pub const ID: &str = "botania:mana_pool";
+/// `BotaniaBlocks.DILUTED_POOL`.
+pub const DILUTED_ID: &str = "botania:diluted_pool";
+/// `BotaniaBlocks.FABULOUS_POOL`.
+pub const FABULOUS_ID: &str = "botania:fabulous_pool";
+/// `BotaniaBlocks.CREATIVE_POOL`.
+pub const CREATIVE_ID: &str = "botania:creative_pool";
 const TYPE: &str = "mana_pool";
-const NAME: &str = "Mana Pool";
 
 /// Upstream's saved key (`PoolBE:17`).
 pub const KEY_OUTPUTTING: &str = "outputting";
+/// Upstream's saved capacity key (`PoolBE:492`), `-1` until the first tick sets it.
+pub const KEY_MANA_CAP: &str = "manaCap";
+
+/// A diluted pool's capacity (`PoolBE:253–254`).
+pub const DILUTED_CAPACITY: i32 = 10_000;
+/// What a creative pool always reports as held (`PoolBE:582`).
+pub const CREATIVE_MANA: i32 = 1_000_000;
 
 /// `ManaPoolBlockEntity$WandHud`'s colour.
 const HUD_COLOUR: u32 = 0x00_95FF;
 
-pub static BLOCK: ManaBlock = ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt)));
+/// `ManaPoolBlock$Variant` (`PoolBlock:73–77`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Variant {
+    #[default]
+    Default,
+    Diluted,
+    Fabulous,
+    Creative,
+}
 
-/// A saved pool: its mana ([`Pool`]) and whether it is outputting (the wand's toggle).
+impl Variant {
+    pub const ALL: [Self; 4] = [Self::Default, Self::Diluted, Self::Fabulous, Self::Creative];
+
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Default => ID,
+            Self::Diluted => DILUTED_ID,
+            Self::Fabulous => FABULOUS_ID,
+            Self::Creative => CREATIVE_ID,
+        }
+    }
+
+    /// The jar's English block name (`block.botania.*`).
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Default => "Mana Pool",
+            Self::Diluted => "Diluted Mana Pool",
+            Self::Fabulous => "Fabulous Mana Pool",
+            Self::Creative => "The Everlasting Guilty Pool",
+        }
+    }
+
+    /// `initManaCapAndNetwork` (`PoolBE:253–254`): a diluted pool holds 10 000, every other 1 000 000.
+    #[must_use]
+    pub const fn default_capacity(self) -> i32 {
+        match self {
+            Self::Diluted => DILUTED_CAPACITY,
+            _ => POOL_CAPACITY,
+        }
+    }
+
+    #[must_use]
+    pub const fn is_creative(self) -> bool {
+        matches!(self, Self::Creative)
+    }
+
+    #[must_use]
+    pub fn from_id(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|variant| variant.id() == id)
+    }
+
+    /// The block's mana-lookup entry.
+    #[must_use]
+    pub fn block(self) -> &'static ManaBlock {
+        match self {
+            Self::Default => &BLOCK,
+            Self::Diluted => &DILUTED_BLOCK,
+            Self::Fabulous => &FABULOUS_BLOCK,
+            Self::Creative => &CREATIVE_BLOCK,
+        }
+    }
+
+    /// The `botaniamisc.creativePool*` lines `ManaPoolBlock.appendHoverText` adds (`PoolBlock:97–99`).
+    #[must_use]
+    pub const fn tooltip_keys(self) -> &'static [&'static str] {
+        match self {
+            Self::Creative => &["botaniamisc.creativePool0", "botaniamisc.creativePool1"],
+            _ => &[],
+        }
+    }
+}
+
+pub static BLOCK: ManaBlock =
+    ManaBlock::new(ID, Variant::Default.name(), |nbt| Box::new(read(nbt)));
+static DILUTED_BLOCK: ManaBlock = ManaBlock::new(DILUTED_ID, Variant::Diluted.name(), |nbt| {
+    Box::new(read_variant(nbt, Variant::Diluted))
+});
+static FABULOUS_BLOCK: ManaBlock = ManaBlock::new(FABULOUS_ID, Variant::Fabulous.name(), |nbt| {
+    Box::new(read_variant(nbt, Variant::Fabulous))
+});
+static CREATIVE_BLOCK: ManaBlock = ManaBlock::new(CREATIVE_ID, Variant::Creative.name(), |nbt| {
+    Box::new(read_variant(nbt, Variant::Creative))
+});
+
+/// The pool variant of the block at `pos`, if it is one.
+#[must_use]
+pub fn variant_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<Variant> {
+    Variant::ALL
+        .into_iter()
+        .find(|variant| variant.block().is_at(host, level, pos))
+}
+
+/// Whether `pos` holds any of the four pools.
+#[must_use]
+pub fn is_pool_at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
+    variant_at(host, level, pos).is_some()
+}
+
+/// A saved pool: its mana ([`Pool`]), its capacity and variant, and whether it is outputting (the wand's toggle).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SavedPool {
     pub pool: Pool,
     pub outputting: bool,
+    pub variant: Variant,
+    /// `manaCap`: what the pool holds at most.
+    pub cap: i32,
 }
 
+impl SavedPool {
+    /// A pool of `variant` holding `mana` at the variant's own capacity.
+    #[must_use]
+    pub fn new(variant: Variant, mana: i32) -> Self {
+        let cap = variant.default_capacity();
+        Self {
+            pool: Pool {
+                mana: if variant.is_creative() {
+                    CREATIVE_MANA
+                } else {
+                    mana.clamp(0, cap)
+                },
+            },
+            outputting: false,
+            variant,
+            cap,
+        }
+    }
+
+    /// Pay `cost` for an infusion; a creative pool pays without losing any.
+    fn charge(&mut self, cost: i32) -> bool {
+        if self.pool.mana < cost {
+            return false;
+        }
+        if !self.variant.is_creative() {
+            self.pool.mana -= cost;
+        }
+        true
+    }
+}
+
+/// A pool of the default variant, as slice 1 saved it.
 #[must_use]
 pub fn read(nbt: &Compound) -> SavedPool {
+    read_variant(nbt, Variant::Default)
+}
+
+/// `readPacketNBT` (`PoolBE:492–493`): a missing or non-positive `manaCap` is the variant's own capacity, so earlier saves load unchanged.
+#[must_use]
+pub fn read_variant(nbt: &Compound, variant: Variant) -> SavedPool {
+    let cap = match read_int(nbt, KEY_MANA_CAP) {
+        saved if saved > 0 => saved,
+        _ => variant.default_capacity(),
+    };
+    let mana = if variant.is_creative() {
+        CREATIVE_MANA
+    } else {
+        read_int(nbt, KEY_MANA).clamp(0, cap)
+    };
     SavedPool {
-        pool: Pool {
-            mana: read_int(nbt, KEY_MANA).clamp(0, POOL_CAPACITY),
-        },
+        pool: Pool { mana },
         outputting: read_bool(nbt, KEY_OUTPUTTING, false),
+        variant,
+        cap,
     }
 }
 
@@ -55,6 +217,7 @@ pub fn fields(saved: &SavedPool) -> Vec<(&'static str, Tag)> {
     vec![
         (KEY_MANA, Tag::Int(saved.pool.mana)),
         (KEY_OUTPUTTING, Tag::Byte(i8::from(saved.outputting))),
+        (KEY_MANA_CAP, Tag::Int(saved.cap)),
     ]
 }
 
@@ -64,11 +227,16 @@ impl ManaReceiver for SavedPool {
     }
 
     fn capacity(&self) -> i32 {
-        POOL_CAPACITY
+        self.cap
     }
 
     fn receive(&mut self, mana: i32) -> i32 {
-        self.pool.receive(mana)
+        if self.variant.is_creative() {
+            return 0;
+        }
+        let before = self.pool.mana;
+        self.pool.mana = before.saturating_add(mana).clamp(0, self.cap);
+        self.pool.mana - before
     }
 
     fn can_receive_from_bursts(&self) -> bool {
@@ -77,8 +245,11 @@ impl ManaReceiver for SavedPool {
 
     fn readout(&self, pos: [i32; 3], time: i64) -> String {
         format!(
-            "{NAME} at {pos:?}: {}/{POOL_CAPACITY} mana, outputting {}, t={time}",
-            self.pool.mana, self.outputting
+            "{} at {pos:?}: {}/{} mana, outputting {}, t={time}",
+            self.variant.name(),
+            self.pool.mana,
+            self.cap,
+            self.outputting
         )
     }
 }
@@ -86,7 +257,9 @@ impl ManaReceiver for SavedPool {
 impl ManaProvider for SavedPool {
     fn extract(&mut self, max: i32) -> i32 {
         let taken = max.clamp(0, self.pool.mana);
-        self.pool.mana -= taken;
+        if !self.variant.is_creative() {
+            self.pool.mana -= taken;
+        }
         taken
     }
 }
@@ -122,23 +295,34 @@ pub fn pull_adjacent(
         if pulled >= room {
             break;
         }
-        if !BLOCK.is_at(&*host, level, at) {
-            continue;
-        }
-        let Some(nbt) = host
-            .block_entity(level, at)
-            .and_then(|entity| entity.data(&*host))
-        else {
-            continue;
-        };
-        let mut pool = read(&nbt);
-        let taken = pool.extract(room - pulled);
+        let taken = extract_at(host, level, at, room - pulled);
         // The caller writes the spreader's side, so count only what left the pool.
-        if taken > 0 && state::merge_data(host, level, at, mana_field(pool.pool.mana)) {
-            pulled += taken;
-        }
+        pulled += taken;
     }
     pulled
+}
+
+/// Take up to `room` out of the pool at `at` and answer what left it (0 for no pool); a creative pool keeps its mana.
+pub fn extract_at(host: &mut dyn ServerHost, level: LevelRef, at: [i32; 3], room: i32) -> i32 {
+    let Some(variant) = variant_at(&*host, level, at) else {
+        return 0;
+    };
+    let Some(nbt) = host
+        .block_entity(level, at)
+        .and_then(|entity| entity.data(&*host))
+    else {
+        return 0;
+    };
+    let mut pool = read_variant(&nbt, variant);
+    let taken = pool.extract(room);
+    if taken <= 0 {
+        return 0;
+    }
+    if variant.is_creative() || state::merge_data(host, level, at, mana_field(pool.pool.mana)) {
+        taken
+    } else {
+        0
+    }
 }
 
 /// `ManaPoolBlockEntity.calculateComparatorLevel` (`ManaPoolBlockEntity:142–146`, read from the jar).
@@ -149,7 +333,7 @@ pub fn comparator_level(mana: i32, capacity: i32) -> i32 {
 }
 
 /// `ManaPoolBlock.hasAnalogOutputSignal` / `getAnalogOutputSignal` (`ManaPoolBlock:201`, `:206–208`).
-struct PoolComparatorPart;
+struct PoolComparatorPart(Variant);
 
 #[mod_api::sunrise_part]
 impl BlockPart for PoolComparatorPart {
@@ -163,7 +347,8 @@ impl BlockPart for PoolComparatorPart {
             .block_entity([pos.x, pos.y, pos.z])
             .and_then(|entity| level.block_entity_data(entity))
             .map_or(0, |nbt| {
-                comparator_level(read(&nbt).pool.mana, POOL_CAPACITY)
+                let saved = read_variant(&nbt, self.0);
+                comparator_level(saved.pool.mana, saved.cap)
             });
     }
 }
@@ -249,7 +434,7 @@ pub fn infuse<'a>(
     host: &mut dyn ServerHost,
     level: LevelRef,
     pos: [i32; 3],
-    pool: &mut Pool,
+    pool: &mut SavedPool,
     item: ItemEntityRef,
     recipes: &'a [InfusionRecipe],
 ) -> Option<&'a InfusionRecipe> {
@@ -259,14 +444,14 @@ pub fn infuse<'a>(
     let stack = item.with_stack(&*host, |stack| stack.project()).flatten()?;
     let below = level.block_state(&*host, state::add(pos, [0, -1, 0]));
     let recipe = infusion::find(&*host, recipes, &stack, below)?;
-    if pool.mana < recipe.mana {
+    if pool.pool.mana < recipe.mana {
         return None;
     }
     // EntityHelper.shrinkItem; the following `setOnGround(false)` (`m_6853_`) has no setter here.
     if !item.set_stack(host, stack.shrink(1)).unwrap_or(false) {
         return None;
     }
-    pool.receive(-recipe.mana);
+    pool.charge(recipe.mana);
     Some(recipe)
 }
 
@@ -284,20 +469,23 @@ fn infuse_one<'a>(
     event: &mut BlockEntityTickEvent<'_>,
     level: LevelRef,
     pos: [i32; 3],
+    variant: Variant,
     item: ItemEntityRef,
     recipes: &'a [InfusionRecipe],
 ) -> Option<Infused<'a>> {
     let mut spawned = None;
     let outcome = event.subject.transaction(|scope, _| {
         let mut pool = scope
-            .with_view(|view| read(view.nbt()).pool)
+            .with_view(|view| read_variant(view.nbt(), variant))
             .ok_or(Refused)?;
         let Some(recipe) = infuse(scope.host(), level, pos, &mut pool, item, recipes) else {
             return Ok::<_, Refused>(None);
         };
         let handle = scope
             .with_view(|mut view| {
-                view.set_nbt(key(KEY_MANA), Some(Tag::Int(pool.mana)));
+                if !variant.is_creative() {
+                    view.set_nbt(key(KEY_MANA), Some(Tag::Int(pool.pool.mana)));
+                }
                 view.handle()
             })
             .ok_or(Refused)?;
@@ -370,12 +558,30 @@ impl BlockPart for PoolPart {}
 #[mod_api::sunrise_part]
 impl BlockEntityPart for PoolPart {
     fn block_entity_tick(&self, event: &mut BlockEntityTickEvent<'_>) {
-        let Some((level, pos, mana, handle)) = event.subject.with_view(|view| {
-            let mana = read(view.nbt()).pool.mana;
-            (view.level(), view.position(), mana, view.handle())
+        let Some((level, pos, mana, has_cap, handle)) = event.subject.with_view(|view| {
+            let nbt = view.nbt();
+            let has_cap = read_int(nbt, KEY_MANA_CAP) > 0;
+            (
+                view.level(),
+                view.position(),
+                read_int(nbt, KEY_MANA),
+                has_cap,
+                view.handle(),
+            )
         }) else {
             return;
         };
+        let Some(variant) = variant_at(&*event.subject.host(), level, pos) else {
+            return;
+        };
+        if !has_cap {
+            // `initManaCapAndNetwork`, on the first tick.
+            let cap = Tag::Int(variant.default_capacity());
+            let _ = event.subject.with_view(|mut view| {
+                view.set_nbt(key(KEY_MANA_CAP), Some(cap));
+            });
+            let _ = handle.set_changed(event.subject.host());
+        }
         let now = level.game_time(&*event.subject.host()).unwrap_or(0);
         let due = sync_due(
             &mut SENT_MANA.lock().unwrap_or_else(PoisonError::into_inner),
@@ -398,7 +604,7 @@ impl BlockEntityPart for PoolPart {
             [x + 1.0, y + 1.0, z + 1.0],
         );
         for item in items {
-            let Some(done) = infuse_one(event, level, pos, item, &recipes) else {
+            let Some(done) = infuse_one(event, level, pos, variant, item, &recipes) else {
                 continue;
             };
             let host = event.subject.host();
@@ -433,6 +639,24 @@ impl BlockEntityPart for PoolPart {
     }
 }
 
+/// Registers one variant's block key and comparator output.
+fn register_variant(variant: Variant, r: &mut dyn Registrar) {
+    variant.block().register(r);
+    let key = r.block_key(variant.id());
+    r.block_part(key, PoolComparatorPart(variant));
+}
+
+/// The pool's wand side for `variant`.
+const fn wand_of(variant: Variant) -> &'static PoolWand {
+    match variant {
+        Variant::Default => &PoolWand(Variant::Default),
+        Variant::Diluted => &PoolWand(Variant::Diluted),
+        Variant::Fabulous => &PoolWand(Variant::Fabulous),
+        Variant::Creative => &PoolWand(Variant::Creative),
+    }
+}
+
+/// The default pool; one block entity type serves all four variants (`BotaniaBlockEntities.POOL`), so this module registers it.
 pub struct PoolModule;
 
 impl BotaniaModule for PoolModule {
@@ -441,29 +665,97 @@ impl BotaniaModule for PoolModule {
     }
 
     fn wandable(&self) -> Option<&'static dyn WandableBlock> {
-        Some(&PoolWand)
+        Some(wand_of(Variant::Default))
     }
 
     fn wand_hud(&self) -> Option<&'static dyn WandHudBlock> {
-        Some(&PoolWand)
+        Some(wand_of(Variant::Default))
     }
 
     /// A block entity of its own type that saves its mana, syncs and ticks infusion; the block answers comparators.
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
-        BLOCK.register(r);
-        let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        register_variant(Variant::Default, r);
+        let ids = Variant::ALL.map(Variant::id);
+        let ty = r.block_entity_type(TYPE).blocks(&ids).build();
         let _ = r.block_entity_part(&ty, PoolPart);
-        let key = r.block_key(ID);
-        r.block_part(key, PoolComparatorPart);
+    }
+}
+
+/// Everything a variant's module shares: its mana entry, wand side and block registration.
+macro_rules! variant_module {
+    ($module:ident, $variant:expr, $extras:path, $doc:literal) => {
+        #[doc = $doc]
+        pub struct $module;
+
+        impl BotaniaModule for $module {
+            fn mana_block(&self) -> Option<&'static ManaBlock> {
+                Some($variant.block())
+            }
+
+            fn wandable(&self) -> Option<&'static dyn WandableBlock> {
+                Some(wand_of($variant))
+            }
+
+            fn wand_hud(&self) -> Option<&'static dyn WandHudBlock> {
+                Some(wand_of($variant))
+            }
+
+            fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+                register_variant($variant, r);
+                $extras(r);
+            }
+        }
+    };
+}
+
+variant_module!(
+    DilutedPoolModule,
+    Variant::Diluted,
+    no_extras,
+    "`botania:diluted_pool`: a pool of 10 000."
+);
+variant_module!(
+    FabulousPoolModule,
+    Variant::Fabulous,
+    no_extras,
+    "`botania:fabulous_pool`: a mana pool drawn with a rainbow tint by `client::pool_render`."
+);
+variant_module!(
+    CreativePoolModule,
+    Variant::Creative,
+    register_creative_tooltip,
+    "`botania:creative_pool`: always full and never drained."
+);
+
+fn no_extras(_: &mut dyn Registrar) {}
+
+/// The creative pool's two gray tooltip lines.
+fn register_creative_tooltip(r: &mut dyn Registrar) {
+    let item = r.item_key(CREATIVE_ID);
+    r.item_part(item, CreativePoolTooltip);
+}
+
+/// `ManaPoolBlock.appendHoverText` (`PoolBlock:96–100`): the creative pool's `botaniamisc.creativePool0/1`, in gray.
+struct CreativePoolTooltip;
+
+#[mod_api::sunrise_part]
+impl ItemPart for CreativePoolTooltip {
+    fn tooltip(&self, _: &dyn ClientHost, event: &mut TooltipEvent<'_, '_>) {
+        let mut style = TextStyle::default();
+        style.color = Some("gray".into());
+        for line in Variant::Creative.tooltip_keys() {
+            let text = Text::translate(*line, Vec::new()).with_style(style.clone());
+            let _ = event.lines.push((text, u32::MAX));
+        }
     }
 }
 
 /// The pool's wand side: `Wandable` and `ManaPoolBlockEntity$WandHud`.
-struct PoolWand;
+struct PoolWand(Variant);
 
 impl WandableBlock for PoolWand {
     fn is_at(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
-        BLOCK.is_at(host, level, pos)
+        self.0.block().is_at(host, level, pos)
     }
 
     /// `onUsedByWand` (`PoolBE:513–517`): no player or sneaking toggles `outputting` and syncs; always true.
@@ -485,7 +777,7 @@ impl WandableBlock for PoolWand {
         let Some(nbt) = entity.data(&*host) else {
             return true;
         };
-        let outputting = !read(&nbt).outputting;
+        let outputting = !read_variant(&nbt, self.0).outputting;
         let toggle = compound(vec![(KEY_OUTPUTTING, Tag::Byte(i8::from(outputting)))]);
         if state::merge_data(host, level, pos, toggle) {
             let _ = entity.sync(host);
@@ -496,7 +788,7 @@ impl WandableBlock for PoolWand {
 
 impl WandHudBlock for PoolWand {
     fn is_at(&self, host: &dyn ClientHost, level: LevelRef, pos: [i32; 3]) -> bool {
-        BLOCK.is_at(host, level, pos)
+        self.0.block().is_at(host, level, pos)
     }
 
     /// `ManaPoolBlockEntity$WandHud.renderHUD` (`PoolBE:529–556`): box, simple HUD, the `outputting` arrow and the pool's icon; the mana tablet is slice 7.
@@ -511,12 +803,12 @@ impl WandHudBlock for PoolWand {
         if data.get(&key(KEY_MANA)).is_none() {
             return;
         }
-        let saved = read(data);
-        let name = hud::block_name(ID);
+        let saved = read_variant(data, self.0);
+        let name = hud::block_name(self.0.id());
         let [cx, cy] = hud::centre(draw);
         let width = 102.max(hud::width(draw, &name)) + 4;
         hud::hud_box(draw, [cx - width / 2, cy + 8, cx + width / 2, cy + 48]);
-        hud::simple_mana_hud(draw, HUD_COLOUR, saved.pool.mana, POOL_CAPACITY, &name);
+        hud::simple_mana_hud(draw, HUD_COLOUR, saved.pool.mana, saved.cap, &name);
         let u = if saved.outputting { 22 } else { 0 };
         hud::blit(draw, [cx - 11, cy + 30], [u, 38], [22, 15], 0xFFFF_FFFF);
         if let Some(item) = level
@@ -601,10 +893,7 @@ mod tests {
 
     #[test]
     fn extract_clamps_to_room_and_to_the_pool() {
-        let mut pool = SavedPool {
-            pool: Pool { mana: 300 },
-            outputting: false,
-        };
+        let mut pool = SavedPool::new(Variant::Default, 300);
         assert_eq!(pool.extract(200), 200);
         assert_eq!(pool.pool.mana, 100);
         assert_eq!(pool.extract(200), 100);
@@ -617,8 +906,8 @@ mod tests {
         assert!(!read(&mana_field(5)).outputting);
         for outputting in [false, true] {
             let saved = SavedPool {
-                pool: Pool { mana: 4242 },
                 outputting,
+                ..SavedPool::new(Variant::Default, 4242)
             };
             assert_eq!(read(&compound(fields(&saved))), saved);
         }
@@ -627,8 +916,8 @@ mod tests {
     #[test]
     fn the_readout_shows_outputting() {
         let saved = SavedPool {
-            pool: Pool { mana: 320 },
             outputting: true,
+            ..SavedPool::new(Variant::Default, 320)
         };
         assert_eq!(
             saved.readout([1, 64, -3], 7),
@@ -645,5 +934,235 @@ mod tests {
         assert!(!sync_due(&mut sent, 0, 6, 25));
         assert!(sync_due(&mut sent, 0, 6, 30));
         assert!(sync_due(&mut sent, 1, 6, 30));
+    }
+
+    fn saved_at(variant: Variant, mana: i32) -> SavedPool {
+        read_variant(&mana_field(mana), variant)
+    }
+
+    #[test]
+    fn variants_have_the_jar_ids_names_and_capacities() {
+        let table = [
+            (
+                Variant::Default,
+                "botania:mana_pool",
+                "Mana Pool",
+                1_000_000,
+            ),
+            (
+                Variant::Diluted,
+                "botania:diluted_pool",
+                "Diluted Mana Pool",
+                10_000,
+            ),
+            (
+                Variant::Fabulous,
+                "botania:fabulous_pool",
+                "Fabulous Mana Pool",
+                1_000_000,
+            ),
+            (
+                Variant::Creative,
+                "botania:creative_pool",
+                "The Everlasting Guilty Pool",
+                1_000_000,
+            ),
+        ];
+        for (variant, id, name, capacity) in table {
+            assert_eq!(variant.id(), id);
+            assert_eq!(variant.name(), name);
+            assert_eq!(variant.default_capacity(), capacity);
+            assert_eq!(Variant::from_id(id), Some(variant));
+            assert_eq!(variant.block().id, id);
+            assert_eq!(variant.block().name, name);
+        }
+        assert_eq!(Variant::from_id("botania:mana_spreader"), None);
+        assert_eq!(Variant::ALL.len(), 4);
+    }
+
+    #[test]
+    fn a_slice_one_save_without_a_cap_loads_at_the_variants_capacity() {
+        let old = compound(vec![
+            (KEY_MANA, Tag::Int(777)),
+            (KEY_OUTPUTTING, Tag::Byte(1)),
+        ]);
+        let pool = read(&old);
+        assert_eq!(pool.cap, 1_000_000);
+        assert_eq!(pool.pool.mana, 777);
+        assert!(pool.outputting);
+        assert_eq!(read_variant(&old, Variant::Diluted).cap, 10_000);
+    }
+
+    #[test]
+    fn a_saved_cap_wins_and_a_non_positive_one_means_unset() {
+        let mut nbt = mana_field(500);
+        nbt.insert(key(KEY_MANA_CAP), Tag::Int(2_000));
+        assert_eq!(read_variant(&nbt, Variant::Default).cap, 2_000);
+        for unset in [-1, 0] {
+            nbt.insert(key(KEY_MANA_CAP), Tag::Int(unset));
+            assert_eq!(read_variant(&nbt, Variant::Diluted).cap, 10_000, "{unset}");
+        }
+    }
+
+    #[test]
+    fn mana_cap_round_trips_for_every_variant() {
+        for variant in Variant::ALL {
+            let saved = SavedPool::new(variant, 1_234);
+            let nbt = compound(fields(&saved));
+            assert_eq!(read_int(&nbt, KEY_MANA_CAP), variant.default_capacity());
+            assert_eq!(read_variant(&nbt, variant), saved, "{variant:?}");
+        }
+    }
+
+    #[test]
+    fn a_diluted_pool_stops_at_ten_thousand() {
+        let mut pool = saved_at(Variant::Diluted, 9_000);
+        assert_eq!(pool.receive(5_000), 1_000);
+        assert_eq!(pool.pool.mana, 10_000);
+        assert!(pool.is_full());
+        assert_eq!(pool.receive(160), 0);
+        assert_eq!(pool.receive(-4_000), -4_000);
+        assert_eq!(pool.pool.mana, 6_000);
+        assert_eq!(pool.receive(-100_000), -6_000);
+        assert_eq!(pool.pool.mana, 0);
+    }
+
+    #[test]
+    fn a_diluted_pool_loaded_over_its_cap_is_clamped() {
+        assert_eq!(saved_at(Variant::Diluted, 900_000).pool.mana, 10_000);
+        assert_eq!(saved_at(Variant::Diluted, -5).pool.mana, 0);
+    }
+
+    #[test]
+    fn default_and_fabulous_pools_fill_to_a_million() {
+        for variant in [Variant::Default, Variant::Fabulous] {
+            let mut pool = saved_at(variant, 999_900);
+            assert!(!pool.is_full());
+            assert_eq!(pool.receive(1_000), 100);
+            assert!(pool.is_full(), "{variant:?}");
+            assert_eq!(pool.pool.mana, 1_000_000);
+        }
+    }
+
+    #[test]
+    fn a_creative_pool_always_reports_a_million_whatever_it_holds() {
+        for stored in [0, 1, 123_456, 1_000_000] {
+            let pool = saved_at(Variant::Creative, stored);
+            assert_eq!(pool.current_mana(), 1_000_000, "{stored}");
+            assert_eq!(pool.capacity(), 1_000_000);
+            assert!(pool.is_full());
+        }
+        assert_eq!(
+            SavedPool::new(Variant::Creative, 0).pool.mana,
+            CREATIVE_MANA
+        );
+    }
+
+    #[test]
+    fn a_creative_pool_never_drains_and_takes_no_bursts_worth() {
+        let mut pool = saved_at(Variant::Creative, 0);
+        for _ in 0..5 {
+            assert_eq!(pool.extract(18_144), 18_144);
+        }
+        assert_eq!(pool.current_mana(), 1_000_000);
+        assert_eq!(pool.extract(2_000_000), 1_000_000);
+        assert_eq!(pool.current_mana(), 1_000_000);
+        assert_eq!(pool.receive(-5_000), 0);
+        assert_eq!(pool.receive(160), 0);
+        assert_eq!(pool.current_mana(), 1_000_000);
+        assert_eq!(pool.extract(-3), 0);
+    }
+
+    #[test]
+    fn a_creative_pool_reads_full_on_the_comparator() {
+        let pool = saved_at(Variant::Creative, 0);
+        assert_eq!(comparator_level(pool.pool.mana, pool.cap), 15);
+    }
+
+    #[test]
+    fn comparators_follow_each_variants_capacity() {
+        let diluted = saved_at(Variant::Diluted, 5_000);
+        assert_eq!(comparator_level(diluted.pool.mana, diluted.cap), 7);
+        let default = saved_at(Variant::Default, 5_000);
+        assert_eq!(comparator_level(default.pool.mana, default.cap), 1);
+        assert_eq!(comparator_level(1, 10_000), 1);
+        assert_eq!(comparator_level(9_999, 10_000), 14);
+        assert_eq!(comparator_level(10_000, 10_000), 15);
+        assert_eq!(comparator_level(0, 10_000), 0);
+    }
+
+    #[test]
+    fn readouts_name_the_variant_and_show_its_capacity() {
+        let at = [4, 70, -2];
+        assert_eq!(
+            saved_at(Variant::Diluted, 320).readout(at, 9),
+            "Diluted Mana Pool at [4, 70, -2]: 320/10000 mana, outputting false, t=9"
+        );
+        assert_eq!(
+            saved_at(Variant::Fabulous, 320).readout(at, 9),
+            "Fabulous Mana Pool at [4, 70, -2]: 320/1000000 mana, outputting false, t=9"
+        );
+        assert_eq!(
+            saved_at(Variant::Creative, 320).readout(at, 9),
+            "The Everlasting Guilty Pool at [4, 70, -2]: 1000000/1000000 mana, outputting false, t=9"
+        );
+        assert_eq!(
+            Variant::Diluted
+                .block()
+                .load(&mana_field(77))
+                .readout(at, 1),
+            "Diluted Mana Pool at [4, 70, -2]: 77/10000 mana, outputting false, t=1"
+        );
+    }
+
+    #[test]
+    fn every_variant_takes_bursts() {
+        for variant in Variant::ALL {
+            assert!(
+                saved_at(variant, 0).can_receive_from_bursts(),
+                "{variant:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn infusion_is_paid_from_the_pool_and_needs_the_mana_in_it() {
+        let mut diluted = saved_at(Variant::Diluted, 9_999);
+        assert!(!diluted.charge(10_000));
+        assert_eq!(diluted.pool.mana, 9_999);
+        diluted.receive(1);
+        assert!(diluted.charge(10_000));
+        assert_eq!(diluted.pool.mana, 0);
+        assert!(!diluted.charge(1));
+        let mut default = saved_at(Variant::Default, 7_000);
+        assert!(default.charge(3_000));
+        assert_eq!(default.pool.mana, 4_000);
+    }
+
+    #[test]
+    fn a_creative_pool_pays_for_infusion_without_losing_mana() {
+        let mut creative = saved_at(Variant::Creative, 0);
+        for _ in 0..200 {
+            assert!(creative.charge(10_000));
+        }
+        assert_eq!(creative.pool.mana, 1_000_000);
+    }
+
+    #[test]
+    fn only_the_creative_pool_has_tooltip_lines() {
+        assert_eq!(
+            Variant::Creative.tooltip_keys(),
+            ["botaniamisc.creativePool0", "botaniamisc.creativePool1"]
+        );
+        for variant in [Variant::Default, Variant::Diluted, Variant::Fabulous] {
+            assert!(variant.tooltip_keys().is_empty());
+        }
+    }
+
+    #[test]
+    fn a_pool_of_another_variant_is_not_a_default_pool() {
+        assert!(!Variant::Default.is_creative());
+        assert!(Variant::Creative.is_creative());
+        assert_ne!(Variant::Diluted.block().id, Variant::Default.block().id);
     }
 }

@@ -1,0 +1,41 @@
+# Slice 5, lane s5-spreader: the Pulse Mana Spreader, spreader padding and scaffolding models, and the six lens-slot sounds
+# (docs/slices/s5.md §5). The mana spreader's own `has_scaffolding` property is authored in slice1.toml.
+description = "s5-spreader: Pulse Mana Spreader, spreader padding and scaffolding, spreader lens sounds"
+
+blockstates = ["redstone_spreader"]
+block_models = [
+  "redstone_spreader", "redstone_spreader_core",
+  # The renderer draws these over the core: wool padding in 16 colours and the scaffolding cage.
+  "{colour}_spreader_padding", "shapes/spreader_padding", "shapes/spreader_scaffolding", "mana_spreader_scaffolding",
+]
+item_models = ["redstone_spreader"]
+items = ["redstone_spreader"]
+textures = [
+  "block/redstone_spreader_back", "block/redstone_spreader_core", "block/redstone_spreader_side",
+  "block/mana_spreader_scaffolding_bottom", "block/mana_spreader_scaffolding_side", "block/mana_spreader_scaffolding_top",
+]
+loot_blocks = ["redstone_spreader"]
+recipes = ["redstone_spreader"]
+lang = [
+  "block.botania.redstone_spreader",
+  "botania.subtitle.spreaderAddLens", "botania.subtitle.spreaderRemoveLens", "botania.subtitle.spreaderCover",
+  "botania.subtitle.spreaderUncover", "botania.subtitle.spreaderScaffold", "botania.subtitle.spreaderUnScaffold",
+]
+sounds = [
+  "spreader_add_lens", "spreader_remove_lens", "spreader_cover", "spreader_uncover", "spreader_scaffold",
+  "spreader_un_scaffold",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/axe"
+values = ["botania:redstone_spreader"]
+
+# Upstream's `BotaniaBlocks.redstoneSpreader` has the mana spreader's properties.
+[authored."data/botania/sunrise/block/redstone_spreader.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 2.0, hardness = 2.0, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:oak_planks" }
+state_properties = { has_scaffolding = { type = "boolean" } }
+default_state = { has_scaffolding = "false" }
+shapes = { default = [[0.125, 0.125, 0.125, 0.875, 0.875, 0.875]] }
+collision_shapes = { default = [[0.125, 0.125, 0.125, 0.875, 0.875, 0.875]] }

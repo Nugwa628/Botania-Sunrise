@@ -1,0 +1,52 @@
+# Slice 5, lane s5-func-a: Jaded Amaranthus, Clayconia, Agricarnation and redstone root (docs/slices/s5.md §3).
+description = "s5-func-a: Jaded Amaranthus, Clayconia, Agricarnation, redstone root, agricarnation tags and sound"
+
+blockstates = ["jaded_amaranthus", "clayconia", "agricarnation"]
+block_models = ["jaded_amaranthus", "clayconia", "agricarnation", "shapes/cross"]
+item_models = ["jaded_amaranthus", "clayconia", "agricarnation", "redstone_root"]
+items = ["jaded_amaranthus", "clayconia", "agricarnation", "redstone_root"]
+textures = ["block/jaded_amaranthus", "block/clayconia", "block/agricarnation", "item/redstone_root"]
+loot_blocks = ["jaded_amaranthus", "clayconia", "agricarnation"]
+sounds = ["agricarnation"]
+# The apothecary recipes' runes are s5-altar's; redstone_root's minecraft:grass is re-spelled by s5-import.
+recipes = [
+  "redstone_root",
+  { name = "petal_apothecary/jaded_amaranthus", transform = "copy" },
+  { name = "petal_apothecary/clayconia", transform = "copy" },
+  { name = "petal_apothecary/agricarnation", transform = "copy" },
+]
+lang = [
+  "block.botania.jaded_amaranthus", "block.botania.clayconia", "block.botania.agricarnation",
+  "item.botania.redstone_root", "botania.subtitle.agricarnation",
+]
+
+[[tags]]
+registry = "block"
+tag = "botania:agricarnation/apply_bonemeal"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:agricarnation/growth_candidate"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:agricarnation/growth_excluded"
+values = "*"
+
+# BotaniaFlowerBlocks' FLOWER_PROPS is Properties.copy(Blocks.POPPY), as the endoflame.
+[authored."data/botania/sunrise/block/jaded_amaranthus.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/clayconia.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/agricarnation.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/item/redstone_root.json"]
+template = "minecraft:paper"

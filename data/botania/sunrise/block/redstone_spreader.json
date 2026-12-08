@@ -1,0 +1,43 @@
+{
+  "collision_shapes": {
+    "default": [
+      [
+        0.125,
+        0.125,
+        0.125,
+        0.875,
+        0.875,
+        0.875
+      ]
+    ]
+  },
+  "default_state": {
+    "has_scaffolding": "false"
+  },
+  "properties": {
+    "explosion_resistance": 2.0,
+    "hardness": 2.0,
+    "occludes": false,
+    "render_shape": "ENTITYBLOCK_ANIMATED",
+    "requires_tool": false,
+    "sounds": "minecraft:oak_planks"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.125,
+        0.125,
+        0.125,
+        0.875,
+        0.875,
+        0.875
+      ]
+    ]
+  },
+  "state_properties": {
+    "has_scaffolding": {
+      "type": "boolean"
+    }
+  },
+  "template": "minecraft:stone"
+}

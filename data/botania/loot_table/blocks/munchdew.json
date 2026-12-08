@@ -1,0 +1,30 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "name": "botania:munchdew",
+          "type": "minecraft:item"
+        }
+      ],
+      "modifier": {
+        "ops": [
+          {
+            "op": "replace",
+            "source": "cooldown",
+            "target": "cooldown"
+          }
+        ],
+        "source": "block_entity",
+        "type": "minecraft:copy_custom_data"
+      },
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "botania:blocks/munchdew",
+  "type": "minecraft:block"
+}

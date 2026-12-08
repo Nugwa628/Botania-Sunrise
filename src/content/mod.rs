@@ -3,6 +3,7 @@ pub mod apothecary;
 pub mod burst;
 pub mod endoflame;
 pub mod flowers;
+pub mod lens;
 pub mod lexicon;
 pub mod living;
 pub mod materials;
@@ -10,6 +11,7 @@ pub mod particles;
 pub mod petals;
 pub mod pool;
 pub mod pure_daisy;
+pub mod runic_altar;
 pub mod spreader;
 pub mod wand;
 
@@ -19,6 +21,9 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &burst::BurstModule,
     &endoflame::EndoflameModule,
     &pool::PoolModule,
+    &pool::DilutedPoolModule,
+    &pool::FabulousPoolModule,
+    &pool::CreativePoolModule,
     &spreader::SpreaderModule,
     &petals::PetalsModule,
     &apothecary::ApothecaryModule,
@@ -28,4 +33,17 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &particles::ParticlesModule,
     &wand::WandModule,
     &lexicon::LexiconModule,
+    &flowers::generating::fluid::FluidModule,
+    &flowers::generating::gourmaryllis::GourmaryllisModule,
+    &flowers::generating::munchdew::MunchdewModule,
+    &flowers::generating::kekimurus::KekimurusModule,
+    &flowers::generating::rosa_arcana::RosaArcanaModule,
+    &flowers::functional::jaded_amaranthus::JadedAmaranthusModule,
+    &flowers::functional::clayconia::ClayconiaModule,
+    &flowers::functional::agricarnation::AgricarnationModule,
+    &flowers::functional::hopperhock::HopperhockModule,
+    &flowers::functional::bellethorn::BellethornModule,
+    &flowers::functional::daffomill::DaffomillModule,
+    &runic_altar::RunicAltarModule,
+    &lens::LensModule,
 ];

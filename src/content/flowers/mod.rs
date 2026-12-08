@@ -4,11 +4,8 @@ use mod_api::{Compound, Host, LevelRef, ServerHost, Tag};
 use crate::content::{pool, spreader};
 use crate::state::{self, KEY_MANA, compound, key, read_int};
 
-/// Slice 5's generating flowers (s5 cut fills it).
-pub mod generating {}
-
-/// Slice 5's functional flowers (s5 cut fills it).
-pub mod functional {}
+pub mod functional;
+pub mod generating;
 
 /// Upstream's saved keys.
 pub const KEY_BINDING: &str = "binding";
@@ -124,6 +121,153 @@ impl GeneratingFlower {
         self.mana -= moved;
         moved
     }
+
+    /// `addMana` (`Gen:119`): clamped to `[0, max_mana]`.
+    pub fn add_mana(&mut self, n: i32) {
+        self.mana = self.mana.saturating_add(n).clamp(0, self.max_mana);
+    }
+}
+
+/// A functional flower's saved state (`FunctionalFlowerBlockEntity` + `SpecialFlowerBlockEntity.ticksExisted`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FunctionalFlower {
+    pub mana: i32,
+    pub max_mana: i32,
+    pub binding: Option<[i32; 3]>,
+    pub ticks_existed: u32,
+    pub redstone_signal: i32,
+}
+
+impl FunctionalFlower {
+    #[must_use]
+    pub fn read(nbt: &Compound, max_mana: i32) -> Self {
+        Self {
+            mana: read_int(nbt, KEY_MANA).clamp(0, max_mana),
+            max_mana,
+            binding: read_pos(nbt, KEY_BINDING),
+            ticks_existed: read_int(nbt, KEY_TICKS_EXISTED).cast_unsigned(),
+            redstone_signal: 0,
+        }
+    }
+
+    #[must_use]
+    pub fn fields(&self) -> Vec<(&'static str, Tag)> {
+        let mut fields = vec![
+            (KEY_MANA, Tag::Int(self.mana)),
+            (
+                KEY_TICKS_EXISTED,
+                Tag::Int(self.ticks_existed.cast_signed()),
+            ),
+        ];
+        if let Some(pos) = self.binding {
+            fields.push((KEY_BINDING, pos_tag(pos)));
+        }
+        fields
+    }
+
+    #[must_use]
+    pub fn update_fields(&self) -> Vec<(&'static str, Tag)> {
+        let mut fields = self.fields();
+        if self.binding.is_none() {
+            fields.push((KEY_BINDING, Tag::Compound(Compound::new())));
+        }
+        fields
+    }
+
+    pub fn write(&self, nbt: &mut Compound) {
+        for (name, tag) in self.fields() {
+            nbt.insert(key(name), tag);
+        }
+        if self.binding.is_none() {
+            nbt.remove(&key(KEY_BINDING));
+        }
+    }
+
+    /// `addMana` (`Func:107`): clamped to `[0, max_mana]`.
+    pub fn add_mana(&mut self, n: i32) {
+        self.mana = self.mana.saturating_add(n).clamp(0, self.max_mana);
+    }
+
+    /// `drawManaFromPool` (`Func:90–96`): draw all needed mana from the bound pool at once; answers what was drawn.
+    pub fn draw_mana_from_pool(&mut self, host: &mut dyn ServerHost, level: LevelRef) -> i32 {
+        let Some(at) = self.binding else {
+            return 0;
+        };
+        let room = self.max_mana.saturating_sub(self.mana).max(0);
+        if room <= 0
+            || !level.is_loaded(&*host, at)
+            || !holds_target(&*host, level, BindTarget::Pool, at)
+        {
+            return 0;
+        }
+        let taken = pool::extract_at(host, level, at, room);
+        if taken > 0 {
+            self.add_mana(taken);
+            return taken;
+        }
+        0
+    }
+
+    /// `FunctionalFlowerBlockEntity.tickFlower` base (`Func:52–60`): tick counter, tick-1 bind (Pool, 10), draw, redstone; answers whether to sync.
+    pub fn tick_base(
+        &mut self,
+        host: &mut dyn ServerHost,
+        level: LevelRef,
+        pos: [i32; 3],
+        accepts_redstone: bool,
+    ) -> bool {
+        self.ticks_existed = self.ticks_existed.wrapping_add(1);
+        let mut sync = false;
+        if self.ticks_existed == 1
+            && !self
+                .binding
+                .is_some_and(|at| would_be_valid(&*host, level, pos, self.target(), at))
+        {
+            let closest = closest_target(&*host, level, pos, self.target());
+            sync = closest != self.binding;
+            self.binding = closest;
+        }
+        sync |= self.draw_mana_from_pool(host, level) > 0;
+        self.redstone_signal = if accepts_redstone {
+            level.best_neighbor_signal(&*host, pos).unwrap_or(0)
+        } else {
+            0
+        };
+        sync
+    }
+}
+
+impl Bindable for FunctionalFlower {
+    fn binding(&self) -> Option<[i32; 3]> {
+        self.binding
+    }
+
+    fn set_binding(&mut self, pos: Option<[i32; 3]>) {
+        self.binding = pos;
+    }
+
+    fn target(&self) -> BindTarget {
+        BindTarget::Pool
+    }
+}
+
+/// Shared `/botania info` readout format for slice 5 flowers (s5.md §9.1).
+#[must_use]
+pub fn flower_readout(
+    name: &str,
+    pos: [i32; 3],
+    mana: i32,
+    max: i32,
+    binding: Option<[i32; 3]>,
+    extra: &str,
+    time: i64,
+) -> String {
+    let binding = binding.map_or_else(|| "none".to_owned(), |at| format!("{at:?}"));
+    if extra.is_empty() {
+        format!("{name} at {pos:?}: {mana}/{max} mana, binding {binding}, t={time}")
+    } else {
+        format!("{name} at {pos:?}: {mana}/{max} mana, binding {binding}, {extra}, t={time}")
+    }
 }
 
 /// `NbtUtils.readBlockPos`: `{X, Y, Z}`, or the int array later versions write.
@@ -204,7 +348,7 @@ pub fn within_radius(flower: [i32; 3], pos: [i32; 3], target: BindTarget) -> boo
 fn holds_target(host: &dyn Host, level: LevelRef, target: BindTarget, pos: [i32; 3]) -> bool {
     match target {
         BindTarget::Collector => spreader::BLOCK.is_at(host, level, pos),
-        BindTarget::Pool => pool::BLOCK.is_at(host, level, pos),
+        BindTarget::Pool => pool::is_pool_at(host, level, pos),
     }
 }
 
@@ -329,5 +473,75 @@ mod tests {
         assert_eq!(nearest(flower, []), None);
         assert_eq!(nearest(flower, [[4, 64, 0], [0, 66, 0]]), Some([0, 66, 0]));
         assert_eq!(nearest(flower, [[0, 64, 2], [2, 64, 0]]), Some([0, 64, 2]));
+    }
+
+    #[test]
+    fn functional_flower_round_trips_and_clamps_mana() {
+        let mut flower = FunctionalFlower {
+            mana: 40,
+            max_mana: 100,
+            binding: Some([2, 64, -5]),
+            ticks_existed: 17,
+            redstone_signal: 12,
+        };
+        assert_eq!(flower.target(), BindTarget::Pool);
+        assert_eq!(flower.radius(), 10);
+
+        let mut nbt = Compound::new();
+        flower.write(&mut nbt);
+        let loaded = FunctionalFlower::read(&nbt, 100);
+        assert_eq!(loaded.mana, 40);
+        assert_eq!(loaded.binding, Some([2, 64, -5]));
+        assert_eq!(loaded.ticks_existed, 17);
+        assert_eq!(loaded.redstone_signal, 0);
+
+        flower.add_mana(200);
+        assert_eq!(flower.mana, 100);
+        flower.add_mana(-500);
+        assert_eq!(flower.mana, 0);
+
+        flower.set_binding(None);
+        flower.write(&mut nbt);
+        assert!(nbt.get(&key(KEY_BINDING)).is_none());
+        assert_eq!(FunctionalFlower::read(&nbt, 100).binding, None);
+        assert!(
+            flower
+                .update_fields()
+                .contains(&(KEY_BINDING, Tag::Compound(Compound::new())))
+        );
+    }
+
+    #[test]
+    fn generating_flower_add_mana_clamps_to_bounds() {
+        let mut flower = GeneratingFlower {
+            mana: 100,
+            max_mana: 150,
+            binding: None,
+            ticks_existed: 0,
+        };
+        flower.add_mana(80);
+        assert_eq!(flower.mana, 150);
+        flower.add_mana(-300);
+        assert_eq!(flower.mana, 0);
+    }
+
+    #[test]
+    fn flower_readout_matches_s5_format() {
+        assert_eq!(
+            flower_readout(
+                "Hydroangeas",
+                [1, 64, -3],
+                12,
+                150,
+                Some([3, 64, -3]),
+                "burn 40, cooldown 0, decay 5",
+                99
+            ),
+            "Hydroangeas at [1, 64, -3]: 12/150 mana, binding [3, 64, -3], burn 40, cooldown 0, decay 5, t=99"
+        );
+        assert_eq!(
+            flower_readout("Kekimurus", [0, 64, 0], 0, 9001, None, "", 7),
+            "Kekimurus at [0, 64, 0]: 0/9001 mana, binding none, t=7"
+        );
     }
 }

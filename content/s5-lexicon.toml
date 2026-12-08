@@ -1,0 +1,418 @@
+# Slice 5, lane s5-lexicon (docs/slices/s5.md §9.2): as s4-lexicon.toml, a `.port` key drops text on unshipped features.
+description = "s5-lexicon: book pages for the slice-5 flowers, Runic Altar, Pulse Mana Spreader, lenses and diluted pool"
+
+textures = ["gui/petal_overlay"]
+lang = [
+  "botaniamisc.manaUsage", "botaniamisc.ratio",
+  "botania.entry.hydroangeas", "botania.page.hydroangeas0", "botania.page.hydroangeas1",
+  "botania.entry.thermalily", "botania.page.thermalily0", "botania.page.thermalily1", "botania.page.thermalily2",
+  "botania.page.thermalily3", "botania.page.thermalily4",
+  "botania.entry.gourmaryllis", "botania.page.gourmaryllis0", "botania.page.gourmaryllis1",
+  "botania.page.gourmaryllis2", "botania.page.gourmaryllis3",
+  "botania.entry.munchdew", "botania.page.munchdew0", "botania.page.munchdew1", "botania.page.munchdew2",
+  "botania.entry.kekimurus", "botania.page.kekimurus0",
+  "botania.entry.arcanerose", "botania.page.arcanerose0", "botania.page.arcanerose1",
+  "botania.category.functionalFlowers", "botania.category.functionalFlowers.description",
+  "botania.entry.fIntro", "botania.page.fIntro0", "botania.page.fIntro1", "botania.page.fIntro3",
+  "botania.page.fIntro4",
+  "botania.entry.jadedAmaranthus", "botania.page.jadedAmaranthus0", "botania.page.jadedAmaranthus1",
+  "botania.page.jadedAmaranthus2",
+  "botania.entry.hopperhock", "botania.page.hopperhock0", "botania.page.hopperhock2",
+  "botania.entry.clayconia", "botania.page.clayconia0", "botania.page.clayconia1",
+  "botania.entry.agricarnation", "botania.page.agricarnation0", "botania.page.agricarnation1",
+  "botania.entry.bellethorne", "botania.page.bellethorne0", "botania.page.bellethorne1",
+  "botania.entry.daffomill", "botania.page.daffomill1",
+  "botania.entry.runeAltar", "botania.page.runeAltar0", "botania.page.runeAltar1", "botania.page.runeAltar2",
+  "botania.page.runeAltar3", "botania.page.runeAltar4", "botania.page.runeAltar5", "botania.page.runeAltar6",
+  "botania.page.runeAltar7", "botania.page.runeAltar8", "botania.page.runeAltar9", "botania.page.runeAltar10",
+  "botania.page.runeAltar11", "botania.page.runeAltar12", "botania.page.runeAltar13", "botania.page.runeAltar14",
+  "botania.page.runeAltar15", "botania.page.runeAltar16", "botania.page.runeAltar17", "botania.page.runeAltar18",
+  "botania.page.runeAltar19", "botania.page.runeAltar20", "botania.page.runeAltar21", "botania.page.runeAltar22",
+  "botania.entry.redstoneSpreader", "botania.page.redstoneSpreader0", "botania.page.redstoneSpreader1",
+  "botania.entry.lens", "botania.page.lens1", "botania.page.lens6", "botania.page.lens7", "botania.page.lens8",
+  "botania.page.lens9", "botania.page.lens10", "botania.page.lens11", "botania.page.lens12", "botania.page.lens13",
+  "botania.page.lens14", "botania.page.lens15", "botania.page.lens16", "botania.page.lens17",
+  "block.botania.diluted_pool", "botania.page.pool9", "botania.page.pool10", "botania.page.pool14",
+]
+
+[lang_authored]
+"botania.page.fIntro2.port" = "Flowers bind to only one $(l:mana/pool)$(item)Mana Pool$(0)$(/l) at a time. When placed, they'll bind to the nearest pool, and should be re-bound with a wand in $(thing)Bind Mode$(0)."
+"botania.page.daffomill0.port" = "The $(item)Daffomill$(0) is a fan of sorts: it uses $(thing)Mana$(0) to push any items in front of it forward.$(p)Sneak-right clicking it with a $(l:basics/wand)$(item)Wand of the Forest$(0)$(/l) changes its orientation."
+"botania.page.hopperhock1.port" = "A non-empty container item in a $(item)Glow Item Frame$(0) filters by the contents of the item instead of the item itself.$(p)Any inventory with no adjacent $(item)Item Frame$(0) can accept any items, but labelled inventories will take priority.$(p)The rule used to sort items can be changed by sneak-right clicking on the flower with a $(l:basics/wand)$(item)Wand of the Forest$(0)$(/l) in $(thing)Function Mode$(0)."
+"botania.page.lens0.port" = "A $(l:mana/spreader)$(item)Mana Spreader$(0)$(/l) can be upgraded with $(item)Mana Lenses$(0). The most basic $(item)Mana Lens$(0) does absolutely nothing."
+"botania.page.lens4.port" = "Lenses can be upgraded with all sorts of materials to create all sorts of effects with their $(thing)Mana Bursts$(0).$(p)Keep in mind that a normal $(l:mana/spreader)$(item)Mana Spreader$(0)$(/l) must point at a $(thing)Mana$(0)-receiving block to fire. A $(l:mana/redstone_spreader)$(item)Pulse Mana Spreader$(0)$(/l) is recommended for certain lenses instead."
+
+[authored."assets/botania/lexicon/categories/functional_flowers.json"]
+name = "botania.category.functionalFlowers"
+description = "botania.category.functionalFlowers.description"
+icon = "botania:hopperhock"
+sortnum = 3
+
+[authored."assets/botania/lexicon/entries/basics/rune_altar.json"]
+name = "botania.entry.runeAltar"
+category = "basics"
+icon = "botania:runic_altar"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.runeAltar21" },
+  { type = "text", text = "botania.page.runeAltar0" },
+  { type = "text", text = "botania.page.runeAltar1" },
+  { type = "crafting_multi", text = "botania.page.runeAltar2", recipes = [
+    "botania:runic_altar", "botania:runic_altar_alt",
+  ] },
+  { type = "text", text = "botania.page.runeAltar3" },
+  { type = "text", text = "botania.page.runeAltar20" },
+  { type = "text", text = "botania.page.runeAltar22" },
+  { type = "runic_altar", text = "botania.page.runeAltar4", recipes = ["botania:runic_altar/water"] },
+  { type = "runic_altar", text = "botania.page.runeAltar5", recipes = ["botania:runic_altar/earth"] },
+  { type = "runic_altar", text = "botania.page.runeAltar6", recipes = ["botania:runic_altar/air"] },
+  { type = "runic_altar", text = "botania.page.runeAltar7", recipes = ["botania:runic_altar/fire"] },
+  { type = "runic_altar", text = "botania.page.runeAltar8", recipes = ["botania:runic_altar/spring"] },
+  { type = "runic_altar", text = "botania.page.runeAltar9", recipes = ["botania:runic_altar/summer"] },
+  { type = "runic_altar", text = "botania.page.runeAltar10", recipes = ["botania:runic_altar/autumn"] },
+  { type = "runic_altar", text = "botania.page.runeAltar11", recipes = ["botania:runic_altar/winter"] },
+  { type = "runic_altar", text = "botania.page.runeAltar12", recipes = ["botania:runic_altar/mana"] },
+  { type = "runic_altar", text = "botania.page.runeAltar13", recipes = ["botania:runic_altar/lust"] },
+  { type = "runic_altar", text = "botania.page.runeAltar14", recipes = ["botania:runic_altar/gluttony"] },
+  { type = "runic_altar", text = "botania.page.runeAltar15", recipes = ["botania:runic_altar/greed"] },
+  { type = "runic_altar", text = "botania.page.runeAltar16", recipes = ["botania:runic_altar/sloth"] },
+  { type = "runic_altar", text = "botania.page.runeAltar17", recipes = ["botania:runic_altar/wrath"] },
+  { type = "runic_altar", text = "botania.page.runeAltar18", recipes = ["botania:runic_altar/envy"] },
+  { type = "runic_altar", text = "botania.page.runeAltar19", recipes = ["botania:runic_altar/pride"] },
+]
+
+[authored."assets/botania/lexicon/entries/mana/redstone_spreader.json"]
+name = "botania.entry.redstoneSpreader"
+category = "mana"
+icon = "botania:redstone_spreader"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.redstoneSpreader0" },
+  { type = "crafting", text = "botania.page.redstoneSpreader1", recipes = ["botania:redstone_spreader"] },
+]
+
+[authored."assets/botania/lexicon/entries/mana/lens.json"]
+name = "botania.entry.lens"
+category = "mana"
+icon = "botania:lens_normal"
+pages = [
+  { type = "text", text = "botania.page.lens0.port" },
+  { type = "crafting", text = "botania.page.lens1", recipes = ["botania:lens_normal"] },
+  { type = "text", text = "botania.page.lens4.port" },
+  { type = "text", text = "botania.page.lens6" },
+  { type = "crafting", text = "botania.page.lens7", recipes = ["botania:lens_speed"] },
+  { type = "text", text = "botania.page.lens8" },
+  { type = "crafting", text = "botania.page.lens9", recipes = ["botania:lens_power"] },
+  { type = "text", text = "botania.page.lens10" },
+  { type = "crafting", text = "botania.page.lens11", recipes = ["botania:lens_time"] },
+  { type = "text", text = "botania.page.lens12" },
+  { type = "crafting", text = "botania.page.lens13", recipes = ["botania:lens_efficiency"] },
+  { type = "text", text = "botania.page.lens14" },
+  { type = "crafting", text = "botania.page.lens15", recipes = ["botania:lens_bounce"] },
+  { type = "text", text = "botania.page.lens16" },
+  { type = "crafting", text = "botania.page.lens17", recipes = ["botania:lens_gravity"] },
+]
+
+# The jar keeps these pages inside mana/pool, which s4-lexicon.toml authors; one manifest owns each entry.
+[authored."assets/botania/lexicon/entries/mana/diluted_pool.json"]
+name = "block.botania.diluted_pool"
+category = "mana"
+icon = "botania:diluted_pool"
+pages = [
+  { type = "text", text = "botania.page.pool9" },
+  { type = "crafting", text = "botania.page.pool10", recipes = ["botania:diluted_pool"] },
+  { type = "text", text = "botania.page.pool14" },
+]
+
+[authored."assets/botania/lexicon/entries/generating_flowers/hydroangeas.json"]
+name = "botania.entry.hydroangeas"
+category = "generating_flowers"
+icon = "botania:hydroangeas"
+pages = [
+  { type = "text", text = "botania.page.hydroangeas0" },
+  { type = "petal_apothecary", text = "botania.page.hydroangeas1", recipes = ["botania:petal_apothecary/hydroangeas"] },
+]
+
+[authored."assets/botania/lexicon/entries/generating_flowers/thermalily.json"]
+name = "botania.entry.thermalily"
+category = "generating_flowers"
+icon = "botania:thermalily"
+pages = [
+  { type = "text", text = "botania.page.thermalily0" },
+  { type = "text", text = "botania.page.thermalily1" },
+  { type = "text", text = "botania.page.thermalily2" },
+  { type = "text", text = "botania.page.thermalily3" },
+  { type = "petal_apothecary", text = "botania.page.thermalily4", recipes = ["botania:petal_apothecary/thermalily"] },
+]
+
+[authored."assets/botania/lexicon/entries/generating_flowers/gourmaryllis.json"]
+name = "botania.entry.gourmaryllis"
+category = "generating_flowers"
+icon = "botania:gourmaryllis"
+pages = [
+  { type = "text", text = "botania.page.gourmaryllis0" },
+  { type = "text", text = "botania.page.gourmaryllis1" },
+  { type = "text", text = "botania.page.gourmaryllis2" },
+  { type = "petal_apothecary", text = "botania.page.gourmaryllis3", recipes = [
+    "botania:petal_apothecary/gourmaryllis",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/generating_flowers/munchdew.json"]
+name = "botania.entry.munchdew"
+category = "generating_flowers"
+icon = "botania:munchdew"
+pages = [
+  { type = "text", text = "botania.page.munchdew0" },
+  { type = "text", text = "botania.page.munchdew1" },
+  { type = "petal_apothecary", text = "botania.page.munchdew2", recipes = ["botania:petal_apothecary/munchdew"] },
+]
+
+# No recipe page: Kekimurus needs pixie dust (O1-A).
+[authored."assets/botania/lexicon/entries/generating_flowers/kekimurus.json"]
+name = "botania.entry.kekimurus"
+category = "generating_flowers"
+icon = "botania:kekimurus"
+pages = [{ type = "text", text = "botania.page.kekimurus0" }]
+
+[authored."assets/botania/lexicon/entries/generating_flowers/arcanerose.json"]
+name = "botania.entry.arcanerose"
+category = "generating_flowers"
+icon = "botania:rosa_arcana"
+pages = [
+  { type = "text", text = "botania.page.arcanerose0" },
+  { type = "petal_apothecary", text = "botania.page.arcanerose1", recipes = ["botania:petal_apothecary/rosa_arcana"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/intro.json"]
+name = "botania.entry.fIntro"
+category = "functional_flowers"
+priority = true
+sortnum = -10
+pages = [
+  { type = "text", text = "botania.page.fIntro0" },
+  { type = "text", text = "botania.page.fIntro1" },
+  { type = "text", text = "botania.page.fIntro2.port" },
+  { type = "text", text = "botania.page.fIntro3" },
+  { type = "crafting", text = "botania.page.fIntro4", recipes = ["botania:redstone_root"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/jaded_amaranthus.json"]
+name = "botania.entry.jadedAmaranthus"
+category = "functional_flowers"
+icon = "botania:jaded_amaranthus"
+pages = [
+  { type = "text", text = "botania.page.jadedAmaranthus0" },
+  { type = "petal_apothecary", text = "botania.page.jadedAmaranthus1", recipes = [
+    "botania:petal_apothecary/jaded_amaranthus",
+  ] },
+  { type = "text", text = "botania.page.jadedAmaranthus2" },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/hopperhock.json"]
+name = "botania.entry.hopperhock"
+category = "functional_flowers"
+icon = "botania:hopperhock"
+pages = [
+  { type = "text", text = "botania.page.hopperhock0" },
+  { type = "text", text = "botania.page.hopperhock1.port" },
+  { type = "petal_apothecary", text = "botania.page.hopperhock2", recipes = ["botania:petal_apothecary/hopperhock"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/clayconia.json"]
+name = "botania.entry.clayconia"
+category = "functional_flowers"
+icon = "botania:clayconia"
+pages = [
+  { type = "text", text = "botania.page.clayconia0" },
+  { type = "petal_apothecary", text = "botania.page.clayconia1", recipes = ["botania:petal_apothecary/clayconia"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/agricarnation.json"]
+name = "botania.entry.agricarnation"
+category = "functional_flowers"
+icon = "botania:agricarnation"
+pages = [
+  { type = "text", text = "botania.page.agricarnation0" },
+  { type = "petal_apothecary", text = "botania.page.agricarnation1", recipes = [
+    "botania:petal_apothecary/agricarnation",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/bellethorne.json"]
+name = "botania.entry.bellethorne"
+category = "functional_flowers"
+icon = "botania:bellethorn"
+pages = [
+  { type = "text", text = "botania.page.bellethorne0" },
+  { type = "petal_apothecary", text = "botania.page.bellethorne1", recipes = ["botania:petal_apothecary/bellethorn"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/daffomill.json"]
+name = "botania.entry.daffomill"
+category = "functional_flowers"
+icon = "botania:daffomill"
+pages = [
+  { type = "text", text = "botania.page.daffomill0.port" },
+  { type = "petal_apothecary", text = "botania.page.daffomill1", recipes = ["botania:petal_apothecary/daffomill"] },
+]
+
+# The book's recipe copies (s4.md §4.3). These two are authored as shipped: the jar spellings do not exist in 26.3.
+[authored."assets/botania/lexicon/recipes/lens_normal.json"]
+type = "minecraft:crafting_shaped"
+pattern = [" S ", "SGS", " S "]
+key = { G = "#botania:lens_glass", S = "#botania:manasteel_ingots" }
+result = { id = "botania:lens_normal" }
+
+[authored."assets/botania/lexicon/recipes/redstone_root.json"]
+type = "minecraft:crafting_shapeless"
+ingredients = ["minecraft:redstone", ["minecraft:fern", "minecraft:short_grass"]]
+result = { id = "botania:redstone_root" }
+
+[[files]]
+from = "data/botania/recipes/runic_altar.json"
+to = "assets/botania/lexicon/recipes/runic_altar.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar_alt.json"
+to = "assets/botania/lexicon/recipes/runic_altar_alt.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/water.json"
+to = "assets/botania/lexicon/recipes/runic_altar/water.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/earth.json"
+to = "assets/botania/lexicon/recipes/runic_altar/earth.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/air.json"
+to = "assets/botania/lexicon/recipes/runic_altar/air.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/fire.json"
+to = "assets/botania/lexicon/recipes/runic_altar/fire.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/spring.json"
+to = "assets/botania/lexicon/recipes/runic_altar/spring.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/summer.json"
+to = "assets/botania/lexicon/recipes/runic_altar/summer.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/autumn.json"
+to = "assets/botania/lexicon/recipes/runic_altar/autumn.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/winter.json"
+to = "assets/botania/lexicon/recipes/runic_altar/winter.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/mana.json"
+to = "assets/botania/lexicon/recipes/runic_altar/mana.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/lust.json"
+to = "assets/botania/lexicon/recipes/runic_altar/lust.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/gluttony.json"
+to = "assets/botania/lexicon/recipes/runic_altar/gluttony.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/greed.json"
+to = "assets/botania/lexicon/recipes/runic_altar/greed.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/sloth.json"
+to = "assets/botania/lexicon/recipes/runic_altar/sloth.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/wrath.json"
+to = "assets/botania/lexicon/recipes/runic_altar/wrath.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/envy.json"
+to = "assets/botania/lexicon/recipes/runic_altar/envy.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/pride.json"
+to = "assets/botania/lexicon/recipes/runic_altar/pride.json"
+
+[[files]]
+from = "data/botania/recipes/redstone_spreader.json"
+to = "assets/botania/lexicon/recipes/redstone_spreader.json"
+
+[[files]]
+from = "data/botania/recipes/lens_speed.json"
+to = "assets/botania/lexicon/recipes/lens_speed.json"
+
+[[files]]
+from = "data/botania/recipes/lens_power.json"
+to = "assets/botania/lexicon/recipes/lens_power.json"
+
+[[files]]
+from = "data/botania/recipes/lens_time.json"
+to = "assets/botania/lexicon/recipes/lens_time.json"
+
+[[files]]
+from = "data/botania/recipes/lens_efficiency.json"
+to = "assets/botania/lexicon/recipes/lens_efficiency.json"
+
+[[files]]
+from = "data/botania/recipes/lens_bounce.json"
+to = "assets/botania/lexicon/recipes/lens_bounce.json"
+
+[[files]]
+from = "data/botania/recipes/lens_gravity.json"
+to = "assets/botania/lexicon/recipes/lens_gravity.json"
+
+[[files]]
+from = "data/botania/recipes/diluted_pool.json"
+to = "assets/botania/lexicon/recipes/diluted_pool.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/hydroangeas.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/hydroangeas.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/thermalily.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/thermalily.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/gourmaryllis.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/gourmaryllis.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/munchdew.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/munchdew.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/rosa_arcana.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/rosa_arcana.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/jaded_amaranthus.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/jaded_amaranthus.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/hopperhock.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/hopperhock.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/clayconia.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/clayconia.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/agricarnation.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/agricarnation.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/bellethorn.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/bellethorn.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/daffomill.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/daffomill.json"

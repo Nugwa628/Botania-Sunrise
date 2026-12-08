@@ -1,0 +1,79 @@
+# Slice 5, lane s5-lens: Mana Lens and six modifier lenses (docs/slices/s5.md §5.4). Format: docs/assets.md.
+# Rune items come from the s5-altar manifest. Upstream's Gravity Lens is lens_gravity; lens_weight is the Alfheim Weight Lens.
+description = "s5-lens: Mana, Velocity, Potency, Resistance, Efficiency, Bounce and Gravity lenses, recipes and the lens tags"
+
+item_models = [
+  "lens_normal", "lens_speed", "lens_power", "lens_time", "lens_efficiency", "lens_bounce", "lens_gravity",
+]
+items = [
+  "lens_normal", "lens_speed", "lens_power", "lens_time", "lens_efficiency", "lens_bounce", "lens_gravity",
+]
+textures = [
+  "item/lens", "item/lens_small", "item/lens_normal", "item/lens_speed", "item/lens_power", "item/lens_time", "item/lens_efficiency",
+  "item/lens_bounce", "item/lens_gravity",
+]
+# lens_normal is authored below: the jar's two-tag glass ingredient has no 26.3 spelling.
+recipes = ["lens_speed", "lens_power", "lens_time", "lens_efficiency", "lens_bounce", "lens_gravity"]
+lang = [
+  "item.botania.lens_normal", "item.botania.lens_speed", "item.botania.lens_power", "item.botania.lens_time",
+  "item.botania.lens_efficiency", "item.botania.lens_bounce", "item.botania.lens_gravity",
+  "item.botania.lens_speed.short", "item.botania.lens_power.short", "item.botania.lens_time.short",
+  "item.botania.lens_efficiency.short", "item.botania.lens_bounce.short", "item.botania.lens_gravity.short",
+  "tag.botania.lens",
+]
+
+[[tags]]
+registry = "item"
+tag = "botania:lens"
+values = [
+  "botania:lens_normal", "botania:lens_speed", "botania:lens_power", "botania:lens_time",
+  "botania:lens_efficiency", "botania:lens_bounce", "botania:lens_gravity",
+]
+
+# Glass blocks or glass panes, as the jar's lens_normal accepts both.
+[[tags]]
+registry = "item"
+tag = "botania:lens_glass"
+authored_values = ["#c:glass_blocks/colorless", "#c:glass_panes/colorless"]
+
+# BotaniaItems: LensItem with stackTo16.
+[authored."data/botania/sunrise/item/lens_normal.json"]
+template = "minecraft:paper"
+max_stack_size = 16
+
+[authored."data/botania/sunrise/item/lens_speed.json"]
+template = "minecraft:paper"
+max_stack_size = 16
+
+[authored."data/botania/sunrise/item/lens_power.json"]
+template = "minecraft:paper"
+max_stack_size = 16
+
+[authored."data/botania/sunrise/item/lens_time.json"]
+template = "minecraft:paper"
+max_stack_size = 16
+
+[authored."data/botania/sunrise/item/lens_efficiency.json"]
+template = "minecraft:paper"
+max_stack_size = 16
+
+[authored."data/botania/sunrise/item/lens_bounce.json"]
+template = "minecraft:paper"
+max_stack_size = 16
+
+[authored."data/botania/sunrise/item/lens_gravity.json"]
+template = "minecraft:paper"
+max_stack_size = 16
+
+[authored."data/botania/recipe/lens_normal.json"]
+type = "minecraft:crafting_shaped"
+category = "misc"
+pattern = [" S ", "SGS", " S "]
+show_notification = true
+
+[authored."data/botania/recipe/lens_normal.json".key]
+G = "#botania:lens_glass"
+S = "#botania:manasteel_ingots"
+
+[authored."data/botania/recipe/lens_normal.json".result]
+id = "botania:lens_normal"

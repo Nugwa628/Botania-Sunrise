@@ -1,0 +1,30 @@
+{
+  "category": "generating_flowers",
+  "icon": "botania:thermalily",
+  "name": "botania.entry.thermalily",
+  "pages": [
+    {
+      "text": "botania.page.thermalily0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.thermalily1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.thermalily2",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.thermalily3",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/thermalily"
+      ],
+      "text": "botania.page.thermalily4",
+      "type": "petal_apothecary"
+    }
+  ]
+}

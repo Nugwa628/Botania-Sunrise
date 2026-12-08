@@ -1,0 +1,22 @@
+{
+  "category": "generating_flowers",
+  "icon": "botania:munchdew",
+  "name": "botania.entry.munchdew",
+  "pages": [
+    {
+      "text": "botania.page.munchdew0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.munchdew1",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/munchdew"
+      ],
+      "text": "botania.page.munchdew2",
+      "type": "petal_apothecary"
+    }
+  ]
+}

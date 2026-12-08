@@ -887,7 +887,11 @@ impl Apothecary {
 }
 
 /// One item like `like` (same item and components) out of the player's slots 0–40.
-fn take_one(host: &mut dyn ServerHost, player: PlayerRef, like: &ItemStack) -> Option<ItemStack> {
+pub(crate) fn take_one(
+    host: &mut dyn ServerHost,
+    player: PlayerRef,
+    like: &ItemStack,
+) -> Option<ItemStack> {
     let (slot, stack) = player
         .with_inventory(&*host, |inventory| {
             inventory.iter().find_map(|(slot, view)| {

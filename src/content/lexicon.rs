@@ -1,6 +1,6 @@
 //! The Lexica Botania (`LexicaBotaniaItem`) and its built-in book screen (s4.md §4, D1 simple; lane s4-lexicon).
 //!
-//! The book's categories, entries and recipe copies are assets under `assets/<ns>/lexicon/` (content/s4-lexicon.toml),
+//! The book's categories, entries and recipe copies are assets under `assets/<ns>/lexicon/` (content/*-lexicon.toml),
 //! read by a client reload listener into [`Book`]. The screen is a mod screen drawn on `textures/gui/lexicon.png` as a
 //! two-page spread: [`frame`] lays the current [`View`] out into draw commands and click targets, and [`Nav`] moves
 //! between views.
@@ -20,6 +20,7 @@ use mod_api::{
 
 use mod_api::client::hud_layout::PoseOp;
 
+use crate::mana::hud::{MANA_HUD, bar_fill};
 use crate::module::BotaniaModule;
 use crate::recipes::core::{respell_ingredient, respell_result};
 
@@ -33,6 +34,8 @@ const TITLE: &str = "item.botania.lexicon";
 const LANDING: &str = "botania.landing";
 const INDEX: &str = "botania.lexicon.index";
 const INDEX_DESCRIPTION: &str = "botania.lexicon.index.description";
+const MANA_USAGE: &str = "botaniamisc.manaUsage";
+const MANA_RATIO: &str = "botaniamisc.ratio";
 
 /// One page of `lexicon.png` (`[0, 0, 146, 180]`); the spread is a mirrored copy and the page side by side.
 const PAGE_W: f32 = 146.0;
@@ -49,6 +52,9 @@ const TEXT_TOP_ENTRY: f32 = 22.0;
 const TEXT_TOP_TITLED: f32 = 12.0;
 const TEXT_TOP_PLAIN: f32 = -4.0;
 const ROW_H: f32 = 11.0;
+/// Category and index rows that fit one page.
+const ROWS: usize = (TEXT_BOTTOM / ROW_H) as usize;
+const WHITE: u32 = 0xFFFF_FFFF;
 const TEXT_ARGB: u32 = 0xFF00_0000;
 /// The arrows on `lexicon.png` (old `GuiButtonPage`/`GuiButtonBack`): `[u, v]` normal and hovered, and size.
 const NEXT_UV: [[f32; 2]; 2] = [[0.0, 180.0], [18.0, 180.0]];
@@ -64,6 +70,16 @@ const GRID_TEXT_GAP: f32 = 9.0;
 /// The petal ring: the reagent's offset below the block top, and the petals' radius.
 const RING_CENTRE_Y: f32 = 52.0;
 const RING_R: f32 = 30.0;
+/// Botania's `runic_altar` template: its height down to the text, ring overlay, and ring origin and radius.
+const ALTAR_H: f32 = 134.0;
+const ALTAR_OVERLAY: &str = "botania:textures/gui/petal_overlay.png";
+const ALTAR_RING: [f32; 2] = [49.0, 53.0];
+const ALTAR_RING_R: f32 = 32.0;
+/// `ManaComponent`: the bar holds a full pool, a tenth of one until hovered, drawn blue at 3/4 alpha.
+const MANA_BAR_FULL: i32 = 1_000_000;
+const MANA_BAR_ZOOM: i32 = 10;
+const MANA_BAR_ARGB: u32 = 0xBF00_00FF;
+const MANA_FRAME_ARGB: u32 = 0xBFFF_FFFF;
 /// Patchouli's `crafting.png` lines: a 1-px core over a 3-px halo, and the arrow.
 const GRID_CORE_ARGB: u32 = 0x6033_3330;
 const GRID_HALO_ARGB: u32 = 0x1030_3030;
@@ -96,6 +112,11 @@ pub enum Recipe {
         mana: u32,
         output: (String, u32),
     },
+    RunicAltar {
+        inputs: Vec<Vec<Choice>>,
+        mana: u32,
+        output: (String, u32),
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -108,6 +129,7 @@ pub enum PageKind {
     CraftingMulti(Vec<String>),
     Apothecary(Vec<String>),
     Infusion(Vec<String>),
+    RunicAltar(Vec<String>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -206,9 +228,27 @@ fn output(json: &Value) -> Result<(String, u32), String> {
     Ok((id, count))
 }
 
+fn ingredient_list(object: &Map<String, Value>) -> Result<Vec<Vec<Choice>>, String> {
+    object
+        .get("ingredients")
+        .and_then(Value::as_array)
+        .ok_or("missing array `ingredients`")?
+        .iter()
+        .map(ingredient)
+        .collect()
+}
+
+fn mana_cost(object: &Map<String, Value>) -> Result<u32, String> {
+    let mana = object
+        .get("mana")
+        .and_then(Value::as_u64)
+        .ok_or("missing `mana`")?;
+    u32::try_from(mana).map_err(|_| "`mana` too large".into())
+}
+
 impl Recipe {
     /// A jar recipe: vanilla shaped/shapeless (Garden of Glass alternations read their `base`, as the port loads
-    /// them), `botania:twig_wand` (shaped), `botania:petal_apothecary` and `botania:mana_infusion`.
+    /// them), `botania:twig_wand` (shaped), `botania:petal_apothecary`, `botania:mana_infusion` and `botania:runic_altar`.
     pub fn parse(json: &Value) -> Result<Self, String> {
         let mut object = json.as_object().ok_or("recipe is not an object")?;
         if let Some(base) = object.get("base").and_then(Value::as_object) {
@@ -216,24 +256,23 @@ impl Recipe {
         }
         let kind = str_field(object, "type")?;
         if kind == "botania:petal_apothecary" {
-            let inputs = object
-                .get("ingredients")
-                .and_then(Value::as_array)
-                .ok_or("missing array `ingredients`")?;
             return Ok(Self::Apothecary {
-                inputs: inputs.iter().map(ingredient).collect::<Result<_, _>>()?,
+                inputs: ingredient_list(object)?,
                 reagent: ingredient(object.get("reagent").ok_or("missing `reagent`")?)?,
                 output: output(object.get("output").ok_or("missing `output`")?)?,
             });
         }
         if kind == "botania:mana_infusion" {
-            let mana = object
-                .get("mana")
-                .and_then(Value::as_u64)
-                .ok_or("missing `mana`")?;
             return Ok(Self::Infusion {
                 input: ingredient(object.get("input").ok_or("missing `input`")?)?,
-                mana: u32::try_from(mana).map_err(|_| "`mana` too large")?,
+                mana: mana_cost(object)?,
+                output: output(object.get("output").ok_or("missing `output`")?)?,
+            });
+        }
+        if kind == "botania:runic_altar" {
+            return Ok(Self::RunicAltar {
+                inputs: ingredient_list(object)?,
+                mana: mana_cost(object)?,
                 output: output(object.get("output").ok_or("missing `output`")?)?,
             });
         }
@@ -292,6 +331,7 @@ impl Page {
             "crafting_multi" => PageKind::CraftingMulti(recipes()?),
             "petal_apothecary" => PageKind::Apothecary(recipes()?),
             "mana_infusion" => PageKind::Infusion(recipes()?),
+            "runic_altar" => PageKind::RunicAltar(recipes()?),
             other => return Err(format!("unknown page type `{other}`")),
         };
         Ok(Self {
@@ -573,55 +613,54 @@ fn codes(style: Style, live_link: bool) -> String {
 
 // --- Navigation ------------------------------------------------------------------------------------------------
 
-/// What the book shows. `Entry::spread` counts two-page spreads from 0.
+/// What the book shows; [`Nav::spread`] counts its two-page spreads from 0.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum View {
     #[default]
     Landing,
     Index,
     Category(usize),
-    Entry {
-        entry: usize,
-        spread: usize,
-    },
+    Entry(usize),
 }
 
-/// The current view and the way back, as Patchouli's back button walks it.
+/// The current view and spread, and the way back, as Patchouli's back button walks it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Nav {
     pub view: View,
-    history: Vec<View>,
+    pub spread: usize,
+    history: Vec<(View, usize)>,
 }
 
 impl Nav {
-    /// Go to `view`, remembering where from.
+    /// Go to the first spread of `view`, remembering where from.
     pub fn open(&mut self, view: View) -> bool {
-        if view == self.view {
+        if (view, 0) == (self.view, self.spread) {
             return false;
         }
-        self.history.push(self.view);
-        self.view = view;
+        self.history.push((self.view, self.spread));
+        (self.view, self.spread) = (view, 0);
         true
     }
 
     /// Back to the previous view, else up to the landing page. False on the landing page with no history.
     pub fn back(&mut self) -> bool {
         match self.history.pop() {
-            Some(view) => self.view = view,
-            None if self.view != View::Landing => self.view = View::Landing,
+            Some(from) => (self.view, self.spread) = from,
+            None if self.view != View::Landing => (self.view, self.spread) = (View::Landing, 0),
             None => return false,
         }
         true
     }
 
-    /// Turn `delta` spreads within an entry of `spreads` spreads; false at either end or outside an entry.
+    /// Turn `delta` spreads within a view of `spreads` spreads; false at either end.
     pub fn turn(&mut self, delta: isize, spreads: usize) -> bool {
-        let View::Entry { entry, spread } = self.view else {
-            return false;
-        };
-        match spread.checked_add_signed(delta).filter(|&s| s < spreads) {
-            Some(s) if s != spread => {
-                self.view = View::Entry { entry, spread: s };
+        match self
+            .spread
+            .checked_add_signed(delta)
+            .filter(|&s| s < spreads)
+        {
+            Some(s) if s != self.spread => {
+                self.spread = s;
                 true
             }
             _ => false,
@@ -645,6 +684,7 @@ enum Cmd {
         id: String,
         dst: [f32; 4],
         region: ([f32; 2], [i32; 2], [i32; 2]),
+        argb: u32,
     },
     Text {
         text: String,
@@ -721,10 +761,11 @@ fn recipe_height(recipe: &Recipe) -> f32 {
         Recipe::Grid { .. } => GRID_H,
         Recipe::Apothecary { .. } => RING_CENTRE_Y + RING_R + 16.0 + 4.0,
         Recipe::Infusion { .. } => 30.0,
+        Recipe::RunicAltar { .. } => ALTAR_H,
     }
 }
 
-/// The recipes a page shows now (one at a time for `crafting_multi`), each with its crafting-page title.
+/// The recipes a page shows now (one at a time for `crafting_multi`), each with the title it draws itself.
 fn shown_recipes<'b>(book: &'b Book, look: &dyn Look, page: &Page) -> Vec<(&'b Recipe, String)> {
     let ids: &[String] = match &page.kind {
         PageKind::Text | PageKind::Image(_) => &[],
@@ -732,14 +773,21 @@ fn shown_recipes<'b>(book: &'b Book, look: &dyn Look, page: &Page) -> Vec<(&'b R
             let at = look.tick() % ids.len().max(1);
             ids.get(at..=at).unwrap_or_default()
         }
-        PageKind::Crafting(ids) | PageKind::Apothecary(ids) | PageKind::Infusion(ids) => ids,
+        PageKind::Crafting(ids)
+        | PageKind::Apothecary(ids)
+        | PageKind::Infusion(ids)
+        | PageKind::RunicAltar(ids) => ids,
     };
     let recipes: Vec<&Recipe> = ids.iter().filter_map(|id| book.recipes.get(id)).collect();
     let mut out: Vec<(&Recipe, String)> = Vec::new();
     for (i, recipe) in recipes.into_iter().enumerate() {
         let title = match (recipe, &page.title) {
-            (Recipe::Grid { .. }, Some(title)) if i == 0 => look.tr(title),
-            (Recipe::Grid { output, .. }, None) => look.item_name(&output.0),
+            (Recipe::Grid { .. } | Recipe::RunicAltar { .. }, Some(title)) if i == 0 => {
+                look.tr(title)
+            }
+            (Recipe::Grid { output, .. } | Recipe::RunicAltar { output, .. }, None) => {
+                look.item_name(&output.0)
+            }
             _ => String::new(),
         };
         let repeated = out.first().is_some_and(|(_, first)| *first == title);
@@ -756,12 +804,12 @@ fn block_height(recipe: &Recipe, title: &str) -> f32 {
     }
 }
 
-/// Whether the page draws its own title above its body; a crafting page titles each grid instead.
+/// Whether the page draws its own title above its body; crafting and runic altar recipes title themselves.
 fn page_titled(page: &Page) -> bool {
     page.title.is_some()
         && !matches!(
             page.kind,
-            PageKind::Crafting(_) | PageKind::CraftingMulti(_)
+            PageKind::Crafting(_) | PageKind::CraftingMulti(_) | PageKind::RunicAltar(_)
         )
 }
 
@@ -794,6 +842,7 @@ struct Frame {
     cmds: Vec<Cmd>,
     hits: Vec<([f32; 4], Action)>,
     spreads: usize,
+    mouse: [f32; 2],
 }
 
 impl Frame {
@@ -822,10 +871,14 @@ impl Frame {
 
     /// A header as `drawCenteredStringNoShadow` draws it, in the plain font, shrunk when wider than the page.
     fn centered(&mut self, look: &dyn Look, text: &str, x: f32, y: f32) {
+        self.centered_in('0', look, text, x, y);
+    }
+
+    fn centered_in(&mut self, color: char, look: &dyn Look, text: &str, x: f32, y: f32) {
         let w = look.width(text);
         let scale = if w > TEXT_W { TEXT_W / w } else { 1.0 };
         self.cmds.push(Cmd::Text {
-            text: format!("§r§0{text}"),
+            text: format!("§r§{color}{text}"),
             at: [
                 x + (TEXT_W - w * scale) / 2.0,
                 y + (LINE_H - 1.0) * (1.0 - scale) / 2.0,
@@ -850,10 +903,8 @@ impl Frame {
                 let target = run.link.as_deref().and_then(|l| book.entry_index(l));
                 let w = look.width(&run.text) * scale;
                 if let Some(entry) = target {
-                    self.hits.push((
-                        [cx, y, w, LINE_H * scale],
-                        Action::Open(View::Entry { entry, spread: 0 }),
-                    ));
+                    self.hits
+                        .push(([cx, y, w, LINE_H * scale], Action::Open(View::Entry(entry))));
                 }
                 self.cmds.push(Cmd::Text {
                     text: format!("{}{}", codes(run.style, target.is_some()), run.text),
@@ -964,15 +1015,7 @@ impl Frame {
                 );
                 let centre = [cx - 8.0, y + RING_CENTRE_Y];
                 self.item(look.pick(reagent), centre, 1);
-                let n = inputs.len().max(1) as f32;
-                for (i, input) in inputs.iter().enumerate() {
-                    let angle = std::f32::consts::TAU * i as f32 / n - std::f32::consts::FRAC_PI_2;
-                    let at = [
-                        centre[0] + RING_R * angle.cos(),
-                        centre[1] + RING_R * angle.sin(),
-                    ];
-                    self.item(look.pick(input), at, 1);
-                }
+                self.ring(look, inputs, centre, RING_R);
             }
             Recipe::Infusion {
                 input,
@@ -996,7 +1039,72 @@ impl Frame {
                     [cx - look.width(&mana) / 2.0, y + 19.0],
                 );
             }
+            Recipe::RunicAltar {
+                inputs,
+                mana,
+                output,
+            } => {
+                self.cmds.push(Cmd::Texture {
+                    id: ALTAR_OVERLAY.into(),
+                    dst: [x, y + 8.0, 116.0, 106.0],
+                    region: ([17.0, 8.0], [116, 106], [256, 256]),
+                    argb: WHITE,
+                });
+                self.centered(look, title, x, y - 1.0);
+                self.item(
+                    Some(Shown::Id(output.0.clone())),
+                    [x + 87.0, y + 18.0],
+                    output.1,
+                );
+                let reagent = Shown::Id("botania:livingrock".into());
+                self.item(Some(reagent), [x + 49.0, y + 43.0], 1);
+                let altar = Shown::Id("botania:runic_altar".into());
+                self.item(Some(altar), [x + 49.0, y + 63.0], 1);
+                let ring = [x + ALTAR_RING[0], y + ALTAR_RING[1]];
+                self.ring(look, inputs, ring, ALTAR_RING_R);
+                self.mana_usage(look, *mana, x, y + 100.0);
+            }
         }
+    }
+
+    /// The inputs evenly round `centre`, the first straight above it.
+    fn ring(&mut self, look: &dyn Look, inputs: &[Vec<Choice>], centre: [f32; 2], radius: f32) {
+        let n = inputs.len().max(1) as f32;
+        for (i, input) in inputs.iter().enumerate() {
+            let angle = std::f32::consts::TAU * i as f32 / n - std::f32::consts::FRAC_PI_2;
+            let at = [
+                centre[0] + radius * angle.cos(),
+                centre[1] + radius * angle.sin(),
+            ];
+            self.item(look.pick(input), at, 1);
+        }
+    }
+
+    /// `ManaComponent`: "Mana Usage", `HUDHandler.renderManaBar`'s bar, and its zoom, which hovering takes off.
+    fn mana_usage(&mut self, look: &dyn Look, mana: u32, x: f32, y: f32) {
+        let bar = x + 7.0;
+        let zoom = if contains([bar, y - 2.0, 102.0, 25.0], self.mouse) {
+            1
+        } else {
+            MANA_BAR_ZOOM
+        };
+        self.centered_in('8', look, &look.tr(MANA_USAGE), x, y);
+        let mana = i32::try_from(mana).unwrap_or(i32::MAX);
+        let fill = bar_fill(mana, MANA_BAR_FULL / zoom).min(100);
+        for (at, v, size, argb) in [
+            ([bar, y + 10.0], 0.0, [102, 5], MANA_FRAME_ARGB),
+            ([bar + 1.0, y + 11.0], 5.0, [100, 3], MANA_FRAME_ARGB),
+            ([bar + 1.0, y + 11.0], 5.0, [fill, 3], MANA_BAR_ARGB),
+        ] {
+            self.cmds.push(Cmd::Texture {
+                id: MANA_HUD.into(),
+                dst: [at[0], at[1], size[0] as f32, size[1] as f32],
+                region: ([0.0, v], size, [256, 256]),
+                argb,
+            });
+        }
+        let ratio = look.tr(MANA_RATIO).replace("%s", &zoom.to_string());
+        self.centered_in('8', look, &ratio, x, y + 15.0);
     }
 
     /// A page's title, picture or recipes from `y`; page 0 of an entry drops a text page's title, as `PageText` does.
@@ -1026,6 +1134,7 @@ impl Frame {
                 id: image.clone(),
                 dst,
                 region: ([0.0, 0.0], [200, 200], [256, 256]),
+                argb: WHITE,
             });
         }
         for (recipe, title) in shown_recipes(book, look, page) {
@@ -1041,6 +1150,7 @@ fn frame(book: &Book, nav: &Nav, look: &dyn Look, size: [f32; 2], mouse: [f32; 2
         cmds: Vec::new(),
         hits: Vec::new(),
         spreads: 1,
+        mouse,
     };
     let mid = (size[0] / 2.0).floor();
     let top = ((size[1] - PAGE_H - 12.0) / 2.0).floor();
@@ -1050,11 +1160,13 @@ fn frame(book: &Book, nav: &Nav, look: &dyn Look, size: [f32; 2], mouse: [f32; 2
         id: TEXTURE.into(),
         dst: [mid - PAGE_W, top, PAGE_W, PAGE_H],
         region: mirrored,
+        argb: WHITE,
     });
     f.cmds.push(Cmd::Texture {
         id: TEXTURE.into(),
         dst: [mid, top, PAGE_W, PAGE_H],
         region: page_region,
+        argb: WHITE,
     });
     let left = [mid - PAGE_W + INSET_X, top + INSET_Y];
     let right = [mid + INSET_X + 2.0, top + INSET_Y];
@@ -1087,47 +1199,49 @@ fn frame(book: &Book, nav: &Nav, look: &dyn Look, size: [f32; 2], mouse: [f32; 2
             );
         }
         View::Index | View::Category(_) => {
-            let category = match nav.view {
-                View::Category(c) => book.categories.get(c),
-                _ => None,
-            };
-            let (name, description) = match category {
-                Some(c) => (look.tr(&c.name), look.tr(&c.description)),
-                None => (look.tr(INDEX), look.tr(INDEX_DESCRIPTION)),
-            };
-            f.centered(look, &name, left[0], left[1]);
-            f.lines(
-                book,
-                &wrap(&description, TEXT_W, &measure),
-                [left[0], left[1] + 14.0],
-                1.0,
-                look,
-            );
             let index = match nav.view {
                 View::Category(c) => Some(c),
                 _ => None,
             };
-            for (n, i) in book.listed(index, &tr).into_iter().enumerate() {
+            let list = book.listed(index, &tr);
+            // The first spread's left page is the description; every later page is rows.
+            f.spreads = 1 + list.len().saturating_sub(ROWS).div_ceil(ROWS * 2);
+            let (skip, columns) = if nav.spread == 0 {
+                let (name, description) = match index.and_then(|c| book.categories.get(c)) {
+                    Some(c) => (look.tr(&c.name), look.tr(&c.description)),
+                    None => (look.tr(INDEX), look.tr(INDEX_DESCRIPTION)),
+                };
+                f.centered(look, &name, left[0], left[1]);
+                f.lines(
+                    book,
+                    &wrap(&description, TEXT_W, &measure),
+                    [left[0], left[1] + 14.0],
+                    1.0,
+                    look,
+                );
+                (0, vec![right])
+            } else {
+                (ROWS + (nav.spread - 1) * ROWS * 2, vec![left, right])
+            };
+            let shown = list.into_iter().skip(skip).take(columns.len() * ROWS);
+            for (n, i) in shown.enumerate() {
                 let e = &book.entries[i];
-                let at = [right[0], right[1] + n as f32 * ROW_H];
+                let origin = columns[n / ROWS];
                 f.row(
                     look,
                     e.icon.as_deref(),
                     &look.tr(&e.name),
                     e.priority,
-                    at,
-                    Action::Open(View::Entry {
-                        entry: i,
-                        spread: 0,
-                    }),
+                    [origin[0], origin[1] + (n % ROWS) as f32 * ROW_H],
+                    Action::Open(View::Entry(i)),
                 );
             }
         }
-        View::Entry { entry, spread } => {
+        View::Entry(entry) => {
             if let Some(e) = book.entries.get(entry) {
                 let all = sheets(book, e, look);
                 f.spreads = all.len().div_ceil(2).max(1);
-                for (sheet, origin) in all.iter().skip(spread * 2).take(2).zip([left, right]) {
+                for (sheet, origin) in all.iter().skip(nav.spread * 2).take(2).zip([left, right]) {
                     let mut y = origin[1];
                     if sheet.first {
                         f.centered(look, &look.tr(&e.name), origin[0], y);
@@ -1139,35 +1253,32 @@ fn frame(book: &Book, nav: &Nav, look: &dyn Look, size: [f32; 2], mouse: [f32; 2
                     let top = origin[1] + text_top(book, look, sheet.page, sheet.first);
                     f.lines(book, &sheet.lines, [origin[0], top], sheet.scale, look);
                 }
-                // On the frame's bottom border, in the pages' outer corners, as `GuiBook` places its arrows.
-                let arrow_y = top + PAGE_H - ARROW_SIZE[1];
-                if spread > 0 {
-                    f.button(
-                        PREV_UV,
-                        ARROW_SIZE,
-                        [mid - PAGE_W + 4.0, arrow_y],
-                        mouse,
-                        Action::Turn(-1),
-                    );
-                }
-                if spread + 1 < f.spreads {
-                    f.button(
-                        NEXT_UV,
-                        ARROW_SIZE,
-                        [mid + PAGE_W - 4.0 - ARROW_SIZE[0], arrow_y],
-                        mouse,
-                        Action::Turn(1),
-                    );
-                }
             }
         }
+    }
+    // On the frame's bottom border, in the pages' outer corners, as `GuiBook` places its arrows.
+    let arrow_y = top + PAGE_H - ARROW_SIZE[1];
+    if nav.spread > 0 {
+        f.button(
+            PREV_UV,
+            ARROW_SIZE,
+            [mid - PAGE_W + 4.0, arrow_y],
+            Action::Turn(-1),
+        );
+    }
+    if nav.spread + 1 < f.spreads {
+        f.button(
+            NEXT_UV,
+            ARROW_SIZE,
+            [mid + PAGE_W - 4.0 - ARROW_SIZE[0], arrow_y],
+            Action::Turn(1),
+        );
     }
     if nav.view != View::Landing {
         f.button(
             BACK_UV,
             BACK_SIZE,
             [mid - BACK_SIZE[0] / 2.0, top + PAGE_H - BACK_SIZE[1] - 1.0],
-            mouse,
             Action::Back,
         );
     }
@@ -1175,16 +1286,9 @@ fn frame(book: &Book, nav: &Nav, look: &dyn Look, size: [f32; 2], mouse: [f32; 2
 }
 
 impl Frame {
-    fn button(
-        &mut self,
-        uv: [[f32; 2]; 2],
-        size: [f32; 2],
-        at: [f32; 2],
-        mouse: [f32; 2],
-        action: Action,
-    ) {
+    fn button(&mut self, uv: [[f32; 2]; 2], size: [f32; 2], at: [f32; 2], action: Action) {
         let rect = [at[0], at[1], size[0], size[1]];
-        let hovered = contains(rect, mouse);
+        let hovered = contains(rect, self.mouse);
         let region = (
             uv[usize::from(hovered)],
             [size[0] as i32, size[1] as i32],
@@ -1194,6 +1298,7 @@ impl Frame {
             id: TEXTURE.into(),
             dst: rect,
             region,
+            argb: WHITE,
         });
         self.hits.push((rect, action));
     }
@@ -1302,12 +1407,17 @@ fn draw(
 ) -> Result<(), GuiDrawError> {
     for cmd in cmds {
         let drawn = match cmd {
-            Cmd::Texture { id, dst, region } => match Identifier::parse(id) {
+            Cmd::Texture {
+                id,
+                dst,
+                region,
+                argb,
+            } => match Identifier::parse(id) {
                 Ok(id) => canvas.texture(
                     &id,
                     *dst,
                     GuiBlitRegion::new(region.0, region.1, region.2),
-                    0xFFFF_FFFF,
+                    *argb,
                 ),
                 Err(_) => Ok(()),
             },
@@ -1561,7 +1671,7 @@ impl BotaniaModule for LexiconModule {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::recipes::core::tests::jar_json;
+    use crate::recipes::core::tests::{jar_json, jar_recipes};
 
     fn mono(s: &str) -> f32 {
         6.0 * s.chars().count() as f32
@@ -1828,40 +1938,25 @@ mod tests {
     fn nav_opens_turns_and_walks_back() {
         let mut nav = Nav::default();
         assert!(!nav.back(), "nothing behind the landing page");
-        assert!(!nav.turn(1, 3), "no pages to turn outside an entry");
+        assert!(!nav.turn(1, 1), "one spread does not turn");
         assert!(nav.open(View::Category(1)));
-        assert!(nav.open(View::Entry {
-            entry: 4,
-            spread: 0
-        }));
+        assert!(nav.open(View::Entry(4)));
         assert!(!nav.turn(-1, 3));
         assert!(nav.turn(1, 3) && nav.turn(1, 3));
         assert!(!nav.turn(1, 3), "the last spread");
-        assert_eq!(
-            nav.view,
-            View::Entry {
-                entry: 4,
-                spread: 2
-            }
-        );
-        assert!(
-            nav.open(View::Entry {
-                entry: 7,
-                spread: 0
-            }),
-            "a link"
-        );
+        assert_eq!((nav.view, nav.spread), (View::Entry(4), 2));
+        assert!(nav.open(View::Entry(7)), "a link");
+        assert_eq!(nav.spread, 0);
         assert!(nav.back());
         assert_eq!(
-            nav.view,
-            View::Entry {
-                entry: 4,
-                spread: 2
-            },
+            (nav.view, nav.spread),
+            (View::Entry(4), 2),
             "back to the page the link was on"
         );
-        assert!(nav.back());
-        assert_eq!(nav.view, View::Category(1));
+        assert!(nav.open(View::Entry(4)), "a link to the entry's start");
+        assert!(!nav.open(View::Entry(4)), "already there");
+        assert!(nav.back() && nav.back());
+        assert_eq!((nav.view, nav.spread), (View::Category(1), 0));
         assert!(nav.back() && nav.view == View::Landing);
         nav.view = View::Index;
         assert!(
@@ -1921,10 +2016,7 @@ mod tests {
 
     fn entry_frame(book: &Book) -> Frame {
         let mut nav = Nav::default();
-        nav.open(View::Entry {
-            entry: 0,
-            spread: 0,
-        });
+        nav.open(View::Entry(0));
         frame(book, &nav, &FakeLook, [480.0, 270.0], [0.0, 0.0])
     }
 
@@ -2038,10 +2130,7 @@ mod tests {
         );
 
         let mut nav = Nav::default();
-        nav.open(View::Entry {
-            entry: 0,
-            spread: 0,
-        });
+        nav.open(View::Entry(0));
         let first = frame(&book, &nav, &FakeLook, size, [0.0, 0.0]);
         assert_eq!(
             first.spreads, 2,
@@ -2055,14 +2144,7 @@ mod tests {
         let targets: Vec<Action> = last.hits.iter().map(|h| h.1).collect();
         assert_eq!(
             targets,
-            [
-                Action::Open(View::Entry {
-                    entry: 0,
-                    spread: 0
-                }),
-                Action::Turn(-1),
-                Action::Back
-            ]
+            [Action::Open(View::Entry(0)), Action::Turn(-1), Action::Back]
         );
         assert_eq!(
             last.cmds
@@ -2072,5 +2154,164 @@ mod tests {
             6,
             "5 livingrock and the pool"
         );
+    }
+
+    #[test]
+    fn jar_runic_altar_recipes_parse_with_their_mana_and_count() {
+        let water = Recipe::parse(&jar_json("data/botania/recipes/runic_altar/water.json"));
+        let Ok(Recipe::RunicAltar {
+            inputs,
+            mana,
+            output,
+        }) = water
+        else {
+            panic!("{water:?}")
+        };
+        assert_eq!((inputs.len(), mana), (5, 5200));
+        assert_eq!(output, ("botania:rune_water".into(), 2));
+        assert_eq!(inputs[0], [Choice::Tag("botania:mana_dusts".into())]);
+
+        let earth = Recipe::parse(&jar_json("data/botania/recipes/runic_altar/earth.json"));
+        let Ok(Recipe::RunicAltar { inputs, .. }) = earth else {
+            panic!("{earth:?}")
+        };
+        assert_eq!(
+            inputs[4],
+            [
+                Choice::Item("minecraft:brown_mushroom".into()),
+                Choice::Item("minecraft:red_mushroom".into())
+            ]
+        );
+    }
+
+    fn rune_book(recipe: Value) -> Book {
+        let (book, errors) = book_of(&[
+            (
+                "categories/basics",
+                serde_json::json!({"name": "b", "description": "d"}),
+            ),
+            (
+                "entries/basics/a",
+                serde_json::json!({"name": "e", "category": "basics", "pages": [
+                    {"type": "text", "text": "t"},
+                    {"type": "runic_altar", "recipes": ["botania:rune"], "text": "caption"}]}),
+            ),
+            ("recipes/rune", recipe),
+        ]);
+        assert!(errors.is_empty(), "{errors:?}");
+        book
+    }
+
+    /// The right page's origin and the book's top, on the 480 × 270 window of [`entry_frame`].
+    const RIGHT: [f32; 2] = [240.0 + INSET_X + 2.0, 39.0 + INSET_Y];
+
+    #[test]
+    fn runic_altar_pages_keep_every_rune_ring_on_the_page_above_the_caption() {
+        let recipes: Vec<(String, Value)> = jar_recipes("runic_altar")
+            .into_iter()
+            .filter(|(_, json)| json["type"] == "botania:runic_altar")
+            .collect();
+        assert_eq!(recipes.len(), 16);
+        for (name, json) in recipes {
+            let inputs = json["ingredients"].as_array().unwrap().len();
+            let f = entry_frame(&rune_book(json));
+            let items: Vec<[f32; 2]> = f
+                .cmds
+                .iter()
+                .filter_map(|c| match c {
+                    Cmd::Item { at, .. } => Some(*at),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(items.len(), inputs + 3, "{name}: ring, output, rock, altar");
+            for (i, a) in items.iter().enumerate() {
+                assert!(
+                    a[0] >= RIGHT[0] && a[0] + 16.0 <= RIGHT[0] + TEXT_W,
+                    "{name}: {a:?}"
+                );
+                for b in &items[i + 1..] {
+                    assert!(
+                        (a[0] - b[0]).abs() >= 16.0 || (a[1] - b[1]).abs() >= 16.0,
+                        "{name}: {a:?} overlaps {b:?}"
+                    );
+                }
+            }
+            let texts = texts(&f);
+            let caption = texts.iter().find(|t| t.0.ends_with("caption")).unwrap();
+            assert_eq!(caption.1[1], RIGHT[1] + ALTAR_H, "{name}");
+            assert!(caption.1[1] + LINE_H * caption.2 <= RIGHT[1] + TEXT_BOTTOM);
+            let zoom = texts.iter().find(|t| t.0.ends_with(MANA_RATIO)).unwrap();
+            assert!(zoom.1[1] + LINE_H * zoom.2 <= caption.1[1], "{name}");
+            assert!(
+                texts.iter().any(|t| t.0.starts_with("§r§0botania:rune_")),
+                "{name}: the output's name heads the page"
+            );
+        }
+    }
+
+    #[test]
+    fn runic_altar_mana_bar_zooms_out_while_hovered() {
+        let book = rune_book(jar_json("data/botania/recipes/runic_altar/pride.json"));
+        let mut nav = Nav::default();
+        nav.open(View::Entry(0));
+        let fill = |mouse: [f32; 2]| {
+            let f = frame(&book, &nav, &FakeLook, [480.0, 270.0], mouse);
+            f.cmds
+                .iter()
+                .find_map(|c| match c {
+                    Cmd::Texture {
+                        id,
+                        dst,
+                        region,
+                        argb,
+                    } if id == MANA_HUD && *argb == MANA_BAR_ARGB => Some((dst[2], region.1[0])),
+                    _ => None,
+                })
+                .unwrap()
+        };
+        assert_eq!(fill([0.0, 0.0]), (12.0, 12), "12 000 of 100 000");
+        let hovered = [RIGHT[0] + 58.0, RIGHT[1] + 111.0];
+        assert_eq!(fill(hovered), (1.0, 1), "12 000 of 1 000 000");
+    }
+
+    #[test]
+    fn long_entry_lists_spill_onto_further_spreads() {
+        let count = ROWS * 3 + 1;
+        let mut files = vec![(
+            "categories/basics".to_owned(),
+            serde_json::json!({"name": "b", "description": "d"}),
+        )];
+        files.extend((0..count).map(|n| {
+            (
+                format!("entries/basics/e{n:02}"),
+                serde_json::json!({"name": format!("n{n:02}"), "category": "basics", "pages": []}),
+            )
+        }));
+        let files: Vec<(&str, Value)> =
+            files.iter().map(|(p, v)| (p.as_str(), v.clone())).collect();
+        let (book, _) = book_of(&files);
+        let size = [480.0, 270.0];
+        for view in [View::Index, View::Category(0)] {
+            let mut nav = Nav::default();
+            nav.open(view);
+            let mut opened = Vec::new();
+            loop {
+                let f = frame(&book, &nav, &FakeLook, size, [0.0, 0.0]);
+                assert_eq!(f.spreads, 3, "one page of rows, two, then the rest");
+                for (rect, action) in &f.hits {
+                    assert!(rect[1] + rect[3] <= 39.0 + PAGE_H, "{rect:?}");
+                    if let Action::Open(View::Entry(i)) = action {
+                        opened.push(*i);
+                    }
+                }
+                let turns = |t| f.hits.iter().any(|h| h.1 == Action::Turn(t));
+                assert_eq!(turns(-1), nav.spread > 0);
+                assert_eq!(turns(1), nav.spread < 2);
+                if !nav.turn(1, f.spreads) {
+                    break;
+                }
+            }
+            assert_eq!(opened, (0..count).collect::<Vec<_>>(), "{view:?}");
+        }
     }
 }
