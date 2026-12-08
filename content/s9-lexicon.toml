@@ -1,1 +1,548 @@
-description = "s9-lexicon: Slice 9 Lexica Botania entries (docs/slices/s9.md §7)."
+# Slice 9, lane s9-lexicon (docs/slices/s9.md §7): as s4-lexicon.toml, a `.port` key is the port's own account of the text.
+description = "s9-lexicon: book pages for the slice-9 flowers, petite flowers, the Manastar and the glimmering and floating flowers"
+
+textures = ["gui/entries/metamorphic_stones_0", "gui/entries/metamorphic_stones_1"]
+lang = [
+  "botania.entry.entropinnyum", "botania.page.entropinnyum0", "botania.page.entropinnyum1",
+  "botania.page.entropinnyum2",
+  "botania.entry.narslimmus", "botania.page.narslimmus0", "botania.page.narslimmus1",
+  "botania.entry.spectrolus", "botania.page.spectrolus0", "botania.page.spectrolus1", "botania.page.spectrolus1.5",
+  "botania.page.spectrolus2",
+  "botania.entry.dandelifeon", "botania.page.dandelifeon0", "botania.page.dandelifeon1", "botania.page.dandelifeon2",
+  "botania.page.dandelifeon3", "botania.page.dandelifeon4", "botania.page.dandelifeon5", "botania.page.dandelifeon6",
+  "botania.page.dandelifeon7", "botania.page.dandelifeon9", "botania.page.dandelifeon10",
+  "botania.entry.rafflowsia", "botania.page.rafflowsia0", "botania.page.rafflowsia1",
+  "botania.entry.shulk_me_not", "botania.page.shulk_me_not0", "botania.page.shulk_me_not1",
+  "botania.entry.bergamute", "botania.page.bergamute0", "botania.page.bergamute2",
+  "botania.entry.bubbell", "botania.page.bubbell0", "botania.page.bubbell1",
+  "botania.entry.dreadthorne", "botania.page.dreadthorne0", "botania.page.dreadthorne1",
+  "botania.entry.exoflame", "botania.page.exoflame0", "botania.page.exoflame1",
+  "botania.entry.fallenKanade", "botania.page.fallenKanade0", "botania.page.fallenKanade1",
+  "botania.entry.heiseiDream", "botania.page.heiseiDream0", "botania.page.heiseiDream1",
+  "botania.entry.hyacidus", "botania.page.hyacidus0", "botania.page.hyacidus1",
+  "botania.entry.jiyuulia", "botania.page.jiyuulia0", "botania.page.jiyuulia1",
+  "botania.entry.labellia", "botania.page.labellia0", "botania.page.labellia1",
+  "botania.entry.loonium", "botania.page.loonium0", "botania.page.looniumStructures", "botania.page.loonium1",
+  "botania.entry.marimorphosis", "botania.page.marimorphosis05", "botania.page.marimorphosis1",
+  "botania.page.marimorphosis2",
+  "botania.entry.medumone", "botania.page.medumone0", "botania.page.medumone1",
+  "botania.entry.orechid", "botania.page.orechid0", "botania.page.orechid1",
+  "botania.entry.orechidIgnem", "botania.page.orechidIgnem0", "botania.page.orechidIgnem1",
+  "botania.entry.pollidisiac", "botania.page.pollidisiac0", "botania.page.pollidisiac1",
+  "botania.entry.rannuncarpus", "botania.page.rannuncarpus0", "botania.page.rannuncarpus1",
+  "botania.page.rannuncarpus2",
+  "botania.entry.solegnolia", "botania.page.solegnolia1",
+  "botania.entry.spectranthemum", "botania.page.spectranthemum0", "botania.page.spectranthemum1",
+  "botania.page.spectranthemum2", "botania.page.spectranthemum3",
+  "botania.entry.tangleberrie", "botania.page.tangleberrie0", "botania.page.tangleberrie1",
+  "botania.entry.tigerseye", "botania.page.tigerseye0", "botania.page.tigerseye1",
+  "botania.entry.vinculotus", "botania.page.vinculotus0", "botania.page.vinculotus1",
+  "botania.entry.flowerShrinking", "botania.page.flowerShrinking0", "botania.page.flowerShrinking1",
+  "botania.page.flowerShrinking2",
+  "botania.entry.manastar", "botania.page.manastar0", "botania.page.manastar1",
+  "botania.entry.shinyFlowers", "botania.page.shinyFlowers1", "botania.page.shinyFlowers2",
+  "botania.page.shinyFlowers4", "botania.page.shinyFlowers5",
+]
+
+[lang_authored]
+"botania.page.bergamute1.port" = "The $(item)Bergamute$(0) absorbs sound energy emitted in a close radius around itself, converting it into trace amounts of mana and dispersing it harmlessly. It halves the volume of sounds within reach, the effect stacking with other nearby $(item)Bergamutes$(0)."
+"botania.page.marimorphosis0.port" = "The $(item)Marimorphosis$(0) is a flower that induces metamorphic transformations in nearby $(item)Stone$(0) blocks. These blocks are transmogrified into one of 8 different types of $(item)Metamorphic Stone$(0). All 8 types will generate everywhere, but the types that generate more will often depend on the biome."
+"botania.page.pollidisiac2.port" = "Sneak-right clicking the flower with a $(l:basics/wand)$(item)Wand of the Forest$(0)$(/l) in $(thing)Function Mode$(0) toggles whether the flower feeds just adults, just babies, or all animals."
+"botania.page.solegnolia0.port" = "The $(item)Solegnolia$(0) is meant to disrupt the field of the $(item)Ring of Magnetization$(0), keeping items in its range from being pulled towards a ring-bearer and ring-bearers in its range from pulling items. It does not consume $(thing)Mana$(0).$(p)The ring cannot be made yet, so for now the flower has nothing to disrupt."
+"botania.page.shinyFlowers0.port" = "$(item)Glowstone Dust$(0) can be sprinkled over $(l:basics/flowers)$(item)Mystical Flowers$(0)$(/l) to turn them into $(item)Glimmering Flowers$(0), which sparkle bright enough to emit actual light (same brightness as $(item)Glowstone Block$(0)).$(p)Combining one of these with some $(item)Dirt$(0) and $(item)Pasture Seeds$(0) yields a $(item)Floating Flower$(0), a miniature floating island that emits light and looks quite fancy indeed."
+"botania.page.shinyFlowers3.port" = "Crafting a $(item)Floating Flower$(0) with a $(thing)Functional$(0) or $(thing)Generating Flower$(0) will plant the latter on the former, yielding the looks and properties of a $(item)Floating Flower$(0) and the effects of the other flower, all rolled into one tiny island. Right-clicking a $(thing)Floating Flower$(0) with a $(item)Snowball$(0) will change its appearance."
+
+[authored."assets/botania/lexicon/entries/generating_flowers/entropinnyum.json"]
+name = "botania.entry.entropinnyum"
+category = "generating_flowers"
+icon = "botania:entropinnyum"
+pages = [
+  { type = "text", text = "botania.page.entropinnyum0" },
+  { type = "petal_apothecary", text = "botania.page.entropinnyum1", recipes = [
+    "botania:petal_apothecary/entropinnyum",
+  ] },
+  { type = "text", text = "botania.page.entropinnyum2" },
+]
+
+[authored."assets/botania/lexicon/entries/generating_flowers/narslimmus.json"]
+name = "botania.entry.narslimmus"
+category = "generating_flowers"
+icon = "botania:narslimmus"
+pages = [
+  { type = "text", text = "botania.page.narslimmus0" },
+  { type = "petal_apothecary", text = "botania.page.narslimmus1", recipes = ["botania:petal_apothecary/narslimmus"] },
+]
+
+[authored."assets/botania/lexicon/entries/generating_flowers/spectrolus.json"]
+name = "botania.entry.spectrolus"
+category = "generating_flowers"
+icon = "botania:spectrolus"
+pages = [
+  { type = "text", text = "botania.page.spectrolus0" },
+  { type = "text", text = "botania.page.spectrolus1" },
+  { type = "text", text = "botania.page.spectrolus1.5" },
+  { type = "petal_apothecary", text = "botania.page.spectrolus2", recipes = ["botania:petal_apothecary/spectrolus"] },
+]
+
+# The jar's apothecary page waits for `life_essence` (Slice 10).
+[authored."assets/botania/lexicon/entries/generating_flowers/dandelifeon.json"]
+name = "botania.entry.dandelifeon"
+category = "generating_flowers"
+icon = "botania:dandelifeon"
+pages = [
+  { type = "text", text = "botania.page.dandelifeon0" },
+  { type = "text", text = "botania.page.dandelifeon1" },
+  { type = "text", text = "botania.page.dandelifeon2" },
+  { type = "text", text = "botania.page.dandelifeon3" },
+  { type = "text", text = "botania.page.dandelifeon4" },
+  { type = "text", text = "botania.page.dandelifeon5" },
+  { type = "text", text = "botania.page.dandelifeon6" },
+  { type = "text", text = "botania.page.dandelifeon10" },
+  { type = "text", text = "botania.page.dandelifeon7" },
+  { type = "crafting", text = "botania.page.dandelifeon9", recipes = ["botania:cell_block"] },
+]
+
+[authored."assets/botania/lexicon/entries/generating_flowers/rafflowsia.json"]
+name = "botania.entry.rafflowsia"
+category = "generating_flowers"
+icon = "botania:rafflowsia"
+pages = [
+  { type = "text", text = "botania.page.rafflowsia0" },
+  { type = "petal_apothecary", text = "botania.page.rafflowsia1", recipes = ["botania:petal_apothecary/rafflowsia"] },
+]
+
+# The jar's apothecary page waits for `life_essence` (Slice 10).
+[authored."assets/botania/lexicon/entries/generating_flowers/shulk_me_not.json"]
+name = "botania.entry.shulk_me_not"
+category = "generating_flowers"
+icon = "botania:shulk_me_not"
+pages = [
+  { type = "text", text = "botania.page.shulk_me_not0" },
+  { type = "text", text = "botania.page.shulk_me_not1" },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/bergamute.json"]
+name = "botania.entry.bergamute"
+category = "functional_flowers"
+icon = "botania:bergamute"
+pages = [
+  { type = "text", text = "botania.page.bergamute0" },
+  { type = "text", text = "botania.page.bergamute1.port" },
+  { type = "petal_apothecary", text = "botania.page.bergamute2", recipes = ["botania:petal_apothecary/bergamute"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/bubbell.json"]
+name = "botania.entry.bubbell"
+category = "functional_flowers"
+icon = "botania:bubbell"
+pages = [
+  { type = "text", text = "botania.page.bubbell0" },
+  { type = "petal_apothecary", text = "botania.page.bubbell1", recipes = ["botania:petal_apothecary/bubbell"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/dreadthorne.json"]
+name = "botania.entry.dreadthorne"
+category = "functional_flowers"
+icon = "botania:dreadthorn"
+pages = [
+  { type = "text", text = "botania.page.dreadthorne0" },
+  { type = "petal_apothecary", text = "botania.page.dreadthorne1", recipes = ["botania:petal_apothecary/dreadthorn"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/exoflame.json"]
+name = "botania.entry.exoflame"
+category = "functional_flowers"
+icon = "botania:exoflame"
+pages = [
+  { type = "text", text = "botania.page.exoflame0" },
+  { type = "petal_apothecary", text = "botania.page.exoflame1", recipes = ["botania:petal_apothecary/exoflame"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/fallen_kanade.json"]
+name = "botania.entry.fallenKanade"
+category = "functional_flowers"
+icon = "botania:fallen_kanade"
+pages = [
+  { type = "text", text = "botania.page.fallenKanade0" },
+  { type = "petal_apothecary", text = "botania.page.fallenKanade1", recipes = [
+    "botania:petal_apothecary/fallen_kanade",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/heisei_dream.json"]
+name = "botania.entry.heiseiDream"
+category = "functional_flowers"
+icon = "botania:heisei_dream"
+pages = [
+  { type = "text", text = "botania.page.heiseiDream0" },
+  { type = "petal_apothecary", text = "botania.page.heiseiDream1", recipes = [
+    "botania:petal_apothecary/heisei_dream",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/hyacidus.json"]
+name = "botania.entry.hyacidus"
+category = "functional_flowers"
+icon = "botania:hyacidus"
+pages = [
+  { type = "text", text = "botania.page.hyacidus0" },
+  { type = "petal_apothecary", text = "botania.page.hyacidus1", recipes = ["botania:petal_apothecary/hyacidus"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/jiyuulia.json"]
+name = "botania.entry.jiyuulia"
+category = "functional_flowers"
+icon = "botania:jiyuulia"
+pages = [
+  { type = "text", text = "botania.page.jiyuulia0" },
+  { type = "petal_apothecary", text = "botania.page.jiyuulia1", recipes = ["botania:petal_apothecary/jiyuulia"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/labellia.json"]
+name = "botania.entry.labellia"
+category = "functional_flowers"
+icon = "botania:labellia"
+pages = [
+  { type = "text", text = "botania.page.labellia0" },
+  { type = "petal_apothecary", text = "botania.page.labellia1", recipes = ["botania:petal_apothecary/labellia"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/loonium.json"]
+name = "botania.entry.loonium"
+category = "functional_flowers"
+icon = "botania:loonium"
+pages = [
+  { type = "text", text = "botania.page.loonium0" },
+  { type = "text", text = "botania.page.looniumStructures" },
+  { type = "petal_apothecary", text = "botania.page.loonium1", recipes = ["botania:petal_apothecary/loonium"] },
+]
+
+# The jar's last page, the eight metamorphic Petal Apothecaries, waits for Slice 13.
+[authored."assets/botania/lexicon/entries/functional_flowers/marimorphosis.json"]
+name = "botania.entry.marimorphosis"
+category = "functional_flowers"
+icon = "botania:marimorphosis"
+pages = [
+  { type = "text", text = "botania.page.marimorphosis0.port" },
+  { type = "text", text = "botania.page.marimorphosis05" },
+  { type = "image", text = "botania.page.marimorphosis1", images = [
+    "botania:textures/gui/entries/metamorphic_stones_0.png",
+    "botania:textures/gui/entries/metamorphic_stones_1.png",
+  ] },
+  { type = "petal_apothecary", text = "botania.page.marimorphosis2", recipes = [
+    "botania:petal_apothecary/marimorphosis",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/medumone.json"]
+name = "botania.entry.medumone"
+category = "functional_flowers"
+icon = "botania:medumone"
+pages = [
+  { type = "text", text = "botania.page.medumone0" },
+  { type = "petal_apothecary", text = "botania.page.medumone1", recipes = ["botania:petal_apothecary/medumone"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/orechid.json"]
+name = "botania.entry.orechid"
+category = "functional_flowers"
+icon = "botania:orechid"
+pages = [
+  { type = "text", text = "botania.page.orechid0" },
+  { type = "petal_apothecary", text = "botania.page.orechid1", recipes = ["botania:petal_apothecary/orechid"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/orechid_ignem.json"]
+name = "botania.entry.orechidIgnem"
+category = "functional_flowers"
+icon = "botania:orechid_ignem"
+pages = [
+  { type = "text", text = "botania.page.orechidIgnem0" },
+  { type = "petal_apothecary", text = "botania.page.orechidIgnem1", recipes = [
+    "botania:petal_apothecary/orechid_ignem",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/pollidisiac.json"]
+name = "botania.entry.pollidisiac"
+category = "functional_flowers"
+icon = "botania:pollidisiac"
+pages = [
+  { type = "text", text = "botania.page.pollidisiac0" },
+  { type = "petal_apothecary", text = "botania.page.pollidisiac1", recipes = ["botania:petal_apothecary/pollidisiac"] },
+  { type = "text", text = "botania.page.pollidisiac2.port" },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/rannuncarpus.json"]
+name = "botania.entry.rannuncarpus"
+category = "functional_flowers"
+icon = "botania:rannuncarpus"
+pages = [
+  { type = "text", text = "botania.page.rannuncarpus0" },
+  { type = "text", text = "botania.page.rannuncarpus1" },
+  { type = "petal_apothecary", text = "botania.page.rannuncarpus2", recipes = [
+    "botania:petal_apothecary/rannuncarpus",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/solegnolia.json"]
+name = "botania.entry.solegnolia"
+category = "functional_flowers"
+icon = "botania:solegnolia"
+pages = [
+  { type = "text", text = "botania.page.solegnolia0.port" },
+  { type = "petal_apothecary", text = "botania.page.solegnolia1", recipes = ["botania:petal_apothecary/solegnolia"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/spectranthemum.json"]
+name = "botania.entry.spectranthemum"
+category = "functional_flowers"
+icon = "botania:spectranthemum"
+pages = [
+  { type = "text", text = "botania.page.spectranthemum0" },
+  { type = "text", text = "botania.page.spectranthemum1" },
+  { type = "text", text = "botania.page.spectranthemum2" },
+  { type = "petal_apothecary", text = "botania.page.spectranthemum3", recipes = [
+    "botania:petal_apothecary/spectranthemum",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/tangleberrie.json"]
+name = "botania.entry.tangleberrie"
+category = "functional_flowers"
+icon = "botania:tangleberrie"
+pages = [
+  { type = "text", text = "botania.page.tangleberrie0" },
+  { type = "petal_apothecary", text = "botania.page.tangleberrie1", recipes = [
+    "botania:petal_apothecary/tangleberrie",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/tigerseye.json"]
+name = "botania.entry.tigerseye"
+category = "functional_flowers"
+icon = "botania:tigerseye"
+pages = [
+  { type = "text", text = "botania.page.tigerseye0" },
+  { type = "petal_apothecary", text = "botania.page.tigerseye1", recipes = ["botania:petal_apothecary/tigerseye"] },
+]
+
+[authored."assets/botania/lexicon/entries/functional_flowers/vinculotus.json"]
+name = "botania.entry.vinculotus"
+category = "functional_flowers"
+icon = "botania:vinculotus"
+pages = [
+  { type = "text", text = "botania.page.vinculotus0" },
+  { type = "petal_apothecary", text = "botania.page.vinculotus1", recipes = ["botania:petal_apothecary/vinculotus"] },
+]
+
+# The jar's `botania:flower_shrinking` recipe group is listed out.
+[authored."assets/botania/lexicon/entries/functional_flowers/flower_shrinking.json"]
+name = "botania.entry.flowerShrinking"
+category = "functional_flowers"
+icon = "botania:bellethorn_chibi"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.flowerShrinking0" },
+  { type = "mana_infusion", title = "botania.page.flowerShrinking2", text = "botania.page.flowerShrinking1", recipes = [
+    "botania:mana_infusion/agricarnation_chibi", "botania:mana_infusion/bellethorn_chibi",
+    "botania:mana_infusion/bubbell_chibi", "botania:mana_infusion/clayconia_chibi",
+    "botania:mana_infusion/hopperhock_chibi", "botania:mana_infusion/jiyuulia_chibi",
+    "botania:mana_infusion/marimorphosis_chibi", "botania:mana_infusion/rannuncarpus_chibi",
+    "botania:mana_infusion/solegnolia_chibi", "botania:mana_infusion/tangleberrie_chibi",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/mana/manastar.json"]
+name = "botania.entry.manastar"
+category = "mana"
+icon = "botania:manastar"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.manastar0" },
+  { type = "petal_apothecary", text = "botania.page.manastar1", recipes = ["botania:petal_apothecary/manastar"] },
+]
+
+# Recipe ids are written out: `{colour}` in an authored body would declare the whole entry 16 times.
+[authored."assets/botania/lexicon/entries/misc/shiny_flowers.json"]
+name = "botania.entry.shinyFlowers"
+category = "misc"
+icon = "botania:white_shiny_flower"
+pages = [
+  { type = "text", text = "botania.page.shinyFlowers0.port" },
+  { type = "text", text = "botania.page.shinyFlowers3.port" },
+  { type = "crafting_multi", title = "botania.page.shinyFlowers4", text = "botania.page.shinyFlowers1", recipes = [
+    "botania:white_shiny_flower", "botania:orange_shiny_flower", "botania:magenta_shiny_flower",
+    "botania:light_blue_shiny_flower", "botania:yellow_shiny_flower", "botania:lime_shiny_flower",
+    "botania:pink_shiny_flower", "botania:gray_shiny_flower", "botania:light_gray_shiny_flower",
+    "botania:cyan_shiny_flower", "botania:purple_shiny_flower", "botania:blue_shiny_flower",
+    "botania:brown_shiny_flower", "botania:green_shiny_flower", "botania:red_shiny_flower",
+    "botania:black_shiny_flower",
+  ] },
+  { type = "crafting_multi", title = "botania.page.shinyFlowers5", text = "botania.page.shinyFlowers2", recipes = [
+    "botania:white_floating_flower", "botania:orange_floating_flower", "botania:magenta_floating_flower",
+    "botania:light_blue_floating_flower", "botania:yellow_floating_flower", "botania:lime_floating_flower",
+    "botania:pink_floating_flower", "botania:gray_floating_flower", "botania:light_gray_floating_flower",
+    "botania:cyan_floating_flower", "botania:purple_floating_flower", "botania:blue_floating_flower",
+    "botania:brown_floating_flower", "botania:green_floating_flower", "botania:red_floating_flower",
+    "botania:black_floating_flower",
+  ] },
+]
+
+# The book's recipe copies (s4.md §4.3).
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/entropinnyum.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/entropinnyum.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/narslimmus.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/narslimmus.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/spectrolus.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/spectrolus.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/rafflowsia.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/rafflowsia.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/bergamute.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/bergamute.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/bubbell.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/bubbell.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/dreadthorn.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/dreadthorn.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/exoflame.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/exoflame.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/fallen_kanade.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/fallen_kanade.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/heisei_dream.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/heisei_dream.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/hyacidus.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/hyacidus.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/jiyuulia.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/jiyuulia.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/labellia.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/labellia.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/loonium.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/loonium.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/marimorphosis.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/marimorphosis.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/medumone.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/medumone.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/orechid.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/orechid.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/orechid_ignem.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/orechid_ignem.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/pollidisiac.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/pollidisiac.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/rannuncarpus.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/rannuncarpus.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/solegnolia.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/solegnolia.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/spectranthemum.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/spectranthemum.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/tangleberrie.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/tangleberrie.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/tigerseye.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/tigerseye.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/vinculotus.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/vinculotus.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/manastar.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/manastar.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/agricarnation_chibi.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/agricarnation_chibi.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/bellethorn_chibi.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/bellethorn_chibi.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/bubbell_chibi.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/bubbell_chibi.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/clayconia_chibi.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/clayconia_chibi.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/hopperhock_chibi.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/hopperhock_chibi.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/jiyuulia_chibi.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/jiyuulia_chibi.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/marimorphosis_chibi.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/marimorphosis_chibi.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/rannuncarpus_chibi.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/rannuncarpus_chibi.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/solegnolia_chibi.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/solegnolia_chibi.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/tangleberrie_chibi.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/tangleberrie_chibi.json"
+
+[[files]]
+from = "data/botania/recipes/cell_block.json"
+to = "assets/botania/lexicon/recipes/cell_block.json"
+
+[[files]]
+from = "data/botania/recipes/{colour}_shiny_flower.json"
+to = "assets/botania/lexicon/recipes/{colour}_shiny_flower.json"
+
+[[files]]
+from = "data/botania/recipes/{colour}_floating_flower.json"
+to = "assets/botania/lexicon/recipes/{colour}_floating_flower.json"
