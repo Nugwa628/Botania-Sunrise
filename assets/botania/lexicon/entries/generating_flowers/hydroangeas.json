@@ -1,0 +1,18 @@
+{
+  "category": "generating_flowers",
+  "icon": "botania:hydroangeas",
+  "name": "botania.entry.hydroangeas",
+  "pages": [
+    {
+      "text": "botania.page.hydroangeas0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/hydroangeas"
+      ],
+      "text": "botania.page.hydroangeas1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

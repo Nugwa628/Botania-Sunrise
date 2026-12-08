@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:bellethorn",
+  "name": "botania.entry.bellethorne",
+  "pages": [
+    {
+      "text": "botania.page.bellethorne0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/bellethorn"
+      ],
+      "text": "botania.page.bellethorne1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

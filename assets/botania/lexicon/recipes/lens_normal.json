@@ -1,0 +1,15 @@
+{
+  "key": {
+    "G": "#botania:lens_glass",
+    "S": "#botania:manasteel_ingots"
+  },
+  "pattern": [
+    " S ",
+    "SGS",
+    " S "
+  ],
+  "result": {
+    "id": "botania:lens_normal"
+  },
+  "type": "minecraft:crafting_shaped"
+}

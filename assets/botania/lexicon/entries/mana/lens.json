@@ -1,0 +1,88 @@
+{
+  "category": "mana",
+  "icon": "botania:lens_normal",
+  "name": "botania.entry.lens",
+  "pages": [
+    {
+      "text": "botania.page.lens0.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:lens_normal"
+      ],
+      "text": "botania.page.lens1",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.lens4.port",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.lens6",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:lens_speed"
+      ],
+      "text": "botania.page.lens7",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.lens8",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:lens_power"
+      ],
+      "text": "botania.page.lens9",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.lens10",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:lens_time"
+      ],
+      "text": "botania.page.lens11",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.lens12",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:lens_efficiency"
+      ],
+      "text": "botania.page.lens13",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.lens14",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:lens_bounce"
+      ],
+      "text": "botania.page.lens15",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.lens16",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:lens_gravity"
+      ],
+      "text": "botania.page.lens17",
+      "type": "crafting"
+    }
+  ]
+}

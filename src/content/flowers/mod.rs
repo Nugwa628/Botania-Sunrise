@@ -2,7 +2,6 @@
 use mod_api::{Compound, Host, LevelRef, ServerHost, Tag};
 
 use crate::content::{pool, spreader};
-use crate::mana::ManaProvider;
 use crate::state::{self, KEY_MANA, compound, key, read_int};
 
 pub mod functional;
@@ -201,15 +200,8 @@ impl FunctionalFlower {
         {
             return 0;
         }
-        let Some(nbt) = host
-            .block_entity(level, at)
-            .and_then(|entity| entity.data(&*host))
-        else {
-            return 0;
-        };
-        let mut pool = pool::read(&nbt);
-        let taken = pool.extract(room);
-        if taken > 0 && state::merge_data(host, level, at, state::mana_field(pool.pool.mana)) {
+        let taken = pool::extract_at(host, level, at, room);
+        if taken > 0 {
             self.add_mana(taken);
             return taken;
         }
@@ -356,7 +348,7 @@ pub fn within_radius(flower: [i32; 3], pos: [i32; 3], target: BindTarget) -> boo
 fn holds_target(host: &dyn Host, level: LevelRef, target: BindTarget, pos: [i32; 3]) -> bool {
     match target {
         BindTarget::Collector => spreader::BLOCK.is_at(host, level, pos),
-        BindTarget::Pool => pool::BLOCK.is_at(host, level, pos),
+        BindTarget::Pool => pool::is_pool_at(host, level, pos),
     }
 }
 

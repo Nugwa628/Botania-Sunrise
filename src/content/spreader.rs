@@ -7,15 +7,15 @@ use mod_api::{
     BlockPart, BlockShapeKind, BlockState, BlockUpdateFlags, ClientHost, Compound, DrawContext,
     EntityUuid, Hand, Host, HostBlockStates, HostSide, Identifier, InteractionResult, ItemKey,
     ItemPart, ItemStack, LevelRandomHost, LevelRef, LivingRef, OnBlockPlacedByEvent, PlayerRef,
-    PreRemoveSideEffectsEvent, Registrar, RegistrationContext, ServerHost, SoundSource, Tag, Text,
+    PreRemoveSideEffectsEvent, Registrar, RegistrationContext, ServerHost, SoundSource, Tag,
     UseItemOnEvent, UseWithoutItemEvent,
 };
 
-use crate::client::hud::WandHudBlock;
+use crate::client::hud::{self as client_hud, WandHudBlock};
 use crate::content::lens::{self, BurstProps, LensKind};
 use crate::content::wand::{self, BindableBlock, WandableBlock};
-use crate::content::{burst, flowers, pool};
-use crate::mana::{self, ManaBlock, ManaReceiver, hud};
+use crate::content::{burst, pool};
+use crate::mana::{self, ManaBlock, ManaReceiver};
 use crate::module::BotaniaModule;
 use crate::runtime::{
     self, BurstLock, SPREADER_CAPACITY, Spreader, Watchdog, aim_away_from, aim_direction,
@@ -606,7 +606,7 @@ impl WandableBlock for SpreaderWand {
 
 impl WandHudBlock for SpreaderWand {
     fn is_at(&self, host: &dyn ClientHost, level: LevelRef, pos: [i32; 3]) -> bool {
-        BLOCK.is_at(host, level, pos)
+        client_hud::is_spreader_at(host, level, pos)
     }
 
     /// `ManaSpreaderBlockEntity$WandHud.renderHUD` (`SpreaderBE:549–570`): the variant's colour, the traced receiver, then the lens.
@@ -618,46 +618,7 @@ impl WandHudBlock for SpreaderWand {
         pos: [i32; 3],
         data: &Compound,
     ) {
-        if data.get(&key(KEY_MANA)).is_none() {
-            return;
-        }
-        let variant = SpreaderVariant::at(host, level, pos);
-        let colour = variant.hud_colour();
-        let name = hud::block_name(variant.block_id());
-        let receiver = flowers::read_pos(data, KEY_RECEIVER).and_then(|at| {
-            let block = level.block(host, at)?;
-            let item = host.block_item(block)?;
-            Some((item, hud::block_name(block.id(host)?)))
-        });
-        let lens = lens_in_nbt(data).and_then(|kind| {
-            let item = host.item_key(&Identifier::parse(kind.item_id()).ok()?)?;
-            Some((item, hud::item_name(kind.item_id())))
-        });
-        let shown_width = |entry: &Option<(ItemKey, Text)>| {
-            entry
-                .as_ref()
-                .map_or(0, |(_, name)| hud::item_with_name_width(draw, name))
-        };
-        let width = 4 + 102
-            .max(hud::width(draw, &name))
-            .max(shown_width(&receiver))
-            .max(shown_width(&lens));
-        let height =
-            22 + if receiver.is_some() { 18 } else { 0 } + if lens.is_some() { 18 } else { 0 };
-        let [cx, cy] = hud::centre(draw);
-        hud::hud_box(
-            draw,
-            [cx - width / 2, cy + 8, cx + width / 2, cy + 8 + height],
-        );
-        let mana = read(data).spreader.mana;
-        hud::simple_mana_hud(draw, colour, mana, SPREADER_CAPACITY, &name);
-        let lens_y = if receiver.is_some() { 48 } else { 30 };
-        if let Some((item, name)) = receiver {
-            hud::item_with_name_centered(draw, item, &name, cy + 30, colour);
-        }
-        if let Some((item, name)) = lens {
-            hud::item_with_name_centered(draw, item, &name, cy + lens_y, colour);
-        }
+        client_hud::draw_spreader(host, draw, level, pos, data);
     }
 }
 
@@ -1381,6 +1342,7 @@ fn set_scaffolding(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], on
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::content::flowers;
 
     #[test]
     fn the_firing_lock_survives_a_save() {

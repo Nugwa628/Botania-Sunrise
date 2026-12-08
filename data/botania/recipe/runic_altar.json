@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "botania:mana_pearl",
+    "S": "botania:livingrock"
+  },
+  "pattern": [
+    "SSS",
+    "SPS"
+  ],
+  "result": {
+    "id": "botania:runic_altar"
+  },
+  "show_notification": true
+}

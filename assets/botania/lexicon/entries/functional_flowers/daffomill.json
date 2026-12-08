@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:daffomill",
+  "name": "botania.entry.daffomill",
+  "pages": [
+    {
+      "text": "botania.page.daffomill0.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/daffomill"
+      ],
+      "text": "botania.page.daffomill1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

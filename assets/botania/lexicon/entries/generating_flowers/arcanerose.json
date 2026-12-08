@@ -1,0 +1,18 @@
+{
+  "category": "generating_flowers",
+  "icon": "botania:rosa_arcana",
+  "name": "botania.entry.arcanerose",
+  "pages": [
+    {
+      "text": "botania.page.arcanerose0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/rosa_arcana"
+      ],
+      "text": "botania.page.arcanerose1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

@@ -3,6 +3,9 @@
     "botania:apothecary_default",
     "botania:chiseled_livingrock_bricks",
     "botania:cracked_livingrock_bricks",
+    "botania:creative_pool",
+    "botania:diluted_pool",
+    "botania:fabulous_pool",
     "botania:livingrock",
     "botania:livingrock_bricks",
     "botania:livingrock_bricks_slab",
@@ -18,6 +21,7 @@
     "botania:mossy_livingrock_bricks_stairs",
     "botania:polished_livingrock",
     "botania:polished_livingrock_slab",
-    "botania:polished_livingrock_stairs"
+    "botania:polished_livingrock_stairs",
+    "botania:runic_altar"
   ]
 }

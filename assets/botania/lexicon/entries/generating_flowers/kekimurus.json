@@ -1,0 +1,11 @@
+{
+  "category": "generating_flowers",
+  "icon": "botania:kekimurus",
+  "name": "botania.entry.kekimurus",
+  "pages": [
+    {
+      "text": "botania.page.kekimurus0",
+      "type": "text"
+    }
+  ]
+}
