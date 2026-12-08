@@ -1080,10 +1080,22 @@ if isnum "$d3_t0" && isnum "$d3_t1"; then
 else
   no "3D3 daisy cell 0 timer survived reload" "before=[$d3_before] after=[$d3_after]"
 fi
-if isnum "$d3_p0" && isnum "$d3_t0" && isnum "$d3_t1"; then
-  same "3D3 daisy scan position survived reload (advanced by the $((d3_t0 - d3_t1)) ticks the timer ran)" "$d3_p1" "$(( (d3_p0 + d3_t0 - d3_t1) % 8 ))"
+# The scan position moves one cell per flower tick, while a cell's timer only
+# drops when the scan visits it (once per 8 ticks), so the elapsed ticks come
+# from the readouts' t=. The first tick after a relaunch advances world time
+# before the flower ticks, so the position may trail by one.
+d3_g0=$(parse t "$d3_before")
+d3_g1=$(parse t "$d3_after")
+if isnum "$d3_p0" && isnum "$d3_p1" && isnum "$d3_g0" && isnum "$d3_g1"; then
+  d3_dt=$((d3_g1 - d3_g0))
+  d3_want_a=$(( (d3_p0 + d3_dt) % 8 )); d3_want_b=$(( (d3_p0 + d3_dt + 7) % 8 ))
+  if [ "$d3_p1" = "$d3_want_a" ] || [ "$d3_p1" = "$d3_want_b" ]; then
+    ok "3D3 daisy scan position survived reload ($d3_p0 -> $d3_p1 over $d3_dt ticks)"
+  else
+    no "3D3 daisy scan position survived reload" "got [$d3_p1], want [$d3_want_b] or [$d3_want_a] ($d3_p0 + $d3_dt ticks)"
+  fi
 else
-  no "3D3 daisy scan position survived reload" "position [$d3_p0] -> [$d3_p1], timer [$d3_t0] -> [$d3_t1]"
+  no "3D3 daisy scan position survived reload" "position [$d3_p0] -> [$d3_p1], t [$d3_g0] -> [$d3_g1]"
 fi
 w 660
 same "3D3 stone finished converting to livingrock after remaining ~600 ticks" "$(block_state $((D3X - 1)) $Y $((D3Z - 1)))" "botania:livingrock"
