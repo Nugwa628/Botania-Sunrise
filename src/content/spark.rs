@@ -10,7 +10,7 @@ use mod_api::{
     ServerHost, SpawnBody, Tag, UseOnEvent,
 };
 
-use crate::content::particles::{self, SparkleData, WispData};
+use crate::client::spark_render::{self, SparkLook};
 use crate::mana;
 use crate::module::BotaniaModule;
 use crate::state::{self, read_bool, read_int};
@@ -159,12 +159,6 @@ const DYES: [&str; 16] = [
     "black",
 ];
 
-/// `DyeColor.textureDiffuseColors`, packed.
-const DYE_RGB: [u32; 16] = [
-    0xF9FFFE, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BAA, 0x474F52, 0x9D9D97,
-    0x169C9C, 0x8932B8, 0x3C44AA, 0x835432, 0x5E7C16, 0xB02E26, 0x1D1D21,
-];
-
 /// The network a dye item sets (`DyeItem.getDyeColor().getId()`).
 #[must_use]
 pub fn dye_network(item_id: &str) -> Option<i32> {
@@ -179,16 +173,6 @@ pub fn network_name(network: i32) -> &'static str {
         .ok()
         .filter(|i| *i < 16)
         .unwrap_or(0)]
-}
-
-/// A network's colour as `[r, g, b]` in `0..=1`.
-#[must_use]
-pub fn network_rgb(network: i32) -> [f32; 3] {
-    let packed = DYE_RGB[usize::try_from(network)
-        .ok()
-        .filter(|i| *i < 16)
-        .unwrap_or(0)];
-    [16, 8, 0].map(|shift| ((packed >> shift) & 0xFF) as f32 / 255.0)
 }
 
 /// One spark's data. The first three fields are saved and synced; the rest is rebuilt on the first tick.
@@ -386,21 +370,6 @@ pub fn format_readout(attachable: [i32; 3], state: &SparkState) -> String {
         state.inbound.len(),
         state.invis,
     )
-}
-
-/// `java.awt.Color.HSBtoRGB` with full saturation and brightness: the indicator's colour by hue.
-#[must_use]
-pub fn hue_rgb(hue: f32) -> [f32; 3] {
-    let h = (hue - hue.floor()) * 6.0;
-    let f = h - h.floor();
-    match h as i32 {
-        0 => [1.0, f, 0.0],
-        1 => [1.0 - f, 1.0, 0.0],
-        2 => [0.0, 1.0, f],
-        3 => [0.0, 1.0 - f, 1.0],
-        4 => [f, 0.0, 1.0],
-        _ => [1.0, 0.0, 1.0 - f],
-    }
 }
 
 static STATE: OnceLock<AttachmentKey<SparkState>> = OnceLock::new();
@@ -716,47 +685,6 @@ fn drop_item(host: &mut dyn ServerHost, me: &Spark, stack: ItemStack) {
     let _ = me.level.spawn_item(host, x, y, z, stack, 10);
 }
 
-/// `ManaSpark.particlesTowards` (`Eff` case 5): a wisp near `from` drifting toward `to`, in the network's colour.
-fn mana_flow(
-    host: &mut dyn ServerHost,
-    level: LevelRef,
-    from: [f64; 3],
-    to: [f64; 3],
-    network: i32,
-) {
-    let Some(wisp) = particles::WISP.get() else {
-        return;
-    };
-    let [r, g, b] = network_rgb(network);
-    let at: [f64; 3] = std::array::from_fn(|i| from[i] + (particles::math_random() - 0.5) * 0.5);
-    let motion: [f64; 3] = std::array::from_fn(|i| (to[i] - from[i]) * 0.04);
-    let options = wisp.options(WispData { size: 0.4, r, g, b });
-    level.send_particles(host, &options, None, at, motion, 1.0, 0);
-}
-
-/// The network indicator (`Eff` case 4): sparkles every 0.1 block from `from` to `to`, hue along the line; sent level-wide (O3-A).
-fn indicator_line(host: &mut dyn ServerHost, level: LevelRef, from: [f64; 3], to: [f64; 3]) {
-    let Some(sparkle) = particles::SPARKLE.get() else {
-        return;
-    };
-    let diff: [f64; 3] = std::array::from_fn(|i| to[i] - from[i]);
-    let length = diff.iter().map(|c| c * c).sum::<f64>().sqrt();
-    let steps = (length / 0.1) as i32;
-    for step in 0..steps {
-        let t = f64::from(step) / f64::from(steps);
-        let at: [f64; 3] = std::array::from_fn(|i| from[i] + diff[i] * t);
-        let [r, g, b] = hue_rgb(t as f32);
-        let options = sparkle.options(SparkleData {
-            size: 0.4,
-            r,
-            g,
-            b,
-            m: 1,
-        });
-        level.send_particles(host, &options, None, at, [0.0; 3], 0.0, 0);
-    }
-}
-
 /// One tick of one spark (`MSE:91–253`).
 fn tick_spark(host: &mut dyn ServerHost, me: &Spark) {
     if !me.level.is_loaded(&*host, me.block) {
@@ -848,7 +776,7 @@ fn send_outgoing(host: &mut dyn ServerHost, me: &Spark, state: &mut SparkState) 
         if *spend > 0 {
             move_mana(host, spark.level, spark.block, *spend);
             spent += spend;
-            mana_flow(host, me.level, me.center(), spark.center(), state.network);
+            spark_render::mana_flow(host, me.level, me.center(), spark.center(), state.network);
         }
     }
     move_mana(host, me.level, me.block, -spent);
@@ -883,7 +811,7 @@ fn receive_inbound(host: &mut dyn ServerHost, me: &Spark, state: &mut SparkState
         if *gain > 0 {
             move_mana(host, spark.level, spark.block, -*gain);
             received += gain;
-            mana_flow(host, me.level, spark.center(), me.center(), state.network);
+            spark_render::mana_flow(host, me.level, spark.center(), me.center(), state.network);
         }
     }
     move_mana(host, me.level, me.block, received);
@@ -1074,7 +1002,12 @@ pub fn entity_interact(
                         if let Some(there) =
                             Spark::locate(&*host, other).filter(|_| other != entity)
                         {
-                            indicator_line(host, me.level, me.center(), there.center());
+                            spark_render::network_indicator(
+                                host,
+                                me.level,
+                                me.center(),
+                                there.center(),
+                            );
                         }
                     }
                 }
@@ -1141,21 +1074,17 @@ impl EntityPart for SparkPart {
     }
 }
 
-/// Read the augment currently installed on `spark` (stub until s6-spark).
-#[must_use]
-pub fn upgrade_of(host: &dyn Host, spark: EntityRef) -> Option<Upgrade> {
-    let _ = (host, spark);
-    None
-}
-
-/// Install `upgrade` on `spark`, rebuilding transfer lists and notifying the network (stub until s6-spark).
-pub fn set_upgrade(host: &mut dyn ServerHost, level: LevelRef, spark: EntityRef, upgrade: Upgrade) {
-    let _ = (host, level, spark, upgrade);
-}
-
 pub struct SparkModule;
 
 impl BotaniaModule for SparkModule {
+    fn entity_interact(
+        &self,
+        host: HostSide<'_>,
+        event: &mut EntityInteractEvent<'_>,
+    ) -> Option<InteractionResult> {
+        entity_interact(host, event)
+    }
+
     /// `BotaniaEntities.SPARK`: `sized(0.2, 0.5)`, fire immune, tracking range 4, update interval 10, pickable.
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         if let Ok(ty) = r.declare_general_entity(
@@ -1180,6 +1109,11 @@ impl BotaniaModule for SparkModule {
             .serialize(AttachmentCodec::new(encode, decode))
             .sync(AttachmentSyncCodec::new(encode_sync, decode));
         if let Ok(state) = r.register_attachment_type(descriptor) {
+            spark_render::bind_look(state.clone(), |s| SparkLook {
+                network: s.network,
+                upgrade: s.upgrade,
+                invis: s.invis,
+            });
             let _ = STATE.set(state);
         }
         r.entity_part(KIND, SparkPart);
@@ -1262,14 +1196,6 @@ mod tests {
         }
         assert_eq!(network_name(16), "white");
         assert_eq!(network_name(-1), "white");
-    }
-
-    #[test]
-    fn a_network_has_its_dye_colour() {
-        assert_eq!(network_rgb(0), [249.0 / 255.0, 1.0, 254.0 / 255.0]);
-        let [r, g, b] = network_rgb(14);
-        assert!((r - 176.0 / 255.0).abs() < 1e-6 && (g - 46.0 / 255.0).abs() < 1e-6);
-        assert!((b - 38.0 / 255.0).abs() < 1e-6);
     }
 
     #[test]
@@ -1623,22 +1549,6 @@ mod tests {
         assert_eq!(classify("minecraft:red_dye", false, &red), Click::Nothing);
         assert_eq!(classify("minecraft:stick", false, &red), Click::Nothing);
         assert_eq!(classify("botania:spark", false, &red), Click::Nothing);
-    }
-
-    #[test]
-    fn the_indicator_hue_runs_red_to_red_through_the_spectrum() {
-        assert_eq!(hue_rgb(0.0), [1.0, 0.0, 0.0]);
-        assert_eq!(
-            hue_rgb(1.0 / 3.0 + 1e-9).map(|c| c.round()),
-            [0.0, 1.0, 0.0]
-        );
-        assert_eq!(
-            hue_rgb(2.0 / 3.0 + 1e-9).map(|c| c.round()),
-            [0.0, 0.0, 1.0]
-        );
-        for hue in [0.1_f32, 0.4, 0.55, 0.9] {
-            assert!(hue_rgb(hue).iter().all(|c| (0.0..=1.0).contains(c)));
-        }
     }
 
     /// A block with a spark: its mana, capacity and whether it is a pool, for the scenario runs.

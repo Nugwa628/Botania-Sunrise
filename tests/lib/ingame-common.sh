@@ -402,12 +402,22 @@ elif rtype == "botania:mana_infusion":
     item = resolve_ing(doc.get("input"))
     if not item:
         sys.exit(2)
-    print("INFUSION", res_id, res_cnt, item, int(doc.get("mana", 0)))
+    cat = doc.get("catalyst")
+    if cat:
+        cat_name = cat.get("block") or cat.get("tag") or "catalyst" if isinstance(cat, dict) else str(cat)
+        print("INFUSION_CATALYST", res_id, res_cnt, item, int(doc.get("mana", 0)), cat_name)
+    else:
+        print("INFUSION", res_id, res_cnt, item, int(doc.get("mana", 0)))
 elif rtype == "botania:runic_altar":
     ings = [resolve_ing(i) for i in doc.get("ingredients", [])]
     if not ings or any(not x for x in ings):
         sys.exit(2)
     print("RUNIC", res_id, res_cnt, int(doc.get("mana", 0)), " ".join(ings))
+elif rtype == "botania:terra_plate":
+    ings = [resolve_ing(i) for i in doc.get("ingredients", [])]
+    if not ings or any(not x for x in ings):
+        sys.exit(2)
+    print("TERRA_PLATE", res_id, res_cnt, int(doc.get("mana", 0)), " ".join(ings))
 elif rtype in ("botania:pure_daisy", "botania:state_copying_pure_daisy"):
     print("DAISY", res_id, res_cnt)
 else:

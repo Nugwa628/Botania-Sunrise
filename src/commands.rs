@@ -4,7 +4,7 @@ use mod_api::{
     RegisterCommandsEvent, ServerHost, Text,
 };
 
-use crate::content::{self, particles, spreader};
+use crate::content::{self, particles, spark, spreader};
 use crate::mana;
 use crate::module::BotaniaModule;
 use crate::state;
@@ -40,15 +40,24 @@ fn run_info(
     invocation: &CommandInvocation,
 ) -> CommandResult {
     let (level, pos) = target(host, invocation)?;
-    let line = match mana::block_at(&*host, level, pos) {
-        Some((_, block)) => block.readout(pos, level.game_time(&*host).unwrap_or(0)),
+    let block_line = match mana::block_at(&*host, level, pos) {
+        Some((_, block)) => Some(block.readout(pos, level.game_time(&*host).unwrap_or(0))),
         None => first_readout(content::MODULES, |module| {
             module.readout(&*host, level, pos)
-        })
-        .ok_or_else(|| not_a(pos, "Botania mana block"))?,
+        }),
     };
-    feedback(host, line, false);
-    Ok(1)
+    if let Some(line) = block_line {
+        feedback(host, line, false);
+        if let Some(spark_line) = spark::readout_line(host, level, pos) {
+            feedback(host, spark_line, false);
+        }
+        return Ok(1);
+    }
+    if let Some(spark_line) = spark::readout_above(host, level, pos) {
+        feedback(host, spark_line, false);
+        return Ok(1);
+    }
+    Err(not_a(pos, "Botania mana block"))
 }
 
 /// The first of `modules` that `read` answers for, in order.

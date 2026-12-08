@@ -261,7 +261,7 @@ fn swap(
         let Some(entity) = spark::attached_spark(&*host, level, at) else {
             continue;
         };
-        if let Some(upgrade) = spark::upgrade_of(&*host, entity) {
+        if let Some(upgrade) = spark::upgrade_of(host, entity) {
             sparks.push((entity, upgrade));
         }
     }
