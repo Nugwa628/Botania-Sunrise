@@ -6,12 +6,13 @@ use mod_api::{
     CodecContext, Compound, Direction, DispenseItemEvent, Dispensed, EntityInteractEvent,
     EntityPart, EntityRef, EntitySpawn, EntityTypeKey, GeneralEntityCategory,
     GeneralEntityTickEvent, GeneralSavePolicy, Hand, Holder, Host, HostSide, InteractionResult,
-    ItemKey, ItemPart, ItemStack, LevelRef, LivingRef, PlayerRef, Registrar, RegistrationContext,
-    ServerHost, SpawnBody, Tag, UseOnEvent,
+    ItemKey, ItemPart, ItemPlace, ItemStack, LevelRef, LivingRef, PlayerRef, Registrar,
+    RegistrationContext, ServerHost, SpawnBody, Tag, UseOnEvent,
 };
 
 use crate::client::spark_render::{self, SparkLook};
 use crate::mana;
+use crate::mana_item::{self, ManaData, ManaItem, Source};
 use crate::module::BotaniaModule;
 use crate::state::{self, read_bool, read_int};
 
@@ -487,8 +488,7 @@ fn sparks_around(
     center: [f64; 3],
     network: i32,
 ) -> Vec<EntityRef> {
-    let min = center.map(|c| c - SCAN_RANGE);
-    let max = center.map(|c| c + SCAN_RANGE);
+    let (min, max) = scan_box(center);
     let mut found = Vec::new();
     let _ = level.visit_entities_in(&*host, min, max, &mut |entity| {
         found.push(entity);
@@ -702,6 +702,9 @@ fn tick_spark(host: &mut dyn ServerHost, me: &Spark) {
         state.first_tick = false;
         update_transfers(host, me, &mut state);
     }
+    if state.upgrade == Upgrade::Dispersive {
+        disperse(host, me, state.network);
+    }
     let own = receiver_at(&*host, me.level, me.block);
     let full = own.is_none_or(|receiver| receiver.full);
     match state.upgrade {
@@ -710,7 +713,6 @@ fn tick_spark(host: &mut dyn ServerHost, me: &Spark) {
                 update_transfers(host, me, &mut state);
             }
         }
-        // No shipped item holds mana, so a Dispersive spark has no player target (6K6).
         _ => {
             if state.receiver_was_full && !full {
                 notify_others(host, me, state.network);
@@ -722,6 +724,121 @@ fn tick_spark(host: &mut dyn ServerHost, me: &Spark) {
     receive_inbound(host, me, &mut state);
     if state != before {
         write_state(host, me.entity, state);
+    }
+}
+
+/// One carried mana item a Dispersive spark could charge.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Carried {
+    slot: i32,
+    mana: i32,
+    max: i32,
+    accepts: bool,
+}
+
+/// The `ItemPlace::PlayerSlot` numbers a Dispersive spark scans: the main inventory, then the armour (no off hand).
+fn dispersive_slots() -> impl Iterator<Item = i32> {
+    (0..36).chain(mana_item::ARMOR_SLOTS)
+}
+
+/// The scan box about `center`, as `(min, max)`.
+fn scan_box(center: [f64; 3]) -> ([f64; 3], [f64; 3]) {
+    (
+        center.map(|c| c - SCAN_RANGE),
+        center.map(|c| c + SCAN_RANGE),
+    )
+}
+
+/// `MSE:115–183` for one player: the first item in `carried` that accepts a spark and has room, and the mana it gets.
+fn dispersive_grant(spark_mana: i32, carried: &[Carried]) -> Option<(i32, i32)> {
+    carried
+        .iter()
+        .filter(|item| item.accepts)
+        .map(|item| {
+            let grant = spark_mana.min(TRANSFER_RATE.min(item.max - item.mana));
+            (item.slot, grant)
+        })
+        .find(|(_, grant)| *grant > 0)
+}
+
+/// `item` in `slot` as a Dispersive spark sees it.
+fn carried_entry(slot: i32, item: &dyn ManaItem, data: &ManaData, count: i32) -> Carried {
+    Carried {
+        slot,
+        mana: item.mana(data, count),
+        max: item.max_mana(data, count),
+        accepts: item.can_receive_from(data, Source::Spark),
+    }
+}
+
+/// Read what `player` carries in the Dispersive scan order.
+fn carried_by(host: &dyn Host, player: PlayerRef) -> Vec<(Carried, &'static dyn ManaItem, i32)> {
+    let slots: Vec<i32> = dispersive_slots().collect();
+    player
+        .with_inventory(host, |inventory| {
+            slots
+                .iter()
+                .filter_map(|&slot| {
+                    let vanilla = if slot >= 100 { slot - 100 + 36 } else { slot };
+                    let stack = inventory.get(u32::try_from(vanilla).ok()?)?;
+                    let id = stack.item().id(host)?;
+                    let item = mana_item::mana_item(id)?;
+                    let data = mana_item::read_view(&stack);
+                    let count = i32::try_from(stack.count()).ok()?;
+                    let carried = carried_entry(slot, item, &data, count);
+                    Some((carried, item, count))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// `MSE:115–183`: give a random player in range up to [`TRANSFER_RATE`] mana from this spark's pool into a carried mana item.
+fn disperse(host: &mut dyn ServerHost, me: &Spark, network: i32) {
+    let Some(own) = receiver_at(&*host, me.level, me.block) else {
+        return;
+    };
+    if own.mana <= 0 {
+        return;
+    }
+    let (min, max) = scan_box(me.center());
+    let mut found = Vec::new();
+    let _ = me.level.visit_entities_in(&*host, min, max, &mut |entity| {
+        found.push(entity);
+        std::ops::ControlFlow::Continue(())
+    });
+    found.retain(|entity| {
+        entity.is_alive(&*host) == Some(true)
+            && host
+                .living(*entity)
+                .and_then(|living| living.player(&*host))
+                .is_some_and(|player| player.is_spectator(&*host) == Some(false))
+    });
+    shuffle(host, me.level, &mut found);
+    for entity in found {
+        let Some(player) = host.living(entity).and_then(|living| living.player(&*host)) else {
+            continue;
+        };
+        let carried = carried_by(&*host, player);
+        let list: Vec<Carried> = carried.iter().map(|(carried, _, _)| *carried).collect();
+        let Some((slot, grant)) = dispersive_grant(own.mana, &list) else {
+            continue;
+        };
+        let Some(&(_, item, count)) = carried.iter().find(|(carried, _, _)| carried.slot == slot)
+        else {
+            continue;
+        };
+        let place = ItemPlace::PlayerSlot {
+            player: player.uuid(),
+            slot,
+        };
+        if mana_item::edit(&place, host, |data| item.add_mana(data, count, grant)) {
+            move_mana(host, me.level, me.block, -grant);
+            if let Some(eye) = entity.eye_position(&*host) {
+                spark_render::mana_flow(host, me.level, me.center(), eye, network);
+            }
+        }
+        return;
     }
 }
 
@@ -1684,5 +1801,134 @@ mod tests {
         let (mut a, mut b) = (pool(1_000_000, Upgrade::None, 0), pool(0, Upgrade::None, 0));
         assert_eq!(push(&mut a, &mut b), 0);
         assert_eq!(pull(&mut b, &mut a), 0);
+    }
+
+    struct Stub {
+        creative_blocks: bool,
+        spark_ok: bool,
+    }
+
+    impl ManaItem for Stub {
+        fn id(&self) -> &'static str {
+            "botania:stub"
+        }
+        fn mana(&self, d: &ManaData, _: i32) -> i32 {
+            d.mana
+        }
+        fn max_mana(&self, d: &ManaData, _: i32) -> i32 {
+            d.max_mana.unwrap_or(1_000_000)
+        }
+        fn add_mana(&self, d: &mut ManaData, _: i32, n: i32) {
+            d.mana += n;
+        }
+        fn can_receive_from_pool(&self, _: &ManaData) -> bool {
+            true
+        }
+        fn can_receive_from(&self, d: &ManaData, source: Source<'_>) -> bool {
+            source == Source::Spark && self.spark_ok && !(self.creative_blocks && d.creative)
+        }
+        fn can_export_to_pool(&self, _: &ManaData) -> bool {
+            true
+        }
+        fn can_export_to_item(&self, _: &ManaData) -> bool {
+            true
+        }
+        fn bar_visible(&self, _: &ManaData) -> bool {
+            true
+        }
+    }
+
+    fn held(slot: i32, mana: i32, max: i32) -> Carried {
+        Carried {
+            slot,
+            mana,
+            max,
+            accepts: true,
+        }
+    }
+
+    #[test]
+    fn dispersive_scans_inventory_then_armour_and_never_the_off_hand() {
+        let slots: Vec<i32> = dispersive_slots().collect();
+        assert_eq!(slots.len(), 40);
+        assert_eq!(slots[..36], (0..36).collect::<Vec<_>>()[..]);
+        assert_eq!(slots[36..], [100, 101, 102, 103]);
+        assert!(!slots.contains(&mana_item::OFFHAND_SLOT));
+    }
+
+    #[test]
+    fn dispersive_charges_the_first_item_in_scan_order() {
+        let carried = [
+            held(3, 0, 100_000),
+            held(7, 0, 100_000),
+            held(102, 0, 100_000),
+        ];
+        assert_eq!(dispersive_grant(500_000, &carried), Some((3, 1000)));
+        let armour_only = [held(100, 0, 100_000), held(103, 0, 100_000)];
+        assert_eq!(dispersive_grant(500_000, &armour_only), Some((100, 1000)));
+    }
+
+    #[test]
+    fn dispersive_skips_full_and_unchargeable_items() {
+        let mirror = Carried {
+            accepts: false,
+            ..held(0, 0, 1_000_000)
+        };
+        let carried = [mirror, held(1, 100_000, 100_000), held(2, 99_000, 100_000)];
+        assert_eq!(dispersive_grant(500_000, &carried), Some((2, 1000)));
+        assert_eq!(dispersive_grant(500_000, &carried[..2]), None);
+        assert_eq!(dispersive_grant(500_000, &[]), None);
+    }
+
+    #[test]
+    fn dispersive_grant_is_capped_by_rate_space_and_spark_mana() {
+        assert_eq!(
+            dispersive_grant(500_000, &[held(0, 0, 1_000_000)]),
+            Some((0, 1000))
+        );
+        assert_eq!(
+            dispersive_grant(500_000, &[held(0, 99_700, 100_000)]),
+            Some((0, 300))
+        );
+        assert_eq!(
+            dispersive_grant(250, &[held(0, 0, 100_000)]),
+            Some((0, 250))
+        );
+        assert_eq!(dispersive_grant(0, &[held(0, 0, 100_000)]), None);
+        assert!(
+            (0..5)
+                .filter_map(|i| dispersive_grant(i * 10_000, &[held(0, 0, 1_000_000)]))
+                .all(|(_, grant)| grant <= TRANSFER_RATE)
+        );
+    }
+
+    #[test]
+    fn dispersive_reads_creative_tablet_and_mirror_as_unchargeable() {
+        let tablet = Stub {
+            creative_blocks: true,
+            spark_ok: true,
+        };
+        let mirror = Stub {
+            creative_blocks: false,
+            spark_ok: false,
+        };
+        let creative = ManaData {
+            creative: true,
+            mana: 5,
+            ..ManaData::default()
+        };
+        let plain = ManaData::default();
+        assert!(!carried_entry(0, &tablet, &creative, 1).accepts);
+        assert!(carried_entry(0, &tablet, &plain, 1).accepts);
+        assert!(!carried_entry(0, &mirror, &plain, 1).accepts);
+        let band = carried_entry(5, &tablet, &creative, 1);
+        assert_eq!((band.slot, band.mana, band.max), (5, 5, 1_000_000));
+    }
+
+    #[test]
+    fn dispersive_scan_box_reaches_twelve_blocks_each_way() {
+        let (min, max) = scan_box(scan_center([10.0, 64.0, -4.0]));
+        assert_eq!(min, [-2.0, 64.25 - 12.0, -16.0]);
+        assert_eq!(max, [22.0, 64.25 + 12.0, 8.0]);
     }
 }

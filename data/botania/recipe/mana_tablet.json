@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "botania:mana_pearl",
+    "S": "botania:livingrock"
+  },
+  "pattern": [
+    "SSS",
+    "SPS",
+    "SSS"
+  ],
+  "result": {
+    "id": "botania:mana_tablet"
+  },
+  "show_notification": true
+}

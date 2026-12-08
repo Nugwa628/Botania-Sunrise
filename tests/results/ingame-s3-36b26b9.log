@@ -1,0 +1,574 @@
+== Botania in game: slice 3, commit 36b26b9, 2026-12-08T09:45Z, world BotaniaIngameS3 in ~/code/botania-port/run/game-s3
+== world 1 (default overworld): 3W2 mystical flower worldgen and mushroom fields
+PASS 3W2 no biome modifier skipped warning for botania
+  3W2 plains scan around (425,251): short=14 tall=0 unreadable_chunks=0 first=botania:brown_mystical_flower@(404,70,215)
+PASS 3W2 default overworld plains chunks carry mystical flower patches (short=14 tall=0)
+PASS 3W2 survival harvest yielded wild botania:brown_mystical_flower from overworld worldgen (held or on the ground: 1)
+  3W2 mushroom fields scan around (-780,1787): short=0 tall=0 mycelium=2847 unreadable_chunks=0
+PASS 3W2 mushroom fields carry no mystical flowers (scan saw 2847 mycelium) (=0)
+== world 2 (test terrain): survival path, slice-3 mechanics, all manifest recipes and phase 2
+PASS 3F1 no missing texture for botania: at load
+== 3F1: 16 colours of flowers, tall flowers, petals, petal blocks, buried petals and fertilizer
+PASS 3F1 all 16 mystical flowers register with jar English names
+PASS 3F1 all 16 tall mystical flowers register with jar English names
+PASS 3F1 all 16 mystical petals register with jar English names
+PASS 3F1 all 16 petal blocks register with jar English names
+PASS 3F1 all 16 buried petal blocks register
+PASS 3F1 floral fertilizer registers with jar name Floral Fertilizer
+== 3W1: /place feature botania:mystical_flowers makes one-colour patches
+  3W1 patch 1 try 1: short=8 tall=0 distinct_colours=1
+  3W1 patch 2 try 1: short=3 tall=0 distinct_colours=1
+  3W1 patch 3 try 1: short=4 tall=1 distinct_colours=1
+PASS 3W1 /place feature botania:mystical_flowers made 3 non-empty one-colour patches (short=15 tall=1) (=0)
+== 3F3, 3F4, 3F5, 3F6: bone meal, floral fertilizer (3-4 flowers), buried petals, stew effects
+PASS 3F3 bone meal on white mystical flower grows lower double flower
+PASS 3F3 and places upper half above
+PASS 3F3 bone meal consumed one (=3)
+PASS 3F3 with stone above, flower does not grow
+PASS 3F3 and stone above stays intact
+PASS 3F4 floral fertilizer consumes one from the stack (=1)
+PASS 3F4 floral fertilizer places 3-4 mystical flowers inside x/z +-3 (=3, want 3..4)
+PASS 3F4 no flowers placed outside x/z +-3 (=0)
+PASS 3F5 petal use places white_buried_petals
+PASS 3F5 placing buried petals consumes one petal (=1)
+PASS 3F5 breaking buried petals drops one white_petal (=1)
+PASS 3F6 craft white mystical flower suspicious stew -> 1 x minecraft:suspicious_stew (=1)
+PASS 3F6 white mystical flower stew grants speed (<= 4 s) (=62, want 1..80)
+PASS 3F6 white flower stew does not inherit poppy night_vision (=none)
+PASS 3F6 craft orange mystical flower suspicious stew -> 1 x minecraft:suspicious_stew (=1)
+PASS 3F6 orange mystical flower stew grants fire_resistance (<= 4 s) (=62, want 1..80)
+PASS 3F6 orange flower stew does not inherit poppy night_vision (=none)
+== survival path (1-6): fertilizer/petals -> apothecary -> daisy -> living -> spreader & pool -> loop -> manasteel
+PASS 3K3 craft floral fertilizer (base: 1 from bone meal + 4 dyes) -> 1 x botania:fertilizer (=1)
+  survival step 1: wild worldgen flower harvested in world 1; crafting petals from flowers
+PASS 3F2 craft 2 white petals from white mystical flower -> 2 x botania:white_petal (=2)
+PASS 3F2 craft 4 white petals from tall white flower -> 4 x botania:white_petal (=4)
+PASS 3F2 craft white petal block from 9 petals -> 1 x botania:white_petal_block (=1)
+PASS 3F2 deconstruct white petal block back to 9 petals -> 9 x botania:white_petal (=9)
+PASS 3F2 craft white dye from white petal -> 1 x minecraft:white_dye (=1)
+PASS 3A1 craft petal apothecary from cobblestone + petal -> 1 x botania:apothecary_default (=1)
+PASS 3A1 crafted apothecary places in the survival lane
+PASS 3A2 survival apothecary filled with water by thrown bucket (=water)
+PASS 3A4 survival apothecary crafted Pure Daisy (thrower's inventory + ground) (=1)
+PASS 3K4 apothecary craft awarded petal_apothecary/pure_daisy to thrower
+PASS 3K2 survival apothecary crafted Endoflame (=1)
+PASS 3A4 apothecary water emptied after Endoflame craft (=empty)
+== 3D1, 3D2, 3D4: Pure Daisy timing, 8-cell order, reset, vanilla conversions and screenshot
+  3D2 before ring: {"chat":["Pure Daisy at [24, 100, 56]: position 2, timers [-1, -1, -1, -1, -1, -1, -1, -1], t=952"],"ok":true,"result":1,"success":true}
+PASS 3D2 position advances (p+1) mod 8 in one tick (=3)
+PASS 3D2 visited cell timer initialized and decremented to 149 (=149)
+PASS 3D2 second tick visits next cell in fixed 8-cell order (=4)
+PASS 3D2 second visited cell timer is 149 (=149)
+PASS 3D2 air resets cell 0 timer to -1 (=-1)
+PASS 3D2 non-matching dirt resets cell 1 timer to -1 (=-1)
+PASS 3D2 untouched stone cell 2 keeps counting down (=143)
+PASS 3D1 no neighbour converted early at tick 1185 (< 1193) (=0)
+  screenshot: tests/results/s3-daisy-conversion.png
+PASS 3D1 stone (-1,-1) converted to livingrock by tick 1200+ (=botania:livingrock)
+PASS 3D1 stone (-1,0) converted to livingrock (=botania:livingrock)
+PASS 3D1 stone (-1,1) converted to livingrock (=botania:livingrock)
+PASS 3D1 stone (0,1) converted to livingrock (=botania:livingrock)
+PASS 3D1 oak_log[axis=x] converted to livingwood_log[axis=x]
+PASS 3D1 oak_log[axis=y] converted to livingwood_log[axis=y]
+PASS 3D1 oak_log[axis=z] converted to livingwood_log[axis=z]
+PASS 3D1 second oak_log[axis=x] converted to livingwood_log[axis=x]
+PASS 3D4 water converted to snow_block (=minecraft:snow_block)
+PASS 3D4 netherrack converted to cobblestone (=minecraft:cobblestone)
+PASS 3D4 soul_sand converted to sand (=minecraft:sand)
+PASS 3D4 ice converted to packed_ice (=minecraft:packed_ice)
+PASS 3D4 packed_ice converted to blue_ice (=minecraft:blue_ice)
+PASS 3D4 end_stone converted to cobbled_deepslate (=minecraft:cobbled_deepslate)
+PASS 3K2 craft mana pool from 5 livingrock -> 1 x botania:mana_pool (=1)
+PASS 3K1 craft mana spreader from livingwood logs, copper ingot and petal (gog base) -> 1 x botania:mana_spreader (=1)
+  survival loop after 3 coals: pool=3520
+PASS 3K2 survival coal-fuelled loop filled the pool to 3520 mana (>= 3000)
+PASS 3I1 survival pool infused iron into manasteel_ingot (thrower's inventory + ground) (=1)
+PASS 3I1 survival infusion cost exactly 3000 mana (3520 -> 520) (=3000)
+PASS 3K4 mana infusion awarded mana_infusion/manasteel to thrower
+== 3A1-3A10: Petal Apothecary mechanics, comparator and renderer screenshot
+PASS 3A8 empty apothecary comparator signal is 0 (=0)
+PASS 3A2 new apothecary starts with fluid empty (=empty)
+PASS 3A2 thrown water bucket sets fluid=water (=water)
+PASS 3A2 blockstate shows fluid=water
+PASS 3A2 water bucket returns as empty bucket (=1)
+PASS 3A2 original water_bucket is gone (=0)
+PASS 3A8 water apothecary comparator signal is 15 (=15)
+PASS 3A2 thrown lava bucket sets fluid=lava (=lava)
+PASS 3A2 lava bucket's returned empty bucket burns in the lava bowl (upstream sets it on fire every tick) (=0)
+PASS 3A8 lava apothecary comparator signal is 0 (=0)
+PASS 3A6 lava apothecary accepts no items (=0)
+PASS 3A6 petal thrown into lava apothecary burns up (=0)
+PASS 3A3 water apothecary takes at most 16 items (=16)
+PASS 3A3 excess 2 petals stay on the ground (=2)
+PASS 3A3 full apothecary refuses additional petal (=1)
+PASS 3A1 setup: apothecary holds 2 petals before breaking (=2)
+PASS 3A1 player-broken apothecary drops itself (player's inventory + ground) (=1)
+PASS 3A1 and drops its stored petals (player's inventory + ground) (=2)
+PASS 3A3 4 petals entered apothecary (=4)
+  3A4 pure_daisy spawn pos: (6.2583113060688245 101.85126400827026 40.66370521930319)
+PASS 3A4 crafted flower spawns above bowl (~y + 1.5) (=101.85126400827026, want 101.4..102.0)
+PASS 3A4 apothecary inventory cleared after craft (=0)
+PASS 3A4 apothecary fluid emptied after craft (=empty)
+PASS 3A4 only 1 seed used from stack of 3 (=2)
+PASS 3A8 comparator returns to 0 after water empties (=0)
+PASS 3A7 empty-hand click refills 4 petals from last recipe (=4)
+PASS 3A7 and takes those 4 petals from player inventory (=0)
+PASS 3A7 empty-hand click on non-empty apothecary returns last item (=1)
+PASS 3A7 leaving 3 petals in the apothecary (=3)
+PASS 3A5 wrong petals (3 white) + seed produces no Pure Daisy (=0)
+PASS 3A5 fluid remains water (=water)
+PASS 3A5 seed is stored in the apothecary inventory
+  screenshot: tests/results/s3-3a10-apothecary.png
+SKIP 3A10 visual: inspect tests/results/s3-3a10-apothecary.png (water with orbiting petals and lava in bowl)
+SKIP 3A9 rain fill (~1/81920 per tick is probabilistic) and snow exclusion are not deterministically verifiable offscreen
+== 3I1-3I6: Mana Pool infusion recipes, stack rate, flag protection, comparator and sound cooldown
+PASS 3I2 pool with 2999 mana does not infuse iron_ingot (=2999)
+PASS 3I2 iron_ingot stays in the pool (=1)
+PASS 3I2 no manasteel_ingot created (=0)
+  3I1 manasteel spawn pos: (6.307694111622755 101.85126400827026 88.64979568482126)
+PASS 3I1 infused output spawns at ~y + 1.5 (=101.85126400827026, want 101.4..102.0)
+PASS 3I1 iron_ingot -> manasteel_ingot spends 3000 mana (=0)
+PASS 3I1 manasteel_ingot produced (=1)
+PASS 3I4 infused output is not infused again (pool mana untouched) (=100000)
+PASS 3I4 infused manasteel_ingot stays intact (=1)
+PASS 3I1 infuse minecraft:iron_block -> botania:manasteel_block costs 27000 mana (=0)
+PASS 3I1 infuse minecraft:iron_block produced botania:manasteel_block (=1)
+PASS 3I1 infuse minecraft:ender_pearl -> botania:mana_pearl costs 6000 mana (=0)
+PASS 3I1 infuse minecraft:ender_pearl produced botania:mana_pearl (=1)
+PASS 3I1 infuse minecraft:diamond -> botania:mana_diamond costs 10000 mana (=0)
+PASS 3I1 infuse minecraft:diamond produced botania:mana_diamond (=1)
+PASS 3I1 infuse minecraft:diamond_block -> botania:mana_diamond_block costs 90000 mana (=0)
+PASS 3I1 infuse minecraft:diamond_block produced botania:mana_diamond_block (=1)
+PASS 3I1 infuse minecraft:gunpowder -> botania:mana_powder costs 500 mana (=0)
+PASS 3I1 infuse minecraft:gunpowder produced botania:mana_powder (=1)
+PASS 3I1 infuse minecraft:white_dye -> botania:mana_powder costs 400 mana (=0)
+PASS 3I1 infuse minecraft:white_dye produced botania:mana_powder (=1)
+PASS 3I3 stack of 4 in 10000 mana infuses 3 manasteel_ingot (=3)
+PASS 3I3 4th iron_ingot stays in the pool (=1)
+PASS 3I3 1000 mana remains (=1000)
+PASS 3I6 3 consecutive-tick infusions played mana_pool_craft once (6-tick cooldown) (=1)
+PASS 3I6 after >6 ticks cooldown, next infusion plays mana_pool_craft again (=1)
+SKIP 3I6 audio subtitle/volume/pitch: not verifiable offscreen
+PASS 3I3 stack infuses at most one item per tick (after 2 ticks: mana=24000 of 30000)
+PASS 3I3 all 5 iron ingots infused after unfreeze (30000 -> 15000) (=15000)
+PASS 3I5 setup: pool with 90000 mana comparator signal (=1, want 1..3)
+PASS 3I5 diamond_block infusion drained pool to 0 (=0)
+PASS 3I5 comparator signal dropped to 0 after infusion (=0)
+== 3L1: livingrock/livingwood registration, double slab drops, double flower drop and axe stripping
+PASS 3L1 all 37 livingrock and livingwood blocks register
+PASS 3L1 double livingrock_slab drops 2 slabs (=2)
+PASS 3L1 double livingwood_slab drops 2 slabs (=2)
+PASS 3F1 breaking tall mystical flower drops 1 double_flower (=1)
+PASS 3L1 iron axe strips livingwood_log to stripped_livingwood_log
+PASS 3L1 iron axe strips livingwood to stripped_livingwood
+== manifest recipe sweep: craft every recipe under data/botania/recipe/ once
+PASS 3L1 manifest alchemy_catalyst -> 1 x botania:alchemy_catalyst (=1)
+PASS 3L1 manifest aura_ring_greater -> 1 x botania:aura_ring_greater (=1)
+PASS 3L1 manifest aura_ring -> 1 x botania:aura_ring (=1)
+PASS 3F2 manifest black_petal_block -> 1 x botania:black_petal_block (=1)
+PASS 3F2 manifest blue_petal_block -> 1 x botania:blue_petal_block (=1)
+PASS 3F2 manifest brown_petal_block -> 1 x botania:brown_petal_block (=1)
+PASS 3L1 manifest chiseled_livingrock_bricks -> 1 x botania:chiseled_livingrock_bricks (=1)
+PASS 3L1 manifest chiseled_mana_quartz -> 1 x botania:chiseled_mana_quartz (=1)
+PASS 3L1 manifest cobweb -> 1 x minecraft:cobweb (=1)
+PASS 3F2 manifest conversions/black_petal_block_deconstruct -> 9 x botania:black_petal (=9)
+PASS 3F2 manifest conversions/blue_petal_block_deconstruct -> 9 x botania:blue_petal (=9)
+PASS 3F2 manifest conversions/brown_petal_block_deconstruct -> 9 x botania:brown_petal (=9)
+PASS 3F2 manifest conversions/cyan_petal_block_deconstruct -> 9 x botania:cyan_petal (=9)
+PASS 3F2 manifest conversions/gray_petal_block_deconstruct -> 9 x botania:gray_petal (=9)
+PASS 3F2 manifest conversions/green_petal_block_deconstruct -> 9 x botania:green_petal (=9)
+PASS 3F2 manifest conversions/light_blue_petal_block_deconstruct -> 9 x botania:light_blue_petal (=9)
+PASS 3F2 manifest conversions/light_gray_petal_block_deconstruct -> 9 x botania:light_gray_petal (=9)
+PASS 3F2 manifest conversions/lime_petal_block_deconstruct -> 9 x botania:lime_petal (=9)
+PASS 3F2 manifest conversions/magenta_petal_block_deconstruct -> 9 x botania:magenta_petal (=9)
+PASS 3I1 manifest conversions/manadiamond_block_deconstruct -> 9 x botania:mana_diamond (=9)
+PASS 3I1 manifest conversions/manasteel_block_deconstruct -> 9 x botania:manasteel_ingot (=9)
+PASS 3I1 manifest conversions/manasteel_from_nuggets -> 1 x botania:manasteel_ingot (=1)
+PASS 3I1 manifest conversions/manasteel_to_nuggets -> 9 x botania:manasteel_nugget (=9)
+PASS 3F2 manifest conversions/orange_petal_block_deconstruct -> 9 x botania:orange_petal (=9)
+PASS 3F2 manifest conversions/pink_petal_block_deconstruct -> 9 x botania:pink_petal (=9)
+PASS 3F2 manifest conversions/purple_petal_block_deconstruct -> 9 x botania:purple_petal (=9)
+PASS 3F2 manifest conversions/red_petal_block_deconstruct -> 9 x botania:red_petal (=9)
+PASS 3L1 manifest conversions/terrasteel_block_deconstruct -> 9 x botania:terrasteel_ingot (=9)
+PASS 3L1 manifest conversions/terrasteel_from_nugget -> 1 x botania:terrasteel_ingot (=1)
+PASS 3L1 manifest conversions/terrasteel_to_nugget -> 9 x botania:terrasteel_nugget (=9)
+PASS 3F2 manifest conversions/yellow_petal_block_deconstruct -> 9 x botania:yellow_petal (=9)
+PASS 3F2 manifest cyan_petal_block -> 1 x botania:cyan_petal_block (=1)
+PASS 3L1 manifest diluted_pool -> 1 x botania:diluted_pool (=1)
+PASS 3F2 manifest dye_black -> 1 x minecraft:black_dye (=1)
+PASS 3F2 manifest dye_blue -> 1 x minecraft:blue_dye (=1)
+PASS 3F2 manifest dye_brown -> 1 x minecraft:brown_dye (=1)
+PASS 3F2 manifest dye_cyan -> 1 x minecraft:cyan_dye (=1)
+PASS 3F2 manifest dye_gray -> 1 x minecraft:gray_dye (=1)
+PASS 3F2 manifest dye_green -> 1 x minecraft:green_dye (=1)
+PASS 3F2 manifest dye_light_blue -> 1 x minecraft:light_blue_dye (=1)
+PASS 3F2 manifest dye_light_gray -> 1 x minecraft:light_gray_dye (=1)
+PASS 3F2 manifest dye_lime -> 1 x minecraft:lime_dye (=1)
+PASS 3F2 manifest dye_magenta -> 1 x minecraft:magenta_dye (=1)
+PASS 3F2 manifest dye_orange -> 1 x minecraft:orange_dye (=1)
+PASS 3F2 manifest dye_pink -> 1 x minecraft:pink_dye (=1)
+PASS 3F2 manifest dye_purple -> 1 x minecraft:purple_dye (=1)
+PASS 3F2 manifest dye_red -> 1 x minecraft:red_dye (=1)
+PASS 3F2 manifest dye_yellow -> 1 x minecraft:yellow_dye (=1)
+PASS 3L1 manifest framed_livingwood -> 4 x botania:framed_livingwood (=4)
+PASS 3L1 manifest glass_pickaxe -> 1 x botania:glass_pickaxe (=1)
+PASS 3F2 manifest gray_petal_block -> 1 x botania:gray_petal_block (=1)
+PASS 3F2 manifest green_petal_block -> 1 x botania:green_petal_block (=1)
+PASS 3L1 manifest lens_bounce -> 1 x botania:lens_bounce (=1)
+PASS 3L1 manifest lens_efficiency -> 1 x botania:lens_efficiency (=1)
+PASS 3L1 manifest lens_gravity -> 1 x botania:lens_gravity (=1)
+PASS 3L1 manifest lens_normal -> 1 x botania:lens_normal (=1)
+PASS 3L1 manifest lens_power -> 1 x botania:lens_power (=1)
+PASS 3L1 manifest lens_speed -> 1 x botania:lens_speed (=1)
+PASS 3L1 manifest lens_time -> 1 x botania:lens_time (=1)
+PASS 3F2 manifest light_blue_petal_block -> 1 x botania:light_blue_petal_block (=1)
+PASS 3F2 manifest light_gray_petal_block -> 1 x botania:light_gray_petal_block (=1)
+PASS 3F2 manifest lime_petal_block -> 1 x botania:lime_petal_block (=1)
+PASS 3L1 manifest livingrock_bricks -> 4 x botania:livingrock_bricks (=4)
+PASS 3L1 manifest livingrock_bricks_slab -> 6 x botania:livingrock_bricks_slab (=6)
+PASS 3L1 manifest livingrock_bricks_stairs -> 4 x botania:livingrock_bricks_stairs (=4)
+PASS 3L1 manifest livingrock_bricks_wall -> 6 x botania:livingrock_bricks_wall (=6)
+PASS 3L1 manifest livingrock_slab -> 6 x botania:livingrock_slab (=6)
+PASS 3L1 manifest livingrock_slate -> 1 x botania:livingrock_slate (=1)
+PASS 3L1 manifest livingrock_stairs -> 4 x botania:livingrock_stairs (=4)
+PASS 3L1 manifest livingrock_wall -> 6 x botania:livingrock_wall (=6)
+PASS 3L1 manifest livingwood_fence_gate -> 1 x botania:livingwood_fence_gate (=1)
+PASS 3L1 manifest livingwood_fence -> 3 x botania:livingwood_fence (=3)
+PASS 3L1 manifest livingwood -> 3 x botania:livingwood (=3)
+PASS 3L1 manifest livingwood_planks -> 4 x botania:livingwood_planks (=4)
+PASS 3L1 manifest livingwood_planks_slab -> 6 x botania:livingwood_planks_slab (=6)
+PASS 3L1 manifest livingwood_planks_stairs -> 4 x botania:livingwood_planks_stairs (=4)
+PASS 3L1 manifest livingwood_slab -> 6 x botania:livingwood_slab (=6)
+PASS 3L1 manifest livingwood_stairs -> 4 x botania:livingwood_stairs (=4)
+PASS 3L1 manifest livingwood_wall -> 6 x botania:livingwood_wall (=6)
+PASS 3F2 manifest magenta_petal_block -> 1 x botania:magenta_petal_block (=1)
+PASS 3I1 manifest mana_diamond_block -> 1 x botania:mana_diamond_block (=1)
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/acacia_leaves_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/acacia_log_to_dark_oak_log covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/acacia_sapling_to_dark_oak_sapling covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/allium_to_azure_bluet covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/andesite_to_diorite covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/apple_to_sweet_berries covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/azalea_leaves_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/azure_bluet_to_red_tulip covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/beetroot_seeds_to_melon_seeds covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/birch_leaves_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/birch_log_to_jungle_log covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/birch_sapling_to_jungle_sapling covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/blaze_rod_to_nether_wart covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/blue_orchid_to_allium covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/book_to_name_tag covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/brick_deconstruct covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/cactus_to_slime covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/calcite_to_deepslate covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/carrot_to_beetroot_seeds covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/cherry_leaves_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/cherry_log_to_oak_log covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/cherry_sapling_to_oak_sapling covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/chiseled_stone_bricks covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/chorus_fruit_to_flower covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/clay_deconstruct covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/coal_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/coarse_dirt covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/cobble_to_sand covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/cocoa_beans_to_wheat_seeds covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/cod_to_salmon covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/cornflower_to_lily_of_the_valley covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/dandelion_to_poppy covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/dark_oak_leaves_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/dark_oak_log_to_mangrove_log covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/dark_oak_sapling_to_mangrove_propagule covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/dead_bush_to_grass covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/deepslate_to_tuff covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/diorite_to_granite covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/dripleaf_shrinking covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/ender_pearl_from_ghast_tear covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/fern_to_dead_bush covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/flint_to_gunpowder covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/flowering_azalea_leaves_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/glow_berries_to_apple covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/glowstone_deconstruct covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/glowstone_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/glowstone_dust_to_redstone covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/granite_to_andesite covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/grass covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/grass_to_fern covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/gravel_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/gunpowder_to_flint covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/ice covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/jungle_leaves_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/jungle_log_to_acacia_log covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/jungle_sapling_to_acacia_sapling covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/lilac_to_rose_bush covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/lily_of_the_valley_to_sunflower covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/lily_pad_to_vine covered by slice-6 6C1/6C2
+PASS 3I1 manifest infusion mana_infusion/mana_bottle (=1)
+PASS 3I1 manifest infusion mana_infusion/mana_cookie (=1)
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/mana_quartz_deconstruct covered by slice-6 6C1/6C2
+PASS 3I1 manifest infusion mana_infusion/mana_quartz (=1)
+PASS 3I1 manifest infusion mana_infusion/mana_string (=1)
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/mangrove_leaves_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/mangrove_log_to_cherry_log covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/mangrove_propagule_to_cherry_sapling covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/melon_seeds_to_pumpkin_seeds covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/netherrack_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/oak_leaves_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/oak_log_to_spruce_log covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/oak_sapling_to_spruce_sapling covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/ochre_froglight_to_verdant_froglight covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/orange_tulip_to_white_tulip covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/oxeye_daisy_to_cornflower covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/pearlescent_froglight_to_ochre_froglight covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/peony_to_dandelion covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/pink_tulip_to_oxeye_daisy covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/poppy_to_blue_orchid covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/potato_to_carrot covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/potato_unpoison covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/pufferfish_to_cod covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/pumpkin_seeds_to_cocoa_beans covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/quartz_deconstruct covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/quartz_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/redstone_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/redstone_to_glowstone_dust covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/red_tulip_to_orange_tulip covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/rose_bush_to_peony covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/rotten_flesh_to_leather covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/salmon_to_tropical_fish covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/slime_to_cactus covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/snowball_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/soul_sand_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/soul_soil covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/spruce_leaves_dupe covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/spruce_log_to_birch_log covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/spruce_sapling_to_birch_sapling covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/stone_to_andesite covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/sunflower_to_lilac covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/sweet_berries_to_glow_berries covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/terracotta_to_red_sand covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/tropical_fish_to_pufferfish covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/tuff_to_calcite covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/verdant_froglight_to_pearlescent_froglight covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/vine_to_lily_pad covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/wheat_seeds_to_potato covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/white_tulip_to_pink_tulip covered by slice-6 6C1/6C2
+PASS 3I1 manifest catalyst mana_infusion mana_infusion/wool_deconstruct covered by slice-6 6C1/6C2
+PASS 3L1 manifest mana_mirror -> 1 x botania:mana_mirror (=1)
+PASS 3L1 manifest mana_pylon -> 1 x botania:mana_pylon (=1)
+PASS 3L1 manifest mana_quartz -> 1 x botania:mana_quartz (=1)
+PASS 3L1 manifest mana_quartz_pillar -> 2 x botania:mana_quartz_pillar (=2)
+PASS 3L1 manifest mana_quartz_slab -> 6 x botania:mana_quartz_slab (=6)
+PASS 3L1 manifest mana_quartz_stairs -> 4 x botania:mana_quartz_stairs (=4)
+PASS 3L1 manifest mana_ring_greater -> 1 x botania:mana_ring_greater (=1)
+PASS 3L1 manifest mana_ring -> 1 x botania:mana_ring (=1)
+PASS 3I1 manifest manasteel_axe -> 1 x botania:manasteel_axe (=1)
+PASS 3I1 manifest manasteel_block -> 1 x botania:manasteel_block (=1)
+PASS 3I1 manifest manasteel_boots -> 1 x botania:manasteel_boots (=1)
+PASS 3I1 manifest manasteel_chestplate -> 1 x botania:manasteel_chestplate (=1)
+PASS 3I1 manifest manasteel_helmet -> 1 x botania:manasteel_helmet (=1)
+PASS 3I1 manifest manasteel_hoe -> 1 x botania:manasteel_hoe (=1)
+PASS 3I1 manifest manasteel_leggings -> 1 x botania:manasteel_leggings (=1)
+PASS 3I1 manifest manasteel_pick -> 1 x botania:manasteel_pick (=1)
+PASS 3I1 manifest manasteel_shears -> 1 x botania:manasteel_shears (=1)
+PASS 3I1 manifest manasteel_shovel -> 1 x botania:manasteel_shovel (=1)
+PASS 3I1 manifest manasteel_sword -> 1 x botania:manasteel_sword (=1)
+PASS 3L1 manifest mana_tablet_alt -> 1 x botania:mana_tablet (=1)
+PASS 3L1 manifest mana_tablet -> 1 x botania:mana_tablet (=1)
+PASS 3L1 manifest manaweave_boots -> 1 x botania:manaweave_boots (=1)
+PASS 3L1 manifest manaweave_chestplate -> 1 x botania:manaweave_chestplate (=1)
+PASS 3L1 manifest manaweave_cloth -> 1 x botania:manaweave_cloth (=1)
+PASS 3L1 manifest manaweave_helmet -> 1 x botania:manaweave_helmet (=1)
+PASS 3L1 manifest manaweave_leggings -> 1 x botania:manaweave_leggings (=1)
+PASS 3L1 manifest mossy_livingrock_bricks -> 1 x botania:mossy_livingrock_bricks (=1)
+PASS 3L1 manifest mossy_livingrock_bricks_slab -> 6 x botania:mossy_livingrock_bricks_slab (=6)
+PASS 3L1 manifest mossy_livingrock_bricks_stairs -> 4 x botania:mossy_livingrock_bricks_stairs (=4)
+PASS 3L1 manifest mossy_livingrock_bricks_vine -> 1 x botania:mossy_livingrock_bricks (=1)
+PASS 3L1 manifest mossy_livingrock_bricks_wall -> 6 x botania:mossy_livingrock_bricks_wall (=6)
+PASS 3L1 manifest mossy_livingwood_planks -> 1 x botania:mossy_livingwood_planks (=1)
+PASS 3L1 manifest mossy_livingwood_planks_vine -> 1 x botania:mossy_livingwood_planks (=1)
+PASS 3F2 manifest orange_petal_block -> 1 x botania:orange_petal_block (=1)
+PASS 3L1 manifest pattern_framed_livingwood -> 4 x botania:pattern_framed_livingwood (=4)
+PASS 3A4 manifest apothecary petal_apothecary/agricarnation (=1)
+PASS 3A4 manifest apothecary petal_apothecary/bellethorn (=1)
+PASS 3A4 manifest apothecary petal_apothecary/clayconia (=1)
+PASS 3A4 manifest apothecary petal_apothecary/daffomill (=1)
+PASS 3A4 manifest apothecary petal_apothecary/gourmaryllis (=1)
+PASS 3A4 manifest apothecary petal_apothecary/hopperhock (=1)
+PASS 3A4 manifest apothecary petal_apothecary/hydroangeas (=1)
+PASS 3A4 manifest apothecary petal_apothecary/jaded_amaranthus (=1)
+PASS 3A4 manifest apothecary petal_apothecary/munchdew (=1)
+PASS 3A4 manifest apothecary petal_apothecary/rosa_arcana (=1)
+PASS 3A4 manifest apothecary petal_apothecary/thermalily (=1)
+PASS 3F2 manifest petal_black_double -> 4 x botania:black_petal (=4)
+PASS 3F2 manifest petal_black -> 2 x botania:black_petal (=2)
+PASS 3F2 manifest petal_blue_double -> 4 x botania:blue_petal (=4)
+PASS 3F2 manifest petal_blue -> 2 x botania:blue_petal (=2)
+PASS 3F2 manifest petal_brown_double -> 4 x botania:brown_petal (=4)
+PASS 3F2 manifest petal_brown -> 2 x botania:brown_petal (=2)
+PASS 3F2 manifest petal_cyan_double -> 4 x botania:cyan_petal (=4)
+PASS 3F2 manifest petal_cyan -> 2 x botania:cyan_petal (=2)
+PASS 3F2 manifest petal_gray_double -> 4 x botania:gray_petal (=4)
+PASS 3F2 manifest petal_gray -> 2 x botania:gray_petal (=2)
+PASS 3F2 manifest petal_green_double -> 4 x botania:green_petal (=4)
+PASS 3F2 manifest petal_green -> 2 x botania:green_petal (=2)
+PASS 3F2 manifest petal_light_blue_double -> 4 x botania:light_blue_petal (=4)
+PASS 3F2 manifest petal_light_blue -> 2 x botania:light_blue_petal (=2)
+PASS 3F2 manifest petal_light_gray_double -> 4 x botania:light_gray_petal (=4)
+PASS 3F2 manifest petal_light_gray -> 2 x botania:light_gray_petal (=2)
+PASS 3F2 manifest petal_lime_double -> 4 x botania:lime_petal (=4)
+PASS 3F2 manifest petal_lime -> 2 x botania:lime_petal (=2)
+PASS 3F2 manifest petal_magenta_double -> 4 x botania:magenta_petal (=4)
+PASS 3F2 manifest petal_magenta -> 2 x botania:magenta_petal (=2)
+PASS 3F2 manifest petal_orange_double -> 4 x botania:orange_petal (=4)
+PASS 3F2 manifest petal_orange -> 2 x botania:orange_petal (=2)
+PASS 3F2 manifest petal_pink_double -> 4 x botania:pink_petal (=4)
+PASS 3F2 manifest petal_pink -> 2 x botania:pink_petal (=2)
+PASS 3F2 manifest petal_purple_double -> 4 x botania:purple_petal (=4)
+PASS 3F2 manifest petal_purple -> 2 x botania:purple_petal (=2)
+PASS 3F2 manifest petal_red_double -> 4 x botania:red_petal (=4)
+PASS 3F2 manifest petal_red -> 2 x botania:red_petal (=2)
+PASS 3F2 manifest petal_yellow_double -> 4 x botania:yellow_petal (=4)
+PASS 3F2 manifest petal_yellow -> 2 x botania:yellow_petal (=2)
+PASS 3F2 manifest pink_petal_block -> 1 x botania:pink_petal_block (=1)
+PASS 3L1 manifest polished_livingrock -> 4 x botania:polished_livingrock (=4)
+PASS 3L1 manifest polished_livingrock_slab -> 6 x botania:polished_livingrock_slab (=6)
+PASS 3L1 manifest polished_livingrock_stairs -> 4 x botania:polished_livingrock_stairs (=4)
+PASS 3L1 manifest polished_livingrock_wall -> 6 x botania:polished_livingrock_wall (=6)
+PASS 3F2 manifest purple_petal_block -> 1 x botania:purple_petal_block (=1)
+PASS 3F2 manifest red_petal_block -> 1 x botania:red_petal_block (=1)
+PASS 3L1 manifest redstone_root -> 1 x botania:redstone_root (=1)
+PASS 3L1 manifest redstone_spreader -> 1 x botania:redstone_spreader (=1)
+PASS 3L1 manifest runic_altar runic_altar/air covered by slice-5 5A1
+PASS 3L1 manifest runic_altar_alt -> 1 x botania:runic_altar (=1)
+PASS 3L1 manifest runic_altar runic_altar/autumn covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/earth covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/envy covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/fire covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/gluttony covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/greed covered by slice-5 5A1
+PASS 3L1 manifest runic_altar -> 1 x botania:runic_altar (=1)
+PASS 3L1 manifest runic_altar runic_altar/lust covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/mana covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/pride covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/sloth covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/spring covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/summer covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/water covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/winter covered by slice-5 5A1
+PASS 3L1 manifest runic_altar runic_altar/wrath covered by slice-5 5A1
+PASS 3L1 manifest slab_recombine/livingrock_bricks -> 1 x botania:livingrock_bricks (=1)
+PASS 3L1 manifest slab_recombine/livingrock -> 1 x botania:livingrock (=1)
+PASS 3L1 manifest slab_recombine/livingwood -> 1 x botania:livingwood (=1)
+PASS 3L1 manifest slab_recombine/livingwood_planks -> 1 x botania:livingwood_planks (=1)
+PASS 3L1 manifest slab_recombine/mana_quartz -> 1 x botania:mana_quartz (=1)
+PASS 3L1 manifest slab_recombine/polished_livingrock -> 1 x botania:polished_livingrock (=1)
+PASS 3L1 manifest smelting/cracked_livingrock_bricks -> 1 x botania:cracked_livingrock_bricks (=1)
+PASS 3L1 manifest spark -> 1 x botania:spark (=1)
+PASS 3L1 manifest stonecutting/livingrock_bricks_to_chiseled_livingrock_bricks -> 1 x botania:chiseled_livingrock_bricks (=1)
+PASS 3L1 manifest stonecutting/livingrock_bricks_to_livingrock_bricks_slab -> 2 x botania:livingrock_bricks_slab (=2)
+PASS 3L1 manifest stonecutting/livingrock_bricks_to_livingrock_bricks_stairs -> 1 x botania:livingrock_bricks_stairs (=1)
+PASS 3L1 manifest stonecutting/livingrock_bricks_to_livingrock_bricks_wall -> 1 x botania:livingrock_bricks_wall (=1)
+PASS 3L1 manifest stonecutting/livingrock_to_chiseled_livingrock_bricks -> 1 x botania:chiseled_livingrock_bricks (=1)
+PASS 3L1 manifest stonecutting/livingrock_to_livingrock_bricks -> 1 x botania:livingrock_bricks (=1)
+PASS 3L1 manifest stonecutting/livingrock_to_livingrock_bricks_slab -> 2 x botania:livingrock_bricks_slab (=2)
+PASS 3L1 manifest stonecutting/livingrock_to_livingrock_bricks_stairs -> 1 x botania:livingrock_bricks_stairs (=1)
+PASS 3L1 manifest stonecutting/livingrock_to_livingrock_bricks_wall -> 1 x botania:livingrock_bricks_wall (=1)
+PASS 3L1 manifest stonecutting/livingrock_to_livingrock_slab -> 2 x botania:livingrock_slab (=2)
+PASS 3L1 manifest stonecutting/livingrock_to_livingrock_slate -> 1 x botania:livingrock_slate (=1)
+PASS 3L1 manifest stonecutting/livingrock_to_livingrock_stairs -> 1 x botania:livingrock_stairs (=1)
+PASS 3L1 manifest stonecutting/livingrock_to_livingrock_wall -> 1 x botania:livingrock_wall (=1)
+PASS 3L1 manifest stonecutting/livingrock_to_polished_livingrock -> 1 x botania:polished_livingrock (=1)
+PASS 3L1 manifest stonecutting/livingrock_to_polished_livingrock_slab -> 2 x botania:polished_livingrock_slab (=2)
+PASS 3L1 manifest stonecutting/livingrock_to_polished_livingrock_stairs -> 1 x botania:polished_livingrock_stairs (=1)
+PASS 3L1 manifest stonecutting/livingrock_to_polished_livingrock_wall -> 1 x botania:polished_livingrock_wall (=1)
+PASS 3L1 manifest stonecutting/mana_quartz_to_chiseled_mana_quartz -> 1 x botania:chiseled_mana_quartz (=1)
+PASS 3L1 manifest stonecutting/mana_quartz_to_mana_quartz_pillar -> 1 x botania:mana_quartz_pillar (=1)
+PASS 3L1 manifest stonecutting/mana_quartz_to_mana_quartz_slab -> 2 x botania:mana_quartz_slab (=2)
+PASS 3L1 manifest stonecutting/mana_quartz_to_mana_quartz_stairs -> 1 x botania:mana_quartz_stairs (=1)
+PASS 3L1 manifest stonecutting/mossy_livingrock_bricks_to_mossy_livingrock_bricks_slab -> 2 x botania:mossy_livingrock_bricks_slab (=2)
+PASS 3L1 manifest stonecutting/mossy_livingrock_bricks_to_mossy_livingrock_bricks_stairs -> 1 x botania:mossy_livingrock_bricks_stairs (=1)
+PASS 3L1 manifest stonecutting/mossy_livingrock_bricks_to_mossy_livingrock_bricks_wall -> 1 x botania:mossy_livingrock_bricks_wall (=1)
+PASS 3L1 manifest stonecutting/polished_livingrock_to_chiseled_livingrock_bricks -> 1 x botania:chiseled_livingrock_bricks (=1)
+PASS 3L1 manifest stonecutting/polished_livingrock_to_livingrock_bricks -> 1 x botania:livingrock_bricks (=1)
+PASS 3L1 manifest stonecutting/polished_livingrock_to_livingrock_bricks_slab -> 2 x botania:livingrock_bricks_slab (=2)
+PASS 3L1 manifest stonecutting/polished_livingrock_to_livingrock_bricks_stairs -> 1 x botania:livingrock_bricks_stairs (=1)
+PASS 3L1 manifest stonecutting/polished_livingrock_to_livingrock_bricks_wall -> 1 x botania:livingrock_bricks_wall (=1)
+PASS 3L1 manifest stonecutting/polished_livingrock_to_polished_livingrock_slab -> 2 x botania:polished_livingrock_slab (=2)
+PASS 3L1 manifest stonecutting/polished_livingrock_to_polished_livingrock_stairs -> 1 x botania:polished_livingrock_stairs (=1)
+PASS 3L1 manifest stonecutting/polished_livingrock_to_polished_livingrock_wall -> 1 x botania:polished_livingrock_wall (=1)
+PASS 3L1 manifest stripped_livingwood -> 3 x botania:stripped_livingwood (=3)
+PASS 3L1 manifest stripped_livingwood_slab -> 6 x botania:stripped_livingwood_slab (=6)
+PASS 3L1 manifest stripped_livingwood_stairs -> 4 x botania:stripped_livingwood_stairs (=4)
+PASS 3L1 manifest stripped_livingwood_wall -> 6 x botania:stripped_livingwood_wall (=6)
+PASS 3L1 manifest suspicious_stew_from_black_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_blue_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_brown_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_cyan_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_gray_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_green_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_light_blue_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_light_gray_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_lime_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_magenta_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_orange_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_pink_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_purple_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_red_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_white_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest suspicious_stew_from_yellow_mystical_flower -> 1 x minecraft:suspicious_stew (=1)
+PASS 3L1 manifest terra_plate -> 1 x botania:terra_plate (=1)
+PASS 3L1 manifest terra_plate terra_plate/terrasteel_ingot covered by slice-6 6P1
+PASS 3L1 manifest terrasteel_block -> 1 x botania:terrasteel_block (=1)
+PASS 3F2 manifest yellow_petal_block -> 1 x botania:yellow_petal_block (=1)
+  manifest recipes discovered and exercised: 386
+== 3K5: slice-3 crafting recipes appear in the vanilla recipe book
+PASS 3K5 /recipe give botania:mana_spreader succeeds
+PASS 3K5 /recipe give botania:mana_pool succeeds
+PASS 3K5 /recipe give botania:apothecary_default succeeds
+PASS 3K5 /recipe give botania:fertilizer_dye succeeds
+PASS 3K5 /recipe give botania:petal_white succeeds
+PASS 3K5 vanilla recipe book lists the 5 granted Botania recipes (known=5)
+PASS 3K5 Mana Spreader (gog_alternation base) appears in recipe book search (buttons=1)
+== 3D3 phase 2: Pure Daisy timers survive save and reload
+  3D3 at save: {"chat":["Pure Daisy at [38, 100, 56]: position 2, timers [75, -1, -1, -1, -1, -1, -1, -1], t=13383"],"ok":true,"result":1,"success":true}
+PASS 3D3 setup: daisy cell 0 timer partway down (~75) at save (=75, want 40..100)
+== phase 2: the same world relaunched
+  3D3 right after reload: {"chat":["Pure Daisy at [38, 100, 56]: position 3, timers [73, -1, -1, -1, -1, -1, -1, -1], t=13401"],"ok":true,"result":1,"success":true}
+PASS 3D3 daisy cell 0 timer survived reload (75 -> 73) (=73, want 69..75)
+PASS 3D3 daisy scan position survived reload (2 -> 3 over 18 ticks)
+PASS 3D3 stone finished converting to livingrock after remaining ~600 ticks (=botania:livingrock)
+== rows
+ROW 3F1  ok       pass=8 fail=0 skip=0
+ROW 3F2  ok       pass=80 fail=0 skip=0
+ROW 3F3  ok       pass=5 fail=0 skip=0
+ROW 3F4  ok       pass=3 fail=0 skip=0
+ROW 3F5  ok       pass=3 fail=0 skip=0
+ROW 3F6  ok       pass=6 fail=0 skip=0
+ROW 3W1  ok       pass=1 fail=0 skip=0
+ROW 3W2  ok       pass=4 fail=0 skip=0
+ROW 3A1  ok       pass=5 fail=0 skip=0
+ROW 3A2  ok       pass=8 fail=0 skip=0
+ROW 3A3  ok       pass=4 fail=0 skip=0
+ROW 3A4  ok       pass=17 fail=0 skip=0
+ROW 3A5  ok       pass=3 fail=0 skip=0
+ROW 3A6  ok       pass=2 fail=0 skip=0
+ROW 3A7  ok       pass=4 fail=0 skip=0
+ROW 3A8  ok       pass=4 fail=0 skip=0
+ROW 3A9  skipped  pass=0 fail=0 skip=1
+ROW 3A10 skipped  pass=0 fail=0 skip=1
+ROW 3D1  ok       pass=9 fail=0 skip=0
+ROW 3D2  ok       pass=7 fail=0 skip=0
+ROW 3D3  ok       pass=4 fail=0 skip=0
+ROW 3D4  ok       pass=6 fail=0 skip=0
+ROW 3L1  ok       pass=151 fail=0 skip=0
+ROW 3I1  ok       pass=142 fail=0 skip=0
+ROW 3I2  ok       pass=3 fail=0 skip=0
+ROW 3I3  ok       pass=5 fail=0 skip=0
+ROW 3I4  ok       pass=2 fail=0 skip=0
+ROW 3I5  ok       pass=3 fail=0 skip=0
+ROW 3I6  ok       pass=2 fail=0 skip=1
+ROW 3K1  ok       pass=1 fail=0 skip=0
+ROW 3K2  ok       pass=3 fail=0 skip=0
+ROW 3K3  ok       pass=1 fail=0 skip=0
+ROW 3K4  ok       pass=2 fail=0 skip=0
+ROW 3K5  ok       pass=7 fail=0 skip=0
+RESULT pass=505 fail=0 skip=3

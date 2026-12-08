@@ -1,0 +1,18 @@
+{
+  "category": "mana",
+  "icon": "botania:mana_mirror",
+  "name": "botania.entry.manaMirror",
+  "pages": [
+    {
+      "text": "botania.page.manaMirror0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:mana_mirror"
+      ],
+      "text": "botania.page.manaMirror1",
+      "type": "crafting"
+    }
+  ]
+}

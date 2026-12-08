@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "botania:quartz_pillar",
+  "key": {
+    "Q": "botania:mana_quartz"
+  },
+  "pattern": [
+    "Q",
+    "Q"
+  ],
+  "result": {
+    "count": 2,
+    "id": "botania:mana_quartz_pillar"
+  },
+  "show_notification": true
+}

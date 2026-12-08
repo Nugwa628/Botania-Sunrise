@@ -1,0 +1,36 @@
+== slice-7 probes on 359e6ab (mod code of 36b26b9), sunrise-ctl, offscreen, single player, 2026-12-08T10:47Z
+== 7T4 tripwire: breaking an attached wire powers the hook unless the tool disarms it
+  tool minecraft:air: wire now minecraft:air
+    hook before: minecraft:tripwire_hook[attached=true,facing=east,powered=false]
+    hook after:  minecraft:tripwire_hook[attached=true,facing=east,powered=true]
+  tool minecraft:shears: wire now minecraft:air
+    hook before: minecraft:tripwire_hook[attached=true,facing=east,powered=false]
+    hook after:  minecraft:tripwire_hook[attached=false,facing=east,powered=false]
+  tool botania:manasteel_shears: wire now minecraft:air
+    hook before: minecraft:tripwire_hook[attached=true,facing=east,powered=false]
+    hook after:  minecraft:tripwire_hook[attached=false,facing=east,powered=false]
+== 7A1 equip sounds: right-click equips a held piece
+  botania:manasteel_helmet: worn "botania:manasteel_helmet"  botania:equip_manasteel 9 -> 10  generic 0 -> 0
+  botania:manaweave_helmet: worn "botania:manaweave_helmet"  botania:equip_manaweave 9 -> 10  generic 0 -> 0
+== 7T3 cooldown: at 1 tick a second the 5 ticks last about 5 s
+  pick, second click 2 s (about 2 ticks) after the first: torches 1
+  pick, a click after the cooldown: torches 2, torches left 6
+  control: the torch itself in hand, same two clicks
+  control, second click 2 s after the first: torches 2
+== 7M3 mirror with its pool's chunk unloaded (render distance 4)
+  bound pos {pos: [I; 20, 100, 20], dimension: "minecraft:overworld"}, mana by the pool: 123000
+  2000 blocks away, pool loaded? Test failed mirror mana: 0
+  a damaged pick beside it: damage 3, mirror mana 0
+  back: mirror mana 122640, pool 122640, pick damage 0
+== 7B2: the five effects the suite skips, each with its seed (index = java.util.Random(seed).nextInt(15))
+  index 0 seed 1 random motion #1: Pos [20.5d, 100.0d, 26.5d] -> [19.551953298097576d, 100.0d, 26.82516315149972d]
+  index 0 seed 1 random motion #2: Pos [20.5d, 100.0d, 26.5d] -> [19.482342413461986d, 100.0d, 27.02890885614466d]
+  index 0 seed 1 random motion #3: Pos [20.5d, 100.0d, 26.5d] -> [21.23641843950044d, 100.0d, 26.78864508297029d]
+  index 3 seed 10 mini explosion: explosion sounds heard 1 -> 2, blocks under foot minecraft:dirt
+  index 5 seed 14 random health #1: Health 20.0 -> 2.8839655
+  index 5 seed 14 random health #2: Health 20.0 -> 4.929464
+  index 5 seed 14 random health #3: Health 20.0 -> 19.463575
+  index 8 seed 20 neck #1: Rotation [0.0f, 0.0f] -> [42.06262f, 90.0f], Pos [20.5d, 100.0d, 26.5d] -> [20.5d, 100.0d, 26.5d]
+  index 8 seed 20 neck #2: Rotation [0.0f, 0.0f] -> [158.73451f, 90.0f], Pos [20.5d, 100.0d, 26.5d] -> [20.5d, 100.0d, 26.5d]
+  index 8 seed 20 neck #3: Rotation [0.0f, 0.0f] -> [110.6995f, 90.0f], Pos [20.5d, 100.0d, 26.5d] -> [20.5d, 100.0d, 26.5d]
+  index 9 seed 26 highest block (carpet at y 120 over stone): Pos [20.5d, 100.0d, 26.5d] -> [20.5d, 120.0d, 26.5d]

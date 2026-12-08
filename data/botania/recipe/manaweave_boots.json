@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "botania:manaweave_cloth"
+  },
+  "pattern": [
+    "S S",
+    "S S"
+  ],
+  "result": {
+    "id": "botania:manaweave_boots"
+  },
+  "show_notification": true
+}

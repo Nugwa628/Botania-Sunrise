@@ -1,0 +1,24 @@
+{
+  "components": {
+    "minecraft:consumable": {
+      "on_consume_effects": [
+        {
+          "effects": [
+            {
+              "amplifier": 0,
+              "duration": 20,
+              "id": "minecraft:saturation"
+            }
+          ],
+          "probability": 1.0,
+          "type": "minecraft:apply_effects"
+        }
+      ]
+    },
+    "minecraft:food": {
+      "nutrition": 0,
+      "saturation": 0.0
+    }
+  },
+  "template": "minecraft:cookie"
+}

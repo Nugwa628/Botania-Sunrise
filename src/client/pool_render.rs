@@ -1,14 +1,159 @@
-//! The Fabulous Mana Pool's block-entity renderer (`ManaPoolBlockEntityRenderer:61–75`): the pool's body tinted with a cycling hue.
-use std::sync::RwLock;
+//! The Fabulous Mana Pool's tinted body (`ManaPoolBlockEntityRenderer:61–75`) and the wisps of a pool charging or draining an item.
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex, PoisonError, RwLock};
 
 use mod_api::{
     self, BlockEntityPart, BlockEntitySubmitEvent, BlockPart, ClientHost, ClientReloadHost,
-    ClientResourcesReloadedEvent, ClientSetupContext, ClientSetupEvent, Identifier, ModelRef,
-    Registrar, RegistrationContext, StandaloneModelsEvent,
+    ClientResourcesReloadedEvent, ClientSetupContext, ClientSetupEvent, Identifier, LevelRef,
+    ModelRef, Registrar, RegistrationContext, ServerHost, StandaloneModelsEvent,
 };
 
+use crate::content::particles::{WISP, WispData, math_random};
 use crate::content::pool::{self, FABULOUS_ID};
 use crate::module::BotaniaModule;
+
+/// `serverTick` restarts a transferring item's effect every 10 ticks (`PoolBE:407–410`).
+const FLOW_PERIOD: i64 = 10;
+/// Block events 1 and 2 run the effect for 15 ticks (`PoolBE:236–243`).
+const FLOW_TICKS: u8 = 15;
+/// `addManaFlowParticle`'s wisp (`PoolBE:339`).
+const FLOW_SIZE: f32 = 0.1;
+const FLOW_GREEN: f32 = 0.776_470_6;
+const FLOW_GRAVITY: f64 = 0.003_f32 as f64;
+/// The wisp's `maxAgeMul` per tick of flight (`PoolBE:339`).
+const FLOW_AGE_PER_TICK: f64 = 0.025;
+/// What `client::fx` keeps of a wisp's velocity each tick.
+const WISP_DRAG: f64 = 0.98;
+
+/// One running effect: its direction and the item's quantised place in the pool.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+struct Flow {
+    charging: bool,
+    cell: u8,
+}
+
+type Flows = HashMap<(LevelRef, [i32; 3]), HashMap<Flow, u8>>;
+
+/// Upstream's client-side `chargingParticles` and `drainingParticles`, kept by the server that sends the wisps.
+static FLOWS: LazyLock<Mutex<Flows>> = LazyLock::new(Mutex::default);
+
+/// `encodeRelativeItemPosition` (`PoolBE:438–446`): `offset` from the pool's corner, in 3 + 2 + 3 bits.
+fn item_cell(offset: [f64; 3]) -> u8 {
+    let side = |c: f64| (7.0 * c.clamp(0.0, 1.0)).round() as u8;
+    let height = (0.125 + 0.875 * offset[1]).clamp(0.125, 0.9);
+    // `4 - Mth.ceillog2(n)` for `n` from 2 to 13.
+    let level = 4
+        - ((14 - (14.0 * height) as u32)
+            .next_power_of_two()
+            .trailing_zeros() as u8);
+    side(offset[0]) | level << 3 | side(offset[2]) << 5
+}
+
+/// `decodeRelativeItemPosition` (`PoolBE:453–461`): the item is drawn no lower than half the pool's `fill`.
+fn cell_offset(cell: u8, fill: f64) -> [f64; 3] {
+    let level = (cell >> 3) & 3;
+    [
+        f64::from(cell & 7) / 7.0,
+        (1.0 - 0.875 / f64::from(1_u8 << level)).max(0.5 * fill),
+        f64::from(cell >> 5) / 7.0,
+    ]
+}
+
+/// One wisp of `flow` (`PoolBE:291–302`, `:313`, `:328–341`), relative to the pool's corner, flying straight where upstream arcs.
+fn flow_wisp(
+    flow: Flow,
+    fill: f64,
+    mut random: impl FnMut() -> f64,
+) -> ([f64; 3], [f64; 3], WispData) {
+    let [x, y, z] = cell_offset(flow.cell, fill);
+    let item = [
+        x + 0.1 * random() - 0.05,
+        y + 0.1 * random() + 0.25,
+        z + 0.1 * random() - 0.05,
+    ];
+    let (start, end) = if flow.charging {
+        let surface = [0.1 + 0.8 * random(), 0.1 + 0.4 * fill, 0.1 + 0.8 * random()];
+        (surface, item)
+    } else {
+        let surface = [0.05 + 0.9 * random(), 0.35 * fill, 0.05 + 0.9 * random()];
+        (item, surface)
+    };
+    // The flight time of upstream's arc, which sets how long the wisp lives.
+    let apex = start[1].max(end[1]) - end[1] + 0.05 * random();
+    let rise = start[1] - end[1];
+    let up = (2.0 * FLOW_GRAVITY * (apex - rise)).sqrt();
+    let flight = (up + (2.0 * FLOW_GRAVITY * apex).sqrt()) / FLOW_GRAVITY;
+    let reach = (1.0 - WISP_DRAG) / (1.0 - WISP_DRAG.powf(flight));
+    let motion = std::array::from_fn(|i| (end[i] - start[i]) * reach);
+    let data = WispData {
+        max_age_mul: (FLOW_AGE_PER_TICK * flight) as f32,
+        ..WispData::new(FLOW_SIZE, 0.0, FLOW_GREEN, 1.0)
+    };
+    (start, motion, data)
+}
+
+/// One tick of `displayChargingParticles` (`PoolBE:272–309`): the effects that send a wisp now; an empty pool stops charging ones.
+fn step(flows: &mut HashMap<Flow, u8>, empty: bool) -> Vec<Flow> {
+    let mut due = Vec::new();
+    flows.retain(|flow, left| {
+        if empty && flow.charging {
+            return false;
+        }
+        *left -= 1;
+        if *left % 2 == 0 {
+            due.push(*flow);
+        }
+        *left > 0
+    });
+    due
+}
+
+/// Mana moved between the pool at `pos` and an item at `item`: on every tenth tick `now`, (re)start its effect.
+pub fn start_flow(level: LevelRef, pos: [i32; 3], item: [f64; 3], charging: bool, now: i64) {
+    if now % FLOW_PERIOD != 0 {
+        return;
+    }
+    let cell = item_cell(std::array::from_fn(|i| item[i] - f64::from(pos[i])));
+    FLOWS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .entry((level, pos))
+        .or_default()
+        .insert(Flow { charging, cell }, FLOW_TICKS);
+}
+
+/// Send this tick's wisps for the pool at `pos`, which holds `mana` of `cap`.
+pub fn tick_flows(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], mana: i32, cap: i32) {
+    let due = {
+        let mut flows = FLOWS.lock().unwrap_or_else(PoisonError::into_inner);
+        let Some(running) = flows.get_mut(&(level, pos)) else {
+            return;
+        };
+        let due = step(running, mana == 0);
+        if running.is_empty() {
+            flows.remove(&(level, pos));
+        }
+        due
+    };
+    let Some(wisp) = WISP.get() else {
+        return;
+    };
+    let fill = f64::from(mana as f32 / cap as f32);
+    for flow in due {
+        let (offset, motion, data) = flow_wisp(flow, fill, math_random);
+        let at = std::array::from_fn(|i| f64::from(pos[i]) + offset[i]);
+        // A zero count sends one particle moving along `spread` times `speed`.
+        level.send_particles(host, &wisp.options(data), None, at, motion, 1.0, 0);
+    }
+}
+
+/// Drop the effects of the pools `keep` refuses.
+pub fn retain_flows(keep: impl Fn(&(LevelRef, [i32; 3])) -> bool) {
+    FLOWS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .retain(|at, _| keep(at));
+}
 
 /// The fabulous pool's block model, whose faces all carry tint index 0; the block itself draws no model (`ENTITYBLOCK_ANIMATED`).
 pub const MODEL: &str = "botania:block/fabulous_pool";
@@ -138,6 +283,108 @@ impl BlockEntityPart for FabulousRenderPart {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Where a wisp is after `ticks` of `client::fx`'s motion.
+    fn flown(start: [f64; 3], mut motion: [f64; 3], ticks: i32) -> [f64; 3] {
+        let mut at = start;
+        for _ in 0..ticks {
+            at = std::array::from_fn(|i| at[i] + motion[i]);
+            motion = motion.map(|c| c * WISP_DRAG);
+        }
+        at
+    }
+
+    #[test]
+    fn an_item_is_quantised_into_eight_by_four_by_eight_cells() {
+        assert_eq!(item_cell([0.0, 0.0, 0.0]), 0);
+        assert_eq!(item_cell([1.0, 0.0, 1.0]), 7 | 7 << 5);
+        assert_eq!(item_cell([-3.0, -1.0, 9.0]), 7 << 5);
+        assert_eq!(item_cell([0.5, 0.0625, 0.5]), 4 | 4 << 5);
+        let level = |y: f64| (item_cell([0.0, y, 0.0]) >> 3) & 3;
+        assert_eq!(
+            [0.0, 0.3, 0.5, 0.75, 1.0].map(level),
+            [0, 0, 1, 2, 3],
+            "levels by height"
+        );
+    }
+
+    #[test]
+    fn a_cell_decodes_to_the_item_height_or_half_the_fill() {
+        let cell = 7 | 2 << 3 | 3 << 5;
+        let [x, y, z] = cell_offset(cell, 0.0);
+        assert_eq!((x, y, z), (1.0, 0.78125, 3.0 / 7.0));
+        assert_eq!(cell_offset(0, 0.0)[1], 0.125);
+        assert_eq!(cell_offset(0, 1.0)[1], 0.5);
+    }
+
+    #[test]
+    fn an_effect_sends_a_wisp_every_other_tick_for_fifteen_ticks() {
+        let flow = Flow {
+            charging: true,
+            cell: 9,
+        };
+        let mut flows = HashMap::from([(flow, FLOW_TICKS)]);
+        let sent: Vec<bool> = (0..15)
+            .map(|_| !step(&mut flows, false).is_empty())
+            .collect();
+        let expected: Vec<bool> = (0..15).map(|tick| tick % 2 == 0).collect();
+        assert_eq!(sent, expected);
+        assert!(flows.is_empty());
+    }
+
+    #[test]
+    fn an_empty_pool_stops_charging_effects_but_not_draining_ones() {
+        let charging = Flow {
+            charging: true,
+            cell: 0,
+        };
+        let draining = Flow {
+            charging: false,
+            cell: 0,
+        };
+        let mut flows = HashMap::from([(charging, FLOW_TICKS), (draining, FLOW_TICKS)]);
+        assert_eq!(step(&mut flows, true), [draining]);
+        assert_eq!(flows.keys().collect::<Vec<_>>(), [&draining]);
+    }
+
+    #[test]
+    fn wisps_leave_the_pool_for_the_item_when_charging_and_return_when_draining() {
+        let cell = item_cell([0.5, 0.0625, 0.5]);
+        let (fill, side) = (0.5, 4.0 / 7.0);
+        let item = [side, 0.25 + 0.05 + 0.25, side];
+        for (charging, surface) in [(true, [0.5, 0.3, 0.5]), (false, [0.5, 0.175, 0.5])] {
+            let (start, motion, data) = flow_wisp(Flow { charging, cell }, fill, || 0.5);
+            let (from, to) = if charging {
+                (surface, item)
+            } else {
+                (item, surface)
+            };
+            let flight = f64::from(data.max_age_mul) / FLOW_AGE_PER_TICK;
+            let end = flown(start, motion, flight.round() as i32);
+            for i in 0..3 {
+                assert!((start[i] - from[i]).abs() < 1e-9, "{charging} {start:?}");
+                assert!((end[i] - to[i]).abs() < 0.01, "{charging} {end:?}");
+            }
+            assert_eq!(
+                (data.size, data.r, data.g, data.b),
+                (0.1, 0.0, FLOW_GREEN, 1.0)
+            );
+        }
+    }
+
+    #[test]
+    fn a_wisp_lives_as_long_as_upstreams_arc_flies() {
+        let flow = Flow {
+            charging: false,
+            cell: 0,
+        };
+        let (_, _, data) = flow_wisp(flow, 0.0, || 0.5);
+        // From y 0.425 to the empty pool's floor, with an apex 0.025 above the start.
+        let up = (2.0 * FLOW_GRAVITY * 0.025).sqrt();
+        let down = (2.0 * FLOW_GRAVITY * 0.45).sqrt();
+        let flight = (up + down) / FLOW_GRAVITY;
+        assert!((f64::from(data.max_age_mul) - 0.025 * flight).abs() < 1e-5);
+    }
 
     #[test]
     fn java_random_matches_known_values() {

@@ -1,52 +1,13 @@
 {
-  "type": "botania:gog_alternation",
-  "base": {
-    "type": "minecraft:crafting_shapeless",
-    "category": "misc",
-    "ingredients": [
-      {
-        "item": "minecraft:bone_meal"
-      },
-      {
-        "tag": "forge:dyes"
-      },
-      {
-        "tag": "forge:dyes"
-      },
-      {
-        "tag": "forge:dyes"
-      },
-      {
-        "tag": "forge:dyes"
-      }
-    ],
-    "result": {
-      "item": "botania:fertilizer"
-    }
+  "ingredients": [
+    "minecraft:bone_meal",
+    "#c:dyes",
+    "#c:dyes",
+    "#c:dyes",
+    "#c:dyes"
+  ],
+  "result": {
+    "id": "botania:fertilizer"
   },
-  "gog": {
-    "type": "minecraft:crafting_shapeless",
-    "category": "misc",
-    "ingredients": [
-      {
-        "item": "minecraft:bone_meal"
-      },
-      {
-        "tag": "forge:dyes"
-      },
-      {
-        "tag": "forge:dyes"
-      },
-      {
-        "tag": "forge:dyes"
-      },
-      {
-        "tag": "forge:dyes"
-      }
-    ],
-    "result": {
-      "count": 3,
-      "item": "botania:fertilizer"
-    }
-  }
+  "type": "minecraft:crafting_shapeless"
 }

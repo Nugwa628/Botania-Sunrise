@@ -1,0 +1,27 @@
+{
+  "components": {
+    "minecraft:enchantable": {
+      "value": 20
+    },
+    "minecraft:max_damage": 300,
+    "minecraft:repairable": {
+      "items": "#botania:manasteel_ingots"
+    },
+    "minecraft:tool": {
+      "damage_per_block": 1,
+      "default_mining_speed": 1.0,
+      "rules": [
+        {
+          "blocks": "#minecraft:incorrect_for_diamond_tool",
+          "correct_for_drops": false
+        },
+        {
+          "blocks": "#minecraft:mineable/hoe",
+          "correct_for_drops": true,
+          "speed": 6.2
+        }
+      ]
+    }
+  },
+  "template": "minecraft:iron_hoe"
+}

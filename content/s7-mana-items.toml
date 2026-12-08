@@ -1,0 +1,60 @@
+# Slice 7, lane s7-mana-items (docs/slices/s7.md §1.4, §4): the tablet, mirror, Bands of Mana and Bands of Aura.
+description = "s7-mana-items: Mana Tablet, Mana Mirror, Bands of Mana and Bands of Aura"
+
+item_models = ["mana_tablet", "mana_mirror", "mana_ring", "mana_ring_greater", "aura_ring", "aura_ring_greater"]
+items = ["mana_ring", "mana_ring_greater", "aura_ring", "aura_ring_greater"]
+textures = [
+  "item/mana_tablet", "item/mana_tablet_overlay", "item/mana_mirror", "item/mana_mirror_overlay", "item/mana_ring",
+  "item/mana_ring_greater", "item/aura_ring", "item/aura_ring_greater",
+]
+# The two mana_upgrade kinds keep the jar's JSON: their 26.3 form is src/recipes/mana_upgrade.rs's own decode.
+recipes = [
+  "mana_tablet", "mana_tablet_alt", "mana_mirror", "aura_ring", "aura_ring_greater",
+  { name = "mana_ring", transform = "copy" }, { name = "mana_ring_greater", transform = "copy" },
+]
+lang = [
+  "item.botania.mana_tablet", "item.botania.mana_mirror", "item.botania.mana_ring", "item.botania.mana_ring_greater",
+  "item.botania.aura_ring", "item.botania.aura_ring_greater", "botaniamisc.creative",
+]
+
+# The jar's tag also lists the terrasteel helmet and the spark; the curios ring tag has no slot to fill (O1-A).
+[[tags]]
+registry = "item"
+tag = "botania:terra_pick_blacklist"
+values = ["botania:aura_ring", "botania:aura_ring_greater"]
+
+# BotaniaItems: all six are unstackable.
+[authored."data/botania/sunrise/item/mana_tablet.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+
+[authored."data/botania/sunrise/item/mana_mirror.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+
+[authored."data/botania/sunrise/item/mana_ring.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+
+[authored."data/botania/sunrise/item/mana_ring_greater.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+
+[authored."data/botania/sunrise/item/aura_ring.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+
+[authored."data/botania/sunrise/item/aura_ring_greater.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+
+# Layer 1 is the overlay tinted by how full the stack is (ColorHandler's mana item lambdas).
+[authored."assets/botania/items/mana_tablet.json".model]
+type = "minecraft:model"
+model = "botania:item/mana_tablet"
+tints = [{ type = "minecraft:constant", value = -1 }, { type = "botania:mana_fraction" }]
+
+[authored."assets/botania/items/mana_mirror.json".model]
+type = "minecraft:model"
+model = "botania:item/mana_mirror"
+tints = [{ type = "minecraft:constant", value = -1 }, { type = "botania:mana_fraction" }]

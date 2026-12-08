@@ -1,0 +1,516 @@
+== Botania in game: slice 7, commit 850b80a, 2026-12-08T11:05Z, world BotaniaIngameS7 in ~/code/botania-port/run/game-s7
+== 7M1: the slice-7 content registers with jar names, textures and recipes
+PASS 7M1 no missing botania texture at load
+PASS 7M1 /give botania:mana_tablet names it Mana Tablet
+PASS 7M1 /give botania:mana_mirror names it Mana Mirror
+PASS 7M1 /give botania:mana_ring names it Band of Mana
+PASS 7M1 /give botania:mana_ring_greater names it Greater Band of Mana
+PASS 7M1 /give botania:aura_ring names it Band of Aura
+PASS 7M1 /give botania:aura_ring_greater names it Greater Band of Aura
+PASS 7M1 /give botania:mana_cookie names it Biscuit of Totality
+PASS 7M1 /give botania:mana_bottle names it Mana in a Bottle
+PASS 7M1 /give botania:mana_string names it Mana Infused String
+PASS 7M1 /give botania:quartz_mana names it Mana Quartz
+PASS 7M1 /give botania:manaweave_cloth names it Manaweave Cloth
+PASS 7M1 /give botania:manasteel_pick names it Manasteel Pickaxe
+PASS 7M1 /give botania:manasteel_shovel names it Manasteel Shovel
+PASS 7M1 /give botania:manasteel_axe names it Manasteel Axe
+PASS 7M1 /give botania:manasteel_hoe names it Manasteel Hoe
+PASS 7M1 /give botania:manasteel_sword names it Manasteel Sword
+PASS 7M1 /give botania:manasteel_shears names it Manasteel Shears
+PASS 7M1 /give botania:glass_pickaxe names it Vitreous Pickaxe
+PASS 7M1 /give botania:manasteel_helmet names it Manasteel Helmet
+PASS 7M1 /give botania:manasteel_chestplate names it Manasteel Chestplate
+PASS 7M1 /give botania:manasteel_leggings names it Manasteel Leggings
+PASS 7M1 /give botania:manasteel_boots names it Manasteel Boots
+PASS 7M1 /give botania:manaweave_helmet names it Manaweave Cowl
+PASS 7M1 /give botania:manaweave_chestplate names it Manaweave Robe Top
+PASS 7M1 /give botania:manaweave_leggings names it Manaweave Robe Bottom
+PASS 7M1 /give botania:manaweave_boots names it Manaweave Boots
+PASS 7M1 /give botania:mana_quartz names it Block of Mana Quartz
+PASS 7M1 /give botania:chiseled_mana_quartz names it Chiseled Mana Quartz Block
+PASS 7M1 /give botania:mana_quartz_pillar names it Pillar Mana Quartz Block
+PASS 7M1 /give botania:mana_quartz_slab names it Mana Quartz Slab
+PASS 7M1 /give botania:mana_quartz_stairs names it Mana Quartz Stairs
+PASS 7M1 the recipe manager has botania:mana_tablet (=yes)
+PASS 7M1 the recipe manager has botania:mana_tablet_alt (=yes)
+PASS 7M1 the recipe manager has botania:mana_mirror (=yes)
+PASS 7M1 the recipe manager has botania:mana_ring (=yes)
+PASS 7M1 the recipe manager has botania:mana_ring_greater (=yes)
+PASS 7M1 the recipe manager has botania:aura_ring (=yes)
+PASS 7M1 the recipe manager has botania:aura_ring_greater (=yes)
+PASS 7M1 the recipe manager has botania:cobweb (=yes)
+PASS 7M1 the recipe manager has botania:manaweave_cloth (=yes)
+PASS 7M1 the recipe manager has botania:manasteel_pick (=yes)
+PASS 7M1 the recipe manager has botania:manasteel_shovel (=yes)
+PASS 7M1 the recipe manager has botania:manasteel_axe (=yes)
+PASS 7M1 the recipe manager has botania:manasteel_hoe (=yes)
+PASS 7M1 the recipe manager has botania:manasteel_sword (=yes)
+PASS 7M1 the recipe manager has botania:manasteel_shears (=yes)
+PASS 7M1 the recipe manager has botania:glass_pickaxe (=yes)
+PASS 7M1 the recipe manager has botania:manasteel_helmet (=yes)
+PASS 7M1 the recipe manager has botania:manasteel_chestplate (=yes)
+PASS 7M1 the recipe manager has botania:manasteel_leggings (=yes)
+PASS 7M1 the recipe manager has botania:manasteel_boots (=yes)
+PASS 7M1 the recipe manager has botania:manaweave_helmet (=yes)
+PASS 7M1 the recipe manager has botania:manaweave_chestplate (=yes)
+PASS 7M1 the recipe manager has botania:manaweave_leggings (=yes)
+PASS 7M1 the recipe manager has botania:manaweave_boots (=yes)
+PASS 7M1 the recipe manager has botania:mana_quartz (=yes)
+PASS 7M1 the recipe manager has botania:chiseled_mana_quartz (=yes)
+PASS 7M1 the recipe manager has botania:mana_quartz_pillar (=yes)
+PASS 7M1 the recipe manager has botania:mana_quartz_slab (=yes)
+PASS 7M1 the recipe manager has botania:mana_quartz_stairs (=yes)
+PASS 7M1 the recipe manager has botania:slab_recombine/mana_quartz (=yes)
+PASS 7M1 the recipe manager has botania:stonecutting/mana_quartz_to_chiseled_mana_quartz (=yes)
+PASS 7M1 the recipe manager has botania:stonecutting/mana_quartz_to_mana_quartz_pillar (=yes)
+PASS 7M1 the recipe manager has botania:stonecutting/mana_quartz_to_mana_quartz_slab (=yes)
+PASS 7M1 the recipe manager has botania:stonecutting/mana_quartz_to_mana_quartz_stairs (=yes)
+PASS 7M1 the recipe manager has botania:mana_infusion/mana_string (=yes)
+PASS 7M1 the recipe manager has botania:mana_infusion/mana_quartz (=yes)
+PASS 7M1 the recipe manager has botania:mana_infusion/mana_quartz_deconstruct (=yes)
+PASS 7M1 the recipe manager has botania:mana_infusion/mana_cookie (=yes)
+PASS 7M1 the recipe manager has botania:mana_infusion/mana_bottle (=yes)
+== 7M5, 7M4, 7T1, 7A1, 7Q1: the crafting recipes craft; a Band of Mana carries its tablet's mana
+PASS 7M5 craft mana_tablet -> 1 x botania:mana_tablet (=1)
+PASS 7M5 craft mana_tablet_alt -> 1 x botania:mana_tablet (=1)
+PASS 7M5 craft mana_mirror -> 1 x botania:mana_mirror (=1)
+PASS 7M5 craft mana_ring -> 1 x botania:mana_ring (=1)
+PASS 7M5 craft mana_ring_greater -> 1 x botania:mana_ring_greater (=1)
+PASS 7M5 craft aura_ring -> 1 x botania:aura_ring (=1)
+PASS 7M5 craft aura_ring_greater -> 1 x botania:aura_ring_greater (=1)
+PASS 7M4 a ring crafted from a tablet of 250000 keeps the mana -> 1 x botania:mana_ring (=1)
+PASS 7M4 the new band holds the tablet's 250000 (=250000)
+PASS 7M4 a greater band keeps the band's mana -> 1 x botania:mana_ring_greater (=1)
+PASS 7M4 the greater band holds the band's 100000 (=100000)
+PASS 7T1 craft manasteel_pick -> 1 x botania:manasteel_pick (=1)
+PASS 7T1 craft manasteel_shovel -> 1 x botania:manasteel_shovel (=1)
+PASS 7T1 craft manasteel_axe -> 1 x botania:manasteel_axe (=1)
+PASS 7T1 craft manasteel_hoe -> 1 x botania:manasteel_hoe (=1)
+PASS 7T1 craft manasteel_sword -> 1 x botania:manasteel_sword (=1)
+PASS 7T1 craft manasteel_shears -> 1 x botania:manasteel_shears (=1)
+PASS 7T1 craft glass_pickaxe -> 1 x botania:glass_pickaxe (=1)
+PASS 7A1 craft manasteel_helmet -> 1 x botania:manasteel_helmet (=1)
+PASS 7A1 craft manasteel_chestplate -> 1 x botania:manasteel_chestplate (=1)
+PASS 7A1 craft manasteel_leggings -> 1 x botania:manasteel_leggings (=1)
+PASS 7A1 craft manasteel_boots -> 1 x botania:manasteel_boots (=1)
+PASS 7A1 craft manaweave_helmet -> 1 x botania:manaweave_helmet (=1)
+PASS 7A1 craft manaweave_chestplate -> 1 x botania:manaweave_chestplate (=1)
+PASS 7A1 craft manaweave_leggings -> 1 x botania:manaweave_leggings (=1)
+PASS 7A1 craft manaweave_boots -> 1 x botania:manaweave_boots (=1)
+PASS 7Q1 craft cobweb -> 1 x minecraft:cobweb (=1)
+PASS 7Q1 craft manaweave_cloth -> 1 x botania:manaweave_cloth (=1)
+PASS 7Q1 craft mana_quartz -> 1 x botania:mana_quartz (=1)
+PASS 7Q1 craft chiseled_mana_quartz -> 1 x botania:chiseled_mana_quartz (=1)
+PASS 7Q1 craft mana_quartz_pillar -> 2 x botania:mana_quartz_pillar (=2)
+PASS 7Q1 craft mana_quartz_slab -> 6 x botania:mana_quartz_slab (=6)
+PASS 7Q1 craft mana_quartz_stairs -> 4 x botania:mana_quartz_stairs (=4)
+PASS 7Q1 craft slab_recombine/mana_quartz -> 1 x botania:mana_quartz (=1)
+== 7M2: the item bar and the creative tablet
+  screenshot: tests/results/s7-mana-bars.png
+PASS 7M2 a half-full tablet's bar is yellow (hsv 1/6, 63 px)
+PASS 7M2 a full tablet's bar is green (hsv 1/3, 117 px)
+PASS 7M2 a quarter-full tablet's bar is orange (hsv 1/12, 27 px)
+PASS 7M2 the creative tablet draws no bar (=0, want 0..3)
+  screenshot: tests/results/s7-creative-tablet-name.png
+PASS 7M2 the creative tablet's held name draws in EPIC light purple (1161 px)
+  screenshot: tests/results/s7-plain-tablet-name.png
+PASS 7M2 a plain tablet's held name is not EPIC (=0, want 0..5)
+SKIP 7M2 visual: the overlay tint hsv(0.528, f, 1), the creative tooltip line and the bar under the tooltip (tests/results/s7-mana-bars.png)
+== 7M3: the Mana Mirror binds a pool, mirrors it and spends through it
+PASS 7M3 sneak-use on a pool binds it (pos)
+PASS 7M3 binding plays ding (the client heard botania:ding) (=1, want 1..1)
+PASS 7M3 the mirror shows the pool's 123000 (=123000)
+PASS 7M3 and follows the pool to 50000 (=50000)
+PASS 7M3 the pick repairs while the mirror pays (=0)
+PASS 7M3 the pool pays 120 per point through the backlog (=121800)
+PASS 7M3 with no pool at its binding the mirror holds 0 (=0)
+== 7H1: the handler's order, its flags and exact requests
+PASS 7H1 two tablets together reach 120: the point is repaired (=0)
+PASS 7H1 the first tablet in slot order is emptied first (=0)
+PASS 7H1 and the second pays the rest (=99940)
+PASS 7H1 an exact request the tablets cannot meet takes nothing (damage) (=10)
+PASS 7H1 and leaves the 60 where it was (=60)
+PASS 7H1 the main inventory pays before the offhand (=99880/100000)
+PASS 7H1 the offhand is scanned too (=99880)
+PASS 7H1 a creative tablet repairs without ever running dry (damage) (=0)
+PASS 7H1 and keeps its flag (=1)
+== 7H2, 7T2, 7A3: repair costs, the set discount and Unbreaking
+PASS 7H2 a pick with no armour repairs the point (=0)
+PASS 7H2 a pick with no armour costs 120..120 (=120, want 120..120)
+PASS 7H2 a lone Manasteel Helmet gives no discount repairs the point (=0)
+PASS 7H2 a lone Manasteel Helmet gives no discount costs 120..120 (=120, want 120..120)
+PASS 7A3 the full Manasteel set pays 10% less repairs the point (=0)
+PASS 7A3 the full Manasteel set pays 10% less costs 107..108 (=108, want 107..108)
+PASS 7A3 the full Manaweave set pays 40% less repairs the point (=0)
+PASS 7A3 the full Manaweave set pays 40% less costs 71..72 (=72, want 71..72)
+PASS 7H2 Unbreaking III repairs the point (=0)
+PASS 7H2 Unbreaking III takes 15% off (120 -> 101..102) (=102, want 101..102)
+PASS 7H2 the set and Unbreaking III add up (120 -> 89..90) (=90, want 89..90)
+PASS 7T2 manasteel_pick repairs its damaged point (=0)
+PASS 7T2 manasteel_pick repairs a point for 120 (=120, want 120..120)
+PASS 7T2 manasteel_pick repairs one point a tick (11 in 12) (=-1, want -1..1)
+PASS 7T2 manasteel_shovel repairs its damaged point (=0)
+PASS 7T2 manasteel_shovel repairs a point for 120 (=120, want 120..120)
+PASS 7T2 manasteel_shovel repairs one point a tick (12 in 12) (=0, want -1..1)
+PASS 7T2 manasteel_axe repairs its damaged point (=0)
+PASS 7T2 manasteel_axe repairs a point for 120 (=120, want 120..120)
+PASS 7T2 manasteel_axe repairs one point a tick (12 in 12) (=0, want -1..1)
+PASS 7T2 manasteel_hoe repairs its damaged point (=0)
+PASS 7T2 manasteel_hoe repairs a point for 120 (=120, want 120..120)
+PASS 7T2 manasteel_hoe repairs one point a tick (12 in 12) (=0, want -1..1)
+PASS 7T2 manasteel_sword repairs its damaged point (=0)
+PASS 7T2 manasteel_sword repairs a point for 120 (=120, want 120..120)
+PASS 7T2 manasteel_sword repairs one point a tick (12 in 12) (=0, want -1..1)
+PASS 7T2 manasteel_shears repairs its damaged point (=0)
+PASS 7T2 manasteel_shears repairs a point for 60 (=60, want 60..60)
+PASS 7T2 manasteel_shears repairs one point a tick (12 in 12) (=0, want -1..1)
+PASS 7T2 glass_pickaxe repairs its damaged point (=0)
+PASS 7T2 glass_pickaxe repairs a point for 320 (=320, want 320..320)
+PASS 7T2 glass_pickaxe repairs one point a tick (12 in 12) (=0, want -1..1)
+== 7T2, 7A3, 7T6: a tool pays its durability with inventory mana
+PASS 7T2 manasteel_pick breaking stone takes no damage with mana (=0)
+PASS 7T2 manasteel_pick breaking stone costs 60 (=60, want 60..60)
+PASS 7T2 manasteel_pick breaking stone with no mana takes 1 damage (=1)
+PASS 7T2 manasteel_shovel breaking dirt takes no damage with mana (=0)
+PASS 7T2 manasteel_shovel breaking dirt costs 60 (=60, want 60..60)
+PASS 7T2 manasteel_shovel breaking dirt with no mana takes 1 damage (=1)
+PASS 7T2 manasteel_axe breaking oak_log takes no damage with mana (=0)
+PASS 7T2 manasteel_axe breaking oak_log costs 60 (=60, want 60..60)
+PASS 7T2 manasteel_axe breaking oak_log with no mana takes 1 damage (=1)
+PASS 7T2 manasteel_shears breaking oak_leaves[persistent=true] takes no damage with mana (=0)
+PASS 7T2 manasteel_shears breaking oak_leaves[persistent=true] costs 30 (=30, want 30..30)
+PASS 7T2 manasteel_shears breaking oak_leaves[persistent=true] with no mana takes 1 damage (=1)
+PASS 7T2 glass_pickaxe breaking glass takes no damage with mana (=0)
+PASS 7T2 glass_pickaxe breaking glass costs 160 (=160, want 160..160)
+PASS 7T2 glass_pickaxe breaking glass with no mana takes 1 damage (=1)
+== 7A3: a full set discounts a break
+PASS 7A3 the Manasteel set cuts a 60 break to 53..54 (=54, want 53..54)
+PASS 7A3 the Manaweave set cuts a 60 break to 35..36 (=36, want 35..36)
+== 7T1: tier stats
+PASS 7T1 control: a use count that is not the default is told apart (=0)
+PASS 7T1 manasteel_pick has 300 uses (=1)
+PASS 7T1 manasteel_pick has enchantability 20 (=1)
+PASS 7T1 manasteel_shovel has 300 uses (=1)
+PASS 7T1 manasteel_shovel has enchantability 20 (=1)
+PASS 7T1 manasteel_axe has 300 uses (=1)
+PASS 7T1 manasteel_axe has enchantability 20 (=1)
+PASS 7T1 manasteel_hoe has 300 uses (=1)
+PASS 7T1 manasteel_hoe has enchantability 20 (=1)
+PASS 7T1 manasteel_sword has 300 uses (=1)
+PASS 7T1 manasteel_sword has enchantability 20 (=1)
+PASS 7T1 manasteel_shears has 238 uses (=1)
+PASS 7T1 glass_pickaxe has 125 uses (=1)
+PASS 7T1 glass_pickaxe has enchantability 10 (=1)
+PASS 7T1 the pick repairs with manasteel ingots (repairable) (=1)
+PASS 7T1 the Vitreous Pickaxe repairs with glass (=1)
+PASS 7T1 stone falls faster to the manasteel pick (13 ticks, speed 6.2) than to the Vitreous Pickaxe (15, 4.8)
+PASS 7T1 manasteel_sword hits a cow for 6 damage (=1)
+PASS 7T1 manasteel_pick hits a cow for 4 damage (=1)
+PASS 7T1 glass_pickaxe hits a cow for 2 damage (=1)
+== 7T3: the pick places a torch from the inventory, the axe a sapling
+PASS 7T3 the pick places a torch on the clicked face
+PASS 7X5 the found item's block is placed directly
+PASS 7T3 the soul torch (first torch in the inventory) loses one (=3)
+PASS 7T3 and the plain torches are untouched (=16)
+PASS 7T3 clicking the side of a floating block places a wall torch facing south
+PASS 7T3 wall torch placement uses one soul torch (=2)
+SKIP 7T3 the 5-tick cooldown is not observable through sunrise-ctl
+PASS 7T3 the axe places a sapling on dirt
+PASS 7T3 and uses one (=3)
+== 7T5: the axe strips, the shovel paths, the hoe tills, each for its mana
+PASS 7T5 manasteel_axe turns oak_log into stripped_oak_log
+PASS 7T5 manasteel_axe pays 60 for it (=60, want 60..60)
+PASS 7T5 manasteel_shovel turns grass_block into dirt_path
+PASS 7T5 manasteel_shovel pays 60 for it (=60, want 60..60)
+PASS 7T5 manasteel_hoe turns dirt into farmland
+PASS 7T5 manasteel_hoe pays 60 for it (=60, want 60..60)
+== 7T4: Manasteel Shears shear, cut leaves and carve
+PASS 7T4 the sheep is sheared (=1)
+PASS 7T4 and drops 1 to 3 wool (=3, want 1..3)
+PASS 7T4 shearing costs 30 (=30, want 30..30)
+PASS 7T4 shears take the leaves block itself (=1)
+PASS 7T4 and short grass (=1)
+PASS 7T4 shears carve a pumpkin
+PASS 7T4 carving costs 30 (=30, want 30..30)
+SKIP 7T4 the tripwire cut is not observable through sunrise-ctl
+== 7T6: the Vitreous Pickaxe drops glass as itself
+PASS 7T6 the Vitreous Pickaxe takes glass whole (=1)
+PASS 7T6 an iron pickaxe leaves nothing of glass (=0)
+PASS 7T6 the Vitreous Pickaxe takes glass_pane whole (=1)
+PASS 7T6 an iron pickaxe leaves nothing of glass_pane (=0)
+== 7P1: an outputting pool charges a thrown tablet, a pool that is not drains it
+PASS SETUP the pool at 20 20 is outputting true (=true)
+PASS 7P1 an outputting pool loses 1000 a tick to the tablet (=3000, want 3000..3000)
+  screenshot: tests/results/s7-pool-charging.png
+SKIP 7P2 visual: charging wisps between the pool and the tablet (tests/results/s7-pool-charging.png)
+PASS 7P1 after 500 ticks the tablet is full (=500000)
+PASS 7P1 and the pool paid exactly that (=500000)
+PASS 7P1 a new pool does not output (=false)
+PASS 7P1 a pool that does not output gains 1000 a tick from the tablet (=3000, want 3000..3000)
+PASS 7P1 the tablet comes back (=1)
+PASS 7P1 drained empty (=0)
+PASS 7P1 into the pool (=100000)
+PASS 7P1 a creative tablet fills a pool 1000 a tick (=5000, want 5000..5000)
+PASS 7P1 and keeps filling it (=111000, want 90000..400000)
+PASS 7P1 the creative tablet comes back (=1)
+PASS 7P1 and is still creative (=1)
+PASS 7P1 and never lost mana (=0)
+== 7P1, 7M4: pools cap a band at 500000 and a greater band at 2000000
+PASS SETUP the pool at 20 20 is outputting true (=true)
+PASS 7M4 a Band of Mana stops at 500000 (=500000)
+PASS 7M4 a Greater Band of Mana stops at 2000000 (=2000000)
+PASS 7P1 the pool paid 400000 and 500000 (=100000)
+== 7P3: the wand HUD shows the tablet icon beside the arrow
+  screenshot: tests/results/s7-pool-wand.png
+  screenshot: tests/results/s7-pool-nowand.png
+PASS 7P3 the pool's own icon still draws at cx + 15 (3077 px)
+PASS 7P3 something draws at the tablet icon's place, cx - 31 (3012 px)
+SKIP 7P3 visual: the icon is the tablet (tests/results/s7-pool-wand.png)
+== 7K1: a Dispersive spark charges a nearby player's mana items
+PASS SETUP the spark on 20 100 20 (=dispersive)
+PASS 7K1 one tick gives the first chargeable item (slot 0) 1000 (=1000)
+PASS 7K1 and the tablet behind it nothing (=0)
+PASS 7K1 the pool pays the 1000 (=1000, want 1000..1000)
+PASS 7K1 a mirror takes nothing from a spark (=0)
+PASS 7K1 so the tablet behind it gets 1000 (=1000)
+PASS 7K1 an item in an armour slot is charged too (=1000)
+PASS 7K1 a creative tablet takes nothing, the plain one behind it does (=0/1000)
+PASS 7K1 a player 13 or more blocks away gets nothing (=0)
+== 7R1, 7X1: Bands of Aura feed the first chargeable item from the inventory and the offhand
+PASS 7R1 aura_ring gives a tablet 5 mana every 50 ticks (in 202 ticks) (=20, want 15..25)
+PASS 7R1 aura_ring_greater gives a tablet 5 mana every 10 ticks (in 202 ticks) (=100, want 95..105)
+PASS 7X1 a Band of Aura anywhere in the main inventory works (in 202 ticks) (=20, want 15..25)
+PASS 7X1 and one in the offhand (in 202 ticks) (=20, want 15..25)
+PASS 7R1 a band feeds nothing that cannot receive from an item (=0)
+PASS 7X1 the engine gap is written up
+SKIP 7X2 the port pays for every point that reaches damage_item; the Unbreaking roll is random and not observable
+== 7B1: the Biscuit of Totality infuses and feeds
+PASS 7B1 cookie over dirt becomes 1 x mana_cookie (=1)
+PASS 7B1 cookie over dirt costs 20000 (=20000, want 20000..20000)
+PASS 7B1 the player is hungry before eating (food 8)
+PASS 7B1 the cookie is eaten (=0)
+PASS 7B1 its Saturation refills the food bar (20) (=20)
+== 7B2, 7X4: Mana in a Bottle: seeds, effects and swigs
+PASS 7B2 seed 25 is index 11: Night Vision (=1)
+PASS 7B2 a swig leaves 5 (=5)
+PASS 7B2 and draws a new seed (3333496090829680401)
+PASS 7B2 index 4: Resistance (mega jump) (=1)
+PASS 7B2 and the drinker lands unhurt (=20.0, want 20..20)
+PASS 7B2 index 6: Absorption (=1)
+PASS 7B2 index 10: Speed (=1)
+PASS 7B2 index 13: Nausea (=1/1)
+PASS 7B2 index 2: set on fire (Fire 55)
+PASS 7B2 index 1: a water source at the player (=1)
+PASS 7B2 index 7: the inventory is dropped (apples) (=0)
+PASS 7B2 index 14: the drinker's head drops (they may pick it up again) (=1)
+PASS 7B2 the last swig leaves a glass bottle (=1/0)
+PASS 7X4 index 12 (Pixie Friend) still uses the swig (=5)
+PASS 7X4 and summons nothing yet (=0)
+SKIP 7B2 indices 0, 3, 5, 8 and 9 (random motion, mini explosion, random health, neck, highest block) are random or not observable
+PASS 7B2 no panic while drinking
+PASS 7B2 glass_bottle over dirt becomes 1 x mana_bottle (=1)
+PASS 7B2 glass_bottle over dirt costs 5000 (=5000, want 5000..5000)
+== 7B3: the bottle's model follows the swigs taken
+  screenshot: tests/results/s7-bottle-swigs-6.png
+  screenshot: tests/results/s7-bottle-swigs-5.png
+  screenshot: tests/results/s7-bottle-swigs-4.png
+  screenshot: tests/results/s7-bottle-swigs-3.png
+  screenshot: tests/results/s7-bottle-swigs-2.png
+  screenshot: tests/results/s7-bottle-swigs-1.png
+PASS 7B3 the icon with 5 swigs left differs from the full bottle
+PASS 7B3 the icon with 3 swigs left differs from the full bottle
+PASS 7B3 the icon with 1 swigs left differs from the full bottle
+SKIP 7B3 visual: mana_bottle_1 to _5 in order (tests/results/s7-bottle-swigs-*.png)
+== 7Q1: string, quartz, cobweb and the deconstruct recipe
+PASS 7Q1 string over dirt becomes 1 x mana_string (=1)
+PASS 7Q1 string over dirt costs 1250 (=1250, want 1250..1250)
+PASS 7Q1 quartz over dirt becomes 1 x quartz_mana (=1)
+PASS 7Q1 quartz over dirt costs 250 (=250, want 250..250)
+PASS 7Q1 mana_quartz over alchemy_catalyst becomes 4 x quartz_mana (=4)
+PASS 7Q1 mana_quartz over alchemy_catalyst costs 25 (=25, want 25..25)
+PASS 7Q1 stonecutting turns mana quartz into chiseled_mana_quartz (recipe) (=yes)
+PASS 7Q1 stonecutting turns mana quartz into mana_quartz_pillar (recipe) (=yes)
+PASS 7Q1 stonecutting turns mana quartz into mana_quartz_slab (recipe) (=yes)
+PASS 7Q1 stonecutting turns mana quartz into mana_quartz_stairs (recipe) (=yes)
+PASS 7Q1 mana_quartz is mined with a pickaxe and drops itself (=1)
+PASS 7Q1 chiseled_mana_quartz is mined with a pickaxe and drops itself (=1)
+PASS 7Q1 mana_quartz_pillar is mined with a pickaxe and drops itself (=1)
+PASS 7Q1 mana_quartz_slab is mined with a pickaxe and drops itself (=1)
+PASS 7Q1 mana_quartz_stairs is mined with a pickaxe and drops itself (=1)
+== 7A1: armour stats
+PASS 7A1 manasteel_helmet has 176 uses (=1)
+PASS 7A1 manasteel_helmet gives 2 armour points (=2)
+PASS 7A1 and no toughness (=0)
+PASS 7A1 manasteel_chestplate has 256 uses (=1)
+PASS 7A1 manasteel_chestplate gives 6 armour points (=6)
+PASS 7A1 and no toughness (=0)
+PASS 7A1 manasteel_leggings has 240 uses (=1)
+PASS 7A1 manasteel_leggings gives 5 armour points (=5)
+PASS 7A1 and no toughness (=0)
+PASS 7A1 manasteel_boots has 208 uses (=1)
+PASS 7A1 manasteel_boots gives 2 armour points (=2)
+PASS 7A1 and no toughness (=0)
+PASS 7A1 manaweave_helmet has 55 uses (=1)
+PASS 7A1 manaweave_helmet gives 1 armour points (=1)
+PASS 7A1 and no toughness (=0)
+PASS 7A1 manaweave_chestplate has 80 uses (=1)
+PASS 7A1 manaweave_chestplate gives 3 armour points (=3)
+PASS 7A1 and no toughness (=0)
+PASS 7A1 manaweave_leggings has 75 uses (=1)
+PASS 7A1 manaweave_leggings gives 2 armour points (=2)
+PASS 7A1 and no toughness (=0)
+PASS 7A1 manaweave_boots has 65 uses (=1)
+PASS 7A1 manaweave_boots gives 1 armour points (=1)
+PASS 7A1 and no toughness (=0)
+PASS 7A1 the full Manasteel set gives 15 (=15)
+PASS 7A1 the full Manaweave set gives 7 (=7)
+SKIP 7A1 the equip sounds botania:equip_manasteel and equip_manaweave are not observable through sunrise-ctl
+== 7A2: armour repairs and pays with mana
+PASS 7A2 the worn manasteel_chestplate repairs its 5 damaged points (=0)
+PASS 7A2 and pays 140 a point (=700, want 700..700)
+PASS 7A2 the worn manasteel_chestplate repairs one point a tick (12 in 13) (=-1, want -1..1)
+PASS 7A2 a hit costs the manasteel_chestplate no durability with mana (=0)
+PASS 7A2 and 70 mana a point (=70, want 70..70)
+PASS 7A2 with no mana the manasteel_chestplate takes 1 damage (=1)
+PASS 7A2 the worn manaweave_chestplate repairs its 5 damaged points (=0)
+PASS 7A2 and pays 60 a point (=300, want 300..300)
+PASS 7A2 the worn manaweave_chestplate repairs one point a tick (12 in 12) (=0, want -1..1)
+PASS 7A2 a hit costs the manaweave_chestplate no durability with mana (=0)
+PASS 7A2 and 30 mana a point (=30, want 30..30)
+PASS 7A2 with no mana the manaweave_chestplate takes 1 damage (=1)
+== 7A5: Manaweave is freeze immune
+PASS 7A5 the tag lists the Manaweave pieces
+PASS 7A5 the boots are in #minecraft:freeze_immune_wearables (=1)
+PASS 7A5 control: in iron boots the player freezes and is hurt (=17.0, want 1..19)
+PASS 7A5 Manaweave boots keep the player from freezing (=20.0, want 20..20)
+== 7X3: Manaweave boots do not walk on powder snow (engine gap G2)
+PASS 7X3 control: leather boots stand on powder snow (=101.0, want 101.0..102.0)
+PASS 7X3 Manaweave boots sink into powder snow (no hook, G2) (=99.0, want 98.0..100.9)
+PASS 7X3 the engine gap is written up
+== 7A4: the armour renders with the jar models
+  screenshot: tests/results/s7-armor-stands.png
+  screenshot: tests/results/s7-armor-manasteel.png
+  screenshot: tests/results/s7-armor-manaweave.png
+PASS 7A4 the two sets draw differently
+PASS 7A4 no missing texture for the armour at load
+SKIP 7A4 visual: the 64x128 Manasteel and Manaweave models and textures (tests/results/s7-armor-*.png)
+== 7M6: tablets draw on the player's hips
+  screenshot: tests/results/s7-hip-none.png
+  screenshot: tests/results/s7-hip-tablets.png
+PASS 7M6 two tablets in the inventory change the player's model (2409 px)
+SKIP 7M6 visual: the tablets sit on the right and left hip (tests/results/s7-hip-tablets.png)
+== 7L1: the Lexica has the slice-7 entries and pool pages
+PASS 7L1 the book ships the tools category
+PASS 7L1 the book ships the baubles category
+PASS 7L1 the book ships mana/mana_tablet
+PASS 7L1 the book ships mana/mana_mirror
+PASS 7L1 the book ships baubles/mana_ring
+PASS 7L1 the book ships baubles/aura_ring
+PASS 7L1 the book ships tools/mana_gear
+PASS 7L1 the book ships tools/manaweave
+PASS 7L1 the book ships tools/glass_pick
+PASS 7L1 the pool entry has the pool7 page
+PASS 7L1 the pool entry has the pool12 page
+PASS 7L1 the pool entry has the pool13 page
+PASS 7L1 the ring entry says it works from the inventory
+PASS 7L1 no book file was skipped at load
+  screenshot: tests/results/s7-book-mana-mana_tablet-list.png
+  screenshot: tests/results/s7-book-mana-mana_tablet-0.png
+PASS 7L1 mana/mana_tablet opens from the book
+  screenshot: tests/results/s7-book-mana-mana_tablet-1.png
+  screenshot: tests/results/s7-book-mana-mana_tablet-2.png
+  screenshot: tests/results/s7-book-mana-mana_tablet-3.png
+  screenshot: tests/results/s7-book-mana-mana_mirror-list.png
+  screenshot: tests/results/s7-book-mana-mana_mirror-0.png
+PASS 7L1 mana/mana_mirror opens from the book
+  screenshot: tests/results/s7-book-mana-mana_mirror-1.png
+  screenshot: tests/results/s7-book-mana-mana_mirror-2.png
+  screenshot: tests/results/s7-book-mana-mana_mirror-3.png
+  screenshot: tests/results/s7-book-baubles-mana_ring-list.png
+  screenshot: tests/results/s7-book-baubles-mana_ring-0.png
+PASS 7L1 baubles/mana_ring opens from the book
+  screenshot: tests/results/s7-book-baubles-mana_ring-1.png
+  screenshot: tests/results/s7-book-baubles-mana_ring-2.png
+  screenshot: tests/results/s7-book-baubles-mana_ring-3.png
+  screenshot: tests/results/s7-book-baubles-aura_ring-list.png
+  screenshot: tests/results/s7-book-baubles-aura_ring-0.png
+PASS 7L1 baubles/aura_ring opens from the book
+  screenshot: tests/results/s7-book-baubles-aura_ring-1.png
+  screenshot: tests/results/s7-book-baubles-aura_ring-2.png
+  screenshot: tests/results/s7-book-baubles-aura_ring-3.png
+  screenshot: tests/results/s7-book-tools-mana_gear-list.png
+  screenshot: tests/results/s7-book-tools-mana_gear-0.png
+PASS 7L1 tools/mana_gear opens from the book
+  screenshot: tests/results/s7-book-tools-mana_gear-1.png
+  screenshot: tests/results/s7-book-tools-mana_gear-2.png
+  screenshot: tests/results/s7-book-tools-mana_gear-3.png
+  screenshot: tests/results/s7-book-tools-manaweave-list.png
+  screenshot: tests/results/s7-book-tools-manaweave-0.png
+PASS 7L1 tools/manaweave opens from the book
+  screenshot: tests/results/s7-book-tools-manaweave-1.png
+  screenshot: tests/results/s7-book-tools-manaweave-2.png
+  screenshot: tests/results/s7-book-tools-manaweave-3.png
+  screenshot: tests/results/s7-book-tools-glass_pick-list.png
+  screenshot: tests/results/s7-book-tools-glass_pick-0.png
+PASS 7L1 tools/glass_pick opens from the book
+  screenshot: tests/results/s7-book-tools-glass_pick-1.png
+  screenshot: tests/results/s7-book-tools-glass_pick-2.png
+  screenshot: tests/results/s7-book-tools-glass_pick-3.png
+  screenshot: tests/results/s7-book-mana-pool-list.png
+  screenshot: tests/results/s7-book-mana-pool-0.png
+PASS 7L1 mana/pool opens from the book
+  screenshot: tests/results/s7-book-mana-pool-1.png
+  screenshot: tests/results/s7-book-mana-pool-2.png
+  screenshot: tests/results/s7-book-mana-pool-3.png
+SKIP 7L1 visual: jar text and recipe pages (tests/results/s7-book-*.png)
+== left for phase 2
+PASS SETUP the pool at 6 6 is outputting true (=true)
+== phase 2: the same world relaunched
+PASS 7M2 a tablet's mana survives the restart (=123456)
+PASS 7M2 and the creative flag (=1)
+PASS 7B2 a bottle's swigs survive (=3)
+PASS 7B2 and its seed (=99)
+PASS 7M3 the mirror is still bound
+PASS 7M3 and mirrors the pool again (=250000)
+PASS 7P1 the pool is still outputting (=true)
+PASS 7P1 and charges a tablet after the restart (=3000, want 3000..3000)
+PASS 7M1 no missing botania texture over the whole run
+== rows
+ROW 7M1  ok       pass=72 fail=0 skip=0
+ROW 7M2  ok       pass=8 fail=0 skip=1
+ROW 7M3  ok       pass=9 fail=0 skip=0
+ROW 7M4  ok       pass=6 fail=0 skip=0
+ROW 7M5  ok       pass=7 fail=0 skip=0
+ROW 7M6  ok       pass=1 fail=0 skip=1
+ROW 7H1  ok       pass=9 fail=0 skip=0
+ROW 7H2  ok       pass=7 fail=0 skip=0
+ROW 7P1  ok       pass=16 fail=0 skip=0
+ROW 7P2  skipped  pass=0 fail=0 skip=1
+ROW 7P3  ok       pass=2 fail=0 skip=1
+ROW 7K1  ok       pass=8 fail=0 skip=0
+ROW 7R1  ok       pass=3 fail=0 skip=0
+ROW 7B1  ok       pass=5 fail=0 skip=0
+ROW 7B2  ok       pass=18 fail=0 skip=1
+ROW 7B3  ok       pass=3 fail=0 skip=1
+ROW 7Q1  ok       pass=23 fail=0 skip=0
+ROW 7T1  ok       pass=27 fail=0 skip=0
+ROW 7T2  ok       pass=36 fail=0 skip=0
+ROW 7T3  ok       pass=7 fail=0 skip=1
+ROW 7T4  ok       pass=7 fail=0 skip=1
+ROW 7T5  ok       pass=6 fail=0 skip=0
+ROW 7T6  ok       pass=4 fail=0 skip=0
+ROW 7A1  ok       pass=34 fail=0 skip=1
+ROW 7A2  ok       pass=12 fail=0 skip=0
+ROW 7A3  ok       pass=6 fail=0 skip=0
+ROW 7A4  ok       pass=2 fail=0 skip=1
+ROW 7A5  ok       pass=4 fail=0 skip=0
+ROW 7L1  ok       pass=22 fail=0 skip=1
+ROW 7X1  ok       pass=3 fail=0 skip=0
+ROW 7X2  skipped  pass=0 fail=0 skip=1
+ROW 7X3  ok       pass=3 fail=0 skip=0
+ROW 7X4  ok       pass=2 fail=0 skip=0
+ROW 7X5  ok       pass=1 fail=0 skip=0
+ROW 7X6  no check pass=0 fail=0 skip=0
+ROW 7X7  no check pass=0 fail=0 skip=0
+RESULT pass=377 fail=0 skip=12

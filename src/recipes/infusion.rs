@@ -179,7 +179,7 @@ mod tests {
         assert_eq!(dye.output["id"], "botania:mana_powder");
     }
 
-    const DEFERRED: [&str; 18] = [
+    const DEFERRED: [&str; 17] = [
         "agricarnation_chibi",
         "bellethorn_chibi",
         "blaze_quartz_deconstruct",
@@ -191,7 +191,6 @@ mod tests {
         "hydroangeas_motif",
         "jiyuulia_chibi",
         "lavender_quartz_deconstruct",
-        "mana_quartz_deconstruct",
         "marimorphosis_chibi",
         "rannuncarpus_chibi",
         "red_quartz_deconstruct",
@@ -308,8 +307,8 @@ mod tests {
         assert_eq!(
             by_catalyst,
             BTreeMap::from([
-                (None, 7),
-                (Some("botania:alchemy_catalyst".to_owned()), 85),
+                (None, 11),
+                (Some("botania:alchemy_catalyst".to_owned()), 86),
                 (Some("botania:conjuration_catalyst".to_owned()), 19),
             ])
         );

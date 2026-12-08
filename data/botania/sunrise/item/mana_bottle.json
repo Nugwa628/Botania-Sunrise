@@ -1,0 +1,12 @@
+{
+  "components": {
+    "minecraft:consumable": {
+      "animation": "drink",
+      "consume_seconds": 1.0,
+      "has_consume_particles": false,
+      "sound": "minecraft:entity.generic.drink"
+    }
+  },
+  "max_stack_size": 1,
+  "template": "minecraft:paper"
+}

@@ -296,89 +296,104 @@ fn mana_cost(object: &Map<String, Value>) -> Result<u32, String> {
     u32::try_from(mana).map_err(|_| "`mana` too large".into())
 }
 
+/// A 3 × 3 grid read row by row; `None` is an empty slot.
+type Cells = Vec<Option<Vec<Choice>>>;
+
+fn shaped_cells(object: &Map<String, Value>) -> Result<Cells, String> {
+    let rows = object
+        .get("pattern")
+        .and_then(Value::as_array)
+        .ok_or("missing array `pattern`")?;
+    let key = object
+        .get("key")
+        .and_then(Value::as_object)
+        .ok_or("missing `key`")?;
+    if rows.len() > 3 {
+        return Err("pattern taller than 3".into());
+    }
+    let mut cells = vec![None; 9];
+    for (y, row) in rows.iter().enumerate() {
+        let row = row.as_str().ok_or("pattern row is not a string")?;
+        if row.chars().count() > 3 {
+            return Err("pattern wider than 3".into());
+        }
+        for (x, symbol) in row.chars().enumerate() {
+            if symbol != ' ' {
+                let json = key
+                    .get(&symbol.to_string())
+                    .ok_or(format!("no key `{symbol}`"))?;
+                cells[y * 3 + x] = Some(ingredient(json)?);
+            }
+        }
+    }
+    Ok(cells)
+}
+
+fn shapeless_cells(object: &Map<String, Value>) -> Result<Cells, String> {
+    let mut cells: Cells = ingredient_list(object)?.into_iter().map(Some).collect();
+    if cells.len() > 9 {
+        return Err("more than 9 ingredients".into());
+    }
+    cells.resize(9, None);
+    Ok(cells)
+}
+
 impl Recipe {
-    /// A jar recipe: vanilla shaped/shapeless (Garden of Glass alternations read their `base`, as the port loads
-    /// them), `botania:twig_wand` (shaped) and Botania's apothecary, infusion, runic altar and terra plate types.
+    /// A jar recipe; a Garden of Glass alternation reads its `base`, as the port loads it.
     pub fn parse(json: &Value) -> Result<Self, String> {
         let mut object = json.as_object().ok_or("recipe is not an object")?;
         if let Some(base) = object.get("base").and_then(Value::as_object) {
             object = base;
         }
-        let kind = str_field(object, "type")?;
-        if kind == "botania:petal_apothecary" {
-            return Ok(Self::Apothecary {
+        let out = |field: &str| {
+            output(
+                object
+                    .get(field)
+                    .ok_or_else(|| format!("missing `{field}`"))?,
+            )
+        };
+        let grid = |cells| {
+            Ok(Self::Grid {
+                cells,
+                output: out("result")?,
+            })
+        };
+        match str_field(object, "type")?.as_str() {
+            "minecraft:crafting_shaped" | "botania:mana_upgrade" | "botania:twig_wand" => {
+                grid(shaped_cells(object)?)
+            }
+            "minecraft:crafting_shapeless" | "botania:mana_upgrade_shapeless" => {
+                grid(shapeless_cells(object)?)
+            }
+            "botania:petal_apothecary" => Ok(Self::Apothecary {
                 inputs: ingredient_list(object)?,
                 reagent: ingredient(object.get("reagent").ok_or("missing `reagent`")?)?,
-                output: output(object.get("output").ok_or("missing `output`")?)?,
-            });
-        }
-        if kind == "botania:mana_infusion" {
-            return Ok(Self::Infusion {
+                output: out("output")?,
+            }),
+            "botania:mana_infusion" => Ok(Self::Infusion {
                 input: ingredient(object.get("input").ok_or("missing `input`")?)?,
                 catalyst: catalyst(object)?,
                 mana: mana_cost(object)?,
-                output: output(object.get("output").ok_or("missing `output`")?)?,
-            });
-        }
-        if kind == "botania:runic_altar" {
-            return Ok(Self::RunicAltar {
+                output: out("output")?,
+            }),
+            "botania:runic_altar" => Ok(Self::RunicAltar {
                 inputs: ingredient_list(object)?,
                 mana: mana_cost(object)?,
-                output: output(object.get("output").ok_or("missing `output`")?)?,
-            });
-        }
-        let result = output(object.get("result").ok_or("missing `result`")?)?;
-        if kind == "botania:terra_plate" {
-            let inputs = ingredient_list(object)?;
-            if inputs.len() > TERRA_SLOTS.len() {
-                return Err(format!("more than {} ingredients", TERRA_SLOTS.len()));
-            }
-            return Ok(Self::TerraPlate {
-                inputs,
-                mana: mana_cost(object)?,
-                output: result,
-            });
-        }
-        let mut cells = vec![None; 9];
-        if let Some(pattern) = object.get("pattern") {
-            let rows = pattern.as_array().ok_or("`pattern` is not an array")?;
-            let key = object
-                .get("key")
-                .and_then(Value::as_object)
-                .ok_or("missing `key`")?;
-            if rows.len() > 3 {
-                return Err("pattern taller than 3".into());
-            }
-            for (y, row) in rows.iter().enumerate() {
-                let row = row.as_str().ok_or("pattern row is not a string")?;
-                if row.chars().count() > 3 {
-                    return Err("pattern wider than 3".into());
+                output: out("output")?,
+            }),
+            "botania:terra_plate" => {
+                let inputs = ingredient_list(object)?;
+                if inputs.len() > TERRA_SLOTS.len() {
+                    return Err(format!("more than {} ingredients", TERRA_SLOTS.len()));
                 }
-                for (x, symbol) in row.chars().enumerate() {
-                    if symbol != ' ' {
-                        let json = key
-                            .get(&symbol.to_string())
-                            .ok_or(format!("no key `{symbol}`"))?;
-                        cells[y * 3 + x] = Some(ingredient(json)?);
-                    }
-                }
+                Ok(Self::TerraPlate {
+                    inputs,
+                    mana: mana_cost(object)?,
+                    output: out("result")?,
+                })
             }
-        } else {
-            let inputs = object
-                .get("ingredients")
-                .and_then(Value::as_array)
-                .ok_or("missing `pattern` or `ingredients`")?;
-            if inputs.len() > 9 {
-                return Err("more than 9 ingredients".into());
-            }
-            for (cell, json) in cells.iter_mut().zip(inputs) {
-                *cell = Some(ingredient(json)?);
-            }
+            other => Err(format!("the book cannot draw recipe type `{other}`")),
         }
-        Ok(Self::Grid {
-            cells,
-            output: result,
-        })
     }
 }
 
@@ -2670,6 +2685,189 @@ mod tests {
             assert!(terra_mana_y(n) >= lowest, "{n} inputs");
             assert!(terra_mana_y(n) + MANA_USAGE_H <= TEXT_BOTTOM, "{n} inputs");
         }
+    }
+
+    #[test]
+    fn jar_mana_upgrade_recipes_draw_as_grids() {
+        let recipe = |name: &str| match Recipe::parse(&jar_json(&format!(
+            "data/botania/recipes/{name}.json"
+        ))) {
+            Ok(Recipe::Grid { cells, output }) => (cells, output.0),
+            other => panic!("{name}: {other:?}"),
+        };
+        let item = |id: &str| Some(vec![Choice::Item(id.into())]);
+        let (t, i) = (item("botania:mana_tablet"), item("botania:manasteel_ingot"));
+        let (cells, output) = recipe("mana_ring");
+        assert_eq!(
+            cells,
+            [
+                t,
+                i.clone(),
+                None,
+                i.clone(),
+                None,
+                i.clone(),
+                None,
+                i,
+                None
+            ]
+        );
+        assert_eq!(output, "botania:mana_ring");
+        let (cells, output) = recipe("mana_ring_greater");
+        assert_eq!(
+            cells[..2],
+            [
+                Some(vec![Choice::Tag("botania:terrasteel_ingots".into())]),
+                item("botania:mana_ring")
+            ]
+        );
+        assert!(cells[2..].iter().all(Option::is_none));
+        assert_eq!(output, "botania:mana_ring_greater");
+    }
+
+    #[test]
+    fn unknown_recipe_types_are_refused() {
+        let mut recipe = jar_json("data/botania/recipes/mana_ring.json");
+        recipe["type"] = "botania:unheard_of".into();
+        assert!(Recipe::parse(&recipe).is_err());
+    }
+
+    /// The book and lang file `tools/import_assets.py` generates from the manifests, in a scratch directory.
+    fn generated_book() -> (Book, Value) {
+        let out = std::env::temp_dir().join(format!("botania-lexicon-{}", std::process::id()));
+        let run = std::process::Command::new("python3")
+            .arg(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/tools/import_assets.py"
+            ))
+            .arg("--out")
+            .arg(&out)
+            .output()
+            .expect("python3 runs");
+        assert!(
+            run.status.success(),
+            "{}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        let root = out.join("assets/botania/lexicon");
+        let mut files = Vec::new();
+        let mut dirs = vec![root.clone()];
+        while let Some(dir) = dirs.pop() {
+            for entry in std::fs::read_dir(dir).expect("lexicon dir") {
+                let path = entry.expect("entry").path();
+                if path.is_dir() {
+                    dirs.push(path);
+                } else {
+                    let id = path.strip_prefix(&root).expect("under root");
+                    let id = id.with_extension("").to_string_lossy().into_owned();
+                    files.push((id, std::fs::read(path).expect("read")));
+                }
+            }
+        }
+        let lang = std::fs::read(out.join("assets/botania/lang/en_us.json")).expect("lang");
+        let lang = serde_json::from_slice(&lang).expect("lang json");
+        std::fs::remove_dir_all(&out).expect("remove scratch tree");
+        let (book, errors) = Book::load(
+            files
+                .iter()
+                .map(|(p, b)| ("botania", p.as_str(), b.as_slice())),
+        );
+        assert!(errors.is_empty(), "{errors:?}");
+        (book, lang)
+    }
+
+    #[test]
+    fn the_generated_book_is_whole_and_holds_the_slice_7_pages() {
+        let (book, lang) = generated_book();
+        let text = |key: &str| {
+            lang[key]
+                .as_str()
+                .unwrap_or_else(|| panic!("no lang {key}"))
+        };
+        for category in &book.categories {
+            text(&category.name);
+            text(&category.description);
+        }
+        for entry in &book.entries {
+            text(&entry.name);
+            for page in &entry.pages {
+                page.title.iter().for_each(|key| {
+                    text(key);
+                });
+                let body = page.text.as_deref().map(text).unwrap_or_default();
+                for token in tokenize(body) {
+                    if let Token::Word(Run {
+                        link: Some(link), ..
+                    }) = token
+                    {
+                        assert!(book.entry_index(&link).is_some(), "{}: {link}", entry.id);
+                    }
+                }
+                use PageKind::*;
+                if let Crafting(ids) | CraftingMulti(ids) | Apothecary(ids) | Infusion(ids)
+                | RunicAltar(ids) | TerraPlate(ids) = &page.kind
+                {
+                    for id in ids {
+                        assert!(book.recipes.contains_key(id), "{}: {id}", entry.id);
+                    }
+                }
+            }
+        }
+        for (id, recipe) in &book.recipes {
+            let choices: Vec<&Choice> = match recipe {
+                Recipe::Grid { cells, .. } => cells.iter().flatten().flatten().collect(),
+                Recipe::Apothecary {
+                    inputs, reagent, ..
+                } => inputs.iter().flatten().chain(reagent).collect(),
+                Recipe::Infusion { input, .. } => input.iter().collect(),
+                Recipe::RunicAltar { inputs, .. } | Recipe::TerraPlate { inputs, .. } => {
+                    inputs.iter().flatten().collect()
+                }
+            };
+            assert!(
+                !choices
+                    .iter()
+                    .any(|c| matches!(c, Choice::Tag(t) if t.starts_with("forge:"))),
+                "{id} names a Forge tag"
+            );
+        }
+
+        let order: Vec<&str> = book.categories.iter().map(|c| c.id.as_str()).collect();
+        assert_eq!(order[order.len() - 2..], ["tools", "baubles"]);
+        let entry = |id: &str| {
+            &book.entries[book
+                .entry_index(id)
+                .unwrap_or_else(|| panic!("no entry {id}"))]
+        };
+        for id in [
+            "mana/mana_tablet",
+            "mana/mana_mirror",
+            "baubles/mana_ring",
+            "baubles/aura_ring",
+            "tools/mana_gear",
+            "tools/manaweave",
+            "tools/glass_pick",
+        ] {
+            assert_eq!(entry(id).category, id.split('/').next().unwrap());
+        }
+        for id in ["baubles/mana_ring", "baubles/aura_ring"] {
+            let first = text(entry(id).pages[0].text.as_deref().unwrap());
+            assert!(first.contains("inventory or off hand"), "{id}: {first}");
+        }
+        let pool = &entry("mana/pool").pages;
+        assert!(
+            pool.iter()
+                .any(|p| p.text.as_deref() == Some("botania.page.poolCharging.port"))
+        );
+        let tail: Vec<&PageKind> = pool[pool.len() - 3..].iter().map(|p| &p.kind).collect();
+        assert_eq!(
+            tail,
+            [
+                &PageKind::Infusion(vec!["botania:mana_infusion/mana_string".into()]),
+                &PageKind::Crafting(vec!["botania:cobweb".into()]),
+                &PageKind::Infusion(vec!["botania:mana_infusion/mana_cookie".into()]),
+            ]
+        );
     }
 
     #[test]

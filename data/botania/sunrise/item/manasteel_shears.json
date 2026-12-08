@@ -1,0 +1,9 @@
+{
+  "components": {
+    "minecraft:max_damage": 238,
+    "minecraft:repairable": {
+      "items": "#botania:manasteel_ingots"
+    }
+  },
+  "template": "minecraft:shears"
+}

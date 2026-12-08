@@ -1,0 +1,25 @@
+{
+  "category": "baubles",
+  "icon": "botania:mana_ring",
+  "name": "botania.entry.manaRing",
+  "pages": [
+    {
+      "text": "botania.page.manaRing0.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:mana_ring"
+      ],
+      "text": "botania.page.manaRing1",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:mana_ring_greater"
+      ],
+      "text": "botania.page.manaRing2",
+      "type": "crafting"
+    }
+  ]
+}

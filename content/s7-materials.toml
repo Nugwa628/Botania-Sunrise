@@ -1,0 +1,109 @@
+# Slice 7, lane s7-materials: Mana Infused String, Mana Quartz, Manaweave Cloth, the cobweb recipe and the Mana Quartz block family (docs/slices/s7.md §6).
+description = "s7-materials: Mana Infused String, Manaweave Cloth, cobweb and Mana Quartz family"
+
+blockstates = ["mana_quartz", "chiseled_mana_quartz", "mana_quartz_pillar", "mana_quartz_slab", "mana_quartz_stairs"]
+block_models = [
+  "mana_quartz", "chiseled_mana_quartz", "mana_quartz_pillar", "mana_quartz_slab", "mana_quartz_slab_top",
+  "mana_quartz_stairs", "mana_quartz_stairs_inner", "mana_quartz_stairs_outer",
+]
+item_models = [
+  "mana_string", "quartz_mana", "manaweave_cloth",
+  "mana_quartz", "chiseled_mana_quartz", "mana_quartz_pillar", "mana_quartz_slab", "mana_quartz_stairs",
+]
+items = [
+  "mana_string", "quartz_mana", "manaweave_cloth",
+  "mana_quartz", "chiseled_mana_quartz", "mana_quartz_pillar", "mana_quartz_slab", "mana_quartz_stairs",
+]
+textures = [
+  "item/mana_string", "item/quartz_mana", "item/manaweave_cloth",
+  "block/mana_quartz_bottom", "block/mana_quartz_side", "block/mana_quartz_top",
+  "block/chiseled_mana_quartz_end", "block/chiseled_mana_quartz_side",
+  "block/mana_quartz_pillar_end", "block/mana_quartz_pillar_side",
+]
+# The slab drops 2 when double (set_count + block_state_property + explosion_decay; re-spelled by the importer).
+loot_blocks = ["mana_quartz", "chiseled_mana_quartz", "mana_quartz_pillar", "mana_quartz_slab", "mana_quartz_stairs"]
+
+# Infusion recipes are copied: the recipe-core decoder reads upstream's spelling. The deconstruct was held back in slice 6.
+recipes = [
+  { name = "mana_infusion/mana_string", transform = "copy" },
+  { name = "mana_infusion/mana_quartz", transform = "copy" },
+  { name = "mana_infusion/mana_quartz_deconstruct", transform = "copy" },
+  "manaweave_cloth", "cobweb",
+  "mana_quartz", "chiseled_mana_quartz", "mana_quartz_pillar", "mana_quartz_slab", "mana_quartz_stairs",
+  "slab_recombine/mana_quartz",
+  "stonecutting/mana_quartz_to_chiseled_mana_quartz", "stonecutting/mana_quartz_to_mana_quartz_pillar",
+  "stonecutting/mana_quartz_to_mana_quartz_slab", "stonecutting/mana_quartz_to_mana_quartz_stairs",
+]
+
+lang = [
+  "item.botania.mana_string", "item.botania.quartz_mana", "item.botania.manaweave_cloth",
+  "block.botania.mana_quartz", "block.botania.chiseled_mana_quartz", "block.botania.mana_quartz_pillar",
+  "block.botania.mana_quartz_slab", "block.botania.mana_quartz_stairs",
+]
+
+# BotaniaItems: each is a plain `new Item(defaultBuilder())`.
+[authored."data/botania/sunrise/item/mana_string.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/quartz_mana.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/manaweave_cloth.json"]
+template = "minecraft:paper"
+
+# BotaniaBlocks: `copy(Blocks.QUARTZ_BLOCK)` for the family (strength 0.8, MapColor.QUARTZ = 14, BASEDRUM, tool required).
+[authored."data/botania/sunrise/block/mana_quartz.json"]
+template = "minecraft:quartz_block"
+properties = { explosion_resistance = 0.8, hardness = 0.8, instrument = "BASEDRUM", map_color = 14, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/chiseled_mana_quartz.json"]
+template = "minecraft:chiseled_quartz_block"
+properties = { explosion_resistance = 0.8, hardness = 0.8, instrument = "BASEDRUM", map_color = 14, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/mana_quartz_pillar.json"]
+template = "minecraft:quartz_pillar"
+properties = { explosion_resistance = 0.8, hardness = 0.8, instrument = "BASEDRUM", map_color = 14, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/mana_quartz_slab.json"]
+template = "minecraft:quartz_slab"
+properties = { explosion_resistance = 0.8, hardness = 0.8, instrument = "BASEDRUM", map_color = 14, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/mana_quartz_stairs.json"]
+template = "minecraft:quartz_stairs"
+properties = { explosion_resistance = 0.8, hardness = 0.8, instrument = "BASEDRUM", map_color = 14, requires_tool = true, sounds = "minecraft:stone" }
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = ["botania:mana_quartz", "botania:chiseled_mana_quartz", "botania:mana_quartz_pillar", "botania:mana_quartz_slab", "botania:mana_quartz_stairs"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:slabs"
+values = ["botania:mana_quartz_slab"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:slabs"
+values = ["botania:mana_quartz_slab"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:stairs"
+values = ["botania:mana_quartz_stairs"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:stairs"
+values = ["botania:mana_quartz_stairs"]
+
+# The jar's forge:storage_blocks/quartz, as the 26.3 convention tag (26.3 ships no quartz leaf; the other quartz families are not shipped).
+[[tags]]
+registry = "block"
+tag = "c:storage_blocks/quartz"
+authored_values = ["botania:mana_quartz"]
+
+[[tags]]
+registry = "item"
+tag = "c:storage_blocks/quartz"
+authored_values = ["botania:mana_quartz"]

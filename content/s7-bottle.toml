@@ -1,0 +1,55 @@
+# Slice 7, lane s7-bottle (docs/slices/s7.md §5). Format: docs/assets.md. The jar puts neither item in a tag.
+description = "s7-bottle: Biscuit of Totality and Mana in a Bottle"
+
+# The bottle's 1.20.1 `overrides` become the range_dispatch below; the cookie's "totalbiscuit" name override is not ported.
+item_models = [
+  { name = "mana_cookie", transform = "drop_overrides" },
+  { name = "mana_bottle", transform = "drop_overrides" },
+  "mana_bottle_1", "mana_bottle_2", "mana_bottle_3", "mana_bottle_4", "mana_bottle_5",
+]
+items = ["mana_cookie"]
+textures = [
+  "item/mana_cookie", "item/mana_bottle", "item/mana_bottle_1", "item/mana_bottle_2", "item/mana_bottle_3",
+  "item/mana_bottle_4", "item/mana_bottle_5",
+]
+recipes = [
+  { name = "mana_infusion/mana_cookie", transform = "copy" },
+  { name = "mana_infusion/mana_bottle", transform = "copy" },
+]
+lang = ["item.botania.mana_cookie", "item.botania.mana_bottle", "botaniamisc.bottleTooltip"]
+
+# BotaniaItems: food nutrition 0, saturation modifier 0.1 (26.3 stores the product), Saturation for 20 ticks.
+[authored."data/botania/sunrise/item/mana_cookie.json"]
+template = "minecraft:cookie"
+
+[authored."data/botania/sunrise/item/mana_cookie.json".components."minecraft:food"]
+nutrition = 0
+saturation = 0.0
+
+[authored."data/botania/sunrise/item/mana_cookie.json".components."minecraft:consumable"]
+on_consume_effects = [
+  { type = "minecraft:apply_effects", effects = [{ id = "minecraft:saturation", duration = 20, amplifier = 0 }], probability = 1.0 },
+]
+
+# BottledManaItem: unstackable, a 20-tick drink with no food of its own, so it is always drinkable.
+[authored."data/botania/sunrise/item/mana_bottle.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+
+[authored."data/botania/sunrise/item/mana_bottle.json".components."minecraft:consumable"]
+animation = "drink"
+consume_seconds = 1.0
+has_consume_particles = false
+sound = "minecraft:entity.generic.drink"
+
+[authored."assets/botania/items/mana_bottle.json".model]
+type = "minecraft:range_dispatch"
+property = "botania:swigs_taken"
+fallback = { type = "minecraft:model", model = "botania:item/mana_bottle" }
+entries = [
+  { threshold = 0.2, model = { type = "minecraft:model", model = "botania:item/mana_bottle_1" } },
+  { threshold = 0.4, model = { type = "minecraft:model", model = "botania:item/mana_bottle_2" } },
+  { threshold = 0.6, model = { type = "minecraft:model", model = "botania:item/mana_bottle_3" } },
+  { threshold = 0.8, model = { type = "minecraft:model", model = "botania:item/mana_bottle_4" } },
+  { threshold = 1.0, model = { type = "minecraft:model", model = "botania:item/mana_bottle_5" } },
+]

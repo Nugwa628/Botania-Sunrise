@@ -1,0 +1,120 @@
+# Slice 7, lane s7-tools (docs/slices/s7.md §7): the six manasteel tools and the Vitreous Pickaxe.
+description = "s7-tools: Manasteel pickaxe, shovel, axe, hoe, sword and shears, and the Vitreous Pickaxe"
+
+# The jar's sword model overrides to the elucidator (a later slice), which has no 26.3 meaning here.
+item_models = [
+  "manasteel_pick", "manasteel_shovel", "manasteel_axe", "manasteel_hoe", { name = "manasteel_sword", transform = "drop_overrides" },
+  "manasteel_shears", "glass_pickaxe",
+]
+items = [
+  "manasteel_pick", "manasteel_shovel", "manasteel_axe", "manasteel_hoe", "manasteel_sword", "manasteel_shears",
+  "glass_pickaxe",
+]
+textures = [
+  "item/manasteel_pick", "item/manasteel_shovel", "item/manasteel_axe", "item/manasteel_hoe", "item/manasteel_sword",
+  "item/manasteel_shears", "item/glass_pickaxe",
+]
+recipes = [
+  "manasteel_pick", "manasteel_shovel", "manasteel_axe", "manasteel_hoe", "manasteel_sword", "manasteel_shears",
+  "glass_pickaxe",
+]
+lang = [
+  "item.botania.manasteel_pick", "item.botania.manasteel_shovel", "item.botania.manasteel_axe",
+  "item.botania.manasteel_hoe", "item.botania.manasteel_sword", "item.botania.manasteel_shears",
+  "item.botania.glass_pickaxe",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:pickaxes"
+values = ["botania:manasteel_pick", "botania:glass_pickaxe"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:cluster_max_harvestables"
+values = ["botania:manasteel_pick", "botania:glass_pickaxe"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:axes"
+values = ["botania:manasteel_axe"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:shovels"
+values = ["botania:manasteel_shovel"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:hoes"
+values = ["botania:manasteel_hoe"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:swords"
+values = ["botania:manasteel_sword"]
+
+# The jar's forge:shears, spelled as 26.3's convention tag.
+[[tags]]
+registry = "item"
+tag = "c:tools/shear"
+authored_values = ["botania:manasteel_shears"]
+
+[[tags]]
+registry = "item"
+tag = "botania:mana_using_items"
+values = [
+  "botania:manasteel_pick", "botania:manasteel_shovel", "botania:manasteel_axe", "botania:manasteel_hoe",
+  "botania:manasteel_sword", "botania:manasteel_shears", "botania:glass_pickaxe",
+]
+
+# Tier MANASTEEL: 300 uses, speed 6.2, level 3, enchantability 20, repaired by manasteel ingots. Its attack
+# bonus (tier damage 2.0) and each class's base equal the iron template's, so the modifiers are inherited.
+[authored."data/botania/sunrise/item/manasteel_pick.json"]
+template = "minecraft:iron_pickaxe"
+components = { "minecraft:max_damage" = 300, "minecraft:enchantable" = { value = 20 }, "minecraft:repairable" = { items = "#botania:manasteel_ingots" }, "minecraft:tool" = { default_mining_speed = 1.0, damage_per_block = 1, rules = [
+  { blocks = "#minecraft:incorrect_for_diamond_tool", correct_for_drops = false },
+  { blocks = "#minecraft:mineable/pickaxe", correct_for_drops = true, speed = 6.2 },
+] } }
+
+[authored."data/botania/sunrise/item/manasteel_shovel.json"]
+template = "minecraft:iron_shovel"
+components = { "minecraft:max_damage" = 300, "minecraft:enchantable" = { value = 20 }, "minecraft:repairable" = { items = "#botania:manasteel_ingots" }, "minecraft:tool" = { default_mining_speed = 1.0, damage_per_block = 1, rules = [
+  { blocks = "#minecraft:incorrect_for_diamond_tool", correct_for_drops = false },
+  { blocks = "#minecraft:mineable/shovel", correct_for_drops = true, speed = 6.2 },
+] } }
+
+[authored."data/botania/sunrise/item/manasteel_axe.json"]
+template = "minecraft:iron_axe"
+components = { "minecraft:max_damage" = 300, "minecraft:enchantable" = { value = 20 }, "minecraft:repairable" = { items = "#botania:manasteel_ingots" }, "minecraft:tool" = { default_mining_speed = 1.0, damage_per_block = 1, rules = [
+  { blocks = "#minecraft:incorrect_for_diamond_tool", correct_for_drops = false },
+  { blocks = "#minecraft:mineable/axe", correct_for_drops = true, speed = 6.2 },
+] } }
+
+[authored."data/botania/sunrise/item/manasteel_hoe.json"]
+template = "minecraft:iron_hoe"
+components = { "minecraft:max_damage" = 300, "minecraft:enchantable" = { value = 20 }, "minecraft:repairable" = { items = "#botania:manasteel_ingots" }, "minecraft:tool" = { default_mining_speed = 1.0, damage_per_block = 1, rules = [
+  { blocks = "#minecraft:incorrect_for_diamond_tool", correct_for_drops = false },
+  { blocks = "#minecraft:mineable/hoe", correct_for_drops = true, speed = 6.2 },
+] } }
+
+# The sword's rules (cobweb, sword-efficient blocks) do not depend on the tier, so the template's stay.
+[authored."data/botania/sunrise/item/manasteel_sword.json"]
+template = "minecraft:iron_sword"
+components = { "minecraft:max_damage" = 300, "minecraft:enchantable" = { value = 20 }, "minecraft:repairable" = { items = "#botania:manasteel_ingots" } }
+
+# Vanilla shears already last 238 uses; the manasteel ingot repairs them (ManasteelShearsItem.isValidRepairItem).
+[authored."data/botania/sunrise/item/manasteel_shears.json"]
+template = "minecraft:shears"
+components = { "minecraft:max_damage" = 238, "minecraft:repairable" = { items = "#botania:manasteel_ingots" } }
+
+# The glass tier: 125 uses, speed 4.8, level 0, enchantability 10, repaired by glass; attack 1.0, speed -1.0.
+[authored."data/botania/sunrise/item/glass_pickaxe.json"]
+template = "minecraft:iron_pickaxe"
+components = { "minecraft:max_damage" = 125, "minecraft:enchantable" = { value = 10 }, "minecraft:repairable" = { items = "minecraft:glass" }, "minecraft:attribute_modifiers" = [
+  { type = "minecraft:attack_damage", id = "minecraft:base_attack_damage", amount = 1.0, operation = "add_value", slot = "mainhand" },
+  { type = "minecraft:attack_speed", id = "minecraft:base_attack_speed", amount = -1.0, operation = "add_value", slot = "mainhand" },
+], "minecraft:tool" = { default_mining_speed = 1.0, damage_per_block = 1, rules = [
+  { blocks = "#minecraft:incorrect_for_wooden_tool", correct_for_drops = false },
+  { blocks = "#minecraft:mineable/pickaxe", correct_for_drops = true, speed = 4.8 },
+] } }

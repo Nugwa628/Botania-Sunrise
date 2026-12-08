@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "#botania:manasteel_ingots",
+    "T": "botania:livingwood_twig"
+  },
+  "pattern": [
+    "SS",
+    "ST",
+    " T"
+  ],
+  "result": {
+    "id": "botania:manasteel_axe"
+  },
+  "show_notification": true
+}

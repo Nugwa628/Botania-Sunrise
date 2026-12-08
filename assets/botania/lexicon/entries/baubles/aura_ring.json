@@ -1,0 +1,25 @@
+{
+  "category": "baubles",
+  "icon": "botania:aura_ring",
+  "name": "botania.entry.auraRing",
+  "pages": [
+    {
+      "text": "botania.page.auraRing0.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:aura_ring"
+      ],
+      "text": "botania.page.auraRing1",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:aura_ring_greater"
+      ],
+      "text": "botania.page.auraRing2",
+      "type": "crafting"
+    }
+  ]
+}

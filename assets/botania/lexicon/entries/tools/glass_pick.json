@@ -1,0 +1,18 @@
+{
+  "category": "tools",
+  "icon": "botania:glass_pickaxe",
+  "name": "botania.entry.glassPick",
+  "pages": [
+    {
+      "text": "botania.page.glassPick0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:glass_pickaxe"
+      ],
+      "text": "botania.page.glassPick1",
+      "type": "crafting"
+    }
+  ]
+}

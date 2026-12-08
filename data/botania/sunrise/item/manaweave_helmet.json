@@ -1,0 +1,26 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 1.0,
+        "id": "minecraft:armor.helmet",
+        "operation": "add_value",
+        "slot": "head",
+        "type": "minecraft:armor"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 18
+    },
+    "minecraft:equippable": {
+      "asset_id": "botania:manaweave",
+      "equip_sound": "botania:equip_manaweave",
+      "slot": "head"
+    },
+    "minecraft:max_damage": 55,
+    "minecraft:repairable": {
+      "items": "botania:manaweave_cloth"
+    }
+  },
+  "template": "minecraft:iron_helmet"
+}

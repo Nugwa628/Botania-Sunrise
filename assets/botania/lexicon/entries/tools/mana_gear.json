@@ -1,0 +1,86 @@
+{
+  "category": "tools",
+  "icon": "botania:manasteel_pick",
+  "name": "botania.entry.manaGear",
+  "pages": [
+    {
+      "text": "botania.page.manaGear0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.manaGear10.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:manasteel_pick"
+      ],
+      "text": "botania.page.manaGear1",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manasteel_shovel"
+      ],
+      "text": "botania.page.manaGear2",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manasteel_axe"
+      ],
+      "text": "botania.page.manaGear3",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manasteel_hoe"
+      ],
+      "text": "botania.page.manaGear3a",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manasteel_shears"
+      ],
+      "text": "botania.page.manaGear4",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manasteel_sword"
+      ],
+      "text": "botania.page.manaGear5",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manasteel_helmet"
+      ],
+      "text": "botania.page.manaGear6",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manasteel_chestplate"
+      ],
+      "text": "botania.page.manaGear7",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manasteel_leggings"
+      ],
+      "text": "botania.page.manaGear8",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manasteel_boots"
+      ],
+      "text": "botania.page.manaGear9",
+      "type": "crafting"
+    }
+  ],
+  "priority": true
+}

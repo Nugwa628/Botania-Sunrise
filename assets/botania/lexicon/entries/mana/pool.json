@@ -19,6 +19,10 @@
       "type": "text"
     },
     {
+      "text": "botania.page.poolCharging.port",
+      "type": "text"
+    },
+    {
       "text": "botania.page.pool8.port",
       "type": "text"
     },
@@ -52,6 +56,27 @@
         "botania:mana_infusion/mana_powder_dye"
       ],
       "text": "botania.page.pool6",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/mana_string"
+      ],
+      "text": "botania.page.pool12",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:cobweb"
+      ],
+      "text": "botania.page.pool13",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/mana_cookie"
+      ],
+      "text": "botania.page.pool7",
       "type": "mana_infusion"
     }
   ],

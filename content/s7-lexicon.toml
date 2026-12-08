@@ -1,0 +1,218 @@
+# Slice 7, lane s7-lexicon (docs/slices/s7.md §9): as s4-lexicon.toml, a `.port` key is the port's own account of the text.
+description = "s7-lexicon: the Mystical Items and Trinkets categories, mana items, Manasteel, Manaweave and glass tools"
+
+lang = [
+  "botania.category.tools", "botania.category.tools.description", "botania.category.baubles",
+  "botania.entry.manaTablet", "botania.page.manaTablet0", "botania.page.manaTablet2",
+  "botania.entry.manaMirror", "botania.page.manaMirror0", "botania.page.manaMirror1",
+  "botania.entry.manaRing", "botania.page.manaRing1", "botania.page.manaRing2",
+  "botania.entry.auraRing", "botania.page.auraRing1", "botania.page.auraRing2",
+  "botania.entry.manaGear", "botania.page.manaGear0", "botania.page.manaGear1", "botania.page.manaGear2",
+  "botania.page.manaGear3", "botania.page.manaGear3a", "botania.page.manaGear4", "botania.page.manaGear5",
+  "botania.page.manaGear6", "botania.page.manaGear7", "botania.page.manaGear8", "botania.page.manaGear9",
+  "botania.entry.manaweave", "botania.page.manaweave2", "botania.page.manaweave3", "botania.page.manaweave4",
+  "botania.page.manaweave5", "botania.page.manaweave6",
+  "botania.entry.glassPick", "botania.page.glassPick0", "botania.page.glassPick1",
+]
+
+[lang_authored]
+"botania.category.baubles.description.port" = "Adornments that help in various ways. There is no accessory slot: they work from your inventory or off hand."
+"botania.page.manaTablet1.port" = "Tossing a tablet into a $(l:mana/pool)$(item)Mana Pool$(0)$(/l) will allow for flow of $(thing)Mana$(0) between them.$(p)Sneak-right clicking on the $(l:mana/pool)$(item)Mana Pool$(0)$(/l) with a $(l:basics/wand)$(item)Wand of the Forest$(0)$(/l) will change which way the $(thing)Mana$(0) will flow."
+"botania.page.manaRing0.port" = "Putting a $(l:mana/mana_tablet)$(item)Mana Tablet$(0)$(/l) on a $(item)Manasteel$(0) ring makes a $(item)Band of Mana$(0), which functions exactly as its component Tablet does.$(p)There is no $(thing)Trinket$(0) slot to wear it in: it works from your inventory or off hand.$(p)Upgrading the ring by plating it with an ingot of $(l:basics/terrasteel)$(item)Terrasteel$(0)$(/l) allows it to store about four times as much $(thing)Mana$(0)."
+"botania.page.auraRing0.port" = "The $(item)Band of Aura$(0) is a variant $(l:baubles/mana_ring)$(item)Band of Mana$(0)$(/l); instead of storing $(thing)Mana$(0), it generates a slow trickle of it and stores it in $(thing)Mana$(0)-containing items you carry.$(p)It needs no wearing: it works from your inventory or off hand.$(p)Plating it with an ingot of $(l:basics/terrasteel)$(item)Terrasteel$(0)$(/l) upgrades it to generate $(thing)Mana$(0) at a significantly faster rate."
+"botania.page.manaGear10.port" = "Some $(item)Manasteel$(0) tools perform special actions when right-clicked: the $(item)Pickaxe$(0) will place a torch from the user's inventory, and the $(item)Axe$(0) will do the same with a sapling."
+"botania.page.manaweave0.port" = "$(item)Manaweave Cloth$(0) is a fabric that's highly attuned to the primal energies in $(thing)Mana$(0).$(p)$(item)Manaweave Robes$(0), woven of this cloth, aren't the greatest at resisting damage; however, they more than make up for it with a powerful set bonus. When all four set pieces are worn, tools are far, far cheaper to use (in $(thing)Mana$(0) cost)."
+"botania.page.manaweave1.port" = "$(item)Manaweave Robes$(0) can use $(thing)Mana$(0) from one's inventory to repair themselves, similarly to $(item)Manasteel Armor$(0), but at a lower $(thing)Mana$(0) cost."
+
+# The jar's category icons, the Worldshaper's Sextant and the Bauble Case, are not ported.
+[authored."assets/botania/lexicon/categories/tools.json"]
+name = "botania.category.tools"
+description = "botania.category.tools.description"
+icon = "botania:manasteel_pick"
+sortnum = 5
+
+[authored."assets/botania/lexicon/categories/baubles.json"]
+name = "botania.category.baubles"
+description = "botania.category.baubles.description.port"
+icon = "botania:mana_ring"
+sortnum = 6
+
+[authored."assets/botania/lexicon/entries/mana/mana_tablet.json"]
+name = "botania.entry.manaTablet"
+category = "mana"
+icon = "botania:mana_tablet"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.manaTablet0" },
+  { type = "text", text = "botania.page.manaTablet1.port" },
+  { type = "crafting_multi", text = "botania.page.manaTablet2", recipes = [
+    "botania:mana_tablet", "botania:mana_tablet_alt",
+  ] },
+]
+
+[authored."assets/botania/lexicon/entries/mana/mana_mirror.json"]
+name = "botania.entry.manaMirror"
+category = "mana"
+icon = "botania:mana_mirror"
+pages = [
+  { type = "text", text = "botania.page.manaMirror0" },
+  { type = "crafting", text = "botania.page.manaMirror1", recipes = ["botania:mana_mirror"] },
+]
+
+[authored."assets/botania/lexicon/entries/baubles/mana_ring.json"]
+name = "botania.entry.manaRing"
+category = "baubles"
+icon = "botania:mana_ring"
+pages = [
+  { type = "text", text = "botania.page.manaRing0.port" },
+  { type = "crafting", text = "botania.page.manaRing1", recipes = ["botania:mana_ring"] },
+  { type = "crafting", text = "botania.page.manaRing2", recipes = ["botania:mana_ring_greater"] },
+]
+
+[authored."assets/botania/lexicon/entries/baubles/aura_ring.json"]
+name = "botania.entry.auraRing"
+category = "baubles"
+icon = "botania:aura_ring"
+pages = [
+  { type = "text", text = "botania.page.auraRing0.port" },
+  { type = "crafting", text = "botania.page.auraRing1", recipes = ["botania:aura_ring"] },
+  { type = "crafting", text = "botania.page.auraRing2", recipes = ["botania:aura_ring_greater"] },
+]
+
+[authored."assets/botania/lexicon/entries/tools/mana_gear.json"]
+name = "botania.entry.manaGear"
+category = "tools"
+icon = "botania:manasteel_pick"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.manaGear0" },
+  { type = "text", text = "botania.page.manaGear10.port" },
+  { type = "crafting", text = "botania.page.manaGear1", recipes = ["botania:manasteel_pick"] },
+  { type = "crafting", text = "botania.page.manaGear2", recipes = ["botania:manasteel_shovel"] },
+  { type = "crafting", text = "botania.page.manaGear3", recipes = ["botania:manasteel_axe"] },
+  { type = "crafting", text = "botania.page.manaGear3a", recipes = ["botania:manasteel_hoe"] },
+  { type = "crafting", text = "botania.page.manaGear4", recipes = ["botania:manasteel_shears"] },
+  { type = "crafting", text = "botania.page.manaGear5", recipes = ["botania:manasteel_sword"] },
+  { type = "crafting", text = "botania.page.manaGear6", recipes = ["botania:manasteel_helmet"] },
+  { type = "crafting", text = "botania.page.manaGear7", recipes = ["botania:manasteel_chestplate"] },
+  { type = "crafting", text = "botania.page.manaGear8", recipes = ["botania:manasteel_leggings"] },
+  { type = "crafting", text = "botania.page.manaGear9", recipes = ["botania:manasteel_boots"] },
+]
+
+[authored."assets/botania/lexicon/entries/tools/manaweave.json"]
+name = "botania.entry.manaweave"
+category = "tools"
+icon = "botania:manaweave_cloth"
+pages = [
+  { type = "text", text = "botania.page.manaweave0.port" },
+  { type = "text", text = "botania.page.manaweave1.port" },
+  { type = "crafting", text = "botania.page.manaweave2", recipes = ["botania:manaweave_cloth"] },
+  { type = "crafting", text = "botania.page.manaweave3", recipes = ["botania:manaweave_helmet"] },
+  { type = "crafting", text = "botania.page.manaweave4", recipes = ["botania:manaweave_chestplate"] },
+  { type = "crafting", text = "botania.page.manaweave5", recipes = ["botania:manaweave_leggings"] },
+  { type = "crafting", text = "botania.page.manaweave6", recipes = ["botania:manaweave_boots"] },
+]
+
+[authored."assets/botania/lexicon/entries/tools/glass_pick.json"]
+name = "botania.entry.glassPick"
+category = "tools"
+icon = "botania:glass_pickaxe"
+pages = [
+  { type = "text", text = "botania.page.glassPick0" },
+  { type = "crafting", text = "botania.page.glassPick1", recipes = ["botania:glass_pickaxe"] },
+]
+
+# The book's recipe copies (s4.md §4.3). This one is authored: the jar's `forge:glass/colorless` is a `c:` tag in 26.3.
+[authored."assets/botania/lexicon/recipes/glass_pickaxe.json"]
+type = "minecraft:crafting_shaped"
+pattern = ["GIG", " T ", " T "]
+key = { G = "#c:glass_blocks/colorless", I = "#botania:manasteel_ingots", T = "botania:livingwood_twig" }
+result = { id = "botania:glass_pickaxe" }
+
+[[files]]
+from = "data/botania/recipes/mana_tablet.json"
+to = "assets/botania/lexicon/recipes/mana_tablet.json"
+
+[[files]]
+from = "data/botania/recipes/mana_tablet_alt.json"
+to = "assets/botania/lexicon/recipes/mana_tablet_alt.json"
+
+[[files]]
+from = "data/botania/recipes/mana_mirror.json"
+to = "assets/botania/lexicon/recipes/mana_mirror.json"
+
+[[files]]
+from = "data/botania/recipes/mana_ring.json"
+to = "assets/botania/lexicon/recipes/mana_ring.json"
+
+[[files]]
+from = "data/botania/recipes/mana_ring_greater.json"
+to = "assets/botania/lexicon/recipes/mana_ring_greater.json"
+
+[[files]]
+from = "data/botania/recipes/aura_ring.json"
+to = "assets/botania/lexicon/recipes/aura_ring.json"
+
+[[files]]
+from = "data/botania/recipes/aura_ring_greater.json"
+to = "assets/botania/lexicon/recipes/aura_ring_greater.json"
+
+[[files]]
+from = "data/botania/recipes/manasteel_pick.json"
+to = "assets/botania/lexicon/recipes/manasteel_pick.json"
+
+[[files]]
+from = "data/botania/recipes/manasteel_shovel.json"
+to = "assets/botania/lexicon/recipes/manasteel_shovel.json"
+
+[[files]]
+from = "data/botania/recipes/manasteel_axe.json"
+to = "assets/botania/lexicon/recipes/manasteel_axe.json"
+
+[[files]]
+from = "data/botania/recipes/manasteel_hoe.json"
+to = "assets/botania/lexicon/recipes/manasteel_hoe.json"
+
+[[files]]
+from = "data/botania/recipes/manasteel_shears.json"
+to = "assets/botania/lexicon/recipes/manasteel_shears.json"
+
+[[files]]
+from = "data/botania/recipes/manasteel_sword.json"
+to = "assets/botania/lexicon/recipes/manasteel_sword.json"
+
+[[files]]
+from = "data/botania/recipes/manasteel_helmet.json"
+to = "assets/botania/lexicon/recipes/manasteel_helmet.json"
+
+[[files]]
+from = "data/botania/recipes/manasteel_chestplate.json"
+to = "assets/botania/lexicon/recipes/manasteel_chestplate.json"
+
+[[files]]
+from = "data/botania/recipes/manasteel_leggings.json"
+to = "assets/botania/lexicon/recipes/manasteel_leggings.json"
+
+[[files]]
+from = "data/botania/recipes/manasteel_boots.json"
+to = "assets/botania/lexicon/recipes/manasteel_boots.json"
+
+[[files]]
+from = "data/botania/recipes/manaweave_cloth.json"
+to = "assets/botania/lexicon/recipes/manaweave_cloth.json"
+
+[[files]]
+from = "data/botania/recipes/manaweave_helmet.json"
+to = "assets/botania/lexicon/recipes/manaweave_helmet.json"
+
+[[files]]
+from = "data/botania/recipes/manaweave_chestplate.json"
+to = "assets/botania/lexicon/recipes/manaweave_chestplate.json"
+
+[[files]]
+from = "data/botania/recipes/manaweave_leggings.json"
+to = "assets/botania/lexicon/recipes/manaweave_leggings.json"
+
+[[files]]
+from = "data/botania/recipes/manaweave_boots.json"
+to = "assets/botania/lexicon/recipes/manaweave_boots.json"

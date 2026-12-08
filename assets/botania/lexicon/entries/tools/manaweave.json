@@ -1,0 +1,50 @@
+{
+  "category": "tools",
+  "icon": "botania:manaweave_cloth",
+  "name": "botania.entry.manaweave",
+  "pages": [
+    {
+      "text": "botania.page.manaweave0.port",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.manaweave1.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:manaweave_cloth"
+      ],
+      "text": "botania.page.manaweave2",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manaweave_helmet"
+      ],
+      "text": "botania.page.manaweave3",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manaweave_chestplate"
+      ],
+      "text": "botania.page.manaweave4",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manaweave_leggings"
+      ],
+      "text": "botania.page.manaweave5",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:manaweave_boots"
+      ],
+      "text": "botania.page.manaweave6",
+      "type": "crafting"
+    }
+  ]
+}

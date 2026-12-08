@@ -1,0 +1,27 @@
+== Manasteel Shears drops, before the fix (83597e3 mod code): item breaking block -> dropped copies of the block
+minecraft:shears breaking minecraft:oak_leaves[persistent=true] -> minecraft:oak_leaves x 1, block now minecraft:air, tool damage 1
+minecraft:shears breaking minecraft:short_grass -> minecraft:short_grass x 1, block now minecraft:air, tool damage 1
+minecraft:shears breaking minecraft:fern -> minecraft:fern x 1, block now minecraft:air, tool damage 1
+minecraft:shears breaking minecraft:cobweb -> minecraft:cobweb x 1, block now minecraft:air, tool damage 1
+botania:manasteel_shears breaking minecraft:oak_leaves[persistent=true] -> minecraft:oak_leaves x 0, block now minecraft:air, tool damage 1
+botania:manasteel_shears breaking minecraft:short_grass -> minecraft:short_grass x 0, block now minecraft:air, tool damage 1
+botania:manasteel_shears breaking minecraft:fern -> minecraft:fern x 0, block now minecraft:air, tool damage 1
+botania:manasteel_shears breaking minecraft:cobweb -> minecraft:cobweb x 0, block now minecraft:air, tool damage 1
+minecraft:iron_pickaxe breaking minecraft:oak_leaves[persistent=true] -> minecraft:oak_leaves x 0, block now minecraft:air, tool damage 1
+minecraft:iron_pickaxe breaking minecraft:short_grass -> minecraft:short_grass x 0, block now minecraft:air, tool damage 0
+minecraft:iron_pickaxe breaking minecraft:fern -> minecraft:fern x 0, block now minecraft:air, tool damage 0
+minecraft:iron_pickaxe breaking minecraft:cobweb -> minecraft:cobweb x 0, block now minecraft:air, tool damage 1
+
+== after the fix (36b26b9 mod code)
+minecraft:shears breaking minecraft:oak_leaves[persistent=true] -> minecraft:oak_leaves x 1, block now minecraft:air, tool damage 1
+minecraft:shears breaking minecraft:short_grass -> minecraft:short_grass x 1, block now minecraft:air, tool damage 1
+minecraft:shears breaking minecraft:fern -> minecraft:fern x 1, block now minecraft:air, tool damage 1
+minecraft:shears breaking minecraft:cobweb -> minecraft:cobweb x 1, block now minecraft:air, tool damage 1
+botania:manasteel_shears breaking minecraft:oak_leaves[persistent=true] -> minecraft:oak_leaves x 1, block now minecraft:air, tool damage 1
+botania:manasteel_shears breaking minecraft:short_grass -> minecraft:short_grass x 1, block now minecraft:air, tool damage 1
+botania:manasteel_shears breaking minecraft:fern -> minecraft:fern x 1, block now minecraft:air, tool damage 1
+botania:manasteel_shears breaking minecraft:cobweb -> minecraft:cobweb x 1, block now minecraft:air, tool damage 1
+minecraft:iron_pickaxe breaking minecraft:oak_leaves[persistent=true] -> minecraft:oak_leaves x 0, block now minecraft:air, tool damage 1
+minecraft:iron_pickaxe breaking minecraft:short_grass -> minecraft:short_grass x 0, block now minecraft:air, tool damage 0
+minecraft:iron_pickaxe breaking minecraft:fern -> minecraft:fern x 0, block now minecraft:air, tool damage 0
+minecraft:iron_pickaxe breaking minecraft:cobweb -> minecraft:cobweb x 0, block now minecraft:air, tool damage 1

@@ -56,6 +56,24 @@
     ],
     "subtitle": "botania.subtitle.enchanterForm"
   },
+  "equip_manasteel": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.armor.equip_iron"
+      }
+    ],
+    "subtitle": "botania.subtitle.equipManasteel"
+  },
+  "equip_manaweave": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.armor.equip_leather"
+      }
+    ],
+    "subtitle": "botania.subtitle.equipManaweave"
+  },
   "lexicon_open": {
     "sounds": [
       "botania:lexiconopen"

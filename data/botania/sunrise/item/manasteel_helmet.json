@@ -1,0 +1,26 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 2.0,
+        "id": "minecraft:armor.helmet",
+        "operation": "add_value",
+        "slot": "head",
+        "type": "minecraft:armor"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 18
+    },
+    "minecraft:equippable": {
+      "asset_id": "botania:manasteel",
+      "equip_sound": "botania:equip_manasteel",
+      "slot": "head"
+    },
+    "minecraft:max_damage": 176,
+    "minecraft:repairable": {
+      "items": "#botania:manasteel_ingots"
+    }
+  },
+  "template": "minecraft:iron_helmet"
+}
