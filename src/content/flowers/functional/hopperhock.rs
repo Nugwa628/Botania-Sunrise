@@ -326,8 +326,8 @@ fn other_chest_half(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<[
     let kind = state.property(&states, "type").ok().flatten()?;
     let facing = shared::horizontal(state.property(&states, "facing").ok().flatten()?)?;
     let connected = match kind {
-        "right" => shared::clockwise(facing),
-        "left" => shared::counter_clockwise(facing),
+        "left" => shared::clockwise(facing),
+        "right" => shared::counter_clockwise(facing),
         _ => return None,
     };
     let other = state::add(pos, connected.normal());

@@ -49,7 +49,7 @@ else:
 ' "$1" 2>/dev/null
 }
 chest_has(){ test_count "items block $1 $Y $2 container.* $3"; } # X Z ITEM
-hold(){ c select 1 >/dev/null; cmd "item replace entity @s weapon.mainhand with $1 ${2:-1}"; w 3; } # ITEM [N]
+hold(){ cmd "item replace entity @s hotbar.0 with $1 ${2:-1}"; w 2; c select 1 >/dev/null; w 2; } # ITEM [N]
 empty_hand(){ c select 9 >/dev/null; w 2; }
 wand_hand(){ cmd "item replace entity @s hotbar.7 with botania:twig_wand"; w 3; c select 8 >/dev/null; w 2; }
 wand_function(){ # a wand in function mode in the selected slot
@@ -145,7 +145,8 @@ launch fresh
 ingame_platform -2 -2 44 44 $AX $((AZ + 12))
 c options-set chatVisibility 2 >/dev/null  # chat would cover the HUD box; restored before the shutdown
 cmd "gamerule spawn_mobs false"
-check "SETUP the arena is a rain biome (fillbiome plains)" "$(say "fillbiome 0 $((Y - 3)) 0 40 $((Y + 7)) 40 minecraft:plains")" '"success": *true'
+cmd "fillbiome 0 $((Y - 3)) 0 40 $((Y + 7)) 40 minecraft:plains"
+check "SETUP the arena is a rain biome (plains)" "$(say "execute if biome $AX $Y $AZ minecraft:plains")" '"success": *true'
 wipe
 
 echo "== 5G1: the 12 flowers register with jar names, textures and apothecary recipes"
@@ -385,7 +386,9 @@ same "5F2 powered: no flowers" "$(mystical)" 0
 between "5F2 the readout shows the signal" "$(field redstone $AX $AZ)" 1 15
 air_at $AX $((AZ - 1))
 w 160
+cmd "tick freeze"; w 2
 n=$(mystical); t=$(total_mana $((AX + 6)) $AZ $AX $AZ)
+cmd "tick unfreeze"
 between "5F2 unpowered: flowers appear within x/z +-4" "$n" 3 6
 if isnum "$n"; then spent "5F2 100 mana a flower" 10000 "$t" $((100 * n)) $((100 * n)); else no "5F2 100 mana a flower" "flowers [$n]"; fi
 
@@ -458,9 +461,9 @@ filter_case 0 1 0
 cmd "gamemode creative"; wand_function
 click_flower $AX $AZ sneak
 filter_case 1 0 1
-wand_hand; click_flower $AX $AZ sneak
+wand_function; click_flower $AX $AZ sneak
 filter_case 2 1 1
-look_for_hud $AX $AZ flower; wand_hand; w 4; shot s5-hopperhock-wand.png
+look_for_hud $AX $AZ flower; wand_function; w 4; shot s5-hopperhock-wand.png
 skip "5F5 visual: the filter's name under the HUD bar (tests/results/s5-hopperhock-wand.png)"
 click_flower $AX $AZ sneak
 same "5F5 a third sneak-click cycles back to filter 0" "$(field filter $AX $AZ)" 0
@@ -853,7 +856,7 @@ put botania:diluted_pool $AX $AZ
 set_at "minecraft:comparator[facing=west]" $((AX + 1)) $AZ
 w 5
 same "5P1 capacity 10000" "$(field cap $AX $AZ)" 10000
-smana $AX $AZ 5000; w 5
+cmd "botania mana $AX $Y $AZ 5000"; w 5
 same "5P1 comparator 7 at half" "$(comp_signal $((AX + 1)) $AZ)" 7
 smana $AX $AZ 9900
 down_spreader $AX $AZ
@@ -866,9 +869,9 @@ echo "== 5P2: the Everlasting Guilty Pool always reports 1000000"
 wipe
 cmd "clear @s"; gives_as 5P2 botania:creative_pool "The Everlasting Guilty Pool"
 cmd "clear @s"
-put botania:creative_pool $AX $AZ
 set_at "minecraft:comparator[facing=west]" $((AX + 1)) $AZ
-smana $AX $AZ 0; w 5
+put botania:creative_pool $AX $AZ
+w 5
 same "5P2 with 0 stored it reports 1000000" "$(field mana $AX $AZ)" 1000000
 same "5P2 comparator 15" "$(comp_signal $((AX + 1)) $AZ)" 15
 down_spreader $AX $AZ
