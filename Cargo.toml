@@ -1,6 +1,6 @@
 [package]
 name = "mod-botania"
-version = "0.7.0-alpha.1"
+version = "0.8.0-alpha.1"
 edition = "2024"
 license = "LicenseRef-Botania-License"
 publish = false
