@@ -1,1 +1,9 @@
-description = "s8-pixie: Pixie entity texture, attribute lang and sounds (docs/slices/s8.md §4)."
+# Slice 8, lane s8-pixie: the Pixie entity and the pixie spawn chance attribute (docs/slices/s8.md §4). Format: docs/assets.md.
+description = "s8-pixie: Pixie entity texture, entity name and attribute lang"
+
+textures = ["model/pixie"]
+lang = ["entity.botania.pixie"]
+
+# The 26.3 key of a declared attribute is attribute.name.<namespace>.<path>, not the jar's camel-case one.
+[lang_authored]
+"attribute.name.botania.pixie_spawn_chance" = "Pixie Spawn Chance"
