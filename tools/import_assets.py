@@ -70,7 +70,8 @@ SNBT_TOKEN = re.compile(r'\s*([{}\[\]:,]|"(?:[^"\\]|\\.)*"|[A-Za-z0-9_.+-]+)')
 FLOATING_LOADER = f"{NS}:floating_flower"
 FLOATING_ISLAND = f"{NS}:block/islands/island_grass"
 FLOATING_SCALE, FLOATING_LIFT = 0.5, (0.0, 0.2, 0.0)
-TOP_KEYS = set(SIMPLE_KINDS) | {"description", "items", "lang", "lang_authored", "tags", "sounds", "files", "authored"}
+TOP_KEYS = set(SIMPLE_KINDS) | {"description", "items", "floating_item_models", "lang", "lang_authored", "tags",
+                                "sounds", "files", "authored"}
 
 
 class ManifestError(Exception):
@@ -425,16 +426,17 @@ class Build:
             raise ManifestError(f"{where}: model chain ends at {rid!r}, not elements under minecraft:block/block")
         return {**out, "textures": textures}
 
-    def floating_flower(self, src: str, where: str) -> dict:
-        model = self.jar.json(src)
+    def floating_item_model(self, manifest: str, name: str):
+        """The loader's item form of block/`name`, baked: grass island plus half-size flower, flower's transforms."""
+        colour = name.removesuffix("_mystical_flower")
+        item = f"floating_{name}" if colour == name else f"{colour}_floating_flower"
+        where = f"{manifest}: floating item model {name}"
+        path = f"assets/{NS}/models/item/{item}.json"
+        model = self.jar.json(path)
         if model.get("loader") != FLOATING_LOADER or model.keys() != {"parent", "loader", "flower"} \
-                or model["flower"].keys() != {"parent"}:
-            raise ManifestError(f"{where}: {src} is not a plain {FLOATING_LOADER} model")
-        return self.resolved_model(model["flower"]["parent"], where)
-
-    def floating_item_model(self, src: str, where: str) -> dict:
-        """The loader's item form, baked: the grass island plus the flower at half size, with the flower's transforms."""
-        flower, island = self.floating_flower(src, where), self.resolved_model(FLOATING_ISLAND, where)
+                or model["flower"] != {"parent": f"{NS}:block/{name}"}:
+            raise ManifestError(f"{where}: jar {path} is not the {FLOATING_LOADER} model of block/{name}")
+        flower, island = (self.resolved_model(m, where) for m in (model["flower"]["parent"], FLOATING_ISLAND))
         if shared := flower["textures"].keys() & island["textures"].keys():
             raise ManifestError(f"{where}: flower and island both name textures {sorted(shared)}")
 
@@ -450,18 +452,9 @@ class Build:
                 out["rotation"] = {**out["rotation"], "origin": shrink(out["rotation"]["origin"])}
             return out
 
-        return {"parent": "minecraft:block/block", **flower, "textures": {**island["textures"], **flower["textures"]},
-                "elements": island["elements"] + [scaled(e) for e in flower["elements"]]}
-
-    def floating_block_model(self, src: str, where: str) -> dict:
-        """The block is drawn by its block entity renderer, so its model only carries the flower's particle."""
-        textures = self.floating_flower(src, where)["textures"]
-        particle = textures.get("particle", "")
-        while particle.startswith("#"):
-            particle = textures.get(particle[1:], "")
-        if not particle:
-            raise ManifestError(f"{where}: {src} resolves no particle texture")
-        return {"textures": {"particle": particle}}
+        composed = {"parent": "minecraft:block/block", **flower, "textures": {**island["textures"], **flower["textures"]},
+                    "elements": island["elements"] + [scaled(e) for e in flower["elements"]]}
+        self.put(path, dumps(composed), manifest)
 
     def add_lang(self, key: str, value: str, manifest: str):
         if self.lang.get(key, (value,))[0] != value:
@@ -477,10 +470,6 @@ class Build:
                 data = dumps(respell_loot(self.jar.json(src), name, f"{NS}:blocks/{name}"))
             elif kind == "loot_tables" and transform is None:
                 data = dumps(respell_loot(self.jar.json(src), name, None))
-            elif kind == "item_models" and transform == "floating":
-                data = dumps(self.floating_item_model(src, f"{manifest}: item model {name}"))
-            elif kind == "block_models" and transform == "floating":
-                data = dumps(self.floating_block_model(src, f"{manifest}: block model {name}"))
             elif kind == "recipes" and transform is None:
                 data = dumps(respell_recipe(self.jar.json(src), name))
             elif kind == "recipes" and transform == "gog_base":
@@ -564,6 +553,10 @@ class Build:
                 raise ManifestError(f"{name}: `items` takes no transform")
             self.put(f"assets/{NS}/items/{item}.json",
                      dumps({"model": {"type": "minecraft:model", "model": f"{NS}:item/{item}"}}), name)
+        for flower, transform in entries(name, "floating_item_models", m.get("floating_item_models", [])):
+            if transform is not None:
+                raise ManifestError(f"{name}: `floating_item_models` takes no transform")
+            self.floating_item_model(name, flower)
         if m.get("lang"):
             jar_lang = self.jar.json(LANG)
             for key in (k for spec in m["lang"] for k in per_colour(spec)):
