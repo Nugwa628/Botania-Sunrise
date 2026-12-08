@@ -1,0 +1,27 @@
+{
+  "category": "mana",
+  "icon": "botania:spark_upgrade_dispersive",
+  "name": "botania.entry.sparkUpgrades",
+  "pages": [
+    {
+      "text": "botania.page.sparkUpgrades0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.sparkUpgrades1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.sparkUpgrades2",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.sparkUpgrades3",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.sparkUpgrades4",
+      "type": "text"
+    }
+  ]
+}

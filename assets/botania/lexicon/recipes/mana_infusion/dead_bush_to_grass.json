@@ -1,0 +1,15 @@
+{
+  "catalyst": {
+    "block": "botania:alchemy_catalyst",
+    "type": "block"
+  },
+  "group": "botania:shrub_cycle",
+  "input": {
+    "item": "minecraft:dead_bush"
+  },
+  "mana": 500,
+  "output": {
+    "item": "minecraft:short_grass"
+  },
+  "type": "botania:mana_infusion"
+}

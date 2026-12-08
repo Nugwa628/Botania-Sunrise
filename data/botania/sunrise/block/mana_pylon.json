@@ -1,0 +1,45 @@
+{
+  "collision_shapes": {
+    "default": [
+      [
+        0.125,
+        0.0,
+        0.125,
+        0.875,
+        1.3125,
+        0.875
+      ]
+    ]
+  },
+  "default_state": {
+    "waterlogged": "false"
+  },
+  "properties": {
+    "explosion_resistance": 5.5,
+    "hardness": 5.5,
+    "light": 7,
+    "map_color": 17,
+    "occludes": false,
+    "render_shape": "ENTITYBLOCK_ANIMATED",
+    "requires_tool": true,
+    "sounds": "minecraft:iron_block"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.125,
+        0.0,
+        0.125,
+        0.875,
+        1.3125,
+        0.875
+      ]
+    ]
+  },
+  "state_properties": {
+    "waterlogged": {
+      "type": "boolean"
+    }
+  },
+  "template": "minecraft:stone"
+}

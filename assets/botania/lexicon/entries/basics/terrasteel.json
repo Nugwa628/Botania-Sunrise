@@ -1,0 +1,35 @@
+{
+  "category": "basics",
+  "icon": "botania:terrasteel_ingot",
+  "name": "botania.entry.terrasteel",
+  "pages": [
+    {
+      "text": "botania.page.terrasteel0.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:terra_plate"
+      ],
+      "text": "botania.page.terrasteel1",
+      "title": "botania.page.terrasteel4",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.terrasteel2",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.terrasteel4",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:terra_plate/terrasteel_ingot"
+      ],
+      "text": "botania.page.terrasteel3",
+      "type": "terra_plate"
+    }
+  ],
+  "priority": true
+}
