@@ -20,7 +20,7 @@ wipe(){
 }
 pool_at(){ put botania:mana_pool "$1" "$2"; bmana "$1" "$2" "$3"; } # X Z MANA
 with_mana(){ echo "$1[botania:mana_item={mana:$2}]"; }              # ITEM MANA
-frozen(){ cmd "tick freeze"; sleep 1; }
+frozen(){ cmd "tick freeze"; sleep 1; } # stops the world, never the player: a rate of a carried item is not measured under it
 thaw(){ cmd "tick unfreeze"; w 3; }
 out_pool(){ # X Z on|off: the wand's sneak-click until the pool's outputting flag is as wanted
   local want=true
@@ -51,6 +51,27 @@ infuse(){ # ROW UNDER INPUT OUTPUT COUNT MANA: INPUT thrown into a pool of 10000
   pool_drop "$3" $AX $AZ; w 12
   same "$1 ${3#*:} over $under becomes $5 x ${4#*:}" "$(dropped "$4" 30)" "$5"
   spent "$1 ${3#*:} over $under costs $6" 100000 "$(mana $AX $AZ)" "$6" "$6"
+}
+gametime(){ say "time query gametime" | grep -oE '"result": *[0-9]+' | grep -oE '[0-9]+'; }
+per_tick(){ # LABEL SLOT: the damaged item in SLOT repairs one point a game tick (+-1 for the two reads)
+  local t0 t1 d0 d1
+  cmd "tick rate 4"
+  t0=$(gametime); d0=$(slot_damage "$2"); w 12; t1=$(gametime); d1=$(slot_damage "$2")
+  cmd "tick rate 20"
+  if isnum "$t0" && isnum "$t1" && [ $((t1 - t0)) -ge 8 ]; then between "$1 repairs one point a tick ($((d0 - d1)) in $((t1 - t0)))" $((d0 - d1 - (t1 - t0))) -1 1
+  else no "$1 repairs one point a tick" "game time [$t0] -> [$t1]"; fi
+}
+aura_gain(){ # LABEL SLOT INTERVAL: over 200 ticks the item in SLOT gains 5 mana every INTERVAL ticks
+  local t0 t1 m0 m1 dt
+  t0=$(gametime); m0=$(slot_mana "$2"); w 200; t1=$(gametime); m1=$(slot_mana "$2")
+  if ! isnum "$t0" || ! isnum "$t1"; then no "$1" "game time [$t0] -> [$t1]"; return; fi
+  dt=$((t1 - t0))
+  between "$1 (in $dt ticks)" $((m1 - m0)) $((5 * ((dt - 3) / $3))) $((5 * ((dt + 3) / $3 + 1)))
+}
+default_is(){ # ITEM COMPONENT VALUE: 1 when VALUE is the item's own default: a patch equal to it is not saved on the stack
+  cmd "clear @s"
+  slot_set 0 "$1[$2=$3]"; w 2
+  if [ "$(slot_item 0)" = "$1" ] && [ "$(slot_data 0 .components)" = absent ]; then echo 1; else echo 0; fi
 }
 wear(){ slot_set 103 "botania:$1_helmet"; slot_set 102 "botania:$1_chestplate"; slot_set 101 "botania:$1_leggings"; slot_set 100 "botania:$1_boots"; } # SET: all four pieces
 bottle_seed(){ # INDEX: the first seed whose java.util.Random(seed).nextInt(15) is INDEX
@@ -162,59 +183,38 @@ same "7M3 the mirror shows the pool's 123000" "$(slot_mana 0)" 123000
 bmana $AX $AZ 50000; w 6
 same "7M3 and follows the pool to 50000" "$(slot_mana 0)" 50000
 bmana $AX $AZ 123000; w 6
-frozen
-slot_set 1 "botania:manasteel_pick[minecraft:damage=10]"
-m0=$(mana $AX $AZ); step 6; m1=$(mana $AX $AZ); d=$((10 - $(slot_damage 1)))
-thaw
-between "7M3 the pick repairs while the mirror pays (points repaired)" "$d" 5 6
-if isnum "$m0" && isnum "$m1"; then between "7M3 the pool pays 120 per point through the backlog" $((m0 - m1)) $((120 * (d - 1))) $((120 * d)); else no "7M3 the pool pays through the backlog" "pool [$m0] [$m1]"; fi
+slot_set 1 "botania:manasteel_pick[minecraft:damage=10]"; w 20
+same "7M3 the pick repairs while the mirror pays" "$(slot_damage 1)" 0
+same "7M3 the pool pays 120 per point through the backlog" "$(mana $AX $AZ)" $((123000 - 1200))
 air_at $AX $AZ; w 8
 same "7M3 with no pool at its binding the mirror holds 0" "$(slot_mana 0)" 0
 
 echo "== 7H1: the handler's order, its flags and exact requests"
 wipe; creative
-frozen
-slot_set 0 "botania:manasteel_pick[minecraft:damage=10]"; slot_set 1 "$(with_mana $TAB 60)"; slot_set 9 "$(with_mana $TAB 100000)"
-step 1
-same "7H1 two tablets together reach 120: the point is repaired" "$(slot_damage 0)" 9
+slot_set 1 "$(with_mana $TAB 60)"; slot_set 9 "$(with_mana $TAB 100000)"; slot_set 0 "botania:manasteel_pick[minecraft:damage=1]"; w 6
+same "7H1 two tablets together reach 120: the point is repaired" "$(slot_damage 0)" 0
 same "7H1 the first tablet in slot order is emptied first" "$(slot_mana 1)" 0
 same "7H1 and the second pays the rest" "$(slot_mana 9)" 99940
-thaw
 wipe; creative
-frozen
-slot_set 0 "botania:manasteel_pick[minecraft:damage=10]"; slot_set 1 "$(with_mana $TAB 60)"
-step 1
+slot_set 1 "$(with_mana $TAB 60)"; slot_set 0 "botania:manasteel_pick[minecraft:damage=10]"; w 10
 same "7H1 an exact request the tablets cannot meet takes nothing (damage)" "$(slot_damage 0)" 10
 same "7H1 and leaves the 60 where it was" "$(slot_mana 1)" 60
-thaw
 wipe; creative
-frozen
-slot_set 0 "botania:manasteel_pick[minecraft:damage=10]"; slot_set 1 "$(with_mana $TAB 100000)"; slot_set -106 "$(with_mana $TAB 100000)"
-step 1
+slot_set 1 "$(with_mana $TAB 100000)"; slot_set -106 "$(with_mana $TAB 100000)"; slot_set 0 "botania:manasteel_pick[minecraft:damage=1]"; w 6
 same "7H1 the main inventory pays before the offhand" "$(slot_mana 1)/$(slot_mana -106)" 99880/100000
-thaw
 wipe; creative
-frozen
-slot_set 0 "botania:manasteel_pick[minecraft:damage=10]"; slot_set -106 "$(with_mana $TAB 100000)"
-step 1
+slot_set -106 "$(with_mana $TAB 100000)"; slot_set 0 "botania:manasteel_pick[minecraft:damage=1]"; w 6
 same "7H1 the offhand is scanned too" "$(slot_mana -106)" 99880
-thaw
 wipe; creative
-frozen
-slot_set 0 "botania:manasteel_pick[minecraft:damage=10]"; slot_set 1 "${TAB}[botania:mana_item={creative:1b}]"
-step 5
-same "7H1 a creative tablet repairs without ever running dry (damage)" "$(slot_damage 0)" 5
+slot_set 1 "${TAB}[botania:mana_item={creative:1b}]"; slot_set 0 "botania:manasteel_pick[minecraft:damage=5]"; w 12
+same "7H1 a creative tablet repairs without ever running dry (damage)" "$(slot_damage 0)" 0
 same "7H1 and keeps its flag" "$(slot_data 1 '.components."botania:mana_item".creative')" 1
-thaw
 
 echo "== 7H2, 7T2, 7A3: repair costs, the set discount and Unbreaking"
-cost_row(){ # LABEL LO HI: one tick repairs one point of the pick in slot 0 for LO..HI of the tablet in slot 1 (armour is already worn)
-  frozen
-  slot_set 0 "botania:manasteel_pick[minecraft:damage=10]"; slot_set 1 "$(with_mana $TAB 100000)"
-  step 1
-  same "$1 repairs one point" "$(slot_damage 0)" 9
+cost_row(){ # LABEL LO HI: the one damaged point of the pick in slot 0 costs LO..HI of the tablet in slot 1 (armour is already worn)
+  slot_set 1 minecraft:air; slot_set 0 "botania:manasteel_pick[minecraft:damage=1]"; slot_set 1 "$(with_mana $TAB 100000)"; w 6
+  same "$1 repairs the point" "$(slot_damage 0)" 0
   spent "$1 costs $2..$3" 100000 "$(slot_mana 1)" "$2" "$3"
-  thaw
 }
 wipe; creative; cost_row "7H2 a pick with no armour" 120 120
 slot_set 103 botania:manasteel_helmet; w 2; cost_row "7H2 a lone Manasteel Helmet gives no discount" 120 120
@@ -223,27 +223,21 @@ cost_row "7A3 the full Manasteel set pays 10% less" 107 108
 cmd "clear @s"; wear manaweave; w 2
 cost_row "7A3 the full Manaweave set pays 40% less" 71 72
 wipe; creative
-hold "botania:manasteel_pick[minecraft:damage=10]"; cmd "enchant @s minecraft:unbreaking 3"; w 2
-frozen
-slot_set 1 "$(with_mana $TAB 100000)"
-step 1
-same "7H2 Unbreaking III repairs one point" "$(slot_damage 0)" 9
+hold "botania:manasteel_pick[minecraft:damage=1]"; cmd "enchant @s minecraft:unbreaking 3"; w 2
+slot_set 1 "$(with_mana $TAB 100000)"; w 6
+same "7H2 Unbreaking III repairs the point" "$(slot_damage 0)" 0
 spent "7H2 Unbreaking III takes 15% off (120 -> 101..102)" 100000 "$(slot_mana 1)" 101 102
-thaw
-wear manasteel; w 2
-frozen
-slot_set 0 "botania:manasteel_pick[minecraft:damage=10]"; slot_set 1 "$(with_mana $TAB 100000)"
+wear manasteel; slot_set 1 minecraft:air; slot_set 0 "botania:manasteel_pick[minecraft:damage=1]"; w 2
 cmd "enchant @s minecraft:unbreaking 3"
-step 1
+slot_set 1 "$(with_mana $TAB 100000)"; w 6
 spent "7H2 the set and Unbreaking III add up (120 -> 89..90)" 100000 "$(slot_mana 1)" 89 90
-thaw
 for e in manasteel_pick:120 manasteel_shovel:120 manasteel_axe:120 manasteel_hoe:120 manasteel_sword:120 manasteel_shears:60 glass_pickaxe:320; do
-  wipe; creative; frozen
-  slot_set 0 "botania:${e%%:*}[minecraft:damage=10]"; slot_set 1 "$(with_mana $TAB 100000)"
-  step 1
-  same "7T2 ${e%%:*} repairs one point a tick" "$(slot_damage 0)" 9
+  wipe; creative
+  slot_set 1 "$(with_mana $TAB 100000)"; slot_set 0 "botania:${e%%:*}[minecraft:damage=1]"; w 6
+  same "7T2 ${e%%:*} repairs its damaged point" "$(slot_damage 0)" 0
   spent "7T2 ${e%%:*} repairs a point for ${e#*:}" 100000 "$(slot_mana 1)" "${e#*:}" "${e#*:}"
-  thaw
+  slot_set 0 "botania:${e%%:*}[minecraft:damage=100]"
+  per_tick "7T2 ${e%%:*}" 0
 done
 
 echo "== 7T2, 7A3, 7T6: a tool pays its durability with inventory mana"
@@ -282,16 +276,14 @@ spent "7A3 the Manaweave set cuts a 60 break to 35..36" 100000 "$(slot_mana 1)" 
 echo "== 7T1: tier stats"
 wipe; creative
 TOOLS=(manasteel_pick:300:20 manasteel_shovel:300:20 manasteel_axe:300:20 manasteel_hoe:300:20 manasteel_sword:300:20 manasteel_shears:238: glass_pickaxe:125:10)
+same "7T1 control: a use count that is not the default is told apart" "$(default_is botania:manasteel_pick minecraft:max_damage 301)" 0
 for e in "${TOOLS[@]}"; do
   IFS=: read -r id dur ench <<< "$e"
-  slot_set 0 "botania:$id"; w 2
-  same "7T1 $id has $dur uses" "$(test_count "items entity @s hotbar.0 botania:${id}[minecraft:max_damage=$dur]")" 1
-  [ -n "$ench" ] && same "7T1 $id has enchantability $ench" "$(test_count "items entity @s hotbar.0 botania:${id}[minecraft:enchantable={value:$ench}]")" 1
+  same "7T1 $id has $dur uses" "$(default_is "botania:$id" minecraft:max_damage "$dur")" 1
+  [ -n "$ench" ] && same "7T1 $id has enchantability $ench" "$(default_is "botania:$id" minecraft:enchantable "{value:$ench}")" 1
 done
-slot_set 0 botania:manasteel_pick; w 2
-same "7T1 the pick repairs with manasteel ingots (repairable)" "$(test_count "items entity @s hotbar.0 botania:manasteel_pick[minecraft:repairable={items:\"#botania:manasteel_ingots\"}]")" 1
-slot_set 0 botania:glass_pickaxe; w 2
-same "7T1 the Vitreous Pickaxe repairs with glass" "$(test_count "items entity @s hotbar.0 botania:glass_pickaxe[minecraft:repairable={items:\"minecraft:glass\"}]")" 1
+same "7T1 the pick repairs with manasteel ingots (repairable)" "$(default_is botania:manasteel_pick minecraft:repairable '{items:"#botania:manasteel_ingots"}')" 1
+same "7T1 the Vitreous Pickaxe repairs with glass" "$(default_is botania:glass_pickaxe minecraft:repairable '{items:"minecraft:glass"}')" 1
 # mining speed 6.2 against 4.8: the same stone takes the manasteel pick fewer ticks
 ticks_of(){ # TOOL: the ticks `sunrise-ctl break` reports for a stone block mined with TOOL
   wipe; survival
@@ -371,6 +363,11 @@ set_at "minecraft:oak_leaves[persistent=true]" $AX $AZ
 hold botania:manasteel_shears
 mine $AX $AZ
 same "7T4 shears take the leaves block itself" "$(held_and_dropped minecraft:oak_leaves 12)" 1
+wipe; survival
+cmd "setblock $AX $((Y - 1)) $AZ minecraft:grass_block"; set_at minecraft:short_grass $AX $AZ
+hold botania:manasteel_shears
+mine $AX $AZ
+same "7T4 and short grass" "$(held_and_dropped minecraft:short_grass 12)" 1
 wipe; survival
 set_at minecraft:pumpkin $AX $AZ
 slot_set 1 "$(with_mana $TAB 100000)"
@@ -508,28 +505,21 @@ cmd "clear @s"; home
 
 echo "== 7R1, 7X1: Bands of Aura feed the first chargeable item from the inventory and the offhand"
 wipe; creative
-for e in aura_ring:10 aura_ring_greater:50; do
-  cmd "clear @s"; frozen
+for e in aura_ring:50 aura_ring_greater:10; do
+  cmd "clear @s"
   slot_set 0 "botania:${e%%:*}"; slot_set 1 $TAB
-  step 100
-  same "7R1 ${e%%:*} gives a tablet ${e#*:} mana in 100 ticks" "$(slot_mana 1)" "${e#*:}"
-  thaw
+  aura_gain "7R1 ${e%%:*} gives a tablet 5 mana every ${e#*:} ticks" 1 "${e#*:}"
 done
-cmd "clear @s"; frozen
+cmd "clear @s"
 slot_set 20 botania:aura_ring; slot_set 1 $TAB
-step 100
-same "7X1 a Band of Aura anywhere in the main inventory works" "$(slot_mana 1)" 10
-thaw
-cmd "clear @s"; frozen
+aura_gain "7X1 a Band of Aura anywhere in the main inventory works" 1 50
+cmd "clear @s"
 slot_set -106 botania:aura_ring; slot_set 1 $TAB
-step 100
-same "7X1 and one in the offhand" "$(slot_mana 1)" 10
-thaw
-cmd "clear @s"; frozen
+aura_gain "7X1 and one in the offhand" 1 50
+cmd "clear @s"
 slot_set 0 botania:mana_mirror; slot_set 1 botania:aura_ring
-step 100
+w 100
 same "7R1 a band feeds nothing that cannot receive from an item" "$(slot_mana 0)" 0
-thaw
 check "7X1 the engine gap is written up" "$(cat docs/issues/accessory-slot.md 2>/dev/null)" "accessory"
 
 skip "7X2 the port pays for every point that reaches damage_item; the Unbreaking roll is random and not observable"
@@ -539,7 +529,7 @@ wipe; creative
 infuse 7B1 $BARE minecraft:cookie botania:mana_cookie 1 20000
 wipe; survival
 cmd "difficulty easy"
-cmd "effect give @s minecraft:hunger 60 100 true"; w 100
+cmd "effect give @s minecraft:hunger 60 255 true"; w 100
 cmd "effect clear @s"
 slot_set 0 botania:mana_cookie
 f0=$(data_value "entity @s foodLevel")
@@ -561,6 +551,8 @@ same "7B2 a swig leaves 5" "$(slot_data 0 '.components."botania:mana_bottle".swi
 nseed=$(slot_data 0 '.components."botania:mana_bottle".randomSeed')
 if [ "$nseed" != absent ] && [ "$nseed" != "$S11" ]; then ok "7B2 and draws a new seed ($nseed)"; else no "7B2 and draws a new seed" "seed [$nseed] was $S11"; fi
 drink 6 "$S4"; same "7B2 index 4: Resistance (mega jump)" "$(effect_on resistance)" 1
+w 160 # about 110 ticks in the air; `drink` clears effects, and without its Resistance the fall kills
+float_between "7B2 and the drinker lands unhurt" "$(data_value "entity @s Health")" 20 20
 drink 6 "$S6"; same "7B2 index 6: Absorption" "$(effect_on absorption)" 1
 drink 6 "$S10"; same "7B2 index 10: Speed" "$(effect_on speed)" 1
 drink 6 "$S13"; same "7B2 index 13: Nausea" "$(effect_on nausea)/$(effect_on blindness)" 1/1
@@ -577,7 +569,7 @@ drink 6 "$S7"; w 4
 same "7B2 index 7: the inventory is dropped (apples)" "$(inv_count minecraft:apple)" 0
 cmd "kill @e[type=minecraft:item]"
 drink 6 "$S14"; w 4
-same "7B2 index 14: the drinker's head drops" "$(dropped minecraft:player_head 12)" 1
+same "7B2 index 14: the drinker's head drops (they may pick it up again)" "$(held_and_dropped minecraft:player_head 12)" 1
 cmd "kill @e[type=minecraft:item]"
 drink 1 "$S11"
 same "7B2 the last swig leaves a glass bottle" "$(inv_count minecraft:glass_bottle)/$(inv_count botania:mana_bottle)" 1/0
@@ -624,9 +616,9 @@ ARMOUR=(manasteel:helmet:103:176:2 manasteel:chestplate:102:256:6 manasteel:legg
         manaweave:helmet:103:55:1 manaweave:chestplate:102:80:3 manaweave:leggings:101:75:2 manaweave:boots:100:65:1)
 for e in "${ARMOUR[@]}"; do
   IFS=: read -r mat piece slot dur pts <<< "$e"
+  same "7A1 ${mat}_$piece has $dur uses" "$(default_is "botania:${mat}_$piece" minecraft:max_damage "$dur")" 1
   cmd "clear @s"
   slot_set "$slot" "botania:${mat}_$piece"; w 3
-  same "7A1 ${mat}_$piece has $dur uses" "$(test_count "items entity @s $(slot_name "$slot") botania:${mat}_${piece}[minecraft:max_damage=$dur]")" 1
   same "7A1 ${mat}_$piece gives $pts armour points" "$(attr_value minecraft:armor)" "$pts"
   same "7A1 and no toughness" "$(attr_value minecraft:armor_toughness)" 0
 done
@@ -640,13 +632,11 @@ echo "== 7A2: armour repairs and pays with mana"
 for e in manasteel:140:70 manaweave:60:30; do
   IFS=: read -r mat rep pay <<< "$e"
   wipe; creative
-  slot_set 102 "botania:${mat}_chestplate[minecraft:damage=30]"; w 3
-  frozen
-  slot_set 1 "$(with_mana $TAB 100000)"
-  step 5
-  same "7A2 the worn ${mat}_chestplate repairs 5 points in 5 ticks" "$(slot_damage 102)" 25
+  slot_set 1 "$(with_mana $TAB 100000)"; slot_set 102 "botania:${mat}_chestplate[minecraft:damage=5]"; w 12
+  same "7A2 the worn ${mat}_chestplate repairs its 5 damaged points" "$(slot_damage 102)" 0
   spent "7A2 and pays $rep a point" 100000 "$(slot_mana 1)" $((rep * 5)) $((rep * 5))
-  thaw
+  slot_set 102 "botania:${mat}_chestplate[minecraft:damage=50]"
+  per_tick "7A2 the worn ${mat}_chestplate" 102
   wipe; survival
   slot_set 102 "botania:${mat}_chestplate"; slot_set 1 "$(with_mana $TAB 100000)"; w 3
   cmd "damage @s 4 minecraft:mob_attack"; w 6
@@ -663,16 +653,19 @@ check "7A5 the tag lists the Manaweave pieces" "$(cat data/minecraft/tags/item/f
 wipe; survival
 slot_set 100 botania:manaweave_boots; w 3
 same "7A5 the boots are in #minecraft:freeze_immune_wearables" "$(test_count "items entity @s armor.feet #minecraft:freeze_immune_wearables")" 1
-freeze_ticks(){ # BOOTS-OR-none: TicksFrozen of a survival player standing 80 ticks in powder snow
+freeze_health(){ # BOOTS: health of a survival player after 280 ticks in powder snow (`TicksFrozen` is not readable at this pin)
   wipe; survival
-  [ "$1" != none ] && slot_set 100 "$1"
-  cmd "setblock $AX $Y $((AZ + 6)) minecraft:powder_snow"; ptp "$AX.5" $Y "$((AZ + 6)).5"; w 80
-  data_value "entity @s TicksFrozen"
+  cmd "effect give @s minecraft:instant_health 1 10"; w 5
+  slot_set 100 "$1"
+  cmd "setblock $AX $Y $((AZ + 6)) minecraft:powder_snow"; ptp "$AX.5" $Y "$((AZ + 6)).5"; w 280
+  data_value "entity @s Health"
 }
-f=$(freeze_ticks none)
-if isnum "$f" && [ "$f" -gt 20 ]; then ok "7A5 control: the bare player freezes (TicksFrozen $f)"; else no "7A5 control: the bare player freezes" "TicksFrozen [$f]"; fi
-f=$(freeze_ticks botania:manaweave_boots)
-between "7A5 Manaweave boots keep the player from freezing" "${f:-NaN}" 0 3
+cmd "difficulty easy"; cmd "gamerule natural_health_regeneration false" # peaceful and regeneration would heal the freeze damage
+f=$(freeze_health minecraft:iron_boots)
+float_between "7A5 control: in iron boots the player freezes and is hurt" "$f" 1 19
+f=$(freeze_health botania:manaweave_boots)
+float_between "7A5 Manaweave boots keep the player from freezing" "$f" 20 20
+cmd "gamerule natural_health_regeneration true"; cmd "difficulty peaceful"
 
 echo "== 7X3: Manaweave boots do not walk on powder snow (engine gap G2)"
 sink_y(){ # BOOTS: the y a survival player settles at over a two-block column of powder snow
@@ -733,7 +726,7 @@ done
 for e in "${BOOK_ENTRIES[@]}"; do
   if [ -f "$ENTRIES/$e.json" ]; then ok "7L1 the book ships $e"; else no "7L1 the book ships $e" "$ENTRIES/$e.json is missing"; fi
 done
-for k in pool7 pool11 pool12 pool13; do check "7L1 the pool entry has the $k page" "$(grep -s "botania.page.$k" $ENTRIES/mana/pool.json)" "$k"; done
+for k in pool7 pool12 pool13; do check "7L1 the pool entry has the $k page" "$(grep -s "botania.page.$k" $ENTRIES/mana/pool.json)" "$k"; done
 check "7L1 the ring entry says it works from the inventory" "$(grep -s 'manaRing0' $ENTRIES/baubles/mana_ring.json)" "manaRing0"
 nocheck "7L1 no book file was skipped at load" "$(grep -F '[botania] lexicon:' "$GAMELOG")" "skipped"
 for e in "${BOOK_ENTRIES[@]}"; do

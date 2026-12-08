@@ -2,11 +2,12 @@
 use std::sync::OnceLock;
 
 use mod_api::{
-    BlockDropsEvent, BlockFace, BlockPos, CanPerformActionEvent, DamageItemEvent, Direction, Flow,
-    Hand, Host, HostBlockStates, HostSide, HostTransaction, InteractionResult, InventoryTickEvent,
-    ItemAbilityContext, ItemDrop, ItemKey, ItemPart, ItemPlace, ItemStack, ItemStackView,
-    LevelHost, LivingRef, PlacementContext, PlacementSource, Registrar, RegistrationContext,
-    ServerHost, SoundSource, TagKey, UseOnEvent,
+    BlockDropsEvent, BlockFace, BlockPos, CanPerformActionEvent, DamageItemEvent, DataLoadContext,
+    Direction, Flow, Hand, Host, HostBlockStates, HostSide, HostTransaction, InteractionResult,
+    InventoryTickEvent, ItemAbilityContext, ItemDrop, ItemKey, ItemPart, ItemPlace, ItemStack,
+    ItemStackView, LevelHost, LivingRef, LootTableLoadEvent, PlacementContext, PlacementSource,
+    Registrar, RegistrationContext, ServerHost, SoundSource, TagKey, UseOnEvent,
+    serde_json::{Value, json},
 };
 
 use crate::mana_item::{self, ARMOR_SLOTS, OFFHAND_SLOT};
@@ -20,6 +21,9 @@ const SHEARS_MANA: i32 = 30;
 const GLASS_MANA: i32 = 160;
 /// `MPick:80`: the pick's cooldown after placing a torch.
 const PLACE_COOLDOWN_TICKS: i32 = 5;
+
+/// Vanilla's shears loot predicate, which names `minecraft:shears` alone.
+const CAN_SHEAR: &str = "minecraft:tool/can_shear";
 
 /// `ManasteelPickaxeItem.TORCH_PATTERN`'s word.
 const TORCH: &str = "torch";
@@ -457,6 +461,25 @@ impl BotaniaModule for ToolsModule {
         drop_glass(level, event);
         Flow::Continue
     }
+
+    fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
+        widen_shears_loot(event.table);
+    }
+}
+
+// Forge's rule: a stack with `shears_dig` takes whatever vanilla shears take.
+fn widen_shears_loot(node: &mut Value) {
+    match node {
+        Value::String(id) if id == CAN_SHEAR => {
+            *node = json!({"type": "minecraft:any_of", "terms": [
+                CAN_SHEAR,
+                {"type": "neoforge:can_item_perform_ability", "ability": "shears_dig"},
+            ]});
+        }
+        Value::Array(values) => values.iter_mut().for_each(widen_shears_loot),
+        Value::Object(fields) => fields.values_mut().for_each(widen_shears_loot),
+        _ => {}
+    }
 }
 
 #[cfg(test)]
@@ -610,5 +633,18 @@ mod tests {
         ] {
             assert!(MANIFEST.contains(&format!("tag = \"{tag}\"")), "{tag}");
         }
+    }
+
+    #[test]
+    fn shears_loot_also_takes_any_stack_that_digs_as_shears() {
+        let mut table = json!({"pools": [{"entries": [{"condition": {
+            "type": "minecraft:any_of",
+            "terms": [CAN_SHEAR, "minecraft:tool/can_silk_touch"],
+        }}]}]});
+        widen_shears_loot(&mut table);
+        let terms = &table["pools"][0]["entries"][0]["condition"]["terms"];
+        assert_eq!(terms[0]["terms"][0], CAN_SHEAR);
+        assert_eq!(terms[0]["terms"][1]["ability"], "shears_dig");
+        assert_eq!(terms[1], "minecraft:tool/can_silk_touch");
     }
 }

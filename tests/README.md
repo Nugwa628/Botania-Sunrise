@@ -306,18 +306,24 @@ new Lexica entries and a save and reload. Like slices 5 and 6 it crafts from `da
 `assets/botania/lexicon`, so it needs the imported assets of the build under test, and it uses the same wiped arena.
 
 - Mana items sit in numbered inventory slots (`slot_set`) and are read back with `data get entity @s Inventory[{Slot:Nb}]`
-  (`botania:mana_item` and `minecraft:damage`). Under `tick freeze` the suite sets its stacks first and then `step`s, so
-  a rate is an exact count of ticks. Armour and offhand slots fall back to the `equipment` path when `Inventory` lacks them.
-- Item stats that live on the item prototype (durability, enchantability, repair) are read with an `execute if items`
-  predicate, because `data get` shows only a stack's own component changes.
+  (`botania:mana_item` and `minecraft:damage`). Armour and offhand slots fall back to the `equipment` path when
+  `Inventory` lacks them.
+- `/tick freeze` stops the world but never the player, so a carried item keeps ticking under it. Pool and spark rates
+  are exact under `tick freeze` and `step`; for carried items the suite puts every source in place before the damaged
+  item, checks the exact price of the damaged points, and measures a rate against the game time (`tick rate 4` for the
+  one-point-a-tick repair; the aura bands over 200 ticks).
+- Item stats that live on the item prototype (durability, enchantability, repair) are read by setting that value as a
+  component patch: a patch equal to the default is not saved on the stack. (`execute if items` matches no default
+  component at this pin, vanilla tools included.)
 - Pool charging and draining are measured on the pool's mana (1 000 a tick) and checked against the tablet once the player
   has stepped into the pool block to pick it up (the mana lost equals the mana gained).
-- Repair costs are the deterministic way to read the tool discount: one tick repairs one point for twice the per-point mana
+- Repair costs are the deterministic way to read the tool discount: one damaged point costs twice the per-point mana
   (120 for the manasteel tools), less 10 % or 40 % with a full set and 5 % a level of Unbreaking.
 - The bottle's effect is chosen by `java.util.Random(seed).nextInt(15)`; the suite finds a seed for each index it checks.
   Indices 0, 3, 5, 8 and 9 are random or have no readout and are a SKIP.
 - Bars are checked by colour in the hotbar slot of a frame (`hotbar_px`); the creative tablet's name is checked for the
   EPIC colour in the held-item label.
+- Freezing is read from health after 280 ticks in powder snow (easy, no natural regeneration), against iron boots.
 - `7X3` asserts that Manaweave boots sink into powder snow while leather boots stand: when the engine gains the hook
   (`docs/issues/powder-snow-walking.md`) that check FAILs and the row moves to **Same**.
 - Phase 2 relaunches the world and reads back a tablet's mana, a creative tablet, a bound Mana Mirror, a bottle's swigs

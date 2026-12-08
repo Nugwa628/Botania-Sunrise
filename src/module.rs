@@ -2,9 +2,9 @@
 use mod_api::{
     AddClientReloadListenersEvent, BlockDropsEvent, ClientHost, ClientReloadHost,
     ClientReloadListenerContext, ClientResourcesReloadedEvent, ClientSetupContext,
-    ClientSetupEvent, ClientTickPostEvent, ComponentTypesEvent, EntityInteractEvent, Flow,
-    HostSide, InteractionResult, ItemModelPropertyEvent, LevelHost, LevelRef,
-    LivingEntityUseItemFinishEvent, RegisterBlockTintSourcesEvent,
+    ClientSetupEvent, ClientTickPostEvent, ComponentTypesEvent, DataLoadContext,
+    EntityInteractEvent, Flow, HostSide, InteractionResult, ItemModelPropertyEvent, LevelHost,
+    LevelRef, LivingEntityUseItemFinishEvent, LootTableLoadEvent, RegisterBlockTintSourcesEvent,
     RegisterClientItemExtensionsEvent, RegisterClientTooltipComponentFactoriesEvent,
     RegisterCommandsEvent, RegisterEntityLayersEvent, RegisterEntityRenderersEvent,
     RegisterGuiLayersEvent, RegisterItemTintSourcesEvent, RegisterParticleProvidersEvent,
@@ -256,6 +256,11 @@ pub trait BotaniaModule: Sync {
     fn block_drops(&self, level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) -> Flow {
         let _ = (level, event);
         Flow::Continue
+    }
+
+    /// `Hooks::loot_table_load` (server): every module sees each table in turn.
+    fn loot_table_load(&self, cx: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
+        let _ = (cx, event);
     }
 
     /// `Hooks::living_entity_use_item_finish` (both sides): the first module that replaces `result` wins.

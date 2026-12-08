@@ -594,7 +594,7 @@ attr_value(){ # ATTRIBUTE: the player's value of it, a whole number without its 
 import json, re, sys
 d = json.load(sys.stdin)
 chat = " ".join(str(x) for x in d.get("chat", []))
-m = re.search(r"value of (-?[0-9.]+)", chat)
+m = re.search(r"value of attribute .* is (-?[0-9.]+)", chat)
 if m:
     v = float(m.group(1))
     print(int(v) if v == int(v) else v)' 2>/dev/null

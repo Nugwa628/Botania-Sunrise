@@ -20,16 +20,16 @@ pub mod state;
 use mod_api::{
     self, AddClientReloadListenersEvent, BlockDropsEvent, ClientHost, ClientReloadHost,
     ClientReloadListenerContext, ClientResourcesReloadedEvent, ClientSetupContext,
-    ClientSetupEvent, ClientTickPostEvent, ComponentTypesEvent, EntityInteractEvent, Flow, Hooks,
-    HostSide, InteractionResult, ItemModelPropertyEvent, LevelHost, LivingEntityUseItemFinishEvent,
-    RegisterBlockTintSourcesEvent, RegisterClientItemExtensionsEvent,
-    RegisterClientTooltipComponentFactoriesEvent, RegisterCommandsEvent, RegisterEntityLayersEvent,
-    RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
-    RegisterParticleProvidersEvent, RegisterRangeSelectItemModelPropertyEvent, Registrar,
-    RegistrationContext, ReloadContext, RenderGuiPostEvent, RightClickBlockEvent,
-    ScreenClosingEvent, ScreenInitPostEvent, ScreenKeyPressedPreEvent,
-    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
-    ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
+    ClientSetupEvent, ClientTickPostEvent, ComponentTypesEvent, DataLoadContext,
+    EntityInteractEvent, Flow, Hooks, HostSide, InteractionResult, ItemModelPropertyEvent,
+    LevelHost, LivingEntityUseItemFinishEvent, LootTableLoadEvent, RegisterBlockTintSourcesEvent,
+    RegisterClientItemExtensionsEvent, RegisterClientTooltipComponentFactoriesEvent,
+    RegisterCommandsEvent, RegisterEntityLayersEvent, RegisterEntityRenderersEvent,
+    RegisterGuiLayersEvent, RegisterItemTintSourcesEvent, RegisterParticleProvidersEvent,
+    RegisterRangeSelectItemModelPropertyEvent, Registrar, RegistrationContext, ReloadContext,
+    RenderGuiPostEvent, RightClickBlockEvent, ScreenClosingEvent, ScreenInitPostEvent,
+    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
+    ScreenRenderPostEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
 };
 use module::BotaniaModule;
 
@@ -250,6 +250,10 @@ impl Hooks for Botania {
             }
         }
         flow
+    }
+
+    fn loot_table_load(&self, cx: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
+        modules().for_each(|module| module.loot_table_load(cx, event));
     }
 
     fn living_entity_use_item_finish(
