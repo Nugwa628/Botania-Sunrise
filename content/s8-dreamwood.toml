@@ -1,1 +1,416 @@
+# Format: docs/assets.md. The elven trade and dreamwood twig recipes are not listed here.
 description = "s8-dreamwood: Glimmering livingwood and dreamwood block families, tags and recipes (docs/slices/s8.md §6.1)."
+
+blockstates = [
+  "glimmering_livingwood_log", "glimmering_livingwood", "glimmering_stripped_livingwood_log",
+  "glimmering_stripped_livingwood", "dreamwood_log", "dreamwood", "stripped_dreamwood_log", "stripped_dreamwood",
+  "glimmering_dreamwood_log", "glimmering_dreamwood", "glimmering_stripped_dreamwood_log",
+  "glimmering_stripped_dreamwood", "dreamwood_planks", "dreamwood_planks_stairs", "dreamwood_planks_slab",
+  "mossy_dreamwood_planks", "framed_dreamwood", "pattern_framed_dreamwood", "dreamwood_stairs", "dreamwood_slab",
+  "dreamwood_wall", "stripped_dreamwood_stairs", "stripped_dreamwood_slab", "stripped_dreamwood_wall",
+  "dreamwood_fence", "dreamwood_fence_gate",
+]
+
+block_models = [
+  "dreamwood", "dreamwood_1", "dreamwood_2", "dreamwood_3", "dreamwood_4", "dreamwood_5", "dreamwood_fence_gate",
+  "dreamwood_fence_gate_open", "dreamwood_fence_gate_wall", "dreamwood_fence_gate_wall_open",
+  "dreamwood_fence_post", "dreamwood_fence_side", "dreamwood_horizontal", "dreamwood_horizontal_1",
+  "dreamwood_horizontal_2", "dreamwood_horizontal_3", "dreamwood_horizontal_4", "dreamwood_horizontal_5",
+  "dreamwood_log", "dreamwood_log_1", "dreamwood_log_2", "dreamwood_log_3", "dreamwood_log_4", "dreamwood_log_5",
+  "dreamwood_log_horizontal", "dreamwood_log_horizontal_1", "dreamwood_log_horizontal_2",
+  "dreamwood_log_horizontal_3", "dreamwood_log_horizontal_4", "dreamwood_log_horizontal_5", "dreamwood_planks",
+  "dreamwood_planks_slab", "dreamwood_planks_slab_top", "dreamwood_planks_stairs", "dreamwood_planks_stairs_inner",
+  "dreamwood_planks_stairs_outer", "dreamwood_slab", "dreamwood_slab_1", "dreamwood_slab_2", "dreamwood_slab_3",
+  "dreamwood_slab_4", "dreamwood_slab_5", "dreamwood_slab_top", "dreamwood_slab_top_1", "dreamwood_slab_top_2",
+  "dreamwood_slab_top_3", "dreamwood_slab_top_4", "dreamwood_slab_top_5", "dreamwood_stairs", "dreamwood_stairs_1",
+  "dreamwood_stairs_2", "dreamwood_stairs_3", "dreamwood_stairs_4", "dreamwood_stairs_5", "dreamwood_stairs_inner",
+  "dreamwood_stairs_inner_1", "dreamwood_stairs_inner_2", "dreamwood_stairs_inner_3", "dreamwood_stairs_inner_4",
+  "dreamwood_stairs_inner_5", "dreamwood_stairs_outer", "dreamwood_stairs_outer_1", "dreamwood_stairs_outer_2",
+  "dreamwood_stairs_outer_3", "dreamwood_stairs_outer_4", "dreamwood_stairs_outer_5", "dreamwood_wall_post",
+  "dreamwood_wall_post_1", "dreamwood_wall_post_2", "dreamwood_wall_post_3", "dreamwood_wall_post_4",
+  "dreamwood_wall_post_5", "dreamwood_wall_side", "dreamwood_wall_side_1", "dreamwood_wall_side_2",
+  "dreamwood_wall_side_3", "dreamwood_wall_side_4", "dreamwood_wall_side_5", "dreamwood_wall_side_tall",
+  "dreamwood_wall_side_tall_1", "dreamwood_wall_side_tall_2", "dreamwood_wall_side_tall_3",
+  "dreamwood_wall_side_tall_4", "dreamwood_wall_side_tall_5", "framed_dreamwood", "framed_dreamwood_horizontal_x",
+  "framed_dreamwood_horizontal_z", "glimmering_dreamwood", "glimmering_dreamwood_1", "glimmering_dreamwood_2",
+  "glimmering_dreamwood_3", "glimmering_dreamwood_4", "glimmering_dreamwood_5", "glimmering_dreamwood_horizontal",
+  "glimmering_dreamwood_horizontal_1", "glimmering_dreamwood_horizontal_2", "glimmering_dreamwood_horizontal_3",
+  "glimmering_dreamwood_horizontal_4", "glimmering_dreamwood_horizontal_5", "glimmering_dreamwood_log",
+  "glimmering_dreamwood_log_1", "glimmering_dreamwood_log_2", "glimmering_dreamwood_log_3",
+  "glimmering_dreamwood_log_4", "glimmering_dreamwood_log_5", "glimmering_dreamwood_log_horizontal",
+  "glimmering_dreamwood_log_horizontal_1", "glimmering_dreamwood_log_horizontal_2",
+  "glimmering_dreamwood_log_horizontal_3", "glimmering_dreamwood_log_horizontal_4",
+  "glimmering_dreamwood_log_horizontal_5", "glimmering_livingwood", "glimmering_livingwood_horizontal",
+  "glimmering_livingwood_log", "glimmering_livingwood_log_horizontal", "glimmering_stripped_dreamwood",
+  "glimmering_stripped_dreamwood_1", "glimmering_stripped_dreamwood_2", "glimmering_stripped_dreamwood_3",
+  "glimmering_stripped_dreamwood_4", "glimmering_stripped_dreamwood_5", "glimmering_stripped_dreamwood_horizontal",
+  "glimmering_stripped_dreamwood_horizontal_1", "glimmering_stripped_dreamwood_horizontal_2",
+  "glimmering_stripped_dreamwood_horizontal_3", "glimmering_stripped_dreamwood_horizontal_4",
+  "glimmering_stripped_dreamwood_horizontal_5", "glimmering_stripped_dreamwood_log",
+  "glimmering_stripped_dreamwood_log_1", "glimmering_stripped_dreamwood_log_2",
+  "glimmering_stripped_dreamwood_log_3", "glimmering_stripped_dreamwood_log_4",
+  "glimmering_stripped_dreamwood_log_5", "glimmering_stripped_dreamwood_log_horizontal",
+  "glimmering_stripped_dreamwood_log_horizontal_1", "glimmering_stripped_dreamwood_log_horizontal_2",
+  "glimmering_stripped_dreamwood_log_horizontal_3", "glimmering_stripped_dreamwood_log_horizontal_4",
+  "glimmering_stripped_dreamwood_log_horizontal_5", "glimmering_stripped_livingwood",
+  "glimmering_stripped_livingwood_horizontal", "glimmering_stripped_livingwood_log",
+  "glimmering_stripped_livingwood_log_horizontal", "mossy_dreamwood_planks", "pattern_framed_dreamwood",
+  "stripped_dreamwood", "stripped_dreamwood_1", "stripped_dreamwood_2", "stripped_dreamwood_3",
+  "stripped_dreamwood_4", "stripped_dreamwood_5", "stripped_dreamwood_horizontal",
+  "stripped_dreamwood_horizontal_1", "stripped_dreamwood_horizontal_2", "stripped_dreamwood_horizontal_3",
+  "stripped_dreamwood_horizontal_4", "stripped_dreamwood_horizontal_5", "stripped_dreamwood_log",
+  "stripped_dreamwood_log_1", "stripped_dreamwood_log_2", "stripped_dreamwood_log_3", "stripped_dreamwood_log_4",
+  "stripped_dreamwood_log_5", "stripped_dreamwood_log_horizontal", "stripped_dreamwood_log_horizontal_1",
+  "stripped_dreamwood_log_horizontal_2", "stripped_dreamwood_log_horizontal_3",
+  "stripped_dreamwood_log_horizontal_4", "stripped_dreamwood_log_horizontal_5", "stripped_dreamwood_slab",
+  "stripped_dreamwood_slab_1", "stripped_dreamwood_slab_2", "stripped_dreamwood_slab_3",
+  "stripped_dreamwood_slab_4", "stripped_dreamwood_slab_5", "stripped_dreamwood_slab_top",
+  "stripped_dreamwood_slab_top_1", "stripped_dreamwood_slab_top_2", "stripped_dreamwood_slab_top_3",
+  "stripped_dreamwood_slab_top_4", "stripped_dreamwood_slab_top_5", "stripped_dreamwood_stairs",
+  "stripped_dreamwood_stairs_1", "stripped_dreamwood_stairs_2", "stripped_dreamwood_stairs_3",
+  "stripped_dreamwood_stairs_4", "stripped_dreamwood_stairs_5", "stripped_dreamwood_stairs_inner",
+  "stripped_dreamwood_stairs_inner_1", "stripped_dreamwood_stairs_inner_2", "stripped_dreamwood_stairs_inner_3",
+  "stripped_dreamwood_stairs_inner_4", "stripped_dreamwood_stairs_inner_5", "stripped_dreamwood_stairs_outer",
+  "stripped_dreamwood_stairs_outer_1", "stripped_dreamwood_stairs_outer_2", "stripped_dreamwood_stairs_outer_3",
+  "stripped_dreamwood_stairs_outer_4", "stripped_dreamwood_stairs_outer_5", "stripped_dreamwood_wall_post",
+  "stripped_dreamwood_wall_post_1", "stripped_dreamwood_wall_post_2", "stripped_dreamwood_wall_post_3",
+  "stripped_dreamwood_wall_post_4", "stripped_dreamwood_wall_post_5", "stripped_dreamwood_wall_side",
+  "stripped_dreamwood_wall_side_1", "stripped_dreamwood_wall_side_2", "stripped_dreamwood_wall_side_3",
+  "stripped_dreamwood_wall_side_4", "stripped_dreamwood_wall_side_5", "stripped_dreamwood_wall_side_tall",
+  "stripped_dreamwood_wall_side_tall_1", "stripped_dreamwood_wall_side_tall_2",
+  "stripped_dreamwood_wall_side_tall_3", "stripped_dreamwood_wall_side_tall_4",
+  "stripped_dreamwood_wall_side_tall_5",
+]
+
+item_models = [
+  "glimmering_livingwood_log", "glimmering_livingwood", "glimmering_stripped_livingwood_log",
+  "glimmering_stripped_livingwood", "dreamwood_log", "dreamwood", "stripped_dreamwood_log", "stripped_dreamwood",
+  "glimmering_dreamwood_log", "glimmering_dreamwood", "glimmering_stripped_dreamwood_log",
+  "glimmering_stripped_dreamwood", "dreamwood_planks", "dreamwood_planks_stairs", "dreamwood_planks_slab",
+  "mossy_dreamwood_planks", "framed_dreamwood", "pattern_framed_dreamwood", "dreamwood_stairs", "dreamwood_slab",
+  "dreamwood_wall", "stripped_dreamwood_stairs", "stripped_dreamwood_slab", "stripped_dreamwood_wall",
+  "dreamwood_fence", "dreamwood_fence_gate",
+]
+
+items = [
+  "glimmering_livingwood_log", "glimmering_livingwood", "glimmering_stripped_livingwood_log",
+  "glimmering_stripped_livingwood", "dreamwood_log", "dreamwood", "stripped_dreamwood_log", "stripped_dreamwood",
+  "glimmering_dreamwood_log", "glimmering_dreamwood", "glimmering_stripped_dreamwood_log",
+  "glimmering_stripped_dreamwood", "dreamwood_planks", "dreamwood_planks_stairs", "dreamwood_planks_slab",
+  "mossy_dreamwood_planks", "framed_dreamwood", "pattern_framed_dreamwood", "dreamwood_stairs", "dreamwood_slab",
+  "dreamwood_wall", "stripped_dreamwood_stairs", "stripped_dreamwood_slab", "stripped_dreamwood_wall",
+  "dreamwood_fence", "dreamwood_fence_gate",
+]
+
+textures = [
+  "block/dreamwood_log", "block/dreamwood_log_1", "block/dreamwood_log_2", "block/dreamwood_log_3",
+  "block/dreamwood_log_4", "block/dreamwood_log_5", "block/dreamwood_log_top", "block/dreamwood_planks",
+  "block/framed_dreamwood", "block/glimmering_dreamwood_log", "block/glimmering_dreamwood_log_1",
+  "block/glimmering_dreamwood_log_2", "block/glimmering_dreamwood_log_3", "block/glimmering_dreamwood_log_4",
+  "block/glimmering_dreamwood_log_5", "block/glimmering_livingwood_log", "block/glimmering_stripped_dreamwood_log",
+  "block/glimmering_stripped_dreamwood_log_1", "block/glimmering_stripped_dreamwood_log_2",
+  "block/glimmering_stripped_dreamwood_log_3", "block/glimmering_stripped_dreamwood_log_4",
+  "block/glimmering_stripped_dreamwood_log_5", "block/glimmering_stripped_livingwood_log",
+  "block/mossy_dreamwood_planks", "block/pattern_framed_dreamwood", "block/stripped_dreamwood_log",
+  "block/stripped_dreamwood_log_1", "block/stripped_dreamwood_log_2", "block/stripped_dreamwood_log_3",
+  "block/stripped_dreamwood_log_4", "block/stripped_dreamwood_log_5", "block/stripped_dreamwood_log_top",
+]
+
+loot_blocks = [
+  "glimmering_livingwood_log", "glimmering_livingwood", "glimmering_stripped_livingwood_log",
+  "glimmering_stripped_livingwood", "dreamwood_log", "dreamwood", "stripped_dreamwood_log", "stripped_dreamwood",
+  "glimmering_dreamwood_log", "glimmering_dreamwood", "glimmering_stripped_dreamwood_log",
+  "glimmering_stripped_dreamwood", "dreamwood_planks", "dreamwood_planks_stairs", "dreamwood_planks_slab",
+  "mossy_dreamwood_planks", "framed_dreamwood", "pattern_framed_dreamwood", "dreamwood_stairs", "dreamwood_slab",
+  "dreamwood_wall", "stripped_dreamwood_stairs", "stripped_dreamwood_slab", "stripped_dreamwood_wall",
+  "dreamwood_fence", "dreamwood_fence_gate",
+]
+
+recipes = [
+  "glimmering_livingwood_log", "glimmering_livingwood", "glimmering_livingwood_from_log",
+  "glimmering_stripped_livingwood_log", "glimmering_stripped_livingwood", "glimmering_stripped_livingwood_from_log",
+  "glimmering_dreamwood_log", "glimmering_dreamwood", "glimmering_dreamwood_from_log",
+  "glimmering_stripped_dreamwood_log", "glimmering_stripped_dreamwood", "glimmering_stripped_dreamwood_from_log",
+  "dreamwood", "dreamwood_stairs", "dreamwood_slab", "dreamwood_wall", "stripped_dreamwood",
+  "stripped_dreamwood_stairs", "stripped_dreamwood_slab", "stripped_dreamwood_wall", "dreamwood_planks",
+  "dreamwood_planks_stairs", "dreamwood_planks_slab", "dreamwood_fence", "dreamwood_fence_gate",
+  "mossy_dreamwood_planks", "mossy_dreamwood_planks_vine", "framed_dreamwood", "pattern_framed_dreamwood",
+  "slab_recombine/dreamwood", "slab_recombine/dreamwood_planks",
+]
+
+lang = [
+  "block.botania.glimmering_livingwood_log", "block.botania.glimmering_livingwood",
+  "block.botania.glimmering_stripped_livingwood_log", "block.botania.glimmering_stripped_livingwood",
+  "block.botania.dreamwood_log", "block.botania.dreamwood", "block.botania.stripped_dreamwood_log",
+  "block.botania.stripped_dreamwood", "block.botania.glimmering_dreamwood_log",
+  "block.botania.glimmering_dreamwood", "block.botania.glimmering_stripped_dreamwood_log",
+  "block.botania.glimmering_stripped_dreamwood", "block.botania.dreamwood_planks",
+  "block.botania.dreamwood_planks_stairs", "block.botania.dreamwood_planks_slab",
+  "block.botania.mossy_dreamwood_planks", "block.botania.framed_dreamwood",
+  "block.botania.pattern_framed_dreamwood", "block.botania.dreamwood_stairs", "block.botania.dreamwood_slab",
+  "block.botania.dreamwood_wall", "block.botania.stripped_dreamwood_stairs",
+  "block.botania.stripped_dreamwood_slab", "block.botania.stripped_dreamwood_wall", "block.botania.dreamwood_fence",
+  "block.botania.dreamwood_fence_gate",
+]
+
+[[tags]]
+registry = "block"
+tag = "botania:glimmering_livingwood_logs"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:glimmering_dreamwood_logs"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:dreamwood_logs"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:livingwood_logs"
+values = ["#botania:glimmering_livingwood_logs"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:logs_that_burn"
+values = ["#botania:dreamwood_logs"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:planks"
+values = [
+  "botania:dreamwood_planks", "botania:mossy_dreamwood_planks", "botania:framed_dreamwood",
+  "botania:pattern_framed_dreamwood",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:slabs"
+values = ["botania:dreamwood_planks_slab", "botania:dreamwood_slab", "botania:stripped_dreamwood_slab"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:stairs"
+values = ["botania:dreamwood_planks_stairs", "botania:dreamwood_stairs", "botania:stripped_dreamwood_stairs"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:walls"
+values = ["botania:dreamwood_wall", "botania:stripped_dreamwood_wall"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:wooden_slabs"
+values = ["botania:dreamwood_planks_slab", "botania:dreamwood_slab", "botania:stripped_dreamwood_slab"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:wooden_stairs"
+values = ["botania:dreamwood_planks_stairs", "botania:dreamwood_stairs", "botania:stripped_dreamwood_stairs"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:wooden_fences"
+values = ["botania:dreamwood_fence"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:fences"
+values = ["botania:dreamwood_fence"]
+
+[[tags]]
+registry = "item"
+tag = "botania:glimmering_livingwood_logs"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:glimmering_dreamwood_logs"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:dreamwood_logs"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:livingwood_logs"
+values = ["#botania:glimmering_livingwood_logs"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:logs_that_burn"
+values = ["#botania:dreamwood_logs"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:planks"
+values = [
+  "botania:dreamwood_planks", "botania:mossy_dreamwood_planks", "botania:framed_dreamwood",
+  "botania:pattern_framed_dreamwood",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:slabs"
+values = ["botania:dreamwood_planks_slab", "botania:dreamwood_slab", "botania:stripped_dreamwood_slab"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:stairs"
+values = ["botania:dreamwood_planks_stairs", "botania:dreamwood_stairs", "botania:stripped_dreamwood_stairs"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:walls"
+values = ["botania:dreamwood_wall", "botania:stripped_dreamwood_wall"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:wooden_slabs"
+values = ["botania:dreamwood_planks_slab", "botania:dreamwood_slab", "botania:stripped_dreamwood_slab"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:wooden_stairs"
+values = ["botania:dreamwood_planks_stairs", "botania:dreamwood_stairs", "botania:stripped_dreamwood_stairs"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:wooden_fences"
+values = ["botania:dreamwood_fence"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:fences"
+values = ["botania:dreamwood_fence"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:fence_gates"
+values = ["botania:dreamwood_fence_gate"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/axe"
+values = [
+  "botania:dreamwood", "botania:dreamwood_fence", "botania:dreamwood_fence_gate", "botania:dreamwood_log",
+  "botania:dreamwood_planks", "botania:dreamwood_planks_slab", "botania:dreamwood_planks_stairs",
+  "botania:dreamwood_slab", "botania:dreamwood_stairs", "botania:dreamwood_wall", "botania:framed_dreamwood",
+  "botania:glimmering_dreamwood", "botania:glimmering_dreamwood_log", "botania:glimmering_livingwood",
+  "botania:glimmering_livingwood_log", "botania:glimmering_stripped_dreamwood",
+  "botania:glimmering_stripped_dreamwood_log", "botania:glimmering_stripped_livingwood",
+  "botania:glimmering_stripped_livingwood_log", "botania:mossy_dreamwood_planks",
+  "botania:pattern_framed_dreamwood", "botania:stripped_dreamwood", "botania:stripped_dreamwood_log",
+  "botania:stripped_dreamwood_slab", "botania:stripped_dreamwood_stairs", "botania:stripped_dreamwood_wall",
+]
+
+# Light 12, stripped 8 (`BotaniaBlocks:274–275`); dreamwood's f_283942_ is read as QUARTZ (14), TODO: verify mapping.
+
+[authored."data/botania/sunrise/block/glimmering_livingwood_log.json"]
+template = "minecraft:oak_log"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", light = 12, map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/glimmering_livingwood.json"]
+template = "minecraft:oak_wood"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", light = 12, map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/glimmering_stripped_livingwood_log.json"]
+template = "minecraft:stripped_oak_log"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", light = 8, map_color = 50, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/glimmering_stripped_livingwood.json"]
+template = "minecraft:stripped_oak_wood"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", light = 8, map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/dreamwood_log.json"]
+template = "minecraft:oak_log"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/dreamwood.json"]
+template = "minecraft:oak_wood"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/stripped_dreamwood_log.json"]
+template = "minecraft:stripped_oak_log"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/stripped_dreamwood.json"]
+template = "minecraft:stripped_oak_wood"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/glimmering_dreamwood_log.json"]
+template = "minecraft:oak_log"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", light = 12, map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/glimmering_dreamwood.json"]
+template = "minecraft:oak_wood"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", light = 12, map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/glimmering_stripped_dreamwood_log.json"]
+template = "minecraft:stripped_oak_log"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", light = 8, map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/glimmering_stripped_dreamwood.json"]
+template = "minecraft:stripped_oak_wood"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", light = 8, map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/dreamwood_planks.json"]
+template = "minecraft:oak_planks"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/dreamwood_planks_stairs.json"]
+template = "minecraft:oak_stairs"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/dreamwood_planks_slab.json"]
+template = "minecraft:oak_slab"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/mossy_dreamwood_planks.json"]
+template = "minecraft:oak_planks"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/framed_dreamwood.json"]
+template = "minecraft:stripped_oak_log"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/pattern_framed_dreamwood.json"]
+template = "minecraft:oak_planks"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/dreamwood_stairs.json"]
+template = "minecraft:oak_stairs"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/dreamwood_slab.json"]
+template = "minecraft:oak_slab"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/dreamwood_wall.json"]
+template = "minecraft:cobblestone_wall"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/stripped_dreamwood_stairs.json"]
+template = "minecraft:oak_stairs"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/stripped_dreamwood_slab.json"]
+template = "minecraft:oak_slab"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/stripped_dreamwood_wall.json"]
+template = "minecraft:cobblestone_wall"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/dreamwood_fence.json"]
+template = "minecraft:oak_fence"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
+
+[authored."data/botania/sunrise/block/dreamwood_fence_gate.json"]
+template = "minecraft:oak_fence_gate"
+properties = { explosion_resistance = 2.0, hardness = 2.0, ignited_by_lava = false, instrument = "BASS", map_color = 14, requires_tool = false, sounds = "minecraft:oak_planks" }
