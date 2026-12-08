@@ -167,20 +167,20 @@ for r in spark_upgrade_dispersive spark_upgrade_dominant spark_upgrade_recessive
   same "6X1 no shipped recipe makes botania:$r" "$(makes "botania:$r")" 0
 done
 
-echo "== 6C1, 6C2, 6X2: 104 catalyst recipes ship, 18 are deferred, short_grass is respelled"
+echo "== 6C1, 6C2, 6X2: 105 catalyst recipes ship, 17 are deferred, short_grass is respelled" # slice 7 added mana_quartz_deconstruct and four plain infusions
 same "6C1 shipped infusion recipes with and without a catalyst" "$(python3 -c '
 import json
 from pathlib import Path
 docs = [json.loads(p.read_text()) for p in Path("data/botania/recipe/mana_infusion").glob("*.json")]
 n = sum("catalyst" in d for d in docs)
-print(n, len(docs) - n)')" "104 7"
+print(n, len(docs) - n)')" "105 11"
 deferred=0
 for r in agricarnation_chibi bellethorn_chibi bubbell_chibi clayconia_chibi hopperhock_chibi jiyuulia_chibi marimorphosis_chibi \
          rannuncarpus_chibi solegnolia_chibi tangleberrie_chibi hydroangeas_motif blaze_quartz_deconstruct dark_quartz_deconstruct \
-         elf_quartz_deconstruct lavender_quartz_deconstruct mana_quartz_deconstruct red_quartz_deconstruct sunny_quartz_deconstruct; do
+         elf_quartz_deconstruct lavender_quartz_deconstruct red_quartz_deconstruct sunny_quartz_deconstruct; do
   [ -e "data/botania/recipe/mana_infusion/$r.json" ] && deferred=$((deferred + 1))
 done
-same "6X2 none of the 18 deferred recipes ships" "$deferred" 0
+same "6X2 none of the 17 deferred recipes ships" "$deferred" 0
 for r in grass grass_to_fern dead_bush_to_grass; do
   file=data/botania/recipe/mana_infusion/$r.json
   check "6C2 $r names minecraft:short_grass" "$(cat "$file" 2>/dev/null)" '"minecraft:short_grass"'
