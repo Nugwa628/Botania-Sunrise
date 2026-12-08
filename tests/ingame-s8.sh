@@ -516,15 +516,22 @@ w 80
 shot s8-portal-open.png
 drawn "8G8 the open core draws a swirl where the closed one shows sky" 70BB9A 30 "0.45 0.40 0.55 0.60" 5000 s8-portal-open.png s8-portal-closed.png
 drawn "8G8 the swirl is not there yet in the first ticks: it fades in" 70BB9A 30 "0.45 0.40 0.55 0.60" 5000 s8-portal-open.png s8-portal-early.png
-still=$(box_diff tests/results/s8-portal-closed.png tests/results/s8-portal-early.png -35 -35 35 35)
-moved=0
+# a swirl frame moves each pixel by too little for box_diff, so count small changes: the opening against still ground
+changed(){ # A B X0 Y0 X1 Y1: pixels of that rectangle that differ at all visibly
+  python3 -c 'import sys; from PIL import Image
+a, b = (Image.open(p).convert("RGB").crop(tuple(map(int, sys.argv[3:7]))) for p in sys.argv[1:3])
+print(sum(sum(abs(i - j) for i, j in zip(p, q)) > 10 for p, q in zip(a.getdata(), b.getdata())))' "$@" 2>/dev/null || echo NaN
+}
+moved=0; ground=NaN
 for wait in 3 5; do # two tries: a shot can land on the same one of the swirl's 16 frames
   w "$wait"; shot s8-portal-open-later.png
-  n=$(box_diff tests/results/s8-portal-open.png tests/results/s8-portal-open-later.png -35 -35 35 35)
-  isnum "$n" && [ "$n" -gt "$moved" ] && moved=$n
+  n=$(changed tests/results/s8-portal-open.png tests/results/s8-portal-open-later.png 695 345 905 555)
+  if isnum "$n" && [ "$n" -gt "$moved" ]; then
+    moved=$n; ground=$(changed tests/results/s8-portal-open.png tests/results/s8-portal-open-later.png 350 690 530 780)
+  fi
 done
-if isnum "$still" && [ "$still" -lt 500 ] && [ "$moved" -gt 500 ]; then ok "8G8 the swirl is animated ($moved px change, $still px in the empty opening)"; else no "8G8 the swirl is animated" "$moved px change, $still px in the empty opening, want over 500 and under 500"; fi
-skip "8G8 visual: translucent animated swirl, pulse and alpha (tests/results/s8-portal-closed.png, s8-portal-early.png, s8-portal-open.png)"
+if isnum "$ground" && [ "$moved" -gt 20000 ] && [ "$ground" -lt 2000 ]; then ok "8G8 the swirl is animated ($moved px of the opening change, $ground px of the ground)"; else no "8G8 the swirl is animated" "$moved px of the opening and $ground px of the ground change, want over 20000 and under 2000"; fi
+skip "8G8 visual: translucent animated swirl, pulse and alpha (tests/results/s8-portal-closed.png, s8-portal-early.png, s8-portal-open.png, s8-portal-open-later.png)"
 home
 
 echo "== 8P1, 8P2, 8P4, 8X1, 8X2: the pixie handler and the pixie"
@@ -904,6 +911,9 @@ wipe; survival
 slot_set 102 botania:elementium_chestplate; w 3
 cmd "damage @s 4 minecraft:mob_attack"; w 6
 same "8A1 with no mana the elementium_chestplate takes 1 damage" "$(slot_damage 102)" 1
+survival; hold botania:elementium_helmet; before=$(heard_count botania:equip_elementium)
+c mouse right click >/dev/null; w 8
+heard_once "8A1 right-clicking the helmet on plays botania:equip_elementium" botania:equip_elementium "$before"
 wipe; creative
 cmd "clear @s"; wear elementium; w 2
 slot_set 0 "botania:manasteel_pick[minecraft:damage=1]"; slot_set 1 "$(with_mana $TAB 100000)"; w 6
@@ -922,7 +932,7 @@ ptp "$((AX + 2)).5" $Y "$((AZ + 3)).5"; w 4; c look-at "$((AX + 2)).5" "$Y.9" $A
 shot s8-armor-manasteel.png
 drawn "8A1 the elementium set draws in its magenta, the manasteel set does not" AA015F 40 "0.40 0.20 0.60 0.70" 5000 s8-armor-elementium.png s8-armor-manasteel.png
 nocheck "8A1 no missing texture for the armour at load" "$(grep -i "missing texture" "$GAMELOG" | grep -iE 'armor|elementium')" "botania"
-skip "8A1 visual: the ElementiumArmorModel and armor_elementium.png (tests/results/s8-armor-elementium.png); equip sound botania:equip_elementium and the set tooltip are not observable through sunrise-ctl"
+skip "8A1 visual: the ElementiumArmorModel and armor_elementium.png (tests/results/s8-armor-elementium.png); the set tooltip needs a hovered slot, which sunrise-ctl cannot do directly"
 home
 
 echo "== 8B1, 8X5: the rod builds a temporary 3 x 3 bridge for 750 mana, and each block vanishes after 600 ticks"

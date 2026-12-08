@@ -405,6 +405,6 @@ a whole-frame difference passes whatever is drawn.
 - `s8-book-<category>-<entry>-0.png` to `-3.png`: each new entry's first four spreads and the pool entry (8L1)
 
 Not covered: the portal's swirl alpha curve and the open/close particle burst, the shape of the Natura pylon's wisp orbit, the
-pixie's removal sparkles, the elementium equip sound and set tooltip, the bifrost's sparkles and beacon colour, pick-block on
+pixie's removal sparkles, the elementium set tooltip, the bifrost's sparkles and beacon colour, pick-block on
 a temporary bifrost block, the player beheading pool, the Lexica trade page layout, and the rod's longer proficiency range
 (8X5).
