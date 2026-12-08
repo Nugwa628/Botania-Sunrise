@@ -100,15 +100,26 @@ ingame_platform(){ # X0 Z0 X1 Z1 PX PZ: forceload, the player at PX PZ, dirt at 
 parse(){ # KEY TEXT: mana cap burn aim flight receiver binding rotation outputting t ...; prints the value, nothing when absent
   local key=$1 text=$2 r
   case $key in
-    cooldown|strength|decay|digesting|streak|foods|wind|redstone|signal)
+    cooldown|strength|decay|digesting|streak|foods|wind|redstone|signal|comparator|outgoing|inbound|stageTicks)
               echo "$text" | grep -oE "[ ,]$key -?[0-9]+" | head -1 | grep -oE -- '-?[0-9]+$' ;;
-    ate|powered) echo "$text" | grep -oE "[ ,]$key (true|false)" | head -1 | grep -oE '(true|false)$' ;;
+    ate|powered|platform|activated|invis)
+              echo "$text" | grep -oE "[ ,]$key (true|false)" | head -1 | grep -oE '(true|false)$' ;;
+    network|upgrade|augment|item|recipe|axis)
+              echo "$text" | grep -oE "[ ,]$key [a-z0-9_.:/-]+" | head -1 | sed -E "s/^.$key //" ;;
+    stage)    r=$(echo "$text" | grep -oE '[ ,]stage [A-Za-z0-9_]+' | head -1 | sed -E 's/^.stage //' | tr -d _ | tr '[:upper:]' '[:lower:]')
+              case $r in 0) r=idle ;; 1) r=gatherenchants ;; 2) r=gathermana ;; 3) r=doenchant ;; 4) r=reset ;; esac
+              [ -n "$r" ] && echo "$r" ;;
+    enchants) echo "$text" | sed -nE 's/.*enchants \[([^]]*)\].*/\1/p' | head -1 | sed -E 's/, */,/g' ;;
+    center)   r=$(echo "$text" | grep -oE 'center (\[[^]]*\]|none)' | head -1)
+              case $r in *none) echo none ;; *\[*\]) echo "$r" | tr -cd '0-9,-' ;; esac ;;
     filter)   echo "$text" | grep -oE '[ ,]filter [0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
     facing)   echo "$text" | grep -oiE '[ ,]facing (north|south|east|west|up|down)' | head -1 | grep -oiE '[a-z]+$' | tr '[:upper:]' '[:lower:]' ;;
     variant)  echo "$text" | grep -oE '[ ,]variant (mana|redstone)' | head -1 | grep -oE '[a-z]+$' ;;
     lens)     echo "$text" | grep -oE '[ ,]lens [a-z0-9_.:]+' | head -1 | sed -E 's/^.lens //' ;;
-    mana)     echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/ *\\?\/.*//' ;;
-    cap)      echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana' | head -1 | sed -E 's/^[0-9]+ *\\?\/ *([0-9]+).*/\1/' ;;
+    mana|cap) # `N/CAP mana`, or the enchanter's `mana N/REQUIRED` (REQUIRED is -1 until it is computed)
+              r=$(echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana|mana [0-9]+ *\\?/ *-?[0-9]+' | head -1 | sed -E 's/^mana //; s/ *mana$//')
+              [ -n "$r" ] || return 0
+              if [ "$key" = mana ]; then echo "$r" | sed -E 's/ *\\?\/.*//'; else echo "$r" | sed -E 's/.*\/ *//'; fi ;;
     burn)     echo "$text" | grep -oiE 'burn[ =:]+-?[0-9]+' | head -1 | grep -oE -- '-?[0-9]+' ;;
     aim)      echo "$text" | grep -oiE 'aim[ =:]*[[(][^])]*[])]' | head -1 | tr -cd '0-9,-' ;;
     flight)   echo "$text" | grep -oiE 'in flight (true|false)' | head -1 | grep -oE '(true|false)$' ;;
@@ -143,8 +154,11 @@ bt(){ # SUBCOMMAND ARGS: `/botania ...` on the console path; typed as the player
 info(){ # X Z: the raw `/botania info` answer for the block at X Y Z
   local out
   out=$(bt info "$1" $Y "$2")
-  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|fluid |timers |not' || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
+  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|fluid |timers |augment |activated |stage |not' || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
   echo "$out"
+}
+spark_info(){ # X Z: the spark line `/botania info` adds under the attachable at X Y Z; nothing without a spark
+  info "$1" "$2" | grep -oE "Spark above \[$1, $Y, $2\]: [^\"]*invis (true|false)" | head -1
 }
 now(){ # X Z: the level's game time: the t= of an info reading at X Z, else `time query gametime`
   local t
@@ -388,12 +402,22 @@ elif rtype == "botania:mana_infusion":
     item = resolve_ing(doc.get("input"))
     if not item:
         sys.exit(2)
-    print("INFUSION", res_id, res_cnt, item, int(doc.get("mana", 0)))
+    cat = doc.get("catalyst")
+    if cat:
+        cat_name = cat.get("block") or cat.get("tag") or "catalyst" if isinstance(cat, dict) else str(cat)
+        print("INFUSION_CATALYST", res_id, res_cnt, item, int(doc.get("mana", 0)), cat_name)
+    else:
+        print("INFUSION", res_id, res_cnt, item, int(doc.get("mana", 0)))
 elif rtype == "botania:runic_altar":
     ings = [resolve_ing(i) for i in doc.get("ingredients", [])]
     if not ings or any(not x for x in ings):
         sys.exit(2)
     print("RUNIC", res_id, res_cnt, int(doc.get("mana", 0)), " ".join(ings))
+elif rtype == "botania:terra_plate":
+    ings = [resolve_ing(i) for i in doc.get("ingredients", [])]
+    if not ings or any(not x for x in ings):
+        sys.exit(2)
+    print("TERRA_PLATE", res_id, res_cnt, int(doc.get("mana", 0)), " ".join(ings))
 elif rtype in ("botania:pure_daisy", "botania:state_copying_pure_daisy"):
     print("DAISY", res_id, res_cnt)
 else:

@@ -1,0 +1,87 @@
+{
+  "category": "devices",
+  "icon": "botania:conjuration_catalyst",
+  "name": "botania.entry.manaConjuration",
+  "pages": [
+    {
+      "text": "botania.page.manaConjuration0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/redstone_dupe"
+      ],
+      "text": "botania.page.manaConjuration2",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/glowstone_dupe"
+      ],
+      "text": "botania.page.manaConjuration3",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/quartz_dupe"
+      ],
+      "text": "botania.page.manaConjuration4",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/coal_dupe"
+      ],
+      "text": "botania.page.manaConjuration5",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/snowball_dupe"
+      ],
+      "text": "botania.page.manaConjuration6",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/netherrack_dupe"
+      ],
+      "text": "botania.page.manaConjuration7",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/soul_sand_dupe"
+      ],
+      "text": "botania.page.manaConjuration8",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/gravel_dupe"
+      ],
+      "text": "botania.page.manaConjuration9",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/oak_leaves_dupe",
+        "botania:mana_infusion/spruce_leaves_dupe",
+        "botania:mana_infusion/birch_leaves_dupe",
+        "botania:mana_infusion/jungle_leaves_dupe",
+        "botania:mana_infusion/acacia_leaves_dupe",
+        "botania:mana_infusion/dark_oak_leaves_dupe"
+      ],
+      "text": "botania.page.manaConjuration10",
+      "title": "botania.page.manaConjuration12",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/grass"
+      ],
+      "text": "botania.page.manaConjuration11",
+      "type": "mana_infusion"
+    }
+  ]
+}

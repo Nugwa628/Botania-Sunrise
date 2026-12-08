@@ -1,0 +1,92 @@
+# Slice 6, lane s6-plate: Terrestrial Agglomeration Plate, terrasteel and recipes (docs/slices/s6.md §6).
+description = "s6-plate: Terrestrial Agglomeration Plate, terrasteel ingot, nugget and block, their recipes"
+
+blockstates = ["terra_plate", "terrasteel_block"]
+block_models = ["shapes/three_high_bottom_top", "terra_plate", "terrasteel_block"]
+item_models = ["terra_plate", "terrasteel_ingot", "terrasteel_nugget", "terrasteel_block"]
+items = ["terra_plate", "terrasteel_ingot", "terrasteel_nugget", "terrasteel_block"]
+textures = [
+  "block/terra_plate_bottom", "block/terra_plate_side", "block/terra_plate_top", "block/terra_plate_overlay",
+  "block/terrasteel_block", "item/terrasteel_ingot", "item/terrasteel_nugget",
+]
+loot_blocks = ["terra_plate", "terrasteel_block"]
+# The `terra_plate/` recipe is copied: `src/recipes/terra_plate.rs` reads upstream's spelling.
+recipes = [
+  { name = "terra_plate/terrasteel_ingot", transform = "copy" },
+  "terra_plate",
+  "terrasteel_block",
+  "conversions/terrasteel_block_deconstruct",
+  "conversions/terrasteel_from_nugget",
+  "conversions/terrasteel_to_nugget",
+]
+sounds = ["terrasteel_craft"]
+lang = [
+  "block.botania.terra_plate", "block.botania.terrasteel_block",
+  "item.botania.terrasteel_ingot", "item.botania.terrasteel_nugget",
+  "botania.subtitle.terrasteelCraft",
+]
+
+[[tags]]
+registry = "item"
+tag = "botania:terrasteel_ingots"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:terrasteel_nuggets"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:terrasteel_blocks"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:terrasteel_blocks"
+values = "*"
+
+# The jar's tag also names shimmerrock, which is not ported yet.
+[[tags]]
+registry = "block"
+tag = "botania:terra_plate_base"
+values = ["botania:livingrock"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = ["botania:terra_plate", "botania:terrasteel_block"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:beacon_base_blocks"
+values = ["botania:terrasteel_block"]
+
+# BotaniaBlocks.terraPlate: strength 3/10, LAPIS map colour (32), metal sound, needs its tool, 3 pixels high.
+[authored."data/botania/sunrise/block/terra_plate.json"]
+template = "minecraft:iron_block"
+properties = { explosion_resistance = 10.0, hardness = 3.0, map_color = 32, occludes = false, requires_tool = true, sounds = "minecraft:iron_block" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.0, 0.0, 0.0, 1.0, 0.1875, 1.0]] }
+
+# A copy of the manasteel block with the EMERALD map colour (33); its item is uncommon.
+[authored."data/botania/sunrise/block/terrasteel_block.json"]
+template = "minecraft:iron_block"
+properties = { explosion_resistance = 10.0, hardness = 3.0, instrument = "IRON_XYLOPHONE", map_color = 33, requires_tool = true, sounds = "minecraft:iron_block" }
+components = { "minecraft:rarity" = "uncommon" }
+
+[authored."data/botania/sunrise/item/terrasteel_ingot.json"]
+template = "minecraft:paper"
+rarity = "uncommon"
+
+[authored."data/botania/sunrise/item/terrasteel_nugget.json"]
+template = "minecraft:paper"
+rarity = "uncommon"
+
+# The renderer's glow: one upward face, tinted so its alpha can pulse.
+[authored."assets/botania/models/block/terra_plate_overlay.json"]
+textures = { overlay = "botania:block/terra_plate_overlay", particle = "#overlay" }
+elements = [
+  { from = [0, 0, 0], to = [16, 0, 16], faces = { up = { uv = [0, 0, 16, 16], texture = "#overlay", tintindex = 0 } } },
+]

@@ -1,0 +1,27 @@
+{
+  "category": "mana",
+  "icon": "botania:spark",
+  "name": "botania.entry.sparks",
+  "pages": [
+    {
+      "text": "botania.page.sparks0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.sparks1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.sparks3.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:spark"
+      ],
+      "text": "botania.page.sparks2",
+      "type": "crafting"
+    }
+  ],
+  "priority": true
+}

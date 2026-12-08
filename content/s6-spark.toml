@@ -1,0 +1,35 @@
+# Slice 6, lane s6-spark (docs/slices/s6.md §1): the augments ship with no recipe (O1-A), corporea_spark_star is the renderer's star.
+description = "s6-spark: Spark item and entity, four spark augments, textures, lang and the spark recipe"
+
+item_models = [
+  "spark", "spark_upgrade_dispersive", "spark_upgrade_dominant", "spark_upgrade_recessive", "spark_upgrade_isolated",
+]
+items = [
+  "spark", "spark_upgrade_dispersive", "spark_upgrade_dominant", "spark_upgrade_recessive", "spark_upgrade_isolated",
+]
+textures = [
+  "item/spark", "item/corporea_spark_star", "item/spark_upgrade_dispersive", "item/spark_upgrade_dominant",
+  "item/spark_upgrade_recessive", "item/spark_upgrade_isolated", "item/spark_upgrade_rune_dispersive",
+  "item/spark_upgrade_rune_dominant", "item/spark_upgrade_rune_recessive", "item/spark_upgrade_rune_isolated",
+]
+recipes = ["spark"]
+lang = [
+  "entity.botania.spark", "item.botania.spark", "item.botania.spark_upgrade_dispersive",
+  "item.botania.spark_upgrade_dominant", "item.botania.spark_upgrade_recessive", "item.botania.spark_upgrade_isolated",
+]
+
+# BotaniaItems: ManaSparkItem and SparkAugmentItem keep the default stack size.
+[authored."data/botania/sunrise/item/spark.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/spark_upgrade_dispersive.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/spark_upgrade_dominant.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/spark_upgrade_recessive.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/spark_upgrade_isolated.json"]
+template = "minecraft:paper"

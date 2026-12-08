@@ -1,0 +1,32 @@
+# Slice 6, lane s6-enchanter: Mana Enchanter block, sounds and enchanter_flowers tag (docs/slices/s6.md §5).
+description = "s6-enchanter: Mana Enchanter block, item, sounds and the flowers its pattern accepts"
+
+blockstates = ["enchanter"]
+block_models = ["enchanter"]
+item_models = ["enchanter"]
+items = ["enchanter"]
+textures = ["block/enchanter", "block/enchanter_overlay"]
+loot_blocks = ["enchanter"]
+sounds = ["enchanter_form", "enchanter_fade", "enchanter_enchant"]
+lang = [
+  "block.botania.enchanter",
+  "botania.subtitle.enchanterForm", "botania.subtitle.enchanterFade", "botania.subtitle.enchanterEnchant",
+]
+
+# The jar's tag also lists the shiny, floating and potted flowers, which join with their slices.
+[[tags]]
+registry = "block"
+tag = "botania:enchanter_flowers"
+values = ["#botania:mystical_flowers"]
+
+# BotaniaBlocks.enchanter: lapis map colour, strength 3 / 5, light 15, stone sound; the formed state follows the pattern's axis.
+[authored."data/botania/sunrise/block/enchanter.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 5.0, hardness = 3.0, instrument = "HARP", light = 15, map_color = 32, requires_tool = false, sounds = "minecraft:stone" }
+state_properties = { axis = { type = "enum", values = ["x", "z"] } }
+default_state = { axis = "x" }
+
+# The BER's glow overlay: a flat quad drawn by `enchanter_render.rs` (s6.md §5.5).
+[authored."assets/botania/models/block/enchanter_overlay.json"]
+textures = { particle = "botania:block/enchanter_overlay", overlay = "botania:block/enchanter_overlay" }
+elements = [{ from = [0, 0, 0], to = [16, 0, 16], faces = { up = { uv = [0, 0, 16, 16], texture = "#overlay", tintindex = 0 } } }]

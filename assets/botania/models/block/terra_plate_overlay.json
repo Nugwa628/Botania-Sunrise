@@ -1,0 +1,32 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "up": {
+          "texture": "#overlay",
+          "tintindex": 0,
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "overlay": "botania:block/terra_plate_overlay",
+    "particle": "#overlay"
+  }
+}

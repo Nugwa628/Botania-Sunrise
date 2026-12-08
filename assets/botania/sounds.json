@@ -30,6 +30,32 @@
     ],
     "subtitle": "botania.subtitle.ding"
   },
+  "enchanter_enchant": {
+    "sounds": [
+      "botania:enchanterenchant"
+    ],
+    "subtitle": "botania.subtitle.enchanterEnchant"
+  },
+  "enchanter_fade": {
+    "sounds": [
+      {
+        "name": "botania:enchanterblock",
+        "volume": 0.5,
+        "pitch": 10
+      }
+    ],
+    "subtitle": "botania.subtitle.enchanterFade"
+  },
+  "enchanter_form": {
+    "sounds": [
+      {
+        "name": "botania:enchanterblock",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "botania.subtitle.enchanterForm"
+  },
   "lexicon_open": {
     "sounds": [
       "botania:lexiconopen"
@@ -123,6 +149,12 @@
       }
     ],
     "subtitle": "botania.subtitle.spreaderUncover"
+  },
+  "terrasteel_craft": {
+    "sounds": [
+      "botania:terrasteelcraft"
+    ],
+    "subtitle": "botania.subtitle.terrasteelCraft"
   },
   "thermalily": {
     "sounds": [

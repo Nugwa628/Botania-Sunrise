@@ -1,0 +1,24 @@
+{
+  "default_state": {
+    "axis": "x"
+  },
+  "properties": {
+    "explosion_resistance": 5.0,
+    "hardness": 3.0,
+    "instrument": "HARP",
+    "light": 15,
+    "map_color": 32,
+    "requires_tool": false,
+    "sounds": "minecraft:stone"
+  },
+  "state_properties": {
+    "axis": {
+      "type": "enum",
+      "values": [
+        "x",
+        "z"
+      ]
+    }
+  },
+  "template": "minecraft:stone"
+}

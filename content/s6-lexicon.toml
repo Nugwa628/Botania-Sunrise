@@ -1,0 +1,697 @@
+# Slice 6, lane s6-lexicon (docs/slices/s6.md §7): as s4-lexicon.toml, a `.port` key drops text on unshipped features.
+description = "s6-lexicon: book pages for sparks, catalysts, the Mana Pylon and Enchanter, and terrasteel"
+
+textures = ["gui/mana_infusion_overlay", "gui/terrasteel_overlay"]
+lang = [
+  "botaniamisc.drop", "botania.category.devices", "botania.category.devices.description", "botania.page.terrasteel4",
+  "botania.page.terrasteel1", "botania.page.terrasteel2", "botania.page.terrasteel3", "botania.entry.terrasteel",
+  "botania.page.sparks0", "botania.page.sparks1", "botania.page.sparks2", "botania.entry.sparks",
+  "botania.page.sparkUpgrades0", "botania.page.sparkUpgrades1", "botania.page.sparkUpgrades2",
+  "botania.page.sparkUpgrades3", "botania.page.sparkUpgrades4", "botania.entry.sparkUpgrades",
+  "botania.page.sparkChanger0", "botania.page.sparkChanger1", "botania.entry.sparkChanger", "botania.page.pylon0",
+  "botania.page.pylon1", "botania.entry.pylon", "botania.page.manaAlchemy0", "botania.page.manaAlchemy1",
+  "botania.page.manaAlchemy2", "botania.page.manaAlchemy29", "botania.page.manaAlchemy3",
+  "botania.page.manaAlchemy30", "botania.page.manaAlchemy4", "botania.page.manaAlchemyFroglightCycle.title",
+  "botania.page.manaAlchemyFroglightCycle", "botania.page.manaAlchemy5", "botania.page.manaAlchemy31",
+  "botania.page.manaAlchemy6", "botania.page.manaAlchemy7", "botania.page.manaAlchemy8", "botania.page.manaAlchemy32",
+  "botania.page.manaAlchemy9", "botania.page.manaAlchemy33", "botania.page.manaAlchemy10",
+  "botania.page.manaAlchemy34", "botania.page.manaAlchemy11", "botania.page.manaAlchemy12",
+  "botania.page.manaAlchemy13", "botania.page.manaAlchemy14", "botania.page.manaAlchemy15",
+  "botania.page.manaAlchemy16", "botania.page.manaAlchemy35", "botania.page.manaAlchemy17",
+  "botania.page.manaAlchemy18", "botania.page.manaAlchemy36", "botania.page.manaAlchemy19",
+  "botania.page.manaAlchemy20", "botania.page.manaAlchemy21", "botania.page.manaAlchemy37",
+  "botania.page.manaAlchemy26", "botania.page.manaAlchemy38", "botania.page.manaAlchemy22",
+  "botania.page.manaAlchemy27", "botania.page.manaAlchemy39", "botania.page.manaAlchemy24",
+  "botania.page.manaAlchemy40", "botania.page.manaAlchemy25", "botania.page.manaAlchemyDripleafShrinking",
+  "botania.page.manaAlchemy23", "botania.page.manaAlchemy44", "botania.page.manaAlchemy41",
+  "botania.page.manaAlchemy28", "botania.page.manaAlchemy42", "botania.page.manaAlchemy43",
+  "botania.entry.manaAlchemy", "botania.page.manaConjuration0", "botania.page.manaConjuration2",
+  "botania.page.manaConjuration3", "botania.page.manaConjuration4", "botania.page.manaConjuration5",
+  "botania.page.manaConjuration6", "botania.page.manaConjuration7", "botania.page.manaConjuration8",
+  "botania.page.manaConjuration9", "botania.page.manaConjuration12", "botania.page.manaConjuration10",
+  "botania.page.manaConjuration11", "botania.entry.manaConjuration", "botania.page.manaEnchanting0",
+  "botania.page.manaEnchanting2", "botania.page.manaEnchanting5", "botania.page.manaEnchanting6",
+  "botania.page.manaEnchanting7", "botania.page.manaEnchanting8", "botania.page.manaEnchanting9",
+  "botania.entry.manaEnchanting",
+]
+
+[lang_authored]
+"botania.page.terrasteel0.port" = "$(item)Terrasteel$(0) is a complex and useful magical alloy, infused with ridiculous amounts of $(thing)Mana$(0). Synthesizing it proves to be no small task. For starters, its creation requires a $(item)Terrestrial Agglomeration Plate$(0) placed over a checkerboard pattern of $(item)Lapis Lazuli Blocks$(0) and $(l:basics/pure_daisy)$(item)Livingrock$(0)$(/l). This block then needs to be provided with $(thing)Mana$(0), with $(l:mana/sparks)$(item)Sparks$(0)$(/l) being the most efficient mode of transfer."
+"botania.page.sparks3.port" = "Sparks can be dyed with $(item)Dye$(0); sparks with different colors will never interact."
+"botania.page.manaEnchanting1.port" = "A $(item)Mana Enchanter$(0) takes up an area around 11x7 in size, and is constructed from 17 $(item)Obsidian$(0) blocks, 10 $(l:basics/flowers)$(item)Mystical Flowers$(0)$(/l) of any color, 6 $(l:devices/pylon)$(item)Mana Pylons$(0)$(/l), and one $(item)Lapis Lazuli Block$(0)."
+
+# The jar's icon, the Hovering Hourglass, is not ported.
+[authored."assets/botania/lexicon/categories/devices.json"]
+name = "botania.category.devices"
+description = "botania.category.devices.description"
+icon = "botania:mana_pylon"
+sortnum = 4
+
+[authored."assets/botania/lexicon/entries/basics/terrasteel.json"]
+name = "botania.entry.terrasteel"
+category = "basics"
+icon = "botania:terrasteel_ingot"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.terrasteel0.port" },
+  { type = "crafting", title = "botania.page.terrasteel4", text = "botania.page.terrasteel1", recipes = [
+    "botania:terra_plate",
+  ] },
+  { type = "text", text = "botania.page.terrasteel2" },
+  { type = "text", text = "botania.page.terrasteel4" },
+  { type = "terra_plate", text = "botania.page.terrasteel3", recipes = ["botania:terra_plate/terrasteel_ingot"] },
+]
+
+[authored."assets/botania/lexicon/entries/mana/sparks.json"]
+name = "botania.entry.sparks"
+category = "mana"
+icon = "botania:spark"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.sparks0" },
+  { type = "text", text = "botania.page.sparks1" },
+  { type = "text", text = "botania.page.sparks3.port" },
+  { type = "crafting", text = "botania.page.sparks2", recipes = ["botania:spark"] },
+]
+
+# No recipe pages: the augments need pixie dust (O1-A).
+[authored."assets/botania/lexicon/entries/mana/spark_upgrades.json"]
+name = "botania.entry.sparkUpgrades"
+category = "mana"
+icon = "botania:spark_upgrade_dispersive"
+pages = [
+  { type = "text", text = "botania.page.sparkUpgrades0" },
+  { type = "text", text = "botania.page.sparkUpgrades1" },
+  { type = "text", text = "botania.page.sparkUpgrades2" },
+  { type = "text", text = "botania.page.sparkUpgrades3" },
+  { type = "text", text = "botania.page.sparkUpgrades4" },
+]
+
+# No recipe page: the Spark Tinkerer needs elementium (O1-A).
+[authored."assets/botania/lexicon/entries/mana/spark_changer.json"]
+name = "botania.entry.sparkChanger"
+category = "mana"
+icon = "botania:spark_changer"
+pages = [
+  { type = "text", text = "botania.page.sparkChanger0" },
+  { type = "text", text = "botania.page.sparkChanger1" },
+]
+
+[authored."assets/botania/lexicon/entries/devices/pylon.json"]
+name = "botania.entry.pylon"
+category = "devices"
+icon = "botania:mana_pylon"
+pages = [
+  { type = "text", text = "botania.page.pylon0" },
+  { type = "crafting", text = "botania.page.pylon1", recipes = ["botania:mana_pylon"] },
+]
+
+# The jar's recipe groups are listed out; the seven quartz deconstructs of unshipped quartz are left out.
+[authored."assets/botania/lexicon/entries/devices/mana_alchemy.json"]
+name = "botania.entry.manaAlchemy"
+category = "devices"
+icon = "botania:alchemy_catalyst"
+pages = [
+  { type = "text", text = "botania.page.manaAlchemy0" },
+  { type = "crafting", text = "botania.page.manaAlchemy1", recipes = ["botania:alchemy_catalyst"] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy2", recipes = [
+    "botania:mana_infusion/rotten_flesh_to_leather",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy29", text = "botania.page.manaAlchemy3", recipes = [
+    "botania:mana_infusion/oak_log_to_spruce_log", "botania:mana_infusion/spruce_log_to_birch_log",
+    "botania:mana_infusion/birch_log_to_jungle_log", "botania:mana_infusion/jungle_log_to_acacia_log",
+    "botania:mana_infusion/acacia_log_to_dark_oak_log", "botania:mana_infusion/dark_oak_log_to_mangrove_log",
+    "botania:mana_infusion/mangrove_log_to_cherry_log", "botania:mana_infusion/cherry_log_to_oak_log",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy30", text = "botania.page.manaAlchemy4", recipes = [
+    "botania:mana_infusion/oak_sapling_to_spruce_sapling", "botania:mana_infusion/spruce_sapling_to_birch_sapling",
+    "botania:mana_infusion/birch_sapling_to_jungle_sapling", "botania:mana_infusion/jungle_sapling_to_acacia_sapling",
+    "botania:mana_infusion/acacia_sapling_to_dark_oak_sapling",
+    "botania:mana_infusion/dark_oak_sapling_to_mangrove_propagule",
+    "botania:mana_infusion/mangrove_propagule_to_cherry_sapling",
+    "botania:mana_infusion/cherry_sapling_to_oak_sapling",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemyFroglightCycle.title", text = "botania.page.manaAlchemyFroglightCycle", recipes = [
+    "botania:mana_infusion/ochre_froglight_to_verdant_froglight",
+    "botania:mana_infusion/verdant_froglight_to_pearlescent_froglight",
+    "botania:mana_infusion/pearlescent_froglight_to_ochre_froglight",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy5", recipes = [
+    "botania:mana_infusion/glowstone_deconstruct",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy31", text = "botania.page.manaAlchemy6", recipes = [
+    "botania:mana_infusion/quartz_deconstruct",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy7", recipes = [
+    "botania:mana_infusion/chiseled_stone_bricks",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy8", recipes = ["botania:mana_infusion/ice"] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy32", text = "botania.page.manaAlchemy9", recipes = [
+    "botania:mana_infusion/vine_to_lily_pad", "botania:mana_infusion/lily_pad_to_vine",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy33", text = "botania.page.manaAlchemy10", recipes = [
+    "botania:mana_infusion/cod_to_salmon", "botania:mana_infusion/salmon_to_tropical_fish",
+    "botania:mana_infusion/tropical_fish_to_pufferfish", "botania:mana_infusion/pufferfish_to_cod",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy34", text = "botania.page.manaAlchemy11", recipes = [
+    "botania:mana_infusion/wheat_seeds_to_potato", "botania:mana_infusion/potato_to_carrot",
+    "botania:mana_infusion/carrot_to_beetroot_seeds", "botania:mana_infusion/beetroot_seeds_to_melon_seeds",
+    "botania:mana_infusion/melon_seeds_to_pumpkin_seeds", "botania:mana_infusion/pumpkin_seeds_to_cocoa_beans",
+    "botania:mana_infusion/cocoa_beans_to_wheat_seeds",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy12", recipes = ["botania:mana_infusion/potato_unpoison"] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy13", recipes = [
+    "botania:mana_infusion/blaze_rod_to_nether_wart",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy14", recipes = [
+    "botania:mana_infusion/gunpowder_to_flint", "botania:mana_infusion/flint_to_gunpowder",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy15", recipes = ["botania:mana_infusion/book_to_name_tag"] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy16", recipes = ["botania:mana_infusion/wool_deconstruct"] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy35", text = "botania.page.manaAlchemy17", recipes = [
+    "botania:mana_infusion/slime_to_cactus", "botania:mana_infusion/cactus_to_slime",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy18", recipes = [
+    "botania:mana_infusion/ender_pearl_from_ghast_tear",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy36", text = "botania.page.manaAlchemy19", recipes = [
+    "botania:mana_infusion/glowstone_dust_to_redstone", "botania:mana_infusion/redstone_to_glowstone_dust",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy20", recipes = ["botania:mana_infusion/cobble_to_sand"] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy21", recipes = [
+    "botania:mana_infusion/terracotta_to_red_sand",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy37", text = "botania.page.manaAlchemy26", recipes = [
+    "botania:mana_infusion/granite_to_andesite", "botania:mana_infusion/stone_to_andesite",
+    "botania:mana_infusion/andesite_to_diorite", "botania:mana_infusion/diorite_to_granite",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy38", text = "botania.page.manaAlchemy22", recipes = [
+    "botania:mana_infusion/clay_deconstruct", "botania:mana_infusion/brick_deconstruct",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy27", recipes = [
+    "botania:mana_infusion/chorus_fruit_to_flower",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy39", text = "botania.page.manaAlchemy24", recipes = [
+    "botania:mana_infusion/fern_to_dead_bush", "botania:mana_infusion/dead_bush_to_grass",
+    "botania:mana_infusion/grass_to_fern",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy40", text = "botania.page.manaAlchemy25", recipes = [
+    "botania:mana_infusion/dandelion_to_poppy", "botania:mana_infusion/poppy_to_blue_orchid",
+    "botania:mana_infusion/blue_orchid_to_allium", "botania:mana_infusion/allium_to_azure_bluet",
+    "botania:mana_infusion/azure_bluet_to_red_tulip", "botania:mana_infusion/red_tulip_to_orange_tulip",
+    "botania:mana_infusion/orange_tulip_to_white_tulip", "botania:mana_infusion/white_tulip_to_pink_tulip",
+    "botania:mana_infusion/pink_tulip_to_oxeye_daisy", "botania:mana_infusion/oxeye_daisy_to_cornflower",
+    "botania:mana_infusion/cornflower_to_lily_of_the_valley", "botania:mana_infusion/lily_of_the_valley_to_sunflower",
+    "botania:mana_infusion/sunflower_to_lilac", "botania:mana_infusion/lilac_to_rose_bush",
+    "botania:mana_infusion/rose_bush_to_peony", "botania:mana_infusion/peony_to_dandelion",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemyDripleafShrinking", recipes = [
+    "botania:mana_infusion/dripleaf_shrinking",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy23", recipes = ["botania:mana_infusion/coarse_dirt"] },
+  { type = "mana_infusion", text = "botania.page.manaAlchemy44", recipes = ["botania:mana_infusion/soul_soil"] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy41", text = "botania.page.manaAlchemy28", recipes = [
+    "botania:mana_infusion/apple_to_sweet_berries", "botania:mana_infusion/sweet_berries_to_glow_berries",
+    "botania:mana_infusion/glow_berries_to_apple",
+  ] },
+  { type = "mana_infusion", title = "botania.page.manaAlchemy42", text = "botania.page.manaAlchemy43", recipes = [
+    "botania:mana_infusion/deepslate_to_tuff", "botania:mana_infusion/tuff_to_calcite",
+    "botania:mana_infusion/calcite_to_deepslate",
+  ] },
+]
+
+# No recipe page for the catalyst (O1-A). The `minecraft:grass` copy is authored below.
+[authored."assets/botania/lexicon/entries/devices/mana_conjuration.json"]
+name = "botania.entry.manaConjuration"
+category = "devices"
+icon = "botania:conjuration_catalyst"
+pages = [
+  { type = "text", text = "botania.page.manaConjuration0" },
+  { type = "mana_infusion", text = "botania.page.manaConjuration2", recipes = ["botania:mana_infusion/redstone_dupe"] },
+  { type = "mana_infusion", text = "botania.page.manaConjuration3", recipes = [
+    "botania:mana_infusion/glowstone_dupe",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaConjuration4", recipes = ["botania:mana_infusion/quartz_dupe"] },
+  { type = "mana_infusion", text = "botania.page.manaConjuration5", recipes = ["botania:mana_infusion/coal_dupe"] },
+  { type = "mana_infusion", text = "botania.page.manaConjuration6", recipes = ["botania:mana_infusion/snowball_dupe"] },
+  { type = "mana_infusion", text = "botania.page.manaConjuration7", recipes = [
+    "botania:mana_infusion/netherrack_dupe",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaConjuration8", recipes = [
+    "botania:mana_infusion/soul_sand_dupe",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaConjuration9", recipes = ["botania:mana_infusion/gravel_dupe"] },
+  { type = "mana_infusion", title = "botania.page.manaConjuration12", text = "botania.page.manaConjuration10", recipes = [
+    "botania:mana_infusion/oak_leaves_dupe", "botania:mana_infusion/spruce_leaves_dupe",
+    "botania:mana_infusion/birch_leaves_dupe", "botania:mana_infusion/jungle_leaves_dupe",
+    "botania:mana_infusion/acacia_leaves_dupe", "botania:mana_infusion/dark_oak_leaves_dupe",
+  ] },
+  { type = "mana_infusion", text = "botania.page.manaConjuration11", recipes = ["botania:mana_infusion/grass"] },
+]
+
+[authored."assets/botania/lexicon/entries/devices/mana_enchanting.json"]
+name = "botania.entry.manaEnchanting"
+category = "devices"
+icon = "botania:enchanter"
+pages = [
+  { type = "text", text = "botania.page.manaEnchanting0" },
+  { type = "text", text = "botania.page.manaEnchanting1.port" },
+  { type = "text", text = "botania.page.manaEnchanting2" },
+  { type = "text", text = "botania.page.manaEnchanting5" },
+  { type = "text", text = "botania.page.manaEnchanting6" },
+  { type = "text", text = "botania.page.manaEnchanting7" },
+  { type = "text", text = "botania.page.manaEnchanting8" },
+  { type = "text", text = "botania.page.manaEnchanting9" },
+]
+
+# The book's recipe copies (s4.md §4.3). These three are authored: the jar's `minecraft:grass` is `short_grass` in 26.3.
+[authored."assets/botania/lexicon/recipes/mana_infusion/dead_bush_to_grass.json"]
+type = "botania:mana_infusion"
+catalyst = { type = "block", block = "botania:alchemy_catalyst" }
+group = "botania:shrub_cycle"
+input = { item = "minecraft:dead_bush" }
+mana = 500
+output = { item = "minecraft:short_grass" }
+
+[authored."assets/botania/lexicon/recipes/mana_infusion/grass_to_fern.json"]
+type = "botania:mana_infusion"
+catalyst = { type = "block", block = "botania:alchemy_catalyst" }
+group = "botania:shrub_cycle"
+input = { item = "minecraft:short_grass" }
+mana = 500
+output = { item = "minecraft:fern" }
+
+[authored."assets/botania/lexicon/recipes/mana_infusion/grass.json"]
+type = "botania:mana_infusion"
+catalyst = { type = "block", block = "botania:conjuration_catalyst" }
+input = { item = "minecraft:short_grass" }
+mana = 800
+output = { count = 2, item = "minecraft:short_grass" }
+
+[[files]]
+from = "data/botania/recipes/terra_plate.json"
+to = "assets/botania/lexicon/recipes/terra_plate.json"
+
+[[files]]
+from = "data/botania/recipes/terra_plate/terrasteel_ingot.json"
+to = "assets/botania/lexicon/recipes/terra_plate/terrasteel_ingot.json"
+
+[[files]]
+from = "data/botania/recipes/spark.json"
+to = "assets/botania/lexicon/recipes/spark.json"
+
+[[files]]
+from = "data/botania/recipes/mana_pylon.json"
+to = "assets/botania/lexicon/recipes/mana_pylon.json"
+
+[[files]]
+from = "data/botania/recipes/alchemy_catalyst.json"
+to = "assets/botania/lexicon/recipes/alchemy_catalyst.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/rotten_flesh_to_leather.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/rotten_flesh_to_leather.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/oak_log_to_spruce_log.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/oak_log_to_spruce_log.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/spruce_log_to_birch_log.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/spruce_log_to_birch_log.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/birch_log_to_jungle_log.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/birch_log_to_jungle_log.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/jungle_log_to_acacia_log.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/jungle_log_to_acacia_log.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/acacia_log_to_dark_oak_log.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/acacia_log_to_dark_oak_log.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/dark_oak_log_to_mangrove_log.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/dark_oak_log_to_mangrove_log.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/mangrove_log_to_cherry_log.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/mangrove_log_to_cherry_log.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/cherry_log_to_oak_log.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/cherry_log_to_oak_log.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/oak_sapling_to_spruce_sapling.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/oak_sapling_to_spruce_sapling.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/spruce_sapling_to_birch_sapling.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/spruce_sapling_to_birch_sapling.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/birch_sapling_to_jungle_sapling.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/birch_sapling_to_jungle_sapling.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/jungle_sapling_to_acacia_sapling.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/jungle_sapling_to_acacia_sapling.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/acacia_sapling_to_dark_oak_sapling.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/acacia_sapling_to_dark_oak_sapling.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/dark_oak_sapling_to_mangrove_propagule.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/dark_oak_sapling_to_mangrove_propagule.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/mangrove_propagule_to_cherry_sapling.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/mangrove_propagule_to_cherry_sapling.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/cherry_sapling_to_oak_sapling.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/cherry_sapling_to_oak_sapling.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/ochre_froglight_to_verdant_froglight.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/ochre_froglight_to_verdant_froglight.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/verdant_froglight_to_pearlescent_froglight.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/verdant_froglight_to_pearlescent_froglight.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/pearlescent_froglight_to_ochre_froglight.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/pearlescent_froglight_to_ochre_froglight.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/glowstone_deconstruct.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/glowstone_deconstruct.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/quartz_deconstruct.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/quartz_deconstruct.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/chiseled_stone_bricks.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/chiseled_stone_bricks.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/ice.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/ice.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/vine_to_lily_pad.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/vine_to_lily_pad.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/lily_pad_to_vine.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/lily_pad_to_vine.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/cod_to_salmon.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/cod_to_salmon.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/salmon_to_tropical_fish.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/salmon_to_tropical_fish.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/tropical_fish_to_pufferfish.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/tropical_fish_to_pufferfish.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/pufferfish_to_cod.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/pufferfish_to_cod.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/wheat_seeds_to_potato.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/wheat_seeds_to_potato.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/potato_to_carrot.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/potato_to_carrot.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/carrot_to_beetroot_seeds.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/carrot_to_beetroot_seeds.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/beetroot_seeds_to_melon_seeds.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/beetroot_seeds_to_melon_seeds.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/melon_seeds_to_pumpkin_seeds.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/melon_seeds_to_pumpkin_seeds.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/pumpkin_seeds_to_cocoa_beans.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/pumpkin_seeds_to_cocoa_beans.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/cocoa_beans_to_wheat_seeds.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/cocoa_beans_to_wheat_seeds.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/potato_unpoison.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/potato_unpoison.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/blaze_rod_to_nether_wart.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/blaze_rod_to_nether_wart.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/gunpowder_to_flint.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/gunpowder_to_flint.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/flint_to_gunpowder.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/flint_to_gunpowder.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/book_to_name_tag.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/book_to_name_tag.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/wool_deconstruct.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/wool_deconstruct.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/slime_to_cactus.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/slime_to_cactus.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/cactus_to_slime.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/cactus_to_slime.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/ender_pearl_from_ghast_tear.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/ender_pearl_from_ghast_tear.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/glowstone_dust_to_redstone.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/glowstone_dust_to_redstone.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/redstone_to_glowstone_dust.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/redstone_to_glowstone_dust.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/cobble_to_sand.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/cobble_to_sand.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/terracotta_to_red_sand.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/terracotta_to_red_sand.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/granite_to_andesite.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/granite_to_andesite.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/stone_to_andesite.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/stone_to_andesite.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/andesite_to_diorite.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/andesite_to_diorite.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/diorite_to_granite.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/diorite_to_granite.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/clay_deconstruct.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/clay_deconstruct.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/brick_deconstruct.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/brick_deconstruct.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/chorus_fruit_to_flower.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/chorus_fruit_to_flower.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/fern_to_dead_bush.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/fern_to_dead_bush.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/dandelion_to_poppy.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/dandelion_to_poppy.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/poppy_to_blue_orchid.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/poppy_to_blue_orchid.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/blue_orchid_to_allium.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/blue_orchid_to_allium.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/allium_to_azure_bluet.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/allium_to_azure_bluet.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/azure_bluet_to_red_tulip.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/azure_bluet_to_red_tulip.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/red_tulip_to_orange_tulip.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/red_tulip_to_orange_tulip.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/orange_tulip_to_white_tulip.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/orange_tulip_to_white_tulip.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/white_tulip_to_pink_tulip.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/white_tulip_to_pink_tulip.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/pink_tulip_to_oxeye_daisy.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/pink_tulip_to_oxeye_daisy.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/oxeye_daisy_to_cornflower.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/oxeye_daisy_to_cornflower.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/cornflower_to_lily_of_the_valley.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/cornflower_to_lily_of_the_valley.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/lily_of_the_valley_to_sunflower.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/lily_of_the_valley_to_sunflower.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/sunflower_to_lilac.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/sunflower_to_lilac.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/lilac_to_rose_bush.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/lilac_to_rose_bush.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/rose_bush_to_peony.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/rose_bush_to_peony.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/peony_to_dandelion.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/peony_to_dandelion.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/dripleaf_shrinking.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/dripleaf_shrinking.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/coarse_dirt.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/coarse_dirt.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/soul_soil.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/soul_soil.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/apple_to_sweet_berries.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/apple_to_sweet_berries.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/sweet_berries_to_glow_berries.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/sweet_berries_to_glow_berries.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/glow_berries_to_apple.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/glow_berries_to_apple.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/deepslate_to_tuff.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/deepslate_to_tuff.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/tuff_to_calcite.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/tuff_to_calcite.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/calcite_to_deepslate.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/calcite_to_deepslate.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/redstone_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/redstone_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/glowstone_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/glowstone_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/quartz_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/quartz_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/coal_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/coal_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/snowball_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/snowball_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/netherrack_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/netherrack_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/soul_sand_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/soul_sand_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/gravel_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/gravel_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/oak_leaves_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/oak_leaves_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/spruce_leaves_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/spruce_leaves_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/birch_leaves_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/birch_leaves_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/jungle_leaves_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/jungle_leaves_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/acacia_leaves_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/acacia_leaves_dupe.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/dark_oak_leaves_dupe.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/dark_oak_leaves_dupe.json"

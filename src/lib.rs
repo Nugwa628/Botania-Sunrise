@@ -19,13 +19,13 @@ pub mod state;
 use mod_api::{
     self, AddClientReloadListenersEvent, ClientHost, ClientReloadHost, ClientReloadListenerContext,
     ClientResourcesReloadedEvent, ClientSetupContext, ClientSetupEvent, ClientTickPostEvent,
-    ComponentTypesEvent, Flow, Hooks, HostSide, ItemModelPropertyEvent,
-    RegisterBlockTintSourcesEvent, RegisterCommandsEvent, RegisterEntityRenderersEvent,
-    RegisterGuiLayersEvent, RegisterItemTintSourcesEvent, RegisterParticleProvidersEvent,
-    Registrar, RegistrationContext, ReloadContext, RenderGuiPostEvent, RightClickBlockEvent,
-    ScreenClosingEvent, ScreenInitPostEvent, ScreenKeyPressedPreEvent,
-    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
-    ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
+    ComponentTypesEvent, EntityInteractEvent, Flow, Hooks, HostSide, InteractionResult,
+    ItemModelPropertyEvent, RegisterBlockTintSourcesEvent, RegisterCommandsEvent,
+    RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
+    RegisterParticleProvidersEvent, Registrar, RegistrationContext, ReloadContext,
+    RenderGuiPostEvent, RightClickBlockEvent, ScreenClosingEvent, ScreenInitPostEvent,
+    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
+    ScreenRenderPostEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
 };
 use module::BotaniaModule;
 
@@ -36,7 +36,7 @@ const MODULES: &[&[&dyn BotaniaModule]] = &[
     recipes::MODULES,
 ];
 
-fn modules() -> impl Iterator<Item = &'static dyn BotaniaModule> {
+pub(crate) fn modules() -> impl Iterator<Item = &'static dyn BotaniaModule> {
     MODULES.iter().flat_map(|list| list.iter().copied())
 }
 
@@ -80,6 +80,14 @@ impl Hooks for Botania {
         event: &mut RightClickBlockEvent<'_>,
     ) -> Flow {
         first_cancel(|module| module.right_click_block(reborrow(&mut host), event))
+    }
+
+    fn entity_interact(
+        &self,
+        mut host: HostSide<'_>,
+        event: &mut EntityInteractEvent<'_>,
+    ) -> Option<InteractionResult> {
+        modules().find_map(|module| module.entity_interact(reborrow(&mut host), event))
     }
 
     fn register_entity_renderers(

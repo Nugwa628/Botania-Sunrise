@@ -1,7 +1,8 @@
 //! The wand HUD layer `botania:wand_hud` (`HUDHandler`; s4.md §2; lane s4-wand).
 use mod_api::{
-    ClientHost, Compound, CrosshairTarget, DrawContext, GuiLayerPlacement, Hand, Host, HudMode,
-    ItemStack, LevelRef, RegisterGuiLayersEvent, RegistrationContext, Text,
+    ClientHost, Compound, CrosshairTarget, DrawContext, EntityRef, EntityTypeKey,
+    GuiLayerPlacement, Hand, Host, HudMode, ItemStack, LevelRef, RegisterGuiLayersEvent,
+    RegistrationContext, Text,
 };
 
 use crate::client::spreader_render;
@@ -30,20 +31,41 @@ pub trait WandHudBlock: Sync {
     );
 }
 
-/// The block with a wand HUD at `pos`, among the content modules'.
+/// An entity with a wand HUD, drawn when the crosshair targets it.
+pub trait WandHudEntity: Sync {
+    fn is(&self, kind: EntityTypeKey) -> bool;
+
+    /// Draw the readout for `entity` in `level`.
+    fn draw(
+        &self,
+        host: &dyn ClientHost,
+        draw: &mut dyn DrawContext,
+        level: LevelRef,
+        entity: EntityRef,
+    );
+}
+
+/// The block with a wand HUD at `pos`, among all registered modules.
 #[must_use]
 pub fn hud_at(
     host: &dyn ClientHost,
     level: LevelRef,
     pos: [i32; 3],
 ) -> Option<&'static dyn WandHudBlock> {
-    crate::content::MODULES
-        .iter()
+    crate::modules()
         .filter_map(|module| module.wand_hud())
         .find(|block| block.is_at(host, level, pos))
 }
 
-/// `HUDHandler:112–127`: shown with the HUD on, a wand in either hand and the crosshair on a block with a wand HUD.
+/// The entity wand HUD for `kind`, among all registered modules.
+#[must_use]
+pub fn hud_for_entity(kind: EntityTypeKey) -> Option<&'static dyn WandHudEntity> {
+    crate::modules()
+        .filter_map(|module| module.wand_hud_entity())
+        .find(|entity| entity.is(kind))
+}
+
+/// `HUDHandler:112–127`: shown with the HUD on, a wand in either hand and the crosshair on a HUD target.
 fn draw_wand_hud(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
     if host.hud_mode() != HudMode::AllVisible {
         return;
@@ -57,24 +79,35 @@ fn draw_wand_hud(host: &dyn ClientHost, draw: &mut dyn DrawContext) {
     {
         return;
     }
-    let Some(CrosshairTarget::Block { pos, .. }) = host.crosshair_target() else {
-        return;
-    };
-    let pos = [pos.x, pos.y, pos.z];
     let Some(level) = player.level(host) else {
         return;
     };
-    let Some(block) = hud_at(host, level, pos) else {
-        return;
-    };
-    // Until the block entity's first update tag arrives there is nothing to draw (engine checks §6).
-    let Some(data) = host
-        .block_entity(level, pos)
-        .and_then(|entity| entity.data(host))
-    else {
-        return;
-    };
-    block.draw(host, draw, level, pos, &data);
+    match host.crosshair_target() {
+        Some(CrosshairTarget::Block { pos, .. }) => {
+            let pos = [pos.x, pos.y, pos.z];
+            let Some(block) = hud_at(host, level, pos) else {
+                return;
+            };
+            // Until the block entity's first update tag arrives there is nothing to draw (engine checks §6).
+            let Some(data) = host
+                .block_entity(level, pos)
+                .and_then(|entity| entity.data(host))
+            else {
+                return;
+            };
+            block.draw(host, draw, level, pos, &data);
+        }
+        Some(CrosshairTarget::Entity { entity, .. }) => {
+            let Some(kind) = entity.kind(host) else {
+                return;
+            };
+            let Some(hud) = hud_for_entity(kind) else {
+                return;
+            };
+            hud.draw(host, draw, level, entity);
+        }
+        _ => {}
+    }
 }
 
 /// `ManaSpreaderBlock$Variant.hudColor` (s5.md §5.1).

@@ -13,6 +13,7 @@ use mod_api::{
 
 use crate::client::hud::WandHudBlock;
 use crate::content::particles::{SPARKLE, SparkleData, math_random};
+use crate::content::spark::SparkAttachable;
 use crate::content::wand::WandableBlock;
 use crate::mana::{ManaBlock, ManaProvider, ManaReceiver, hud};
 use crate::module::BotaniaModule;
@@ -656,6 +657,48 @@ const fn wand_of(variant: Variant) -> &'static PoolWand {
     }
 }
 
+/// The pool's spark-attachable side for `variant`.
+const fn spark_of(variant: Variant) -> &'static PoolSpark {
+    match variant {
+        Variant::Default => &PoolSpark(Variant::Default),
+        Variant::Diluted => &PoolSpark(Variant::Diluted),
+        Variant::Fabulous => &PoolSpark(Variant::Fabulous),
+        Variant::Creative => &PoolSpark(Variant::Creative),
+    }
+}
+
+/// Mana space left in a pool for spark transfers (`PoolBE`: `max(0, cap - mana)`).
+#[must_use]
+pub fn available_space(saved: &SavedPool) -> i32 {
+    (saved.cap - saved.pool.mana).max(0)
+}
+
+struct PoolSpark(Variant);
+
+impl SparkAttachable for PoolSpark {
+    fn is_at(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
+        self.0.block().is_at(host, level, pos)
+    }
+
+    fn incoming_done(&self, _: &dyn Host, _: LevelRef, _: [i32; 3]) -> bool {
+        false
+    }
+
+    fn available_space(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> i32 {
+        let Some(nbt) = host
+            .block_entity(level, pos)
+            .and_then(|entity| entity.data(host))
+        else {
+            return 0;
+        };
+        available_space(&read_variant(&nbt, self.0))
+    }
+
+    fn is_pool(&self) -> bool {
+        true
+    }
+}
+
 /// The default pool; one block entity type serves all four variants (`BotaniaBlockEntities.POOL`), so this module registers it.
 pub struct PoolModule;
 
@@ -670,6 +713,10 @@ impl BotaniaModule for PoolModule {
 
     fn wand_hud(&self) -> Option<&'static dyn WandHudBlock> {
         Some(wand_of(Variant::Default))
+    }
+
+    fn spark_attachable(&self) -> Option<&'static dyn SparkAttachable> {
+        Some(spark_of(Variant::Default))
     }
 
     /// A block entity of its own type that saves its mana, syncs and ticks infusion; the block answers comparators.
@@ -698,6 +745,10 @@ macro_rules! variant_module {
 
             fn wand_hud(&self) -> Option<&'static dyn WandHudBlock> {
                 Some(wand_of($variant))
+            }
+
+            fn spark_attachable(&self) -> Option<&'static dyn SparkAttachable> {
+                Some(spark_of($variant))
             }
 
             fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
@@ -1164,5 +1215,32 @@ mod tests {
         assert!(!Variant::Default.is_creative());
         assert!(Variant::Creative.is_creative());
         assert_ne!(Variant::Diluted.block().id, Variant::Default.block().id);
+    }
+
+    #[test]
+    fn every_pool_variant_exposes_spark_attachable_and_space() {
+        let modules: [&dyn BotaniaModule; 4] = [
+            &PoolModule,
+            &DilutedPoolModule,
+            &FabulousPoolModule,
+            &CreativePoolModule,
+        ];
+        for module in modules {
+            let attachable = module.spark_attachable().expect("pool spark attachable");
+            assert!(attachable.is_pool());
+        }
+        assert_eq!(available_space(&saved_at(Variant::Default, 0)), 1_000_000);
+        assert_eq!(
+            available_space(&saved_at(Variant::Default, 250_000)),
+            750_000
+        );
+        assert_eq!(available_space(&saved_at(Variant::Default, 1_000_000)), 0);
+        assert_eq!(available_space(&saved_at(Variant::Diluted, 3_000)), 7_000);
+        assert_eq!(available_space(&saved_at(Variant::Diluted, 10_000)), 0);
+        assert_eq!(
+            available_space(&saved_at(Variant::Fabulous, 400_000)),
+            600_000
+        );
+        assert_eq!(available_space(&saved_at(Variant::Creative, 0)), 0);
     }
 }

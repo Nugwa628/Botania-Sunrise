@@ -1,7 +1,9 @@
 {
   "values": [
+    "botania:alchemy_catalyst",
     "botania:apothecary_default",
     "botania:chiseled_livingrock_bricks",
+    "botania:conjuration_catalyst",
     "botania:cracked_livingrock_bricks",
     "botania:creative_pool",
     "botania:diluted_pool",
@@ -15,6 +17,7 @@
     "botania:livingrock_stairs",
     "botania:mana_diamond_block",
     "botania:mana_pool",
+    "botania:mana_pylon",
     "botania:manasteel_block",
     "botania:mossy_livingrock_bricks",
     "botania:mossy_livingrock_bricks_slab",
@@ -22,6 +25,9 @@
     "botania:polished_livingrock",
     "botania:polished_livingrock_slab",
     "botania:polished_livingrock_stairs",
-    "botania:runic_altar"
+    "botania:runic_altar",
+    "botania:spark_changer",
+    "botania:terra_plate",
+    "botania:terrasteel_block"
   ]
 }

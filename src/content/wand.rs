@@ -699,6 +699,15 @@ fn rotated_state(
     (next != state).then_some(next)
 }
 
+const LAPIS_BLOCK: &str = "minecraft:lapis_block";
+
+fn is_lapis_block(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
+    level
+        .block(host, pos)
+        .and_then(|block| block.id(host))
+        .is_some_and(|id| id == LAPIS_BLOCK)
+}
+
 /// The player, their level and whether they sneak (`isSecondaryUseActive`, `isShiftKeyDown`).
 fn clicker(host: &dyn Host, player: u128) -> Option<(PlayerRef, LevelRef, bool, bool)> {
     let player = host.player(player)?;
@@ -748,6 +757,11 @@ fn server_use_on(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<In
             return Some(InteractionResult::Success);
         }
     }
+    if is_lapis_block(&*host, level, event.pos)
+        && crate::content::enchanter::try_form(host, level, event.pos, player)
+    {
+        return Some(InteractionResult::Success);
+    }
     if data.bind_mode() && shift {
         let selectable = bindable_at(&*host, level, event.pos)
             .filter(|block| block.can_select(&*host, level, event.pos, event.player));
@@ -777,6 +791,10 @@ fn client_use_on(host: &dyn Host, event: &UseOnEvent<'_>) -> Option<InteractionR
     let binds = attempt
         .is_some_and(|source| source != event.pos && bindable_at(host, level, source).is_some());
     let rotates = || rotated_state(host, level, player, event, side).is_some();
+    let forms = || {
+        is_lapis_block(host, level, event.pos)
+            && crate::content::enchanter::can_form(host, level, event.pos)
+    };
     let selects = || {
         data.bind_mode()
             && shift
@@ -784,6 +802,7 @@ fn client_use_on(host: &dyn Host, event: &UseOnEvent<'_>) -> Option<InteractionR
                 .is_some_and(|block| block.can_select(host, level, event.pos, event.player))
     };
     let succeeds = (secondary && (binds || rotates()))
+        || forms()
         || selects()
         || wandable_at(host, level, event.pos).is_some();
     succeeds.then_some(InteractionResult::Success)

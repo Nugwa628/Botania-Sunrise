@@ -1,0 +1,132 @@
+== slice-5 save (63d92c4, v0.5.0-alpha.1) loaded by the slice-6 build 6538c5a, sunrise-ctl, offscreen, single player
+== game dir ~/code/botania-port/run/game-s6oldsave, world BotaniaS5Old
+== A: v0.5.0-alpha.1 build, 2026-12-08T06:49Z
+== A state at the save (frozen)
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, outputting false, t=323
+  [4 100 24] Mana Spreader at [4, 100, 24]: 700/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=323
+  [14 100 24] Mana Pool at [14, 100, 24]: 2000/1000000 mana, outputting false, t=323
+  [4 100 48] Mana Pool at [4, 100, 48]: 1000000/1000000 mana, outputting false, t=323
+  [10 100 48] Mana Pool at [10, 100, 48]: 500000/1000000 mana, outputting false, t=323
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], rotation [270.0, 0.0], variant mana, lens none, t=323
+  [12 100 32] Mana Spreader at [12, 100, 32]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [20, 100, 32], rotation [171.47, 0.0], variant mana, lens none, t=323
+  [20 100 24] Diluted Mana Pool at [20, 100, 24]: 4321/10000 mana, outputting false, t=323
+  [26 100 24] The Everlasting Guilty Pool at [26, 100, 24]: 1000000/1000000 mana, outputting false, t=323
+  [32 100 24] Fabulous Mana Pool at [32, 100, 24]: 55555/1000000 mana, outputting false, t=323
+  [20 100 32] Mana Spreader at [20, 100, 32]: 0/1000 mana, aim [0, 1, 0], in flight false, receiver none, rotation [0.0, 90.0], variant mana, lens botania:lens_time, t=323
+  [26 100 32] Mana Spreader at [26, 100, 32]: 0/1000 mana, aim [0, 1, 0], in flight false, receiver none, rotation [0.0, 90.0], variant mana, lens none, t=323
+  [32 100 32] Pulse Mana Spreader at [32, 100, 32]: 0/1000 mana, aim [0, 0, 1], in flight false, receiver none, rotation [90.0, 0.0], variant redstone, lens none, t=323
+  [40 100 24] Runic Altar at [40, 100, 24]: 1234/5200 mana, items [botania:mana_powder, botania:manasteel_ingot, minecraft:white_carpet, minecraft:feather, minecraft:string], signal 1, cooldown 0, t=323
+  [40 100 32] Petal Apothecary at [40, 100, 32]: fluid water, items [botania:white_petal, botania:red_petal], t=323
+  [4 100 64] Hopperhock at [4, 100, 64]: 0/20 mana, binding none, filter 2, t=323
+  [14 100 64] Daffomill at [14, 100, 64]: 0/100 mana, binding none, facing west, wind 0, powered false, t=323
+  [24 100 64] Clayconia at [24, 100, 64]: 50/640 mana, binding none, redstone 0, t=323
+  [34 100 64] Bellethorne at [34, 100, 64]: 600/1000 mana, binding none, redstone 0, t=323
+  [4 100 76] Gourmaryllis at [4, 100, 76]: 111/18144 mana, binding none, cooldown -1, digesting 0, streak -1, foods 0, t=323
+  [14 100 76] Thermalily at [14, 100, 76]: 222/750 mana, binding none, burn 0, cooldown 0, strength 15, t=323
+  [24 100 76] Hydroangeas at [24, 100, 76]: 100/150 mana, binding none, burn 0, cooldown 0, decay 98, t=323
+  [34 100 76] Kekimurus at [34, 100, 76]: 333/9001 mana, binding none, t=323
+  [44 100 76] Rosa Arcana at [44, 100, 76]: 44/6000 mana, binding none, t=323
+  [4 100 88] Munchdew at [4, 100, 88]: 55/10000 mana, binding none, cooldown 0, ate false, t=323
+  [14 100 88] Jaded Amaranthus at [14, 100, 88]: 20/100 mana, binding none, redstone 0, t=323
+  [24 100 88] Agricarnation at [24, 100, 88]: 66/200 mana, binding none, redstone 0, t=323
+  [2 100 8] Mana Spreader at [2, 100, 8]: 84/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], rotation [180.0, 0.0], variant mana, lens none, t=323
+  [4 100 8] Mana Pool at [4, 100, 8]: 0/1000000 mana, outputting false, t=323
+  [4 100 40] Mana Spreader at [4, 100, 40]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [17, 100, 40], rotation [180.0, 0.0], variant mana, lens none, t=323
+  [17 100 40] Mana Pool at [17, 100, 40]: 0/1000000 mana, outputting false, t=323
+  burst lane: in flight true, pool 0
+  inventory: {"botania:lens_speed": 1, "botania:lexicon": 1, "botania:manasteel_ingot": 5, "botania:rune_water": 3, "botania:twig_wand": 1}
+  loop: pool 0, flower binding 2,100,8, burn 744
+PASS SETUP comparators read full and half before the save (=15/7)
+PASS SETUP the runic altar holds 5 items (=5)
+PASS SETUP the spreader holds the time lens (=botania:lens_time)
+PASS SETUP the apothecary holds water (=water)
+PASS SETUP the daisy has not converted yet (=minecraft:stone/minecraft:oak_log[axis=y])
+PASS SETUP no botania error in the v0.5.0 game log
+== A done
+== B: slice-6 build 6538c5a on the slice-5 save, 2026-12-08T06:50Z
+== B after the load (frozen)
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, outputting false, t=342
+  [4 100 24] Mana Spreader at [4, 100, 24]: 700/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=342
+  [14 100 24] Mana Pool at [14, 100, 24]: 2000/1000000 mana, outputting false, t=342
+  [4 100 48] Mana Pool at [4, 100, 48]: 1000000/1000000 mana, outputting false, t=342
+  [10 100 48] Mana Pool at [10, 100, 48]: 500000/1000000 mana, outputting false, t=342
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], rotation [270.0, 0.0], variant mana, lens none, t=342
+  [12 100 32] Mana Spreader at [12, 100, 32]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [20, 100, 32], rotation [171.47, 0.0], variant mana, lens none, t=342
+  [20 100 24] Diluted Mana Pool at [20, 100, 24]: 4321/10000 mana, outputting false, t=342
+  [26 100 24] The Everlasting Guilty Pool at [26, 100, 24]: 1000000/1000000 mana, outputting false, t=342
+  [32 100 24] Fabulous Mana Pool at [32, 100, 24]: 55555/1000000 mana, outputting false, t=342
+  [20 100 32] Mana Spreader at [20, 100, 32]: 0/1000 mana, aim [0, 1, 0], in flight false, receiver none, rotation [0.0, 90.0], variant mana, lens botania:lens_time, t=342
+  [26 100 32] Mana Spreader at [26, 100, 32]: 0/1000 mana, aim [0, 1, 0], in flight false, receiver none, rotation [0.0, 90.0], variant mana, lens none, t=342
+  [32 100 32] Pulse Mana Spreader at [32, 100, 32]: 0/1000 mana, aim [0, 0, 1], in flight false, receiver none, rotation [90.0, 0.0], variant redstone, lens none, t=342
+  [40 100 24] Runic Altar at [40, 100, 24]: 1234/5200 mana, items [botania:mana_powder, botania:manasteel_ingot, minecraft:white_carpet, minecraft:feather, minecraft:string], signal 1, cooldown 0, t=342
+  [40 100 32] Petal Apothecary at [40, 100, 32]: fluid water, items [botania:white_petal, botania:red_petal], t=342
+  [4 100 64] Hopperhock at [4, 100, 64]: 0/20 mana, binding none, filter 2, t=342
+  [14 100 64] Daffomill at [14, 100, 64]: 0/100 mana, binding none, facing west, wind 0, powered false, t=342
+  [24 100 64] Clayconia at [24, 100, 64]: 50/640 mana, binding none, redstone 0, t=342
+  [34 100 64] Bellethorne at [34, 100, 64]: 600/1000 mana, binding none, redstone 0, t=342
+  [4 100 76] Gourmaryllis at [4, 100, 76]: 111/18144 mana, binding none, cooldown -1, digesting 0, streak -1, foods 0, t=342
+  [14 100 76] Thermalily at [14, 100, 76]: 222/750 mana, binding none, burn 0, cooldown 0, strength 15, t=342
+  [24 100 76] Hydroangeas at [24, 100, 76]: 100/150 mana, binding none, burn 0, cooldown 0, decay 116, t=342
+  [34 100 76] Kekimurus at [34, 100, 76]: 333/9001 mana, binding none, t=342
+  [44 100 76] Rosa Arcana at [44, 100, 76]: 44/6000 mana, binding none, t=342
+  [4 100 88] Munchdew at [4, 100, 88]: 55/10000 mana, binding none, cooldown 0, ate false, t=342
+  [14 100 88] Jaded Amaranthus at [14, 100, 88]: 20/100 mana, binding none, redstone 0, t=342
+  [24 100 88] Agricarnation at [24, 100, 88]: 66/200 mana, binding none, redstone 0, t=342
+  [2 100 8] Mana Spreader at [2, 100, 8]: 111/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], rotation [180.0, 0.0], variant mana, lens none, t=342
+  [4 100 8] Mana Pool at [4, 100, 8]: 0/1000000 mana, outputting false, t=342
+  [4 100 40] Mana Spreader at [4, 100, 40]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [17, 100, 40], rotation [180.0, 0.0], variant mana, lens none, t=342
+  [17 100 40] Mana Pool at [17, 100, 40]: 0/1000000 mana, outputting false, t=342
+PASS OLD all 27 block entities and 6 plain blocks keep their state and data
+  compared:
+    10 24 | botania:mana_pool | {manaCap: 1000000, mana: 123456, x: 10, y: 100, z: 24, id: "botania:mana_pool"}
+    4 24 | botania:mana_spreader[has_scaffolding=false] | {lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, rotationX: 0.0f, rotationY: 0.0f, mana: 700, pingbackTicks: 0, x: 4, y: 100, z: 24, id: "botania:mana_spreader", canShootBurst: 1b}
+    14 24 | botania:mana_pool | {manaCap: 1000000, mana: 2000, x: 14, y: 100, z: 24, id: "botania:mana_pool"}
+    4 48 | botania:mana_pool | {manaCap: 1000000, mana: 1000000, x: 4, y: 100, z: 48, id: "botania:mana_pool"}
+    10 48 | botania:mana_pool | {manaCap: 1000000, mana: 500000, x: 10, y: 100, z: 48, id: "botania:mana_pool"}
+    4 32 | botania:mana_spreader[has_scaffolding=false] | {lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, rotationX: 270.0f, rotationY: 0.0f, mana: 0, pingbackTicks: 0, x: 4, y: 100, z: 32, id: "botania:mana_spreader", canShootBurst: 1b}
+    12 32 | botania:mana_spreader[has_scaffolding=false] | {lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, rotationX: 171.47f, rotationY: 0.0f, mana: 0, pingbackTicks: 0, x: 12, y: 100, z: 32, id: "botania:mana_spreader", canShootBurst: 1b}
+    20 24 | botania:diluted_pool | {manaCap: 10000, mana: 4321, x: 20, y: 100, z: 24, id: "botania:mana_pool"}
+    26 24 | botania:creative_pool | {manaCap: 1000000, x: 26, y: 100, z: 24, id: "botania:mana_pool"}
+    32 24 | botania:fabulous_pool | {manaCap: 1000000, mana: 55555, x: 32, y: 100, z: 24, id: "botania:mana_pool"}
+    20 32 | botania:mana_spreader[has_scaffolding=false] | {pingbackTicks: 0, canShootBurst: 1b, lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, rotationX: 0.0f, rotationY: 90.0f, mana: 0, x: 20, y: 100, Items: [{count: 1, Slot: 0b, id: "botania:lens_time"}], z: 32, id: "botania:mana_spreader"}
+    26 32 | botania:mana_spreader[has_scaffolding=false] | {pingbackTicks: 0, paddingColor: 6, canShootBurst: 1b, lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, rotationX: 0.0f, rotationY: 90.0f, mana: 0, x: 26, y: 100, z: 32, id: "botania:mana_spreader"}
+    32 32 | botania:redstone_spreader[has_scaffolding=false] | {lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, rotationX: 90.0f, rotationY: 0.0f, mana: 0, pingbackTicks: 0, x: 32, y: 100, z: 32, id: "botania:mana_spreader", canShootBurst: 1b}
+    40 24 | botania:runic_altar[waterlogged=false] | {cooldownUntil: 0L, mana: 1234, recipeKeepUntil: 0L, manaToGet: 5200, x: 40, y: 100, Items: [{count: 1, Slot: 0b, id: "botania:mana_powder"}, {count: 1, Slot: 1b, id: "botania:manasteel_ingot"}, {count: 1, Slot: 2b, id: "minecraft:white_carpet"}, {count: 1, Slot: 3b, id: "minecraft:feather"}, {count: 1, Slot: 4b, id: "minecraft:string"}], z: 24, id: "botania:runic_altar"}
+    40 32 | botania:apothecary_default[fluid=water] | {x: 40, y: 100, Items: [{count: 1, Slot: 0b, id: "botania:white_petal"}, {count: 1, Slot: 1b, id: "botania:red_petal"}], z: 32, id: "botania:apothecary_default"}
+    4 64 | botania:hopperhock | {mana: 0, x: 4, y: 100, z: 64, id: "botania:hopperhock", filterType: 2}
+    14 64 | botania:daffomill | {windTicks: 0, orientation: 4, mana: 0, powered: 0b, x: 14, y: 100, z: 64, id: "botania:daffomill"}
+    24 64 | botania:clayconia | {mana: 50, x: 24, y: 100, z: 64, id: "botania:clayconia"}
+    34 64 | botania:bellethorn | {mana: 600, x: 34, y: 100, z: 64, id: "botania:bellethorn"}
+    4 76 | botania:gourmaryllis | {lastFoods: [], mana: 111, lastFoodCount: 0, streakLength: -1, digestingMana: 0, cooldown: -1, x: 4, y: 100, z: 76, id: "botania:gourmaryllis"}
+    14 76 | botania:thermalily | {mana: 222, burnTime: 0, cooldown: 0, x: 14, y: 100, cooldownStrength: 15, z: 76, id: "botania:thermalily"}
+    24 76 | botania:hydroangeas | {mana: 100, burnTime: 0, cooldown: 0, x: 24, y: 100, z: 76, id: "botania:hydroangeas"}
+    34 76 | botania:kekimurus | {mana: 333, x: 34, y: 100, z: 76, id: "botania:kekimurus"}
+    44 76 | botania:rosa_arcana | {mana: 44, x: 44, y: 100, z: 76, id: "botania:rosa_arcana"}
+    4 88 | botania:munchdew | {ateOnce: 0b, mana: 55, cooldown: 0, x: 4, ticksWithoutEating: 0, y: 100, z: 88, id: "botania:munchdew"}
+    14 88 | botania:jaded_amaranthus | {mana: 20, x: 14, y: 100, z: 88, id: "botania:jaded_amaranthus"}
+    24 88 | botania:agricarnation | {mana: 66, x: 24, y: 100, z: 88, id: "botania:agricarnation"}
+    52 8 | botania:livingrock
+    52 10 | botania:livingwood_log[axis=y]
+    52 12 | botania:manasteel_block
+    52 14 | botania:white_mystical_flower
+    52 18 | botania:mana_diamond_block
+    52 20 | botania:blue_petal_block
+PASS OLD inventory survives (={"botania:lens_speed": 1, "botania:lexicon": 1, "botania:manasteel_ingot": 5, "botania:rune_water": 3, "botania:twig_wand": 1})
+PASS OLD the endoflame keeps its binding (=2,100,8)
+PASS OLD the burst saved mid-flight lands once (=148)
+PASS OLD the mana loop keeps running (0 -> 160)
+PASS OLD the daisy finishes both conversions (=botania:livingrock/botania:livingwood_log[axis=y])
+PASS OLD comparators unchanged (=15/7)
+  screenshot: tests/results/s6-oldsave.png
+== B: slice-6 content on the old blocks
+PASS OLD a spark attaches to an old pool (=none)
+PASS OLD the old pool feeds a new plate through sparks (102456 + 21000 = 123456)
+PASS OLD no error, panic or skipped botania data in the slice-6 game log
+  game log lines naming error/panic (any mod): 0
+== phase 2: the same world relaunched
+PASS OLD2 the lens persists after the upgrade save (=botania:lens_time)
+PASS OLD2 the diluted pool kept its mana and cap (=4321/10000)
+PASS OLD2 the spark on the old pool persists (=none)
+PASS OLD2 the altar keeps its mana (=1234)
+PASS OLD2 no botania error in the relaunch log
+RESULT pass=21 fail=0 skip=0

@@ -1,0 +1,441 @@
+== Botania in game: slice 6, commit 6538c5a, 2026-12-08T06:03Z, world BotaniaIngameS6 in ~/code/botania-port/run/game-s6
+== 6K1: the slice-6 content registers with jar names, textures and its crafting recipes
+PASS 6K1 no missing botania texture at load
+PASS 6K1 /give botania:spark names it Spark
+PASS 6K1 /give botania:spark_upgrade_dispersive names it Spark Augment: Dispersive
+PASS 6K1 /give botania:spark_upgrade_dominant names it Spark Augment: Dominant
+PASS 6K1 /give botania:spark_upgrade_recessive names it Spark Augment: Recessive
+PASS 6K1 /give botania:spark_upgrade_isolated names it Spark Augment: Isolated
+PASS 6K1 /give botania:spark_changer names it Spark Tinkerer
+PASS 6K1 /give botania:alchemy_catalyst names it Alchemy Catalyst
+PASS 6K1 /give botania:conjuration_catalyst names it Conjuration Catalyst
+PASS 6K1 /give botania:mana_pylon names it Mana Pylon
+PASS 6K1 /give botania:terra_plate names it Terrestrial Agglomeration Plate
+PASS 6K1 /give botania:terrasteel_ingot names it Terrasteel Ingot
+PASS 6K1 /give botania:terrasteel_nugget names it Terrasteel Nugget
+PASS 6K1 /give botania:terrasteel_block names it Block of Terrasteel
+PASS 6K1 /give botania:enchanter names it Mana Enchanter
+PASS 6K1 craft spark -> 1 x botania:spark (=1)
+PASS 6K1 craft alchemy_catalyst -> 1 x botania:alchemy_catalyst (=1)
+PASS 6K1 craft mana_pylon -> 1 x botania:mana_pylon (=1)
+PASS 6K1 craft terra_plate -> 1 x botania:terra_plate (=1)
+== 6X1: augments, Spark Tinkerer and Conjuration Catalyst have no recipe until Alfheim ships
+PASS 6X1 control: the recipe manager knows botania:spark (=yes)
+PASS 6X1 control: one shipped recipe makes botania:alchemy_catalyst (=1)
+PASS 6X1 the recipe manager has no botania:spark_upgrade_dispersive (=no)
+PASS 6X1 no shipped recipe makes botania:spark_upgrade_dispersive (=0)
+PASS 6X1 the recipe manager has no botania:spark_upgrade_dominant (=no)
+PASS 6X1 no shipped recipe makes botania:spark_upgrade_dominant (=0)
+PASS 6X1 the recipe manager has no botania:spark_upgrade_recessive (=no)
+PASS 6X1 no shipped recipe makes botania:spark_upgrade_recessive (=0)
+PASS 6X1 the recipe manager has no botania:spark_upgrade_isolated (=no)
+PASS 6X1 no shipped recipe makes botania:spark_upgrade_isolated (=0)
+PASS 6X1 the recipe manager has no botania:spark_changer (=no)
+PASS 6X1 no shipped recipe makes botania:spark_changer (=0)
+PASS 6X1 the recipe manager has no botania:conjuration_catalyst (=no)
+PASS 6X1 no shipped recipe makes botania:conjuration_catalyst (=0)
+== 6C1, 6C2, 6X2: 104 catalyst recipes ship, 18 are deferred, short_grass is respelled
+PASS 6C1 shipped infusion recipes with and without a catalyst (=104 7)
+PASS 6X2 none of the 18 deferred recipes ships (=0)
+PASS 6C2 grass names minecraft:short_grass
+PASS 6C2 grass no longer names minecraft:grass
+PASS 6C2 the recipe manager has mana_infusion/grass (=yes)
+PASS 6C2 grass_to_fern names minecraft:short_grass
+PASS 6C2 grass_to_fern no longer names minecraft:grass
+PASS 6C2 the recipe manager has mana_infusion/grass_to_fern (=yes)
+PASS 6C2 dead_bush_to_grass names minecraft:short_grass
+PASS 6C2 dead_bush_to_grass no longer names minecraft:grass
+PASS 6C2 the recipe manager has mana_infusion/dead_bush_to_grass (=yes)
+PASS 6C1 oak_log over alchemy_catalyst becomes 1 x spruce_log (=1)
+PASS 6C1 oak_log over alchemy_catalyst costs 40 (=40, want 40..40)
+PASS 6C1 oak_log over conjuration_catalyst stays as it was (=1)
+PASS 6C1 oak_log over conjuration_catalyst costs nothing (=0, want 0..0)
+PASS 6C1 oak_log over dirt stays as it was (=1)
+PASS 6C1 oak_log over dirt costs nothing (=0, want 0..0)
+PASS 6C2 short_grass over alchemy_catalyst becomes 1 x fern (=1)
+PASS 6C2 short_grass over alchemy_catalyst costs 500 (=500, want 500..500)
+PASS 6C2 short_grass over conjuration_catalyst becomes 2 x short_grass (=2)
+PASS 6C2 short_grass over conjuration_catalyst costs 800 (=800, want 800..800)
+PASS 6C2 short_grass over dirt stays as it was (=1)
+PASS 6C2 short_grass over dirt costs nothing (=0, want 0..0)
+PASS 6C2 dead_bush over alchemy_catalyst becomes 1 x short_grass (=1)
+PASS 6C2 dead_bush over alchemy_catalyst costs 500 (=500, want 500..500)
+PASS 6C2 dead_bush over conjuration_catalyst stays as it was (=1)
+PASS 6C2 dead_bush over conjuration_catalyst costs nothing (=0, want 0..0)
+PASS 6C2 dead_bush over dirt stays as it was (=1)
+PASS 6C2 dead_bush over dirt costs nothing (=0, want 0..0)
+PASS 6C1 coal over conjuration_catalyst becomes 2 x coal (=2)
+PASS 6C1 coal over conjuration_catalyst costs 2100 (=2100, want 2100..2100)
+PASS 6C1 coal over alchemy_catalyst stays as it was (=1)
+PASS 6C1 coal over alchemy_catalyst costs nothing (=0, want 0..0)
+PASS 6C1 coal over dirt stays as it was (=1)
+PASS 6C1 coal over dirt costs nothing (=0, want 0..0)
+PASS 6C1 cobblestone over alchemy_catalyst becomes 1 x sand (=1)
+PASS 6C1 cobblestone over alchemy_catalyst costs 50 (=50, want 50..50)
+PASS 6C1 cobblestone over conjuration_catalyst stays as it was (=1)
+PASS 6C1 cobblestone over conjuration_catalyst costs nothing (=0, want 0..0)
+PASS 6C1 cobblestone over dirt stays as it was (=1)
+PASS 6C1 cobblestone over dirt costs nothing (=0, want 0..0)
+PASS 6C1 iron_ingot over alchemy_catalyst becomes 1 x manasteel_ingot (=1)
+PASS 6C1 iron_ingot over alchemy_catalyst costs 3000 (=3000, want 3000..3000)
+SKIP 6C3 the pool's catalyst overlay render is not ported
+== 6K2: a spark attaches once to a pool or plate; an off-hand dye sets its network
+PASS 6K2 a spark attaches on a mana pool (=1)
+PASS 6K2 and is used up in survival (=2)
+PASS 6K2 white, with no augment (=white/none)
+PASS 6K2 and visible (=false)
+PASS 6K2 a second spark is refused (=1)
+PASS 6K2 and stays in the hand (=2)
+PASS 6K2 none attaches to stone (=1)
+PASS 6K2 an off-hand dye sets the network (=red)
+PASS 6K2 and one dye is used (=1)
+PASS 6K2 a spark attaches on the diluted_pool (=1)
+PASS 6K2 a spark attaches on the creative_pool (=1)
+PASS 6K2 a spark attaches on the fabulous_pool (=1)
+PASS 6K2 a spark attaches on the plate (=none)
+PASS 6K2 in creative the spark is kept (=1)
+== 6K9: a dispenser attaches a spark
+PASS 6K9 the dispenser attaches one spark to the pool in front (=1/none)
+PASS 6K9 and uses it up (=1)
+PASS 6K9 a pool that has one gets no second (=1)
+PASS 6K9 and the dispenser keeps the item (=1)
+== 6K8: a spark whose block is gone drops itself and its augment
+PASS SETUP the spark on 20 100 20 (=dominant/white)
+PASS 6K8 the spark is gone (=0)
+PASS 6K8 it drops a spark (=1)
+PASS 6K8 and its augment (=1)
+== 6K7, 6X3: a sneaking wand click takes the augment, then the spark; a plain one shows the network
+PASS SETUP the spark on 20 100 20 (=dominant/white)
+PASS SETUP the spark on 25 100 20 (=none/white)
+PASS 6K7 a plain click leaves the augment (=dominant)
+PASS 6K7 and both sparks (=2)
+  screenshot: tests/results/s6-spark-indicator.png
+SKIP 6K7 visual: a sparkle line to the other spark of the network (tests/results/s6-spark-indicator.png)
+SKIP 6X3 sent level-wide; one player cannot tell who else would see it
+PASS 6K7 a sneaking click removes the augment (=none)
+PASS 6K7 and drops it (=1)
+PASS 6K7 the spark stays (=2)
+PASS 6K7 a second sneaking click removes the spark (=1)
+PASS 6K7 and drops it (=1)
+== 6K5: networks are dye colours (scenario B)
+PASS SETUP the spark on 23 100 20 (=none/white)
+PASS SETUP the spark on 17 100 20 (=none/white)
+PASS 6K5 white to white over 10 ticks: the source loses 10000 (=10000, want 10000..10000)
+PASS 6K5 white to white over 10 ticks: the target gains 10000 (=10000, want 10000..10000)
+PASS 6K5 a dye click recolours the pool's spark (=red)
+PASS 6K5 and uses one dye (=1)
+PASS 6K5 the same colour again uses none (=1)
+PASS 6K5 red to white moves nothing: the source loses 0 (=0, want 0..0)
+PASS 6K5 red to white moves nothing: the target gains 0 (=0, want 0..0)
+PASS 6K5 the plate's spark turns red too (=red)
+PASS 6K5 red to red moves again: the source loses 10000 (=10000, want 10000..10000)
+PASS 6K5 red to red moves again: the target gains 10000 (=10000, want 10000..10000)
+== 6K3: a sparked pool feeds sparked plates, at most 1000 a tick each, split evenly
+PASS SETUP the spark on 16 100 20 (=none/white)
+PASS SETUP the spark on 24 100 20 (=none/white)
+PASS SETUP the spark on 20 100 20 (=none/white)
+PASS 6K3 1000 mana between two plates: 500 west (=500, want 500..500)
+PASS 6K3 and 500 east (=500, want 500..500)
+PASS 6K3 and the pool is empty (=0)
+PASS 6K3 with plenty, 1000 a tick each: west (=10000, want 10000..10000)
+PASS 6K3 and east (=10000, want 10000..10000)
+PASS 6K3 out of the pool (=580000)
+PASS 6K3 the pool's spark lists both plates (=2)
+== 6K4: Dominant pulls, Recessive pushes, Isolated takes no part
+PASS SETUP the spark on 23 100 20 (=none/white)
+PASS SETUP the spark on 17 100 20 (=none/white)
+PASS 6K4 a none pool beside a none pool, 10 ticks: the source loses 0 (=0, want 0..0)
+PASS 6K4 a none pool beside a none pool, 10 ticks: the target gains 0 (=0, want 0..0)
+PASS SETUP the spark on 23 100 20 (=dominant/white)
+PASS SETUP the spark on 17 100 20 (=none/white)
+PASS 6K4 a none pool beside a dominant pool, 10 ticks: the source loses 10000 (=10000, want 10000..10000)
+PASS 6K4 a none pool beside a dominant pool, 10 ticks: the target gains 10000 (=10000, want 10000..10000)
+PASS SETUP the spark on 23 100 20 (=none/white)
+PASS SETUP the spark on 17 100 20 (=recessive/white)
+PASS 6K4 a recessive pool beside a none pool, 10 ticks: the source loses 10000 (=10000, want 10000..10000)
+PASS 6K4 a recessive pool beside a none pool, 10 ticks: the target gains 10000 (=10000, want 10000..10000)
+PASS SETUP the spark on 23 100 20 (=dispersive/white)
+PASS SETUP the spark on 17 100 20 (=recessive/white)
+PASS 6K4 a recessive pool beside a dispersive pool, 10 ticks: the source loses 10000 (=10000, want 10000..10000)
+PASS 6K4 a recessive pool beside a dispersive pool, 10 ticks: the target gains 10000 (=10000, want 10000..10000)
+PASS SETUP the spark on 23 100 20 (=dominant/white)
+PASS SETUP the spark on 17 100 20 (=recessive/white)
+PASS 6K4 a recessive pool beside a dominant pool, 10 ticks: the source loses 0 (=0, want 0..0)
+PASS 6K4 a recessive pool beside a dominant pool, 10 ticks: the target gains 0 (=0, want 0..0)
+PASS SETUP the spark on 23 100 20 (=recessive/white)
+PASS SETUP the spark on 17 100 20 (=recessive/white)
+PASS 6K4 a recessive pool beside a recessive pool, 10 ticks: the source loses 0 (=0, want 0..0)
+PASS 6K4 a recessive pool beside a recessive pool, 10 ticks: the target gains 0 (=0, want 0..0)
+PASS SETUP the spark on 23 100 20 (=isolated/white)
+PASS SETUP the spark on 17 100 20 (=recessive/white)
+PASS 6K4 a recessive pool beside a isolated pool, 10 ticks: the source loses 0 (=0, want 0..0)
+PASS 6K4 a recessive pool beside a isolated pool, 10 ticks: the target gains 0 (=0, want 0..0)
+PASS SETUP the spark on 23 100 20 (=dominant/white)
+PASS SETUP the spark on 17 100 20 (=isolated/white)
+PASS 6K4 a isolated pool beside a dominant pool, 10 ticks: the source loses 0 (=0, want 0..0)
+PASS 6K4 a isolated pool beside a dominant pool, 10 ticks: the target gains 0 (=0, want 0..0)
+PASS SETUP the spark on 23 100 20 (=none/white)
+PASS SETUP the spark on 17 100 20 (=isolated/white)
+PASS 6K4 a isolated pool beside a none pool, 10 ticks: the source loses 0 (=0, want 0..0)
+PASS 6K4 a isolated pool beside a none pool, 10 ticks: the target gains 0 (=0, want 0..0)
+PASS SETUP the spark on 23 100 20 (=none/white)
+PASS SETUP the spark on 17 100 20 (=isolated/white)
+PASS 6K4 a plate registering with an isolated pool is fed: the source loses 10000 (=10000, want 10000..10000)
+PASS 6K4 a plate registering with an isolated pool is fed: the target gains 10000 (=10000, want 10000..10000)
+== 6K6: no shipped item holds mana, so Dispersive gives none and otherwise acts as plain
+PASS SETUP the spark on 23 100 20 (=none/white)
+PASS SETUP the spark on 17 100 20 (=dispersive/white)
+PASS 6K6 a player in range is given nothing (=0, want 0..0)
+PASS 6K6 it feeds a plate like a plain spark: the source loses 10000 (=10000, want 10000..10000)
+PASS 6K6 it feeds a plate like a plain spark: the target gains 10000 (=10000, want 10000..10000)
+== 6K10: the spark's renderer and wand HUD
+PASS SETUP the spark on 17 100 20 (=dominant/red)
+PASS SETUP the spark on 23 100 20 (=recessive/blue)
+  screenshot: tests/results/s6-spark-nowand.png
+  screenshot: tests/results/s6-spark-wand.png
+  screenshot: tests/results/s6-spark-recessive-wand.png
+SKIP 6K10 visual: sprite, network star, rune and the HUD's name, augment and colour (tests/results/s6-spark-*.png)
+PASS 6K10 phantom ink is not shipped, so a spark cannot be hidden
+== 6T1: the Spark Tinkerer
+PASS SETUP the spark on 21 100 20 (=none/white)
+PASS 6T1 a new Tinkerer is empty and starts powered (=none/true/0)
+PASS 6T1 it takes only augments (=none)
+PASS 6T1 a right-click puts an augment in (=botania:spark_upgrade_dominant)
+PASS 6T1 out of the hand (=0)
+PASS 6T1 comparator ordinal + 1 = 3 (=3)
+PASS 6T1 a signal on a Tinkerer still marked powered swaps nothing (=none)
+PASS 6T1 signal 0 clears powered (=false)
+PASS 6T1 a rising signal gives the spark the augment (=dominant)
+PASS 6T1 and the Tinkerer is empty (=none)
+PASS 6T1 comparator 0 when empty (=0)
+PASS 6T1 staying powered swaps no more (=dominant/none)
+PASS 6T1 the next rising signal takes it back (=none/botania:spark_upgrade_dominant)
+PASS 6T1 an empty hand takes the augment back (=none/1)
+PASS 6T1 the spark takes dominant again (=dominant)
+PASS 6T1 comparator 4 with a recessive augment (=4)
+PASS 6T1 two different augments are exchanged (=recessive/botania:spark_upgrade_dominant)
+PASS 6T1 breaking it drops the augment (=1)
+== 6Y1: a Mana Pylon counts as 8 bookshelves
+PASS 6Y1 control: no bookshelf, at most level 8 (=6, want 0..8)
+PASS 6Y1 one pylon: 8 power, level 16..20 (=16, want 16..20)
+PASS 6Y1 two pylons reach level 30 (=30)
+PASS 6Y2 a lone pylon is not activated (=false/none)
+== 6E1: the wand forms the enchanter from a lapis block in the pattern
+PASS 6E1 with a pylon missing it stays lapis
+PASS 6E1 with an obsidian missing it stays lapis
+PASS 6E1 the full pattern forms a Mana Enchanter along z
+PASS 6E1 forming plays its sound (the client heard botania:enchanter_form) (=1, want 1..1)
+PASS 6E1 the readout shows the axis (=z)
+PASS 6E1 the turned pattern forms along x
+== 6E2: only valid, compatible books are gathered, one per 20 ticks
+PASS SETUP the enchanter formed (z)
+PASS 6E4 a book is not taken as the item (=none)
+PASS 6E4 nor is an unenchantable item (=none)
+PASS 6E4 an enchantable item goes in (=minecraft:diamond_sword)
+PASS 6E4 out of the hand (=0)
+PASS 6E4 an idle enchanter gives it back (=none/1)
+PASS 6E2 a book outside the 5x5 does not start it (=idle)
+PASS 6E2 a book that cannot apply to a sword gathers nothing (=idle/0)
+PASS SETUP the enchanter formed (z)
+PASS 6E2 still gathering (=gatherenchants)
+PASS 6E2 after 5 stage ticks, one book per 20 (=0)
+PASS 6E2 still gathering (=gatherenchants)
+PASS 6E2 after 25 stage ticks, one book per 20 (=1)
+PASS 6E2 still gathering (=gatherenchants)
+PASS 6E2 after 45 stage ticks, one book per 20 (=2)
+  6E2 gathered: {"chat":["Mana Enchanter at [20, 100, 20]: stage 2, stageTicks 5, mana 0/78750, item minecraft:diamond_sword, enchants [minecraft:sharpness=1, minecraft:unbreaking=1], axis z, t=4234"],"ok":true,"result":1,"success":true}
+PASS 6E2 with no third book it moves on to the mana (=gathermana)
+PASS 6E2 each gathered book dings (=2, want 2..2)
+PASS 6E3 Sharpness I with Unbreaking I asks for 78750 (=78750)
+PASS SETUP the enchanter formed (z)
+PASS 6E2 of two incompatible enchantments one is gathered (=gathermana/1)
+== 6E3, 6E4, 6Y2: spark-fed mana, 100 ticks of enchanting, 20 of reset
+PASS SETUP the enchanter formed (z)
+PASS SETUP the spark on 20 100 20 (=none/white)
+PASS SETUP the spark on 26 100 20 (=none/white)
+PASS 6K2 a spark attaches on the enchanter (=none)
+  6E3 waiting for mana: {"chat":["Mana Enchanter at [20, 100, 20]: stage 2, stageTicks 61, mana 10000/24937, item minecraft:diamond_sword, enchants [minecraft:sharpness=1], axis z, t=4723","Spark above [20, 100, 20]: network white, upgrade none, outgoing 0, inbound 0, invis false"],"ok":true,"result":1,"success":true}
+PASS 6E3 it waits for mana (=gathermana)
+PASS 6E3 Sharpness I asks for 24937 (=24937)
+PASS 6E3 the sparked pool gave all it had (=10000/0)
+PASS 6E2 the readout lists the enchantment (=minecraft:sharpness=1)
+PASS 6E2 one book, one ding (the client heard botania:ding) (=1, want 1..1)
+PASS 6Y2 the six pylons are activated toward the enchanter (=6 true 20,100,20)
+PASS 6E4 a working enchanter keeps the item (=minecraft:diamond_sword/0)
+  screenshot: tests/results/s6-enchanter-gathering.png
+  screenshot: tests/results/s6-enchanter-hud.png
+SKIP 6Y2 visual: wisps from the pylons toward the enchanter (tests/results/s6-enchanter-gathering.png)
+SKIP 6E3 visual: the floating item, the floor overlay and the HUD's progress pie (tests/results/s6-enchanter-*.png)
+  6E4 enchanting: {"chat":["Mana Enchanter at [20, 100, 20]: stage 3, stageTicks 14, mana 24937/0, item minecraft:diamond_sword, enchants [minecraft:sharpness=1], axis z, t=4804","Spark above [20, 100, 20]: network white, upgrade none, outgoing 0, inbound 0, invis false"],"ok":true,"result":1,"success":true}
+PASS 6E3 once full it enchants (=doenchant)
+PASS 6E3 having drawn exactly the 14937 it still needed (=85063)
+PASS 6Y2 and the pylons go dark (=6 false)
+PASS 6E4 still enchanting at 99 stage ticks (=doenchant)
+PASS 6E4 then it resets (=reset)
+PASS 6E4 enchanting plays its sound (the client heard botania:enchanter_enchant) (=1, want 1..1)
+PASS 6E4 and is idle 20 ticks later (=idle/0)
+PASS 6E2 the book is not consumed (=1)
+PASS 6E4 the sword comes back with Sharpness I
+== 6E5: a broken pattern reverts to lapis and drops the item
+PASS SETUP the enchanter formed (z)
+PASS 6E5 an obsidian removed while it works: lapis block again
+PASS 6E5 reverting plays its sound (the client heard botania:enchanter_fade) (=1, want 1..1)
+PASS 6E5 and the sword drops (=1)
+PASS SETUP the enchanter formed (z)
+PASS 6E5 an idle enchanter notices a missing pylon too
+PASS SETUP the enchanter formed (z)
+PASS 6E4 breaking the enchanter drops the item (=1)
+PASS 6E5 and a block of lapis (=1)
+== 6P1, 6P2: the plate's platform, recipe, comparator and decay
+  6P1 empty plate: {"chat":["Terrestrial Agglomeration Plate at [20, 100, 20]: 0/0 mana, platform true, recipe none, comparator 0, t=5490"],"ok":true,"result":1,"success":true}
+PASS 6P1 the platform is recognised (=true)
+PASS 6P2 empty: no recipe, no mana, comparator 0 (=none/0/0)
+PASS 6P1 a corner of dirt breaks the platform (=false)
+PASS 6P1 the three inputs match the terrasteel recipe (=botania:terra_plate/terrasteel_ingot)
+PASS 6P1 which asks for 500000 (=500000)
+PASS 6P2 comparator 1 at 1 mana (=1/1)
+PASS 6P2 comparator 7 at 250000 mana (=7/7)
+PASS 6P2 comparator 14 at 499999 mana (=14/14)
+PASS 6P2 with an input gone it loses 1000 a tick (=10000, want 10000..10000)
+PASS 6P2 and has no recipe (=none)
+PASS 6P2 down to 0, comparator 0 (=0/0)
+== 6P3: a right-click drops a recipe input on the plate
+PASS 6P3 one ingot leaves the hand (=1)
+PASS 6P3 and lies on the plate (=1)
+PASS 6P3 a stick is no input and stays (=1/0)
+PASS 6P3 dropped by hand, the three make the recipe (=botania:terra_plate/terrasteel_ingot)
+== 6P1: a sparked pool charges the plate to 500000 and terrasteel appears (scenarios A and Q)
+PASS SETUP the spark on 20 100 20 (=none/white)
+PASS SETUP the spark on 24 100 20 (=none/white)
+PASS 6K3 the pool feeds the plate 1000 a tick: the source loses 20000 (=20000, want 20000..20000)
+PASS 6K3 the pool feeds the plate 1000 a tick: the target gains 20000 (=20000, want 20000..20000)
+PASS 6P2 the comparator rises with the charge (=7, want 4..12)
+  screenshot: tests/results/s6-plate-charging.png
+SKIP 6P1 visual: the pulsing overlay and the spiralling wisps (tests/results/s6-plate-charging.png)
+PASS 6P1 a terrasteel ingot appears (=1)
+PASS 6P1 the manasteel_ingot is used up (=0)
+PASS 6P1 the mana_pearl is used up (=0)
+PASS 6P1 the mana_diamond is used up (=0)
+PASS 6P1 for exactly 500000 out of the pool (=100000)
+PASS 6P1 the plate is empty again (=0/0)
+PASS 6P1 crafting plays its sound (the client heard botania:terrasteel_craft) (=1, want 1..1)
+PASS 6P1 the ingot rests on the plate, over its centre (x) (=20.5, want 20.4..20.6)
+PASS 6P1 at y + 0.2 (=100.1875, want 100.15..100.25)
+PASS 6P1 over its centre (z) (=20.5, want 20.4..20.6)
+== 6P4: terrasteel block and nugget conversions
+PASS 6P4 craft terrasteel_block -> 1 x botania:terrasteel_block (=1)
+PASS 6P4 craft conversions/terrasteel_block_deconstruct -> 9 x botania:terrasteel_ingot (=9)
+PASS 6P4 craft conversions/terrasteel_from_nugget -> 1 x botania:terrasteel_ingot (=1)
+PASS 6P4 craft conversions/terrasteel_to_nugget -> 9 x botania:terrasteel_nugget (=9)
+SKIP 6X4 visual: plain alpha overlays instead of the rune shaders (tests/results/s6-plate-charging.png, s6-enchanter-gathering.png)
+== 6L1: the Lexica has the slice-6 entries, catalyst infusion pages and the terrasteel page
+PASS 6L1 the book ships basics/terrasteel
+PASS 6L1 the book ships mana/sparks
+PASS 6L1 the book ships mana/spark_upgrades
+PASS 6L1 the book ships mana/spark_changer
+PASS 6L1 the book ships devices/pylon
+PASS 6L1 the book ships devices/mana_alchemy
+PASS 6L1 the book ships devices/mana_conjuration
+PASS 6L1 the book ships devices/mana_enchanting
+PASS 6L1 the terrasteel entry has the terra plate page
+PASS 6L1 and names the terrasteel recipe
+PASS 6L1 mana_alchemy has mana infusion pages
+PASS 6L1 mana_conjuration has mana infusion pages
+PASS 6L1 no book file was skipped at load
+  screenshot: tests/results/s6-book-basics-terrasteel-list.png
+  screenshot: tests/results/s6-book-basics-terrasteel-0.png
+PASS 6L1 basics/terrasteel opens from the book
+  screenshot: tests/results/s6-book-basics-terrasteel-1.png
+  screenshot: tests/results/s6-book-basics-terrasteel-2.png
+  screenshot: tests/results/s6-book-basics-terrasteel-3.png
+  screenshot: tests/results/s6-book-mana-sparks-list.png
+  screenshot: tests/results/s6-book-mana-sparks-0.png
+PASS 6L1 mana/sparks opens from the book
+  screenshot: tests/results/s6-book-mana-sparks-1.png
+  screenshot: tests/results/s6-book-mana-sparks-2.png
+  screenshot: tests/results/s6-book-mana-sparks-3.png
+  screenshot: tests/results/s6-book-mana-spark_upgrades-list.png
+  screenshot: tests/results/s6-book-mana-spark_upgrades-0.png
+PASS 6L1 mana/spark_upgrades opens from the book
+  screenshot: tests/results/s6-book-mana-spark_upgrades-1.png
+  screenshot: tests/results/s6-book-mana-spark_upgrades-2.png
+  screenshot: tests/results/s6-book-mana-spark_upgrades-3.png
+  screenshot: tests/results/s6-book-mana-spark_changer-list.png
+  screenshot: tests/results/s6-book-mana-spark_changer-0.png
+PASS 6L1 mana/spark_changer opens from the book
+  screenshot: tests/results/s6-book-mana-spark_changer-1.png
+  screenshot: tests/results/s6-book-mana-spark_changer-2.png
+  screenshot: tests/results/s6-book-mana-spark_changer-3.png
+  screenshot: tests/results/s6-book-devices-pylon-list.png
+  screenshot: tests/results/s6-book-devices-pylon-0.png
+PASS 6L1 devices/pylon opens from the book
+  screenshot: tests/results/s6-book-devices-pylon-1.png
+  screenshot: tests/results/s6-book-devices-pylon-2.png
+  screenshot: tests/results/s6-book-devices-pylon-3.png
+  screenshot: tests/results/s6-book-devices-mana_alchemy-list.png
+  screenshot: tests/results/s6-book-devices-mana_alchemy-0.png
+PASS 6L1 devices/mana_alchemy opens from the book
+  screenshot: tests/results/s6-book-devices-mana_alchemy-1.png
+  screenshot: tests/results/s6-book-devices-mana_alchemy-2.png
+  screenshot: tests/results/s6-book-devices-mana_alchemy-3.png
+  screenshot: tests/results/s6-book-devices-mana_conjuration-list.png
+  screenshot: tests/results/s6-book-devices-mana_conjuration-0.png
+PASS 6L1 devices/mana_conjuration opens from the book
+  screenshot: tests/results/s6-book-devices-mana_conjuration-1.png
+  screenshot: tests/results/s6-book-devices-mana_conjuration-2.png
+  screenshot: tests/results/s6-book-devices-mana_conjuration-3.png
+  screenshot: tests/results/s6-book-devices-mana_enchanting-list.png
+  screenshot: tests/results/s6-book-devices-mana_enchanting-0.png
+PASS 6L1 devices/mana_enchanting opens from the book
+  screenshot: tests/results/s6-book-devices-mana_enchanting-1.png
+  screenshot: tests/results/s6-book-devices-mana_enchanting-2.png
+  screenshot: tests/results/s6-book-devices-mana_enchanting-3.png
+SKIP 6L1 visual: jar text, the catalyst under the infusion input and the terrasteel page (tests/results/s6-book-*.png)
+== left for phase 2
+PASS SETUP the enchanter formed (z)
+PASS SETUP the spark on 12 100 6 (=none/red)
+PASS SETUP the spark on 6 100 6 (=recessive/red)
+PASS SETUP the enchanter waits for mana before the save (=gathermana)
+== phase 2: the same world relaunched
+PASS 6K2 the spark's network and augment survive the restart (=red/recessive)
+PASS 6K2 and the other spark's (=red/none)
+PASS 6K4 the transfer lists are rebuilt after the restart: the source loses 10000 (=10000, want 10000..10000)
+PASS 6K4 the transfer lists are rebuilt after the restart: the target gains 10000 (=10000, want 10000..10000)
+PASS 6T1 the Tinkerer's augment survives the restart (=botania:spark_upgrade_isolated)
+PASS 6P1 the plate's mana and recipe survive the restart (=123000/botania:terra_plate/terrasteel_ingot)
+  6E3 after the restart: {"chat":["Mana Enchanter at [20, 100, 20]: stage 2, stageTicks 279, mana 0/24937, item minecraft:diamond_sword, enchants [minecraft:sharpness=1], axis z, t=7547"],"ok":true,"result":1,"success":true}
+PASS 6E3 the enchanter's stage and item survive the restart (=gathermana/minecraft:diamond_sword)
+PASS 6E3 with its cost and enchantments (=24937/minecraft:sharpness=1)
+PASS 6K1 no missing botania texture over the whole run
+== rows
+ROW 6K1  ok       pass=20 fail=0 skip=0
+ROW 6K2  ok       pass=17 fail=0 skip=0
+ROW 6K3  ok       pass=9 fail=0 skip=0
+ROW 6K4  ok       pass=22 fail=0 skip=0
+ROW 6K5  ok       pass=10 fail=0 skip=0
+ROW 6K6  ok       pass=3 fail=0 skip=0
+ROW 6K7  ok       pass=7 fail=0 skip=1
+ROW 6K8  ok       pass=3 fail=0 skip=0
+ROW 6K9  ok       pass=4 fail=0 skip=0
+ROW 6K10 ok       pass=1 fail=0 skip=1
+ROW 6T1  ok       pass=18 fail=0 skip=0
+ROW 6C1  ok       pass=21 fail=0 skip=0
+ROW 6C2  ok       pass=21 fail=0 skip=0
+ROW 6C3  skipped  pass=0 fail=0 skip=1
+ROW 6Y1  ok       pass=3 fail=0 skip=0
+ROW 6Y2  ok       pass=3 fail=0 skip=1
+ROW 6E1  ok       pass=6 fail=0 skip=0
+ROW 6E2  ok       pass=14 fail=0 skip=0
+ROW 6E3  ok       pass=8 fail=0 skip=1
+ROW 6E4  ok       pass=12 fail=0 skip=0
+ROW 6E5  ok       pass=5 fail=0 skip=0
+ROW 6P1  ok       pass=15 fail=0 skip=1
+ROW 6P2  ok       pass=8 fail=0 skip=0
+ROW 6P3  ok       pass=4 fail=0 skip=0
+ROW 6P4  ok       pass=4 fail=0 skip=0
+ROW 6L1  ok       pass=21 fail=0 skip=1
+ROW 6X1  ok       pass=14 fail=0 skip=0
+ROW 6X2  ok       pass=1 fail=0 skip=0
+ROW 6X3  skipped  pass=0 fail=0 skip=1
+ROW 6X4  skipped  pass=0 fail=0 skip=1
+RESULT pass=322 fail=0 skip=9

@@ -1,0 +1,18 @@
+{
+  "category": "devices",
+  "icon": "botania:mana_pylon",
+  "name": "botania.entry.pylon",
+  "pages": [
+    {
+      "text": "botania.page.pylon0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:mana_pylon"
+      ],
+      "text": "botania.page.pylon1",
+      "type": "crafting"
+    }
+  ]
+}

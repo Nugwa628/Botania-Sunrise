@@ -2,16 +2,17 @@
 use mod_api::{
     AddClientReloadListenersEvent, ClientHost, ClientReloadHost, ClientReloadListenerContext,
     ClientResourcesReloadedEvent, ClientSetupContext, ClientSetupEvent, ClientTickPostEvent,
-    ComponentTypesEvent, Flow, HostSide, ItemModelPropertyEvent, LevelRef,
-    RegisterBlockTintSourcesEvent, RegisterCommandsEvent, RegisterEntityRenderersEvent,
-    RegisterGuiLayersEvent, RegisterItemTintSourcesEvent, RegisterParticleProvidersEvent,
-    Registrar, RegistrationContext, ReloadContext, RenderGuiPostEvent, RightClickBlockEvent,
-    ScreenClosingEvent, ScreenInitPostEvent, ScreenKeyPressedPreEvent,
-    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
-    ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
+    ComponentTypesEvent, EntityInteractEvent, Flow, HostSide, InteractionResult,
+    ItemModelPropertyEvent, LevelRef, RegisterBlockTintSourcesEvent, RegisterCommandsEvent,
+    RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
+    RegisterParticleProvidersEvent, Registrar, RegistrationContext, ReloadContext,
+    RenderGuiPostEvent, RightClickBlockEvent, ScreenClosingEvent, ScreenInitPostEvent,
+    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
+    ScreenRenderPostEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
 };
 
-use crate::client::hud::WandHudBlock;
+use crate::client::hud::{WandHudBlock, WandHudEntity};
+use crate::content::spark::SparkAttachable;
 use crate::content::wand::{BindableBlock, WandableBlock};
 use crate::mana::ManaBlock;
 
@@ -33,6 +34,16 @@ pub trait BotaniaModule: Sync {
 
     /// The block whose wand HUD this module draws ([`crate::client::hud::hud_at`]), if any.
     fn wand_hud(&self) -> Option<&'static dyn WandHudBlock> {
+        None
+    }
+
+    /// The entity whose wand HUD this module draws ([`crate::client::hud::hud_for_entity`]), if any.
+    fn wand_hud_entity(&self) -> Option<&'static dyn WandHudEntity> {
+        None
+    }
+
+    /// The block this module lets a spark attach above ([`crate::content::spark::attachable_at`]), if any.
+    fn spark_attachable(&self) -> Option<&'static dyn SparkAttachable> {
         None
     }
 
@@ -61,6 +72,16 @@ pub trait BotaniaModule: Sync {
     fn right_click_block(&self, host: HostSide<'_>, event: &mut RightClickBlockEvent<'_>) -> Flow {
         let _ = (host, event);
         Flow::Continue
+    }
+
+    /// `Hooks::entity_interact`: the first module that answers `Some(_)` handles the click.
+    fn entity_interact(
+        &self,
+        host: HostSide<'_>,
+        event: &mut EntityInteractEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let _ = (host, event);
+        None
     }
 
     /// `Hooks::register_entity_renderers` (client).
