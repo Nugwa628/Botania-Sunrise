@@ -10,7 +10,7 @@ lang = [
   "botania.entry.gourmaryllis", "botania.page.gourmaryllis0", "botania.page.gourmaryllis1",
   "botania.page.gourmaryllis2", "botania.page.gourmaryllis3",
   "botania.entry.munchdew", "botania.page.munchdew0", "botania.page.munchdew1", "botania.page.munchdew2",
-  "botania.entry.kekimurus", "botania.page.kekimurus0",
+  "botania.entry.kekimurus", "botania.page.kekimurus0", "botania.page.kekimurus1",
   "botania.entry.arcanerose", "botania.page.arcanerose0", "botania.page.arcanerose1",
   "botania.category.functionalFlowers", "botania.category.functionalFlowers.description",
   "botania.entry.fIntro", "botania.page.fIntro0", "botania.page.fIntro1", "botania.page.fIntro3",
@@ -168,12 +168,14 @@ pages = [
   { type = "petal_apothecary", text = "botania.page.munchdew2", recipes = ["botania:petal_apothecary/munchdew"] },
 ]
 
-# No recipe page: Kekimurus needs pixie dust (O1-A).
 [authored."assets/botania/lexicon/entries/generating_flowers/kekimurus.json"]
 name = "botania.entry.kekimurus"
 category = "generating_flowers"
 icon = "botania:kekimurus"
-pages = [{ type = "text", text = "botania.page.kekimurus0" }]
+pages = [
+  { type = "text", text = "botania.page.kekimurus0" },
+  { type = "petal_apothecary", text = "botania.page.kekimurus1", recipes = ["botania:petal_apothecary/kekimurus"] },
+]
 
 [authored."assets/botania/lexicon/entries/generating_flowers/arcanerose.json"]
 name = "botania.entry.arcanerose"
@@ -388,6 +390,10 @@ to = "assets/botania/lexicon/recipes/petal_apothecary/gourmaryllis.json"
 [[files]]
 from = "data/botania/recipes/petal_apothecary/munchdew.json"
 to = "assets/botania/lexicon/recipes/petal_apothecary/munchdew.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/kekimurus.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/kekimurus.json"
 
 [[files]]
 from = "data/botania/recipes/petal_apothecary/rosa_arcana.json"
