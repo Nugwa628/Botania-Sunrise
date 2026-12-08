@@ -184,10 +184,8 @@ pub struct SpreaderRenderModule;
 
 impl BotaniaModule for SpreaderRenderModule {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
-        for id in [spreader::ID, spreader::REDSTONE_ID] {
-            let ty = r.block_entity_type_key(id);
-            let _ = r.block_entity_part(&ty, SpreaderRenderPart);
-        }
+        let ty = r.block_entity_type_key(spreader::ID);
+        let _ = r.block_entity_part(&ty, SpreaderRenderPart);
     }
 
     fn standalone_models(&self, _: &RegistrationContext, event: &mut StandaloneModelsEvent<'_>) {
