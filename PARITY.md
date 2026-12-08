@@ -80,7 +80,7 @@ Suite `tests/ingame.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **3
 
 ## Slice 2: the burst and pool polish
 
-Suite `tests/ingame-s2.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **22 / 24 Same** (2B9b untested: chunk unload; 2S5 untested: audio). Run on `d5074eb`: `tests/results/ingame-s2-d5074eb.log`, 99 PASS / 0 FAIL / 6 SKIP, the same in three runs. Rerun on the slice-3 build `ddcd61f`: `tests/results/ingame-s2-ddcd61f.log`, 99 / 0 / 6, the same rows in three runs. Rerun on the slice-4 build `e4a2b26`: `tests/results/ingame-s2-e4a2b26.log`, 99 / 0 / 6, the same rows in three runs; on the slice-4 head `eb6aa0a`: `tests/results/ingame-s2-eb6aa0a.log`, 99 / 0 / 6. `tests/results/probe-s2-d5074eb.log` (same build, offscreen, single player) holds the reads the suite does not make. Slice-1 save loaded on this build: `tests/results/oldsave-s1-on-s2-d5074eb.log`. Endoflames, spreaders (mana and aim) and pools survive. The old in-flight burst delivers its slice-1 `arrival` (136) once, on the first tick after the load rather than after its 62 remaining ticks, and the second launch shows no second delivery.
+Suite `tests/ingame-s2.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **20 / 24 Same** (2B9b untested: chunk unload; 2S5 untested: audio; 2S1 and 2S4 untested: slice 5 changes them, see 5S1 and 5S2). Run on `d5074eb`: `tests/results/ingame-s2-d5074eb.log`, 99 PASS / 0 FAIL / 6 SKIP, the same in three runs. Rerun on the slice-3 build `ddcd61f`: `tests/results/ingame-s2-ddcd61f.log`, 99 / 0 / 6, the same rows in three runs. Rerun on the slice-4 build `e4a2b26`: `tests/results/ingame-s2-e4a2b26.log`, 99 / 0 / 6, the same rows in three runs; on the slice-4 head `eb6aa0a`: `tests/results/ingame-s2-eb6aa0a.log`, 99 / 0 / 6. `tests/results/probe-s2-d5074eb.log` (same build, offscreen, single player) holds the reads the suite does not make. Slice-1 save loaded on this build: `tests/results/oldsave-s1-on-s2-d5074eb.log`. Endoflames, spreaders (mana and aim) and pools survive. The old in-flight burst delivers its slice-1 `arrival` (136) once, on the first tick after the load rather than after its 62 remaining ticks, and the second launch shows no second delivery.
 Scope: the mana burst entity, comparator output, the spreader pulling from an adjacent pool, the spreader core BER, particles and sounds (slice-1 S7, S8, S9, P5). Row ids `2<letter><n>`.
 
 | # | Behaviour | Baseline | Status | Evidence |
@@ -98,10 +98,10 @@ Scope: the mana burst entity, comparator output, the spreader pulling from an ad
 | 2B10 | A spreader and a half-height pool on the same Y: the burst hits the pool | `Burst:142`, pool `0..0.5` collider | **Same** | `tests/results/ingame-s2-d5074eb.log`: ROW 2B10 ok (same-Y half-height pool hit, 160) |
 | 2B11 | A burst in flight at a save lands once after reload with the mana §0 predicts | `GeneralSavePolicy::Save` | **Same** | `tests/results/ingame-s2-d5074eb.log`: ROW 2B11 ok (in flight at the save, lands 148 once after reload, entity gone, lock released) |
 | 2B12 | A burst landing in another spreader fills it (spreaders accept bursts) | `SpreaderBE:148–150`, `:363` | **Same** | `tests/results/ingame-s2-d5074eb.log`: ROW 2B12 ok (a burst fills another spreader with 160, and the chain carries it on to the pool) |
-| 2S1 | Fires only when the traced burst would end on a receiver with room; a wall in the path → no fire | `SpreaderBE:437–440`, `:467–483`, `Burst:227–239` | **Same** | `tests/results/ingame-s2-d5074eb.log`: ROW 2S1 ok (wall in the path: receiver none, no fire, pool 0) |
+| 2S1 | Fires only when the traced burst would end on a receiver with room; a wall in the path → no fire; and the spreader has no redstone signal (a pulse spreader fires on a rising edge instead, receiver or not) | `SpreaderBE:437–440`, `:467–483`, `Burst:227–239` | untested | Slice 5 adds the redstone rule: untested until 5S1 and 5S2 pass in game. Before slice 5: `tests/results/ingame-s2-d5074eb.log`: ROW 2S1 ok (wall in the path: receiver none, no fire, pool 0) |
 | 2S2 | Changing a block on the traced path re-traces at once (fire starts / stops next tick) | `SpreaderBE:190–191`, `:418–433` | **Same** | `tests/results/ingame-s2-d5074eb.log`: ROW 2S2 ok (wall removed: re-traced at once, fires next tick; wall back: receiver none, stops) |
 | 2S3 | The trace target may be a spreader with room | `SpreaderBE:363` | **Same** | `tests/results/ingame-s2-d5074eb.log`: ROW 2S3 ok (trace target is the second spreader, not the pool behind it) |
-| 2S4 | Pulls `min(pool mana, room)` each tick from each adjacent pool that is not its receiver, in down-up-north-south-west-east order (no first-tick skip: one tick earlier than upstream on placement) | `SpreaderBE:165–186` | **Same** | `tests/results/ingame-s2-d5074eb.log`: ROW 2S4 ok (12 checks: `min(pool, room)`, the receiver pool skipped, pull and fire in one tick, and the order down → north → south (up, west and east are not in the lane)) |
+| 2S4 | Pulls `min(pool mana, room)` each tick from each adjacent pool that is not its receiver, in down-up-north-south-west-east order (no first-tick skip: one tick earlier than upstream on placement); a pulse spreader also pulls from the pool it is aimed at | `SpreaderBE:165–186`, `SpreaderBE:172` | untested | Slice 5 adds the pulse spreader's pull: untested until 5S1 passes in game. Before slice 5: `tests/results/ingame-s2-d5074eb.log`: ROW 2S4 ok (12 checks: `min(pool, room)`, the receiver pool skipped, pull and fire in one tick, and the order down → north → south (up, west and east are not in the lane)) |
 | 2S5 | Fire sound `botania:spreader_fire`, blocks, volume 0.05, pitch 0.7–1.0, subtitle "Spreader fwooshes" | `SpreaderBE:447–448`, jar `sounds.json` | untested | Key seen. `tests/results/probe-s2-d5074eb.log`: the client heard `botania:spreader_fire` once per fire (status `heard` 4 → 5). Category, volume 0.05, pitch 0.7–1.0 and the subtitle cannot be read through sunrise-ctl offscreen; `tests/results/ingame-s2-d5074eb.log`: SKIP |
 | 2P1 | Comparator reads the pool: 0 empty, ≥ 1 with any mana, 15 full, linear between; updates on burst delivery and pull | `ManaPoolBlockEntity:142–146, ManaPoolBlock:201, :206–208` | **Same** | `tests/results/ingame-s2-d5074eb.log`: ROW 2P1 ok (0 empty, 1 with 1 mana, linear, 15 full; updates on delivery and on pull) |
 | 2R1 | The spreader body is drawn by its block entity, turned to the aim (opening faces the aim), not in the chunk mesh | `SpreaderBlock:143`, `SpreaderBER:45–66` | **Same** | `tests/results/s2-2r1-spreaders.png` (lane R, six spreaders, each body turned to its aim, HUD hidden), `tests/results/s2-probe-2r1-spreaders.png`, `tests/results/s2-probe-fire.png` (an east-aimed spreader, opening east) |
@@ -155,7 +155,7 @@ Scope: petals and mystical flowers, the Petal Apothecary, the Pure Daisy, living
 
 ## Slice 4: wand and lexicon
 
-Suite `tests/ingame-s4.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **18 / 23 Same** (4L2 untested: SKIP; 4X1 engine-blocked; 4X2–4X4 deliberate differences). Run on `eb6aa0a` (slice-4 head with the test, wand and lexicon fixes `7fb0591`, `a049653`, `4cf93f8`, `e1b9475`): `tests/results/ingame-s4-eb6aa0a.log`, 123 PASS / 0 FAIL / 7 SKIP, the same rows in three runs; `S3_WORLD` pointed at a world made by `tests/ingame-s3.sh` on `ce0798a` (0.3.0-alpha.1). Earlier: `tests/results/ingame-s4-7fb0591.log` (the same 123 / 0 / 7 rows in four runs, before the wand and lexicon fixes); the first run on `e4a2b26` (101 / 19 / 7) failed on test bugs only (4R1 expected the spreader to fire out of the clicked face, `sneak_at` aimed before crouching, stairs expected north → east, the slab was clicked on its top face). Slice-3 save on this build: `tests/results/oldsave-s3-on-s4-eb6aa0a.log` (on `e4a2b26`: `tests/results/oldsave-s3-on-s4-e4a2b26.log`).
+Suite `tests/ingame-s4.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **17 / 23 Same** (4H2 untested: slice 5 adds the lens line, see 5S3; 4L2 untested: SKIP; 4X1 engine-blocked; 4X2–4X4 deliberate differences). Run on `eb6aa0a` (slice-4 head with the test, wand and lexicon fixes `7fb0591`, `a049653`, `4cf93f8`, `e1b9475`): `tests/results/ingame-s4-eb6aa0a.log`, 123 PASS / 0 FAIL / 7 SKIP, the same rows in three runs; `S3_WORLD` pointed at a world made by `tests/ingame-s3.sh` on `ce0798a` (0.3.0-alpha.1). Earlier: `tests/results/ingame-s4-7fb0591.log` (the same 123 / 0 / 7 rows in four runs, before the wand and lexicon fixes); the first run on `e4a2b26` (101 / 19 / 7) failed on test bugs only (4R1 expected the spreader to fire out of the clicked face, `sneak_at` aimed before crouching, stairs expected north → east, the slab was clicked on its top face). Slice-3 save on this build: `tests/results/oldsave-s3-on-s4-eb6aa0a.log` (on `e4a2b26`: `tests/results/oldsave-s3-on-s4-e4a2b26.log`).
 Scope: Wand of the Forest binding and HUD, the Lexica Botania. Row ids `4<letter><n>`.
 
 | # | Behaviour | Baseline | Status | Evidence |
@@ -174,7 +174,7 @@ Scope: Wand of the Forest binding and HUD, the Lexica Botania. Row ids `4<letter
 | 4R2 | Sneak-click rotates other blocks (logs, stairs, slabs, signs…) except `#botania:unwandable`, only to surviving states | `Wand:226–330` | **Same** | `tests/results/ingame-s4-eb6aa0a.log`: ROW 4R2 ok (oak log axis y → z; stairs north → south on a top-face click, as `rotateFacingDirection` walks `FACING`'s order (`Wand:323–333`); a bottom slab flips on a side-face click; redstone wire is not turned) |
 | 4R3 | Sneak-click a pool toggles `outputting` (saved) | `PoolBE:513–517` | **Same** | `tests/results/ingame-s4-eb6aa0a.log`: ROW 4R3 ok (sneak-click toggles `outputting`, saved under upstream's key; a plain click does not; it survives the restart) |
 | 4H1 | Holding a wand in either hand and looking at a pool shows "Mana Pool" and its bar | `HUD:112–127`, `PoolBE:529–556` | **Same** | `tests/results/ingame-s4-eb6aa0a.log`: ROW 4H1 ok (the pool HUD draws in 0x0095FF with the wand in the main hand and in the offhand); `tests/results/s4-pool-wand.png` |
-| 4H2 | Spreader HUD: name, bar, receiver icon and name | `SpreaderBE:549–570` | **Same** | `tests/results/ingame-s4-eb6aa0a.log`: ROW 4H2 ok (0x00FF00, not without a wand); `tests/results/s4-spreader-wand.png` shows "Mana Spreader", its bar, and the receiver's pool icon and "Mana Pool" |
+| 4H2 | Spreader HUD: name, bar, receiver icon and name, and the lens line | `SpreaderBE:549–570` | untested | Slice 5 adds the lens line: untested until 5S3 passes in game. Before slice 5: `tests/results/ingame-s4-eb6aa0a.log`: ROW 4H2 ok (0x00FF00, not without a wand); `tests/results/s4-spreader-wand.png` shows "Mana Spreader", its bar, and the receiver's pool icon and "Mana Pool" |
 | 4H3 | Endoflame HUD: name, bar of 300, spreader icon, ✔/✘ for the binding | `Bindable:210–220`, `HUD:337–360` | **Same** | `tests/results/ingame-s4-eb6aa0a.log`: ROW 4H3 ok (0x785000; ✔ for a bound flower, ✘ and no ✔ for an unbound one); `tests/results/s4-flower-bound-wand.png` shows "Endoflame", its bar and the spreader icon |
 | 4H4 | The HUD updates as mana changes and after a reload; hidden with F1 and without a wand | `PoolBE:361–363`, §6 | **Same** | `tests/results/ingame-s4-eb6aa0a.log`: ROW 4H4 ok (none without a wand; F1 hides it; the bar grows from 50 % to 100 %; it draws again after the restart) |
 | 4L1 | The Lexica crafts from a sapling + a book and opens its book on use, with its sound | `lexicon.json`, `Lex:66–74` | **Same** | `tests/results/ingame-s4-eb6aa0a.log`: ROW 4L1 ok (crafted from an oak sapling and a book; use opens the book with `botania:lexicon_open`; Escape closes it) |
@@ -186,11 +186,43 @@ Scope: Wand of the Forest binding and HUD, the Lexica Botania. Row ids `4<letter
 
 ## Slice 5: catalogues
 
-Suite `tests/ingame-s5.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 0 Same** (no in-game run yet).
-Scope: the remaining generating and functional flowers, Runic Altar and runes, spreader and pool variants, lenses, sparks, mana items, Terrestrial Agglomeration Plate, Alfheim and Gaia. Row ids `5<letter><n>`.
+Suite `tests/ingame-s5.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 32 Same** (no in-game run yet; 5F4 engine-blocked; 5X1 and 5X2 deliberate differences).
+Scope: batch 1 of the catalogues (`docs/slices/s5.md`): six generating and six functional flowers, the Runic Altar and 16 runes, the Pulse Mana Spreader, spreader lenses, padding and scaffolding, seven lenses, the diluted, fabulous and creative pools, and their Lexica entries. Row ids `5<letter><n>`.
 
 | # | Behaviour | Baseline | Status | Evidence |
 |---|---|---|---|---|
+| 5G1 | The 12 flowers register with jar names, models, textures and apothecary recipes (Kekimurus per O1) | jar lang, `petal_apothecary/*.json` | untested | |
+| 5G2 | Hydroangeas: consumes a lone water source, keeps an infinite one, 1 mana per 3 ticks (2 in rain) for 40 ticks | `FluidGen:63–101`, `Hydro:91–94` | untested | |
+| 5G3 | Hydroangeas decays into a dead bush after 72 000 ticks | `Hydro:40–44` | untested | |
+| 5G4 | Thermalily: lava → 600 ticks at 45; cooldown 400 × strength; comparator = strength | `Therm:39–97` | untested | |
+| 5G5 | Gourmaryllis: food → `food² × 70 × multiplier` after `food × 10` ticks; repeats lower the yield | `Gourm:62–168` | untested | |
+| 5G6 | Munchdew eats leaves every 4 ticks for 160, then a 1 600-tick cooldown | `Munch:49–130` | untested | |
+| 5G7 | Kekimurus eats a cake slice every 80 ticks for 1 800; 7 slices per cake | `Keki:35–61` | untested | |
+| 5G8 | Rosa Arcana: 50 mana per experience point from players and orbs; disenchants items into orbs | `Rosa:45–147` | untested | |
+| 5F1 | Functional flowers bind to the nearest pool within 10 and draw from it | `Func:78–96` | untested | |
+| 5F2 | Jaded Amaranthus places flowers (100 each, 30 ticks); redstone stops it | `Jaded:34–66` | untested | |
+| 5F3 | Clayconia turns sand into clay balls (80 each, 5 ticks) | `Clay:48–90` | untested | |
+| 5F4 | Agricarnation grows crops (5 each, 6 ticks) | `Agri:43–127` | engine-blocked | Growth needs three reads the SDK does not expose: `is_randomly_ticking`, `is_valid_bonemeal_target` and `Class::Vegetation`. Block, binding, mana draw, HUD and readout are checked under 5F1 in `tests/ingame-s5.sh` |
+| 5F5 | Hopperhock moves items into adjacent inventories; range 6/10; frame filters; wand cycles the filter | `Hopper:62–235` | untested | |
+| 5F6 | Bellethorne damages non-players (4, witches 20; 24 each) | `Belle:51–98` | untested | |
+| 5F7 | Daffomill pushes items; wand turns it; redstone stops it | `Daffo:55–177` | untested | |
+| 5A1 | Runic Altar crafts with jar recipes; inputs by hand and throw; livingrock + wand triggers | `Altar:82–317` | untested | |
+| 5A2 | Runes used in a recipe come back out | `Altar:300–306` | untested | |
+| 5A3 | Altar takes bursts only while a recipe charges; comparator 0/1/2 | `Altar:180–189`, `:368–383` | untested | |
+| 5A4 | Empty hand refills the last recipe within 400 ticks | `Altar:228–253` | untested | |
+| 5A5 | The altar HUD shows items, progress and the output | `Altar$Hud` | untested | |
+| 5S1 | Pulse Mana Spreader fires once per rising edge, with or without a receiver | `SpreaderBE:221–225`, `:437–439` | untested | |
+| 5S2 | An ordinary spreader does not fire while powered | `SpreaderBE:221` | untested | |
+| 5S3 | Right-click inserts, swaps and removes lenses with their sounds | `SpreaderBlock:148–236` | untested | |
+| 5L1 | Velocity, Potency, Resistance, Efficiency, Gravity change the burst as the §5.4 table | `*Lens.apply` | untested | |
+| 5L2 | Bounce Lens reflects bursts off blocks | `BounceLens:24–33` | untested | |
+| 5L3 | A spreader with a lens fires only when it holds the lens's burst mana | `SpreaderBE:503` | untested | |
+| 5P1 | Diluted pool caps at 10 000 | `PoolBE:253–254` | untested | |
+| 5P2 | The creative pool always reports 1 000 000 and never empties | `PoolBE:582` | untested | |
+| 5P3 | Fabulous pool: mana pool rules, rainbow render | `PoolBlock:192–193` | untested | |
+| 5B1 | The Lexica Botania has the batch-1 entries, the diluted pool entry and the runic altar page | jar Patchouli entries | untested | |
+| 5X1 | Kekimurus has no recipe until pixie dust ships (O1-A) | O1 | deliberate difference | No `petal_apothecary/kekimurus` recipe ships (O1=A) |
+| 5X2 | Fabulous pool has no recipe until Alfheim ships (O2-A) | O2 | deliberate difference | No recipe with a `botania:fabulous_pool` result ships (O2=A) |
 
 ## Not in a slice yet (counted separately, not in any parity line)
 
