@@ -1,1 +1,46 @@
-description = "s9-items: Exoflame, Labellia and Pollidisiac (docs/slices/s9.md §3.4, §3.8, §3.12)."
+# Slice 9, lane s9-items: Exoflame, Labellia and Pollidisiac (docs/slices/s9.md §3.4, §3.8, §3.12). Format: docs/assets.md.
+description = "s9-items: Exoflame, Labellia and Pollidisiac flowers, their apothecary recipes, the Labellia sound and the Pollidisiac mode labels"
+
+blockstates = ["exoflame", "labellia", "pollidisiac"]
+block_models = ["exoflame", "labellia", "pollidisiac", "shapes/cross"]
+item_models = ["exoflame", "labellia", "pollidisiac"]
+items = ["exoflame", "labellia", "pollidisiac"]
+textures = ["block/exoflame", "block/labellia", "block/pollidisiac"]
+loot_blocks = ["exoflame", "labellia", "pollidisiac"]
+sounds = ["labellia"]
+
+# The runes, redstone root and pixie dust ship in earlier slices; floating and potted variants are s9-floating's and s9-potted's.
+recipes = [
+  { name = "petal_apothecary/exoflame", transform = "copy" },
+  { name = "petal_apothecary/labellia", transform = "copy" },
+  { name = "petal_apothecary/pollidisiac", transform = "copy" },
+]
+
+lang = [
+  "block.botania.exoflame", "block.botania.labellia", "block.botania.pollidisiac",
+  "botania.subtitle.labellia",
+  "botaniamisc.pollidisiac.feed_adults", "botaniamisc.pollidisiac.feed_babies", "botaniamisc.pollidisiac.feed_all",
+]
+
+[[tags]]
+registry = "block"
+tag = "botania:functional_special_flowers"
+values = ["botania:exoflame", "botania:labellia", "botania:pollidisiac"]
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_special_flowers"
+values = ["botania:exoflame", "botania:labellia", "botania:pollidisiac"]
+
+# BotaniaFlowerBlocks' FLOWER_PROPS is Properties.copy(Blocks.POPPY), as the endoflame.
+[authored."data/botania/sunrise/block/exoflame.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/labellia.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/pollidisiac.json"]
+template = "minecraft:poppy"
+properties = {}
