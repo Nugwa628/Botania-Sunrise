@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "explosion_resistance": 0.8,
+    "hardness": 0.8,
+    "instrument": "BASEDRUM",
+    "map_color": 14,
+    "requires_tool": true,
+    "sounds": "minecraft:stone"
+  },
+  "template": "minecraft:quartz_slab"
+}

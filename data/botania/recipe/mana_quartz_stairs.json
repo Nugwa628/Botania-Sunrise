@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "botania:quartz_stairs",
+  "key": {
+    "Q": "botania:mana_quartz"
+  },
+  "pattern": [
+    "Q  ",
+    "QQ ",
+    "QQQ"
+  ],
+  "result": {
+    "count": 4,
+    "id": "botania:mana_quartz_stairs"
+  },
+  "show_notification": true
+}

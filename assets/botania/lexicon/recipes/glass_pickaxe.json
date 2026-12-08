@@ -1,0 +1,16 @@
+{
+  "key": {
+    "G": "#c:glass_blocks/colorless",
+    "I": "#botania:manasteel_ingots",
+    "T": "botania:livingwood_twig"
+  },
+  "pattern": [
+    "GIG",
+    " T ",
+    " T "
+  ],
+  "result": {
+    "id": "botania:glass_pickaxe"
+  },
+  "type": "minecraft:crafting_shaped"
+}

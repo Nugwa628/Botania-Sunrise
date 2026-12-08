@@ -1,0 +1,24 @@
+{
+  "category": "mana",
+  "icon": "botania:mana_tablet",
+  "name": "botania.entry.manaTablet",
+  "pages": [
+    {
+      "text": "botania.page.manaTablet0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.manaTablet1.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:mana_tablet",
+        "botania:mana_tablet_alt"
+      ],
+      "text": "botania.page.manaTablet2",
+      "type": "crafting_multi"
+    }
+  ],
+  "priority": true
+}

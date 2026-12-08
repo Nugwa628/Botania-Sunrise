@@ -1,0 +1,26 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 3.0,
+        "id": "minecraft:armor.chestplate",
+        "operation": "add_value",
+        "slot": "chest",
+        "type": "minecraft:armor"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 18
+    },
+    "minecraft:equippable": {
+      "asset_id": "botania:manaweave",
+      "equip_sound": "botania:equip_manaweave",
+      "slot": "chest"
+    },
+    "minecraft:max_damage": 80,
+    "minecraft:repairable": {
+      "items": "botania:manaweave_cloth"
+    }
+  },
+  "template": "minecraft:iron_chestplate"
+}

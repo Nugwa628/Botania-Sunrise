@@ -1,0 +1,43 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 1.0,
+        "id": "minecraft:base_attack_damage",
+        "operation": "add_value",
+        "slot": "mainhand",
+        "type": "minecraft:attack_damage"
+      },
+      {
+        "amount": -1.0,
+        "id": "minecraft:base_attack_speed",
+        "operation": "add_value",
+        "slot": "mainhand",
+        "type": "minecraft:attack_speed"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 10
+    },
+    "minecraft:max_damage": 125,
+    "minecraft:repairable": {
+      "items": "minecraft:glass"
+    },
+    "minecraft:tool": {
+      "damage_per_block": 1,
+      "default_mining_speed": 1.0,
+      "rules": [
+        {
+          "blocks": "#minecraft:incorrect_for_wooden_tool",
+          "correct_for_drops": false
+        },
+        {
+          "blocks": "#minecraft:mineable/pickaxe",
+          "correct_for_drops": true,
+          "speed": 4.8
+        }
+      ]
+    }
+  },
+  "template": "minecraft:iron_pickaxe"
+}
