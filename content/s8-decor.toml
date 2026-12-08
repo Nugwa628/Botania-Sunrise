@@ -1,1 +1,297 @@
-description = "s8-decor: Elementium, pixie dust, dragonstone, elf quartz, Managlass and Alfglass families (docs/slices/s8.md §6.2)."
+# Slice 8, lane s8-decor: Elementium, pixie dust, dragonstone, the elf quartz family, Managlass and Alfglass (docs/slices/s8.md §6.2).
+description = "s8-decor: Elementium, pixie dust, dragonstone, elf quartz, Managlass and Alfglass families (docs/slices/s8.md §6.2)"
+
+blockstates = [
+  "elementium_block", "dragonstone_block",
+  "elf_quartz", "chiseled_elf_quartz", "elf_quartz_pillar", "elf_quartz_slab", "elf_quartz_stairs",
+  "mana_glass", "mana_glass_pane", "elf_glass", "elf_glass_pane",
+]
+block_models = [
+  "elementium_block", "dragonstone_block",
+  "elf_quartz", "chiseled_elf_quartz", "elf_quartz_pillar", "elf_quartz_slab", "elf_quartz_slab_top",
+  "elf_quartz_stairs", "elf_quartz_stairs_inner", "elf_quartz_stairs_outer",
+  "mana_glass", "mana_glass_pane_noside", "mana_glass_pane_noside_alt", "mana_glass_pane_post",
+  "mana_glass_pane_side", "mana_glass_pane_side_alt",
+  "elf_glass_0", "elf_glass_1", "elf_glass_2", "elf_glass_3", "elf_glass_pane_noside", "elf_glass_pane_noside_alt",
+  "elf_glass_pane_post", "elf_glass_pane_side", "elf_glass_pane_side_alt",
+]
+item_models = [
+  "elementium_ingot", "elementium_nugget", "pixie_dust", "dragonstone", "quartz_elven",
+  "elementium_block", "dragonstone_block",
+  "elf_quartz", "chiseled_elf_quartz", "elf_quartz_pillar", "elf_quartz_slab", "elf_quartz_stairs",
+  "mana_glass", "mana_glass_pane", "elf_glass", "elf_glass_pane",
+]
+items = [
+  "elementium_ingot", "elementium_nugget", "pixie_dust", "dragonstone", "quartz_elven",
+  "elementium_block", "dragonstone_block",
+  "elf_quartz", "chiseled_elf_quartz", "elf_quartz_pillar", "elf_quartz_slab", "elf_quartz_stairs",
+  "mana_glass", "mana_glass_pane", "elf_glass", "elf_glass_pane",
+]
+textures = [
+  "item/elementium_ingot", "item/elementium_nugget", "item/pixie_dust", "item/dragonstone", "item/quartz_elven",
+  "block/elementium_block", "block/dragonstone_block",
+  "block/elf_quartz_bottom", "block/elf_quartz_side", "block/elf_quartz_top",
+  "block/chiseled_elf_quartz_end", "block/chiseled_elf_quartz_side",
+  "block/elf_quartz_pillar_end", "block/elf_quartz_pillar_side",
+  "block/mana_glass", "block/mana_glass_pane",
+  "block/elf_glass", "block/elf_glass_0", "block/elf_glass_1", "block/elf_glass_2", "block/elf_glass_3",
+  "block/elf_glass_pane",
+]
+# The slab drops 2 when double (set_count + block_state_property + explosion_decay; re-spelled by the importer).
+loot_blocks = [
+  "elementium_block", "dragonstone_block",
+  "elf_quartz", "chiseled_elf_quartz", "elf_quartz_pillar", "elf_quartz_slab", "elf_quartz_stairs",
+  "mana_glass", "mana_glass_pane", "elf_glass", "elf_glass_pane",
+]
+
+# Machine recipes are copied: the recipe-core decoder reads upstream's spelling. `mana_infusion/elf_quartz_deconstruct` is s8-deferred's.
+recipes = [
+  { name = "mana_infusion/mana_glass", transform = "copy" },
+  { name = "elven_trade/elementium", transform = "copy" },
+  { name = "elven_trade/elementium_block", transform = "copy" },
+  { name = "elven_trade/pixie_dust", transform = "copy" },
+  { name = "elven_trade/dragonstone", transform = "copy" },
+  { name = "elven_trade/dragonstone_block", transform = "copy" },
+  { name = "elven_trade/elf_quartz", transform = "copy" },
+  { name = "elven_trade/elf_glass", transform = "copy" },
+  "elementium_block", "conversions/elementium_block_deconstruct", "conversions/elementium_from_nuggets",
+  "conversions/elementium_to_nuggets",
+  "dragonstone_block", "conversions/dragonstone_block_deconstruct",
+  "elf_quartz", "chiseled_elf_quartz", "elf_quartz_pillar", "elf_quartz_slab", "elf_quartz_stairs",
+  "slab_recombine/elf_quartz",
+  "stonecutting/elf_quartz_to_chiseled_elf_quartz", "stonecutting/elf_quartz_to_elf_quartz_pillar",
+  "stonecutting/elf_quartz_to_elf_quartz_slab", "stonecutting/elf_quartz_to_elf_quartz_stairs",
+  "mana_glass_pane", "elf_glass_pane",
+]
+
+lang = [
+  "item.botania.elementium_ingot", "item.botania.elementium_nugget", "item.botania.pixie_dust",
+  "item.botania.dragonstone", "item.botania.quartz_elven",
+  "block.botania.elementium_block", "block.botania.dragonstone_block",
+  "block.botania.elf_quartz", "block.botania.chiseled_elf_quartz", "block.botania.elf_quartz_pillar",
+  "block.botania.elf_quartz_slab", "block.botania.elf_quartz_stairs",
+  "block.botania.mana_glass", "block.botania.mana_glass_pane", "block.botania.elf_glass", "block.botania.elf_glass_pane",
+]
+
+# BotaniaItems: each is a plain `new Item(defaultBuilder())`.
+[authored."data/botania/sunrise/item/elementium_ingot.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/elementium_nugget.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/pixie_dust.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/dragonstone.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/sunrise/item/quartz_elven.json"]
+template = "minecraft:paper"
+
+# BotaniaBlocks: copies of the manasteel block (strength 3/10, metal sound, iron xylophone, tool required). Map colour f_283765_ is read as COLOR_PINK (20); TODO verify mapping.
+[authored."data/botania/sunrise/block/elementium_block.json"]
+template = "minecraft:iron_block"
+properties = { explosion_resistance = 10.0, hardness = 3.0, instrument = "IRON_XYLOPHONE", map_color = 20, requires_tool = true, sounds = "minecraft:iron_block" }
+
+# As the elementium block with the HARP instrument.
+[authored."data/botania/sunrise/block/dragonstone_block.json"]
+template = "minecraft:iron_block"
+properties = { explosion_resistance = 10.0, hardness = 3.0, instrument = "HARP", map_color = 20, requires_tool = true, sounds = "minecraft:iron_block" }
+
+# BotaniaBlocks: `copy(darkQuartz)` is the quartz block (strength 0.8, BASEDRUM, tool required) with its own map colour; f_283916_ is read as COLOR_LIGHT_GREEN (19), TODO verify mapping.
+[authored."data/botania/sunrise/block/elf_quartz.json"]
+template = "minecraft:quartz_block"
+properties = { explosion_resistance = 0.8, hardness = 0.8, instrument = "BASEDRUM", map_color = 19, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/chiseled_elf_quartz.json"]
+template = "minecraft:chiseled_quartz_block"
+properties = { explosion_resistance = 0.8, hardness = 0.8, instrument = "BASEDRUM", map_color = 19, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/elf_quartz_pillar.json"]
+template = "minecraft:quartz_pillar"
+properties = { explosion_resistance = 0.8, hardness = 0.8, instrument = "BASEDRUM", map_color = 19, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/elf_quartz_slab.json"]
+template = "minecraft:quartz_slab"
+properties = { explosion_resistance = 0.8, hardness = 0.8, instrument = "BASEDRUM", map_color = 19, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/elf_quartz_stairs.json"]
+template = "minecraft:quartz_stairs"
+properties = { explosion_resistance = 0.8, hardness = 0.8, instrument = "BASEDRUM", map_color = 19, requires_tool = true, sounds = "minecraft:stone" }
+
+# BotaniaBlocks: `copy(Blocks.GLASS)` with light 15, no suffocation, no spawns (the glass template carries the last two and the translucent render). Alfglass and the panes copy Managlass.
+[authored."data/botania/sunrise/block/mana_glass.json"]
+template = "minecraft:glass"
+properties = { explosion_resistance = 0.3, hardness = 0.3, light = 15, sounds = "minecraft:glass" }
+
+[authored."data/botania/sunrise/block/elf_glass.json"]
+template = "minecraft:glass"
+properties = { explosion_resistance = 0.3, hardness = 0.3, light = 15, sounds = "minecraft:glass" }
+
+[authored."data/botania/sunrise/block/mana_glass_pane.json"]
+template = "minecraft:glass_pane"
+properties = { explosion_resistance = 0.3, hardness = 0.3, light = 15, sounds = "minecraft:glass" }
+
+[authored."data/botania/sunrise/block/elf_glass_pane.json"]
+template = "minecraft:glass_pane"
+properties = { explosion_resistance = 0.3, hardness = 0.3, light = 15, sounds = "minecraft:glass" }
+
+# Botania's own material tags.
+[[tags]]
+registry = "item"
+tag = "botania:elementium_ingots"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:elementium_nuggets"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:elementium_blocks"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:elementium_blocks"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:dragonstone_gems"
+values = "*"
+
+# The jar's forge: mirrors (FORGE_TAGS), as the 26.3 convention tags; the jar names the leaves under the botania tags and joins them to the parents.
+[[tags]]
+registry = "item"
+tag = "c:ingots/elementium"
+authored_values = ["#botania:elementium_ingots"]
+
+[[tags]]
+registry = "item"
+tag = "c:nuggets/elementium"
+authored_values = ["#botania:elementium_nuggets"]
+
+[[tags]]
+registry = "item"
+tag = "c:storage_blocks/elementium"
+authored_values = ["#botania:elementium_blocks"]
+
+[[tags]]
+registry = "block"
+tag = "c:storage_blocks/elementium"
+authored_values = ["#botania:elementium_blocks"]
+
+[[tags]]
+registry = "item"
+tag = "c:gems/dragonstone"
+authored_values = ["#botania:dragonstone_gems"]
+
+[[tags]]
+registry = "item"
+tag = "c:storage_blocks/dragonstone"
+authored_values = ["botania:dragonstone_block"]
+
+[[tags]]
+registry = "block"
+tag = "c:storage_blocks/dragonstone"
+authored_values = ["botania:dragonstone_block"]
+
+[[tags]]
+registry = "item"
+tag = "c:ingots"
+authored_values = ["#c:ingots/elementium"]
+
+[[tags]]
+registry = "item"
+tag = "c:nuggets"
+authored_values = ["#c:nuggets/elementium"]
+
+[[tags]]
+registry = "item"
+tag = "c:gems"
+authored_values = ["#c:gems/dragonstone"]
+
+[[tags]]
+registry = "item"
+tag = "c:storage_blocks"
+authored_values = ["#c:storage_blocks/elementium", "#c:storage_blocks/dragonstone"]
+
+[[tags]]
+registry = "block"
+tag = "c:storage_blocks"
+authored_values = ["#c:storage_blocks/elementium", "#c:storage_blocks/dragonstone"]
+
+# The jar's forge:storage_blocks/quartz, as the 26.3 convention tag (26.3 ships no quartz leaf).
+[[tags]]
+registry = "block"
+tag = "c:storage_blocks/quartz"
+authored_values = ["botania:elf_quartz"]
+
+[[tags]]
+registry = "item"
+tag = "c:storage_blocks/quartz"
+authored_values = ["botania:elf_quartz"]
+
+# The jar's forge:glass and forge:glass_panes (the Vitreous Pickaxe reads these two).
+[[tags]]
+registry = "block"
+tag = "c:glass_blocks"
+authored_values = ["botania:mana_glass", "botania:elf_glass"]
+
+[[tags]]
+registry = "item"
+tag = "c:glass_blocks"
+authored_values = ["botania:mana_glass", "botania:elf_glass"]
+
+[[tags]]
+registry = "block"
+tag = "c:glass_panes"
+authored_values = ["botania:mana_glass_pane", "botania:elf_glass_pane"]
+
+[[tags]]
+registry = "item"
+tag = "c:glass_panes"
+authored_values = ["botania:mana_glass_pane", "botania:elf_glass_pane"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:impermeable"
+values = ["botania:mana_glass", "botania:elf_glass"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = [
+  "botania:elementium_block", "botania:dragonstone_block",
+  "botania:elf_quartz", "botania:chiseled_elf_quartz", "botania:elf_quartz_pillar", "botania:elf_quartz_slab",
+  "botania:elf_quartz_stairs",
+  "botania:mana_glass", "botania:mana_glass_pane", "botania:elf_glass", "botania:elf_glass_pane",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:beacon_base_blocks"
+values = ["botania:elementium_block", "botania:dragonstone_block"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:slabs"
+values = ["botania:elf_quartz_slab"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:slabs"
+values = ["botania:elf_quartz_slab"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:stairs"
+values = ["botania:elf_quartz_stairs"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:stairs"
+values = ["botania:elf_quartz_stairs"]
