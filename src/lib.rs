@@ -11,16 +11,19 @@ pub mod client;
 pub mod commands;
 pub mod content;
 pub mod mana;
+pub mod mana_item;
 pub mod module;
 pub mod recipes;
 pub mod runtime;
 pub mod state;
 
 use mod_api::{
-    self, AddClientReloadListenersEvent, ClientHost, ClientReloadHost, ClientReloadListenerContext,
-    ClientResourcesReloadedEvent, ClientSetupContext, ClientSetupEvent, ClientTickPostEvent,
-    ComponentTypesEvent, EntityInteractEvent, Flow, Hooks, HostSide, InteractionResult,
-    ItemModelPropertyEvent, RegisterBlockTintSourcesEvent, RegisterCommandsEvent,
+    self, AddClientReloadListenersEvent, BlockDropsEvent, ClientHost, ClientReloadHost,
+    ClientReloadListenerContext, ClientResourcesReloadedEvent, ClientSetupContext,
+    ClientSetupEvent, ClientTickPostEvent, ComponentTypesEvent, EntityInteractEvent, Flow, Hooks,
+    HostSide, InteractionResult, ItemModelPropertyEvent, LevelHost, LivingEntityUseItemFinishEvent,
+    RegisterBlockTintSourcesEvent, RegisterClientItemExtensionsEvent,
+    RegisterClientTooltipComponentFactoriesEvent, RegisterCommandsEvent, RegisterEntityLayersEvent,
     RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
     RegisterParticleProvidersEvent, Registrar, RegistrationContext, ReloadContext,
     RenderGuiPostEvent, RightClickBlockEvent, ScreenClosingEvent, ScreenInitPostEvent,
@@ -204,5 +207,53 @@ impl Hooks for Botania {
         event: &mut ScreenMouseScrolledPreEvent<'_>,
     ) -> Flow {
         first_cancel(|module| module.screen_mouse_scrolled_pre(&mut *host, event))
+    }
+
+    fn register_client_item_extensions(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut RegisterClientItemExtensionsEvent<'_>,
+    ) {
+        modules().for_each(|module| module.register_client_item_extensions(cx, event));
+    }
+
+    fn register_client_tooltip_component_factories(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut RegisterClientTooltipComponentFactoriesEvent<'_>,
+    ) {
+        modules().for_each(|module| module.register_client_tooltip_component_factories(cx, event));
+    }
+
+    fn register_entity_layers(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut RegisterEntityLayersEvent<'_>,
+    ) {
+        modules().for_each(|module| module.register_entity_layers(cx, event));
+    }
+
+    fn block_drops(&self, level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) -> Flow {
+        let mut flow = Flow::Continue;
+        for module in modules() {
+            if matches!(module.block_drops(level, event), Flow::Cancel) {
+                flow = Flow::Cancel;
+            }
+        }
+        flow
+    }
+
+    fn living_entity_use_item_finish(
+        &self,
+        mut host: HostSide<'_>,
+        event: &mut LivingEntityUseItemFinishEvent<'_>,
+    ) {
+        let before = event.result.clone();
+        for module in modules() {
+            module.living_entity_use_item_finish(reborrow(&mut host), event);
+            if *event.result != before {
+                break;
+            }
+        }
     }
 }

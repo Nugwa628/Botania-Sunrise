@@ -1,14 +1,17 @@
 //! One part of the mod (a block, the commands, ...); the root's `impl Hooks` forwards each hook here to every module.
 use mod_api::{
-    AddClientReloadListenersEvent, ClientHost, ClientReloadHost, ClientReloadListenerContext,
-    ClientResourcesReloadedEvent, ClientSetupContext, ClientSetupEvent, ClientTickPostEvent,
-    ComponentTypesEvent, EntityInteractEvent, Flow, HostSide, InteractionResult,
-    ItemModelPropertyEvent, LevelRef, RegisterBlockTintSourcesEvent, RegisterCommandsEvent,
-    RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
-    RegisterParticleProvidersEvent, Registrar, RegistrationContext, ReloadContext,
-    RenderGuiPostEvent, RightClickBlockEvent, ScreenClosingEvent, ScreenInitPostEvent,
-    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
-    ScreenRenderPostEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
+    AddClientReloadListenersEvent, BlockDropsEvent, ClientHost, ClientReloadHost,
+    ClientReloadListenerContext, ClientResourcesReloadedEvent, ClientSetupContext,
+    ClientSetupEvent, ClientTickPostEvent, ComponentTypesEvent, EntityInteractEvent, Flow,
+    HostSide, InteractionResult, ItemModelPropertyEvent, LevelHost, LevelRef,
+    LivingEntityUseItemFinishEvent, RegisterBlockTintSourcesEvent,
+    RegisterClientItemExtensionsEvent, RegisterClientTooltipComponentFactoriesEvent,
+    RegisterCommandsEvent, RegisterEntityLayersEvent, RegisterEntityRenderersEvent,
+    RegisterGuiLayersEvent, RegisterItemTintSourcesEvent, RegisterParticleProvidersEvent,
+    Registrar, RegistrationContext, ReloadContext, RenderGuiPostEvent, RightClickBlockEvent,
+    ScreenClosingEvent, ScreenInitPostEvent, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
+    ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
 };
 
 use crate::client::hud::{WandHudBlock, WandHudEntity};
@@ -220,5 +223,47 @@ pub trait BotaniaModule: Sync {
     ) -> Flow {
         let _ = (host, event);
         Flow::Continue
+    }
+
+    /// `Hooks::register_client_item_extensions` (client).
+    fn register_client_item_extensions(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut RegisterClientItemExtensionsEvent<'_>,
+    ) {
+        let _ = (cx, event);
+    }
+
+    /// `Hooks::register_client_tooltip_component_factories` (client).
+    fn register_client_tooltip_component_factories(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut RegisterClientTooltipComponentFactoriesEvent<'_>,
+    ) {
+        let _ = (cx, event);
+    }
+
+    /// `Hooks::register_entity_layers` (client).
+    fn register_entity_layers(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut RegisterEntityLayersEvent<'_>,
+    ) {
+        let _ = (cx, event);
+    }
+
+    /// `Hooks::block_drops` (server): every module sees the live drops in turn.
+    fn block_drops(&self, level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) -> Flow {
+        let _ = (level, event);
+        Flow::Continue
+    }
+
+    /// `Hooks::living_entity_use_item_finish` (both sides): the first module that replaces `result` wins.
+    fn living_entity_use_item_finish(
+        &self,
+        host: HostSide<'_>,
+        event: &mut LivingEntityUseItemFinishEvent<'_>,
+    ) {
+        let _ = (host, event);
     }
 }

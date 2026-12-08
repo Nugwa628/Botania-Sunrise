@@ -134,6 +134,26 @@ pub fn takes_burst(receiver: &dyn ManaReceiver) -> bool {
     receiver.can_receive_from_bursts() && !receiver.is_full()
 }
 
+/// `Mth.hsvToRgb`.
+#[must_use]
+pub fn hsv_to_rgb(hue: f32, saturation: f32, value: f32) -> u32 {
+    let sector = (hue * 6.0) as i32 % 6;
+    let f = hue * 6.0 - sector as f32;
+    let p = value * (1.0 - saturation);
+    let q = value * (1.0 - f * saturation);
+    let t = value * (1.0 - (1.0 - f) * saturation);
+    let (r, g, b) = match sector {
+        0 => (value, t, p),
+        1 => (q, value, p),
+        2 => (p, value, t),
+        3 => (p, q, value),
+        4 => (t, p, value),
+        _ => (value, p, q),
+    };
+    let channel = |c: f32| ((c * 255.0) as i32).clamp(0, 255) as u32;
+    channel(r) << 16 | channel(g) << 8 | channel(b)
+}
+
 /// Upstream's wand HUD primitives (`HUDHandler`, `RenderHelper`), shared by every mana block's `WandHudBlock::draw`.
 pub mod hud {
     use mod_api::{DrawContext, GuiBlitRegion, Identifier, ItemKey, Text};
