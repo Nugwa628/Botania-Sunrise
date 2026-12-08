@@ -994,7 +994,7 @@ if [ -d data/botania/recipe ]; then
         CRAFTED_RECIPES["$rel"]=1
         ;;
       TERRA_PLATE)
-        ok "$row manifest terra_plate $rel covered by slice-6 6T1"
+        ok "$row manifest terra_plate $rel covered by slice-6 6P1"
         CRAFTED_RECIPES["$rel"]=1
         ;;
       *)
