@@ -1,4 +1,4 @@
-//! The Mana Pylon's block-entity renderer (`PylonBlockEntityRenderer`): a turning ring and a bobbing, counter-turning crystal (s6.md §4; lane s6-pylon).
+//! The pylons' block-entity renderer (`PylonBlockEntityRenderer`): a turning ring and a bobbing, counter-turning crystal (s6.md §4, s8.md §3.1).
 use std::sync::RwLock;
 
 use mod_api::{
@@ -8,13 +8,26 @@ use mod_api::{
     StandaloneModelsEvent,
 };
 
-use crate::content::pylon;
+use crate::content::pylon::{self, PylonVariant, block_hash};
 use crate::module::BotaniaModule;
 
 /// `ManaPylonModel`'s four plates (`platef`, `plateb`, `platel`, `plater`).
 pub const RING_MODEL: &str = "botania:block/mana_pylon_ring";
 /// `ManaPylonModel`'s four shards (`shardlf`, `shardrf`, `shardlb`, `shardrb`).
 pub const CRYSTAL_MODEL: &str = "botania:block/mana_pylon_crystal";
+/// `NaturaPylonModel`'s four wider plates.
+pub const NATURA_RING_MODEL: &str = "botania:block/natura_pylon_ring";
+/// `NaturaPylonModel`'s eight shards, a top and a bottom half of each.
+pub const NATURA_CRYSTAL_MODEL: &str = "botania:block/natura_pylon_crystal";
+
+/// The ring and crystal model ids of `variant`.
+#[must_use]
+pub const fn model_ids(variant: PylonVariant) -> [&'static str; 2] {
+    match variant {
+        PylonVariant::Mana => [RING_MODEL, CRYSTAL_MODEL],
+        PylonVariant::Natura => [NATURA_RING_MODEL, NATURA_CRYSTAL_MODEL],
+    }
+}
 
 const CENTRE: [f32; 3] = [0.5; 3];
 const UP: [f32; 3] = [0.0, 1.0, 0.0];
@@ -29,15 +42,6 @@ pub struct Motion {
     pub crystal_lift: f32,
     /// Degrees about up: `rotateY(-t)` in the flipped frame.
     pub crystal_turn: f32,
-}
-
-/// `Vec3i.hashCode`.
-#[must_use]
-pub fn block_hash(pos: [i32; 3]) -> i32 {
-    pos[1]
-        .wrapping_add(pos[2].wrapping_mul(31))
-        .wrapping_mul(31)
-        .wrapping_add(pos[0])
 }
 
 /// `new Random(pos.hashCode()).nextInt(360)`: where in its turn this pylon starts.
@@ -56,14 +60,20 @@ pub fn motion(time: f64) -> Motion {
     }
 }
 
-/// The models the renderer draws, resolved for the current resources; a slot is `None` until `client_setup` or when it failed to bake.
+/// One variant's models; a slot is `None` until `client_setup` or when it failed to bake.
 #[derive(Clone, Copy, Default)]
 struct Models {
     ring: Option<ModelRef>,
     crystal: Option<ModelRef>,
 }
 
-static MODELS: RwLock<Option<Models>> = RwLock::new(None);
+/// In `PylonVariant::ALL` order.
+static MODELS: RwLock<[Models; 2]> = RwLock::new(
+    [Models {
+        ring: None,
+        crystal: None,
+    }; 2],
+);
 
 fn resolve_models(host: &dyn ClientReloadHost) {
     let resolve = |id: &str| {
@@ -71,20 +81,19 @@ fn resolve_models(host: &dyn ClientReloadHost) {
             .ok()
             .and_then(|id| host.render_assets().model(&id).ok())
     };
-    let models = Models {
-        ring: resolve(RING_MODEL),
-        crystal: resolve(CRYSTAL_MODEL),
-    };
+    let models = PylonVariant::ALL.map(|variant| {
+        let [ring, crystal] = model_ids(variant).map(resolve);
+        Models { ring, crystal }
+    });
     if let Ok(mut current) = MODELS.write() {
-        *current = Some(models);
+        *current = models;
     }
 }
 
-fn models() -> Models {
+fn models(variant: PylonVariant) -> Models {
     MODELS
         .read()
-        .ok()
-        .and_then(|models| *models)
+        .map(|models| models[variant as usize])
         .unwrap_or_default()
 }
 
@@ -92,13 +101,15 @@ pub struct PylonRenderModule;
 
 impl BotaniaModule for PylonRenderModule {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+        // Both pylon blocks share the `botania:mana_pylon` block entity type.
         let ty = r.block_entity_type_key(pylon::ID);
         let _ = r.block_entity_part(&ty, PylonRenderPart);
     }
 
     fn standalone_models(&self, _: &RegistrationContext, event: &mut StandaloneModelsEvent<'_>) {
-        event.register_model(RING_MODEL);
-        event.register_model(CRYSTAL_MODEL);
+        for model in PylonVariant::ALL.into_iter().flat_map(model_ids) {
+            event.register_model(model);
+        }
     }
 
     fn client_setup(&self, cx: &mut dyn ClientSetupContext, _: &mut ClientSetupEvent) {
@@ -121,8 +132,16 @@ impl BlockPart for PylonRenderPart {}
 
 #[mod_api::sunrise_part]
 impl BlockEntityPart for PylonRenderPart {
-    fn block_entity_submit(&self, _: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
-        let models = models();
+    fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
+        let Some(variant) = event
+            .state
+            .block()
+            .id(host)
+            .and_then(PylonVariant::from_block_id)
+        else {
+            return;
+        };
+        let models = models(variant);
         let draw = &mut *event.draw;
         let motion = motion(draw.animation_time() + f64::from(phase(event.pos)));
         if let Some(ring) = models.ring {
@@ -145,40 +164,34 @@ impl BlockEntityPart for PylonRenderPart {
 mod tests {
     use super::*;
 
-    /// The manifest authors a block model for each id the renderer registers, and the item model beside them.
+    /// Each manifest authors a block model for each id the renderer registers, and the item model beside them.
     #[test]
-    fn the_manifest_authors_what_the_renderer_draws() {
-        let manifest = include_str!("../../content/s6-pylon.toml");
-        for model in [RING_MODEL, CRYSTAL_MODEL] {
-            let path = model.replace("botania:block/", "assets/botania/models/block/");
-            assert!(
-                manifest.contains(&format!("[authored.\"{path}.json\"]")),
-                "{model}"
-            );
+    fn the_manifests_author_what_the_renderer_draws() {
+        for (variant, texture, manifest) in [
+            (
+                PylonVariant::Mana,
+                "assets/botania/textures/block/pylon_mana.png",
+                include_str!("../../content/s6-pylon.toml"),
+            ),
+            (
+                PylonVariant::Natura,
+                "assets/botania/textures/block/pylon_natura.png",
+                include_str!("../../content/s8-pylon.toml"),
+            ),
+        ] {
+            assert!(manifest.contains(texture), "{texture}");
+            for model in model_ids(variant) {
+                let path = model.replace("botania:block/", "assets/botania/models/block/");
+                assert!(
+                    manifest.contains(&format!("[authored.\"{path}.json\"]")),
+                    "{model}"
+                );
+            }
+            let name = variant.block_id().trim_start_matches("botania:");
+            assert!(manifest.contains(&format!(
+                "[authored.\"assets/botania/models/item/{name}.json\"]"
+            )));
         }
-        assert!(manifest.contains("[authored.\"assets/botania/models/item/mana_pylon.json\"]"));
-        assert!(manifest.contains("assets/botania/textures/block/pylon_mana.png"));
-    }
-
-    #[test]
-    fn the_block_hash_is_javas() {
-        // Values from `java.util.Random` / `Vec3i.hashCode` run on the same positions.
-        assert_eq!(block_hash([0, 0, 0]), 0);
-        assert_eq!(block_hash([1, 64, -2]), 63);
-        assert_eq!(block_hash([-100, 70, 250]), 242_320);
-        assert_eq!(block_hash([12345, -60, -9876]), -9_480_351);
-        assert_eq!(block_hash([3, 4, 5]), 4932);
-    }
-
-    #[test]
-    fn the_hash_wraps_like_an_int() {
-        assert_eq!(
-            block_hash([i32::MAX, i32::MAX, i32::MAX]),
-            i32::MAX
-                .wrapping_add(i32::MAX.wrapping_mul(31))
-                .wrapping_mul(31)
-                .wrapping_add(i32::MAX)
-        );
     }
 
     #[test]
@@ -232,9 +245,22 @@ mod tests {
     }
 
     #[test]
-    fn the_models_are_the_ones_the_part_registers() {
-        assert_eq!(RING_MODEL, "botania:block/mana_pylon_ring");
-        assert_eq!(CRYSTAL_MODEL, "botania:block/mana_pylon_crystal");
-        assert_eq!(pylon::ID, "botania:mana_pylon");
+    fn each_variant_draws_its_own_models() {
+        assert_eq!(
+            PylonVariant::ALL.map(model_ids),
+            [
+                [
+                    "botania:block/mana_pylon_ring",
+                    "botania:block/mana_pylon_crystal"
+                ],
+                [
+                    "botania:block/natura_pylon_ring",
+                    "botania:block/natura_pylon_crystal"
+                ],
+            ]
+        );
+        for (slot, variant) in PylonVariant::ALL.into_iter().enumerate() {
+            assert_eq!(variant as usize, slot);
+        }
     }
 }
