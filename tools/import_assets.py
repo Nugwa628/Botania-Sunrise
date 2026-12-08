@@ -185,6 +185,16 @@ def respell_item_id(item: str) -> str:
     return ITEM_RENAMES.get(item, item)
 
 
+def respell_copied_ids(value):
+    """A copied machine recipe with every `item`, `block` and `id` string re-spelled, otherwise in the jar's shape."""
+    if isinstance(value, dict):
+        return {k: respell_item_id(v) if k in ("item", "block", "id") and isinstance(v, str) else respell_copied_ids(v)
+                for k, v in value.items()}
+    if isinstance(value, list):
+        return [respell_copied_ids(v) for v in value]
+    return value
+
+
 def respell_ingredient(ing, where: str):
     if isinstance(ing, list):
         ids = [respell_ingredient(i, where) for i in ing]
@@ -292,10 +302,12 @@ class Build:
                 model = self.jar.json(src)
                 model.pop("overrides", None)
                 data = dumps(model)
-            elif transform in (None, "copy"):
+            elif transform in (None, "copy") or (kind == "recipes" and transform == "copy_respell"):
                 data = self.jar.read(src)
                 if kind == "recipes" and (cut := json.loads(data).get("type")) in CUT_RECIPE_TYPES:
                     raise ManifestError(f"{manifest}: recipe {name} is {cut}, which is not ported")
+                if transform == "copy_respell":
+                    data = dumps(respell_copied_ids(json.loads(data)))
             else:
                 raise ManifestError(f"{manifest}: `{kind}` has no transform {transform!r}")
             self.put(dst, data, manifest)

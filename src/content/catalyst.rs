@@ -1,4 +1,4 @@
-//! The Alchemy and Conjuration Catalysts (s6.md §3; lane s6-catalyst).
+//! The Alchemy and Conjuration Catalysts: plain blocks from `content/s6-catalyst.toml`, which the pool reads below itself (s6.md §3).
 use crate::module::BotaniaModule;
 
 pub struct CatalystModule;
