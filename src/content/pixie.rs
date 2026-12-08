@@ -709,6 +709,17 @@ mod tests {
     }
 
     #[test]
+    fn the_spawn_chance_is_named_under_the_engines_attribute_key() {
+        let lang: mod_api::serde_json::Value =
+            mod_api::serde_json::from_str(include_str!("../../assets/botania/lang/en_us.json"))
+                .expect("the shipped lang file");
+        assert_eq!(
+            lang[format!("attribute.name.{SPAWN_CHANCE}")],
+            "Pixie Spawn Chance"
+        );
+    }
+
+    #[test]
     fn draining_takes_one_levels_entries_in_order_and_drops_the_levelless() {
         let level_of = |entry: &(i32, char)| (entry.0 > 0).then_some(entry.0);
         let mut queue = vec![(1, 'a'), (2, 'b'), (1, 'c'), (0, 'd'), (2, 'e')];

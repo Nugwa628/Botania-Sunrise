@@ -4,9 +4,9 @@ description = "s8-pixie: Pixie entity texture, entity name and attribute lang"
 textures = ["model/pixie"]
 lang = ["entity.botania.pixie"]
 
-# The 26.3 key of a declared attribute is attribute.name.<namespace>.<path>, not the jar's camel-case one.
+# The engine names a mod attribute attribute.name.<namespace>:<path> in tooltips, not by the jar's camel-case key.
 [lang_authored]
-"attribute.name.botania.pixie_spawn_chance" = "Pixie Spawn Chance"
+"attribute.name.botania:pixie_spawn_chance" = "Pixie Spawn Chance"
 
 # Entity renderer stitches from textures/entity/, not textures/model/.
 [[files]]
