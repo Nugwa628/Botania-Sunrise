@@ -33,7 +33,8 @@ lang = [
   "botania.entry.spreader", "botania.page.spreader0", "botania.page.spreader1", "botania.page.spreader2",
   "botania.page.spreader5",
   "botania.entry.pool", "botania.page.pool1", "botania.page.pool2", "botania.page.pool3", "botania.page.pool16",
-  "botania.page.pool4", "botania.page.pool5", "botania.page.pool6",
+  "botania.page.pool4", "botania.page.pool5", "botania.page.pool6", "botania.page.pool12", "botania.page.pool13",
+  "botania.page.pool7",
   "botania.entry.gIntro", "botania.page.gIntro0", "botania.page.gIntro1", "botania.page.gIntro4",
   "botania.entry.endoflame", "botania.page.endoflame0", "botania.page.endoflame1", "botania.page.endoflame2",
 ]
@@ -52,7 +53,8 @@ lang = [
 "botania.page.spreader3.port" = "As long as the target of the spreader can accept $(thing)Mana$(0) (that is, can contain $(thing)Mana$(0) and isn't full), the spreader will repeatedly fire $(thing)Mana Bursts$(0), which travel to their destination and transfer their $(thing)Mana$(0) to it."
 "botania.page.spreader4.port" = "The spreader will only fire another burst when the last one hits its target.$(p)Furthermore, a $(thing)Mana Burst$(0) will start suffering $(thing)Mana Loss$(0) after a small amount of time."
 "botania.page.pool0.port" = "The $(item)Mana Pool$(0) is, simply put, a storage for $(thing)Mana$(0).$(p)It accepts mana from $(l:mana/spreader)$(item)Mana Spreaders$(0)$(/l), and any adjacent ones will fill from it automatically."
-"botania.page.pool8.port" = "$(item)Manasteel Ingots$(0) can be crafted into blocks or nuggets through the usual recipes."
+"botania.page.poolCharging.port" = "A $(l:mana/mana_tablet)$(item)Mana Tablet$(0)$(/l) or $(l:baubles/mana_ring)$(item)Band of Mana$(0)$(/l) tossed into a $(item)Mana Pool$(0) drains its $(thing)Mana$(0) into the pool.$(p)Sneak-right clicking the pool with a $(l:basics/wand)$(item)Wand of the Forest$(0)$(/l) turns it to $(thing)outputting$(0) instead: the pool then charges tossed items from its own store."
+"botania.page.pool8.port" ="$(item)Manasteel Ingots$(0) can be crafted into blocks or nuggets through the usual recipes."
 "botania.page.gIntro2.port" = "These flowers bind to one $(l:mana/spreader)$(item)Mana Spreader$(0)$(/l) at a time for $(thing)Mana$(0) output. They'll bind to the nearest spreader present at the time of their placement, and must be re-bound to another spreader with a wand in $(thing)Bind Mode$(0), if so desired."
 "botania.page.gIntro3.port" = "Choosing your first $(thing)Generating Flower$(0) is a pretty simple task; the simplest choice for any fledgling botanist is the $(l:generating_flowers/endoflame)$(item)Endoflame$(0)$(/l).$(p)It uses $(item)Coal$(0) or other fuel sources to generate $(thing)Mana$(0)."
 
@@ -229,6 +231,7 @@ pages = [
   { type = "text", text = "botania.page.pool0.port" },
   { type = "crafting", text = "botania.page.pool1", recipes = ["botania:mana_pool"] },
   { type = "text", text = "botania.page.pool2" },
+  { type = "text", text = "botania.page.poolCharging.port" },
   { type = "text", text = "botania.page.pool8.port" },
   { type = "mana_infusion", title = "botania.page.pool16", text = "botania.page.pool3", recipes = [
     "botania:mana_infusion/manasteel", "botania:mana_infusion/manasteel_block",
@@ -240,6 +243,9 @@ pages = [
   { type = "mana_infusion", text = "botania.page.pool6", recipes = [
     "botania:mana_infusion/mana_powder_dust", "botania:mana_infusion/mana_powder_dye",
   ] },
+  { type = "mana_infusion", text = "botania.page.pool12", recipes = ["botania:mana_infusion/mana_string"] },
+  { type = "crafting", text = "botania.page.pool13", recipes = ["botania:cobweb"] },
+  { type = "mana_infusion", text = "botania.page.pool7", recipes = ["botania:mana_infusion/mana_cookie"] },
 ]
 
 [authored."assets/botania/lexicon/entries/generating_flowers/intro.json"]
@@ -281,9 +287,11 @@ to = "assets/botania/lexicon/recipes/mana_pool.json"
 from = "data/botania/recipes/apothecary_default.json"
 to = "assets/botania/lexicon/recipes/apothecary_default.json"
 
-[[files]]
-from = "data/botania/recipes/fertilizer_dye.json"
-to = "assets/botania/lexicon/recipes/fertilizer_dye.json"
+# Authored: the jar's `forge:dyes` is `c:dyes` in 26.3.
+[authored."assets/botania/lexicon/recipes/fertilizer_dye.json"]
+type = "minecraft:crafting_shapeless"
+ingredients = ["minecraft:bone_meal", "#c:dyes", "#c:dyes", "#c:dyes", "#c:dyes"]
+result = { id = "botania:fertilizer" }
 
 [[files]]
 from = "data/botania/recipes/livingwood_twig.json"
@@ -348,3 +356,15 @@ to = "assets/botania/lexicon/recipes/mana_infusion/mana_powder_dust.json"
 [[files]]
 from = "data/botania/recipes/mana_infusion/mana_powder_dye.json"
 to = "assets/botania/lexicon/recipes/mana_infusion/mana_powder_dye.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/mana_string.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/mana_string.json"
+
+[[files]]
+from = "data/botania/recipes/cobweb.json"
+to = "assets/botania/lexicon/recipes/cobweb.json"
+
+[[files]]
+from = "data/botania/recipes/mana_infusion/mana_cookie.json"
+to = "assets/botania/lexicon/recipes/mana_infusion/mana_cookie.json"
