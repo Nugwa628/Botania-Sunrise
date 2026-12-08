@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "explosion_resistance": 10.0,
+    "hardness": 3.0,
+    "instrument": "HARP",
+    "map_color": 20,
+    "requires_tool": true,
+    "sounds": "minecraft:iron_block"
+  },
+  "template": "minecraft:iron_block"
+}

@@ -1,0 +1,109 @@
+{
+  "category": "tools",
+  "icon": "botania:elementium_pickaxe",
+  "name": "botania.entry.elfGear",
+  "pages": [
+    {
+      "text": "botania.page.elfGear0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.elfGear1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.elfGear2.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:elementium_pickaxe"
+      ],
+      "text": "botania.page.elfGear3",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.elfGear4",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:elementium_shovel"
+      ],
+      "text": "botania.page.elfGear5",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.elfGear6",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:elementium_axe"
+      ],
+      "text": "botania.page.elfGear7",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.elfGear7a",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:elementium_hoe"
+      ],
+      "text": "botania.page.elfGear7b",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.elfGear8.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:elementium_shears"
+      ],
+      "text": "botania.page.elfGear9",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.elfGear10",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:elementium_sword"
+      ],
+      "text": "botania.page.elfGear11",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:elementium_helmet"
+      ],
+      "text": "botania.page.elfGear12",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:elementium_chestplate"
+      ],
+      "text": "botania.page.elfGear13",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:elementium_leggings"
+      ],
+      "text": "botania.page.elfGear14",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:elementium_boots"
+      ],
+      "text": "botania.page.elfGear15",
+      "type": "crafting"
+    }
+  ]
+}

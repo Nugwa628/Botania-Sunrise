@@ -1,0 +1,26 @@
+{
+  "category": "misc",
+  "icon": "minecraft:player_head",
+  "name": "botania.entry.headCreating",
+  "pages": [
+    {
+      "text": "botania.page.headCreating0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.headCreating3",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.headCreating2",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:runic_altar/head"
+      ],
+      "text": "botania.page.headCreating1",
+      "type": "runic_altar"
+    }
+  ]
+}

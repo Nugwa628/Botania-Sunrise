@@ -70,7 +70,9 @@
     },
     {
       "recipes": [
-        "botania:mana_infusion/quartz_deconstruct"
+        "botania:mana_infusion/quartz_deconstruct",
+        "botania:mana_infusion/mana_quartz_deconstruct",
+        "botania:mana_infusion/elf_quartz_deconstruct"
       ],
       "text": "botania.page.manaAlchemy6",
       "title": "botania.page.manaAlchemy31",

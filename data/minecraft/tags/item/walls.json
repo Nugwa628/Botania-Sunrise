@@ -1,10 +1,12 @@
 {
   "values": [
+    "botania:dreamwood_wall",
     "botania:livingrock_bricks_wall",
     "botania:livingrock_wall",
     "botania:livingwood_wall",
     "botania:mossy_livingrock_bricks_wall",
     "botania:polished_livingrock_wall",
+    "botania:stripped_dreamwood_wall",
     "botania:stripped_livingwood_wall"
   ]
 }

@@ -6,6 +6,13 @@
     {
       "text": "botania.page.kekimurus0",
       "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/kekimurus"
+      ],
+      "text": "botania.page.kekimurus1",
+      "type": "petal_apothecary"
     }
   ]
 }

@@ -1,0 +1,47 @@
+{
+  "category": "alfhomancy",
+  "icon": "botania:lexicon",
+  "name": "botania.entry.aIntro",
+  "pages": [
+    {
+      "text": "botania.page.aIntro0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.aIntro1",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:alfheim_portal"
+      ],
+      "text": "botania.page.aIntro2",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:natura_pylon"
+      ],
+      "text": "botania.page.aIntro3",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.aIntro4.port",
+      "title": "botania.page.aIntro4",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.aIntro5",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.aIntro6",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.aIntro7",
+      "type": "text"
+    }
+  ],
+  "priority": true
+}

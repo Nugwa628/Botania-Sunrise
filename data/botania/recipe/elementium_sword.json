@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "#botania:elementium_ingots",
+    "T": "botania:dreamwood_twig"
+  },
+  "pattern": [
+    "S",
+    "S",
+    "T"
+  ],
+  "result": {
+    "id": "botania:elementium_sword"
+  },
+  "show_notification": true
+}

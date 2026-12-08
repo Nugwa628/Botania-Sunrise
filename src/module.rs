@@ -1,18 +1,18 @@
 //! One part of the mod (a block, the commands, ...); the root's `impl Hooks` forwards each hook here to every module.
 use mod_api::{
-    AddClientReloadListenersEvent, BlockDropsEvent, ClientHost, ClientReloadHost,
+    AddClientReloadListenersEvent, BlockDropsEvent, BreakBlockEvent, ClientHost, ClientReloadHost,
     ClientReloadListenerContext, ClientResourcesReloadedEvent, ClientSetupContext,
     ClientSetupEvent, ClientTickPostEvent, ComponentTypesEvent, DataLoadContext,
     EntityInteractEvent, Flow, HitHost, HostSide, InteractionResult, ItemModelPropertyEvent,
     LevelHost, LevelRef, LevelTickPostEvent, LivingDamagePostEvent, LivingDropsEvent,
-    LivingEntityUseItemFinishEvent, LootTableLoadEvent, RegisterBlockTintSourcesEvent,
-    RegisterClientItemExtensionsEvent, RegisterClientTooltipComponentFactoriesEvent,
-    RegisterCommandsEvent, RegisterEntityLayersEvent, RegisterEntityRenderersEvent,
-    RegisterGuiLayersEvent, RegisterItemTintSourcesEvent, RegisterParticleProvidersEvent,
-    Registrar, RegistrationContext, ReloadContext, RenderGuiPostEvent, RightClickBlockEvent,
-    ScreenClosingEvent, ScreenInitPostEvent, ScreenKeyPressedPreEvent,
-    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
-    ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
+    LivingEntityUseItemFinishEvent, LootDropsEvent, LootTableLoadEvent,
+    RegisterBlockTintSourcesEvent, RegisterClientItemExtensionsEvent,
+    RegisterClientTooltipComponentFactoriesEvent, RegisterCommandsEvent, RegisterEntityLayersEvent,
+    RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
+    RegisterParticleProvidersEvent, Registrar, RegistrationContext, ReloadContext,
+    RenderGuiPostEvent, RightClickBlockEvent, ScreenClosingEvent, ScreenInitPostEvent,
+    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
+    ScreenRenderPostEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
 };
 
 use crate::client::hud::{WandHudBlock, WandHudEntity};
@@ -287,5 +287,16 @@ pub trait BotaniaModule: Sync {
     /// `Hooks::level_tick_post` (server side): every module runs in turn.
     fn level_tick_post(&self, host: &mut dyn ServerHost, event: &mut LevelTickPostEvent) {
         let _ = (host, event);
+    }
+
+    /// `Hooks::loot_drops` (server): every module filters or edits rolled loot drops in turn.
+    fn loot_drops(&self, host: &mut dyn ServerHost, event: &mut LootDropsEvent<'_, '_>) {
+        let _ = (host, event);
+    }
+
+    /// `Hooks::break_block` (server): every module runs in turn; any cancel cancels the break.
+    fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
+        let _ = (host, event);
+        Flow::Continue
     }
 }

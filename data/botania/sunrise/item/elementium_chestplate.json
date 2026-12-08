@@ -1,0 +1,33 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 6.0,
+        "id": "minecraft:armor.chestplate",
+        "operation": "add_value",
+        "slot": "chest",
+        "type": "minecraft:armor"
+      },
+      {
+        "amount": 0.17,
+        "id": "botania:pixie_spawn_chance/chest",
+        "operation": "add_value",
+        "slot": "chest",
+        "type": "botania:pixie_spawn_chance"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 18
+    },
+    "minecraft:equippable": {
+      "asset_id": "botania:elementium",
+      "equip_sound": "botania:equip_elementium",
+      "slot": "chest"
+    },
+    "minecraft:max_damage": 288,
+    "minecraft:repairable": {
+      "items": "#botania:elementium_ingots"
+    }
+  },
+  "template": "minecraft:iron_chestplate"
+}

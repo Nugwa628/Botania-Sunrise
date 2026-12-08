@@ -190,10 +190,12 @@ pub enum Held {
 
 #[must_use]
 pub fn held_kind(id: &str) -> Held {
-    match id {
-        wand::ID | lexicon::ID => Held::Refused,
-        LIVINGROCK => Held::Livingrock,
-        _ => Held::Other,
+    if wand::is_wand(id) || id == lexicon::ID {
+        Held::Refused
+    } else if id == LIVINGROCK {
+        Held::Livingrock
+    } else {
+        Held::Other
     }
 }
 
@@ -461,7 +463,7 @@ fn craft(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], player: Opti
     let Some((rock, rock_stack)) = rock else {
         return;
     };
-    let output = recipe.output.clone();
+    let output = recipe.assemble(&*host, &inputs);
     if spawn_output(host, level, pos, output, Machine::RunicAltar).is_none() {
         return;
     }

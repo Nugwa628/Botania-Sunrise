@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "botania:elf_quartz",
+  "result": {
+    "count": 1,
+    "id": "botania:elf_quartz_stairs"
+  }
+}

@@ -168,10 +168,15 @@ WOOD=(glimmering_livingwood_log glimmering_livingwood glimmering_livingwood_from
       glimmering_stripped_dreamwood_from_log dreamwood_twig slab_recombine/dreamwood slab_recombine/dreamwood_planks)
 for r in "${WOOD[@]}"; do craft_data 8D2 "$r"; done
 creative
-for g in glimmering_livingwood_log glimmering_livingwood glimmering_stripped_livingwood_log glimmering_stripped_livingwood \
-         glimmering_dreamwood_log glimmering_dreamwood glimmering_stripped_dreamwood_log glimmering_stripped_dreamwood; do
+for g in glimmering_livingwood_log glimmering_livingwood \
+         glimmering_dreamwood_log glimmering_dreamwood; do
   set_at "botania:$g" $AX $AZ; w 4
   same "8D2 $g gives off light 12" "$(block_light $AX $Y $AZ)" 12
+done
+for g in glimmering_stripped_livingwood_log glimmering_stripped_livingwood \
+         glimmering_stripped_dreamwood_log glimmering_stripped_dreamwood; do
+  set_at "botania:$g" $AX $AZ; w 4
+  same "8D2 $g gives off light 8" "$(block_light $AX $Y $AZ)" 8
 done
 for g in livingwood_log dreamwood_log dreamwood_planks; do
   set_at "botania:$g" $AX $AZ; w 4

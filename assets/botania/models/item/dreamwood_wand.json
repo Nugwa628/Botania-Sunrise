@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "botania:item/dreamwood_wand",
+    "layer1": "botania:item/dreamwood_wand_top",
+    "layer2": "botania:item/dreamwood_wand_bottom"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "#botania:elementium_ingots"
+  },
+  "pattern": [
+    "S S",
+    "S S"
+  ],
+  "result": {
+    "id": "botania:elementium_boots"
+  },
+  "show_notification": true
+}

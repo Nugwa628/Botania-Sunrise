@@ -1,0 +1,42 @@
+{
+  "category": "alfhomancy",
+  "icon": "minecraft:writable_book",
+  "name": "botania.entry.elfMessage",
+  "pages": [
+    {
+      "elven_garde": true,
+      "type": "lore_page"
+    },
+    {
+      "right_side": true,
+      "text": "botania.page.elfMessage1",
+      "type": "lore_page"
+    },
+    {
+      "left_side": true,
+      "text": "botania.page.elfMessage2",
+      "type": "lore_page"
+    },
+    {
+      "right_side": true,
+      "text": "botania.page.elfMessage3",
+      "type": "lore_page"
+    },
+    {
+      "left_side": true,
+      "text": "botania.page.elfMessage4",
+      "type": "lore_page"
+    },
+    {
+      "right_side": true,
+      "text": "botania.page.elfMessage5",
+      "type": "lore_page"
+    },
+    {
+      "left_side": true,
+      "text": "botania.page.elfMessage6",
+      "type": "lore_page"
+    }
+  ],
+  "priority": true
+}

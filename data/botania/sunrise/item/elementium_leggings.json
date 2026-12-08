@@ -1,0 +1,33 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 5.0,
+        "id": "minecraft:armor.leggings",
+        "operation": "add_value",
+        "slot": "legs",
+        "type": "minecraft:armor"
+      },
+      {
+        "amount": 0.15,
+        "id": "botania:pixie_spawn_chance/legs",
+        "operation": "add_value",
+        "slot": "legs",
+        "type": "botania:pixie_spawn_chance"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 18
+    },
+    "minecraft:equippable": {
+      "asset_id": "botania:elementium",
+      "equip_sound": "botania:equip_elementium",
+      "slot": "legs"
+    },
+    "minecraft:max_damage": 270,
+    "minecraft:repairable": {
+      "items": "#botania:elementium_ingots"
+    }
+  },
+  "template": "minecraft:iron_leggings"
+}

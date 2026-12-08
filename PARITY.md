@@ -354,7 +354,7 @@ Scope: the Elven Gateway Core and its elven trades, the Natura Pylon, the Elven 
 | 8A1 | Elementium armour stats, mana, set tooltip, render | `ArmorMat`, `EArmor` | untested | pending s8-gamerun |
 | 8B1 | The rod builds a temporary 3 × 3 bridge for 750 mana; blocks vanish after their time; cooldown | `Rod`, `BifrostBE` | untested | pending s8-gamerun |
 | 8B2 | Permanent bifrost: glass, rainbow sparkles, beacon colour cycling; the rod returns from its recipe | `PermBifrost`, `SelfReturn` | untested | pending s8-gamerun |
-| 8D2 | Dreamwood and glimmering families: recipes, stripping, light 12 | jar recipes, `Blocks.addAxeStripping` | untested | pending s8-gamerun |
+| 8D2 | Dreamwood and glimmering families: recipes, stripping, light 12 (unstripped) / 8 (stripped) | jar recipes, `Blocks.addAxeStripping` | untested | pending s8-gamerun |
 | 8D3 | Elf quartz, glass, shimmer families and their recipes; Managlass infusion | jar recipes | untested | pending s8-gamerun |
 | 8D4 | Runic altar player head from a named tag or a profile book | `Head` | untested | pending s8-gamerun |
 | 8L1 | The slice-8 Lexica entries, elven trade and lore pages, the elven Lexica model | jar entries | untested | pending s8-gamerun |

@@ -1,0 +1,33 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 2.0,
+        "id": "minecraft:armor.helmet",
+        "operation": "add_value",
+        "slot": "head",
+        "type": "minecraft:armor"
+      },
+      {
+        "amount": 0.11,
+        "id": "botania:pixie_spawn_chance/head",
+        "operation": "add_value",
+        "slot": "head",
+        "type": "botania:pixie_spawn_chance"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 18
+    },
+    "minecraft:equippable": {
+      "asset_id": "botania:elementium",
+      "equip_sound": "botania:equip_elementium",
+      "slot": "head"
+    },
+    "minecraft:max_damage": 198,
+    "minecraft:repairable": {
+      "items": "#botania:elementium_ingots"
+    }
+  },
+  "template": "minecraft:iron_helmet"
+}

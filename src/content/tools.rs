@@ -596,7 +596,6 @@ fn filtered_out(disposable: bool, semi_disposable: bool, sneaking: bool) -> bool
 }
 
 /// `LootTableMixin.filterDisposables`, for `Hooks::loot_drops`.
-#[expect(dead_code, reason = "s8-integrate forwards Hooks::loot_drops here")]
 pub(crate) fn on_loot_drops(host: &mut dyn ServerHost, event: &mut LootDropsEvent<'_, '_>) {
     let (Some(pick), Some(disposable), Some(semi_disposable)) = (
         ELEMENTIUM_PICK.get(),
@@ -665,7 +664,6 @@ fn starts_column(host: &dyn Host, state: BlockState) -> bool {
 }
 
 /// `ElementiumShovelItem.onBlockStartBreak`, for `Hooks::break_block`.
-#[expect(dead_code, reason = "s8-integrate forwards Hooks::break_block here")]
 pub(crate) fn on_break_block(host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) {
     let Some(player) = host.players().acting_player() else {
         return;
@@ -812,6 +810,15 @@ impl BotaniaModule for ToolsModule {
 
     fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
         widen_shears_loot(event.table);
+    }
+
+    fn loot_drops(&self, host: &mut dyn ServerHost, event: &mut LootDropsEvent<'_, '_>) {
+        on_loot_drops(host, event);
+    }
+
+    fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
+        on_break_block(host, event);
+        Flow::Continue
     }
 }
 

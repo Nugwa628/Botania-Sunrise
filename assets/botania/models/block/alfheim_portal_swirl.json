@@ -1,0 +1,40 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "north": {
+          "texture": "#swirl",
+          "uv": [
+            16,
+            16,
+            0,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#swirl",
+          "uv": [
+            16,
+            16,
+            0,
+            0
+          ]
+        }
+      },
+      "from": [
+        -16,
+        -16,
+        5
+      ],
+      "to": [
+        32,
+        32,
+        11
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "#swirl",
+    "swirl": "botania:block/alfheim_portal_swirl"
+  }
+}

@@ -146,8 +146,9 @@ pub const RECIPE_TYPES: [&str; 7] = [
 type Check = fn(&Value) -> Result<(), String>;
 
 /// Each machine serializer and the recipe type it loads into.
-const SERIALIZERS: [(&str, &str, Check); 8] = [
+const SERIALIZERS: [(&str, &str, Check); 9] = [
     (runic::TYPE, runic::TYPE, runic::check),
+    (runic::HEAD_SERIALIZER, runic::TYPE, runic::check),
     (apothecary::TYPE, apothecary::TYPE, apothecary::check),
     (infusion::TYPE, infusion::TYPE, infusion::check),
     (daisy::TYPE, daisy::TYPE, daisy::check),

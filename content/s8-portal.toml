@@ -8,7 +8,17 @@ items = ["alfheim_portal"]
 # The swirl is drawn by the block entity renderer; its and the activated texture's .mcmeta come with the png.
 textures = ["block/alfheim_portal", "block/alfheim_portal_activated", "block/alfheim_portal_swirl"]
 loot_blocks = ["alfheim_portal"]
-recipes = ["alfheim_portal"]
+recipes = [
+  "alfheim_portal",
+  { name = "elven_trade/dreamwood", transform = "copy" },
+  { name = "elven_trade/dreamwood_log", transform = "copy" },
+  { name = "elven_trade/diamond_return", transform = "copy" },
+  { name = "elven_trade/diamond_block_return", transform = "copy" },
+  { name = "elven_trade/iron_return", transform = "copy" },
+  { name = "elven_trade/iron_block_return", transform = "copy" },
+  { name = "elven_trade/ender_pearl_return", transform = "copy" },
+  { name = "elven_trade/lexicon_elven", transform = "copy" },
+]
 lang = ["block.botania.alfheim_portal"]
 
 [[tags]]
@@ -23,7 +33,9 @@ properties = { explosion_resistance = 10.0, hardness = 10.0, ignited_by_lava = f
 state_properties = { state = { type = "enum", values = ["off", "on_x", "on_z"] } }
 default_state = { state = "off" }
 
-# The 3x3 plane the renderer draws twice (front and back) over the frame's interior; the renderer tints it with the fade alpha.
+# The two 3x3 planes at z = 5/16 (0.3125) and 11/16 (0.6875) over the frame's interior; portal_render lifts by +2 Y and rotates 90 deg for on_x.
 [authored."assets/botania/models/block/alfheim_portal_swirl.json"]
-textures = { particle = "botania:block/alfheim_portal_swirl", swirl = "botania:block/alfheim_portal_swirl" }
-elements = [{ from = [-16, -16, 8], to = [32, 32, 8], faces = { north = { uv = [0, 0, 16, 16], texture = "#swirl", tintindex = 0 }, south = { uv = [0, 0, 16, 16], texture = "#swirl", tintindex = 0 } } }]
+textures = { particle = "#swirl", swirl = "botania:block/alfheim_portal_swirl" }
+elements = [
+  { from = [-16, -16, 5], to = [32, 32, 11], faces = { north = { uv = [16, 16, 0, 0], texture = "#swirl" }, south = { uv = [16, 16, 0, 0], texture = "#swirl" } } },
+]

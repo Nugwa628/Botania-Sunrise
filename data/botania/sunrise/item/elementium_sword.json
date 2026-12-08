@@ -1,0 +1,35 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 5.0,
+        "id": "minecraft:base_attack_damage",
+        "operation": "add_value",
+        "slot": "mainhand",
+        "type": "minecraft:attack_damage"
+      },
+      {
+        "amount": -2.4,
+        "id": "minecraft:base_attack_speed",
+        "operation": "add_value",
+        "slot": "mainhand",
+        "type": "minecraft:attack_speed"
+      },
+      {
+        "amount": 0.05,
+        "id": "botania:pixie_spawn_chance/mainhand",
+        "operation": "add_value",
+        "slot": "mainhand",
+        "type": "botania:pixie_spawn_chance"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 20
+    },
+    "minecraft:max_damage": 720,
+    "minecraft:repairable": {
+      "items": "#botania:elementium_ingots"
+    }
+  },
+  "template": "minecraft:iron_sword"
+}

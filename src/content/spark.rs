@@ -11,6 +11,7 @@ use mod_api::{
 };
 
 use crate::client::spark_render::{self, SparkLook};
+use crate::content::wand;
 use crate::mana;
 use crate::mana_item::{self, ManaData, ManaItem, Source};
 use crate::module::BotaniaModule;
@@ -28,6 +29,7 @@ pub const AUGMENTS: [(Upgrade, &str); 4] = [
     (Upgrade::Isolated, "botania:spark_upgrade_isolated"),
 ];
 /// The wand that removes sparks and augments and shows the network.
+#[cfg(test)]
 const WAND: &str = "botania:twig_wand";
 
 /// `SparkHelper.SPARK_SCAN_RANGE`.
@@ -1054,7 +1056,7 @@ pub enum Click {
 /// `MSE:339–386`: classify a click by the item id, whether the clicker sneaks and the spark's data.
 #[must_use]
 pub fn classify(item_id: &str, sneaking: bool, state: &SparkState) -> Click {
-    if item_id == WAND {
+    if wand::is_wand(item_id) {
         return if sneaking {
             Click::WandRemove
         } else {

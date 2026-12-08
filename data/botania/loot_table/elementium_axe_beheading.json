@@ -1,0 +1,311 @@
+{
+  "pools": [
+    {
+      "condition": {
+        "terms": [
+          {
+            "entity": "attacking_player",
+            "predicate": {
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": "botania:elementium_axe"
+                }
+              }
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "entity": "this",
+            "predicate": {
+              "minecraft:entity_type": "minecraft:wither_skeleton"
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "enchanted_chance": {
+              "base": 0.1539,
+              "per_level_above_first": 0.0385,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.1154
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "name": "minecraft:wither_skeleton_skull",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "terms": [
+          {
+            "entity": "attacking_player",
+            "predicate": {
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": "botania:elementium_axe"
+                }
+              }
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "entity": "this",
+            "predicate": {
+              "minecraft:entity_type": "#minecraft:skeletons"
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "term": {
+              "entity": "this",
+              "predicate": {
+                "minecraft:entity_type": "minecraft:wither_skeleton"
+              },
+              "type": "minecraft:entity_properties"
+            },
+            "type": "minecraft:inverted"
+          },
+          {
+            "enchanted_chance": {
+              "base": 0.1539,
+              "per_level_above_first": 0.0385,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.1154
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "name": "minecraft:skeleton_skull",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "terms": [
+          {
+            "entity": "attacking_player",
+            "predicate": {
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": "botania:elementium_axe"
+                }
+              }
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "terms": [
+              {
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:zombie"
+                },
+                "type": "minecraft:entity_properties"
+              },
+              {
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:zombie_villager"
+                },
+                "type": "minecraft:entity_properties"
+              },
+              {
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:husk"
+                },
+                "type": "minecraft:entity_properties"
+              },
+              {
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:drowned"
+                },
+                "type": "minecraft:entity_properties"
+              }
+            ],
+            "type": "minecraft:any_of"
+          },
+          {
+            "enchanted_chance": {
+              "base": 0.1538,
+              "per_level_above_first": 0.0769,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.0769
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "name": "minecraft:zombie_head",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "terms": [
+          {
+            "entity": "attacking_player",
+            "predicate": {
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": "botania:elementium_axe"
+                }
+              }
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "terms": [
+              {
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:piglin"
+                },
+                "type": "minecraft:entity_properties"
+              },
+              {
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:piglin_brute"
+                },
+                "type": "minecraft:entity_properties"
+              }
+            ],
+            "type": "minecraft:any_of"
+          },
+          {
+            "enchanted_chance": {
+              "base": 0.1538,
+              "per_level_above_first": 0.0769,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.0769
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "name": "minecraft:piglin_head",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "terms": [
+          {
+            "entity": "attacking_player",
+            "predicate": {
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": "botania:elementium_axe"
+                }
+              }
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "entity": "this",
+            "predicate": {
+              "minecraft:entity_type": "minecraft:creeper"
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "enchanted_chance": {
+              "base": 0.1538,
+              "per_level_above_first": 0.0769,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.0769
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "name": "minecraft:creeper_head",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "terms": [
+          {
+            "entity": "attacking_player",
+            "predicate": {
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": "botania:elementium_axe"
+                }
+              }
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "entity": "this",
+            "predicate": {
+              "minecraft:entity_type": "minecraft:player"
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "enchanted_chance": {
+              "base": 0.1818,
+              "per_level_above_first": 0.0909,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.0909
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "modifier": [
+            {
+              "entity": "this",
+              "type": "minecraft:fill_player_head"
+            }
+          ],
+          "name": "minecraft:player_head",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "type": "minecraft:entity"
+}

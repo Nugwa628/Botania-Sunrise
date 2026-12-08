@@ -1,0 +1,51 @@
+{
+  "category": "tools",
+  "icon": "botania:rainbow_rod",
+  "name": "botania.entry.rainbowRod",
+  "pages": [
+    {
+      "text": "botania.page.rainbowRod0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.rainbowRod1",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:rainbow_rod"
+      ],
+      "text": "botania.page.rainbowRod2",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:bifrost_perm",
+        "botania:bifrost_pane"
+      ],
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:shimmerrock"
+      ],
+      "text": "botania.page.rainbowRod4",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:shimmerwood_planks"
+      ],
+      "text": "botania.page.rainbowRod5",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:fabulous_pool",
+        "botania:fabulous_pool_upgrade"
+      ],
+      "text": "botania.page.rainbowRod7",
+      "type": "crafting"
+    }
+  ]
+}

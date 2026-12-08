@@ -8,20 +8,36 @@
       "type": "text"
     },
     {
+      "recipes": [
+        "botania:spark_upgrade_dispersive"
+      ],
       "text": "botania.page.sparkUpgrades1",
-      "type": "text"
+      "title": "botania.lexicon.noHeading",
+      "type": "crafting_multi"
     },
     {
+      "recipes": [
+        "botania:spark_upgrade_dominant"
+      ],
       "text": "botania.page.sparkUpgrades2",
-      "type": "text"
+      "title": "botania.lexicon.noHeading",
+      "type": "crafting_multi"
     },
     {
+      "recipes": [
+        "botania:spark_upgrade_recessive"
+      ],
       "text": "botania.page.sparkUpgrades3",
-      "type": "text"
+      "title": "botania.lexicon.noHeading",
+      "type": "crafting_multi"
     },
     {
+      "recipes": [
+        "botania:spark_upgrade_isolated"
+      ],
       "text": "botania.page.sparkUpgrades4",
-      "type": "text"
+      "title": "botania.lexicon.noHeading",
+      "type": "crafting_multi"
     }
   ]
 }

@@ -7,3 +7,8 @@ lang = ["entity.botania.pixie"]
 # The 26.3 key of a declared attribute is attribute.name.<namespace>.<path>, not the jar's camel-case one.
 [lang_authored]
 "attribute.name.botania.pixie_spawn_chance" = "Pixie Spawn Chance"
+
+# Entity renderer stitches from textures/entity/, not textures/model/.
+[[files]]
+from = "assets/botania/textures/model/pixie.png"
+to = "assets/botania/textures/entity/pixie.png"
