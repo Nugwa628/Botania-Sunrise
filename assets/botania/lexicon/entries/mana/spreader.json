@@ -1,0 +1,38 @@
+{
+  "category": "mana",
+  "icon": "botania:mana_spreader",
+  "name": "botania.entry.spreader",
+  "pages": [
+    {
+      "text": "botania.page.spreader0",
+      "type": "text"
+    },
+    {
+      "images": [
+        "botania:textures/gui/entries/spreader.png"
+      ],
+      "text": "botania.page.spreader1",
+      "type": "image"
+    },
+    {
+      "text": "botania.page.spreader2",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.spreader3.port",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.spreader4.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:mana_spreader"
+      ],
+      "text": "botania.page.spreader5",
+      "type": "crafting"
+    }
+  ],
+  "priority": true
+}

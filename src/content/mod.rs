@@ -2,6 +2,8 @@
 pub mod apothecary;
 pub mod burst;
 pub mod endoflame;
+pub mod flowers;
+pub mod lexicon;
 pub mod living;
 pub mod materials;
 pub mod particles;
@@ -9,6 +11,7 @@ pub mod petals;
 pub mod pool;
 pub mod pure_daisy;
 pub mod spreader;
+pub mod wand;
 
 use crate::module::BotaniaModule;
 
@@ -23,4 +26,6 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &living::LivingModule,
     &materials::MaterialsModule,
     &particles::ParticlesModule,
+    &wand::WandModule,
+    &lexicon::LexiconModule,
 ];

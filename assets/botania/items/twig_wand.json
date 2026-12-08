@@ -1,0 +1,46 @@
+{
+  "model": {
+    "on_false": {
+      "model": "botania:item/twig_wand",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": -1
+        },
+        {
+          "slot": 1,
+          "type": "botania:wand_color"
+        },
+        {
+          "slot": 2,
+          "type": "botania:wand_color"
+        }
+      ],
+      "type": "minecraft:model"
+    },
+    "on_true": {
+      "model": "botania:item/twig_wand_bind",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": -1
+        },
+        {
+          "slot": 1,
+          "type": "botania:wand_color"
+        },
+        {
+          "slot": 2,
+          "type": "botania:wand_color"
+        },
+        {
+          "type": "minecraft:constant",
+          "value": -1
+        }
+      ],
+      "type": "minecraft:model"
+    },
+    "property": "botania:bindmode",
+    "type": "minecraft:condition"
+  }
+}

@@ -1,17 +1,38 @@
 //! One part of the mod (a block, the commands, ...); the root's `impl Hooks` forwards each hook here to every module.
 use mod_api::{
-    ClientHost, ClientReloadHost, ClientResourcesReloadedEvent, ClientSetupContext,
-    ClientSetupEvent, ClientTickPostEvent, Flow, HostSide, LevelRef, RegisterBlockTintSourcesEvent,
-    RegisterCommandsEvent, RegisterEntityRenderersEvent, RegisterGuiLayersEvent,
-    RegisterParticleProvidersEvent, Registrar, RegistrationContext, ReloadContext,
-    RenderGuiPostEvent, RightClickBlockEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
+    AddClientReloadListenersEvent, ClientHost, ClientReloadHost, ClientReloadListenerContext,
+    ClientResourcesReloadedEvent, ClientSetupContext, ClientSetupEvent, ClientTickPostEvent,
+    ComponentTypesEvent, Flow, HostSide, ItemModelPropertyEvent, LevelRef,
+    RegisterBlockTintSourcesEvent, RegisterCommandsEvent, RegisterEntityRenderersEvent,
+    RegisterGuiLayersEvent, RegisterItemTintSourcesEvent, RegisterParticleProvidersEvent,
+    Registrar, RegistrationContext, ReloadContext, RenderGuiPostEvent, RightClickBlockEvent,
+    ScreenClosingEvent, ScreenInitPostEvent, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
+    ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
 };
 
+use crate::client::hud::WandHudBlock;
+use crate::content::wand::{BindableBlock, WandableBlock};
 use crate::mana::ManaBlock;
 
 pub trait BotaniaModule: Sync {
     /// The block this module adds to the mana lookup ([`crate::mana::block_at`]), if any.
     fn mana_block(&self) -> Option<&'static ManaBlock> {
+        None
+    }
+
+    /// The block this module lets the wand select and bind ([`crate::content::wand::bindable_at`]), if any.
+    fn bindable(&self) -> Option<&'static dyn BindableBlock> {
+        None
+    }
+
+    /// The block this module lets answer a wand click ([`crate::content::wand::wandable_at`]), if any.
+    fn wandable(&self) -> Option<&'static dyn WandableBlock> {
+        None
+    }
+
+    /// The block whose wand HUD this module draws ([`crate::client::hud::hud_at`]), if any.
+    fn wand_hud(&self) -> Option<&'static dyn WandHudBlock> {
         None
     }
 
@@ -105,5 +126,78 @@ pub trait BotaniaModule: Sync {
     /// `Hooks::client_tick_post` (client).
     fn client_tick_post(&self, host: &mut dyn ClientHost, event: &mut ClientTickPostEvent) {
         let _ = (host, event);
+    }
+
+    /// `Hooks::component_types` (both sides).
+    fn component_types(&self, cx: &RegistrationContext, event: &mut ComponentTypesEvent<'_>) {
+        let _ = (cx, event);
+    }
+
+    /// `Hooks::register_item_tint_sources` (client).
+    fn register_item_tint_sources(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut RegisterItemTintSourcesEvent<'_>,
+    ) {
+        let _ = (cx, event);
+    }
+
+    /// `Hooks::item_model_property` (client): set the value only for a property this module owns.
+    fn item_model_property(&self, host: &dyn ClientHost, event: &mut ItemModelPropertyEvent<'_>) {
+        let _ = (host, event);
+    }
+
+    /// `Hooks::add_client_reload_listeners` (client).
+    fn add_client_reload_listeners(
+        &self,
+        cx: &dyn ClientReloadListenerContext,
+        event: &mut AddClientReloadListenersEvent<'_>,
+    ) {
+        let _ = (cx, event);
+    }
+
+    /// `Hooks::screen_init_post` (client).
+    fn screen_init_post(&self, host: &dyn ClientHost, event: &mut ScreenInitPostEvent<'_>) {
+        let _ = (host, event);
+    }
+
+    /// `Hooks::screen_render_post` (client).
+    fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
+        let _ = (host, event);
+    }
+
+    /// `Hooks::screen_closing` (client).
+    fn screen_closing(&self, host: &dyn ClientHost, event: &mut ScreenClosingEvent<'_>) {
+        let _ = (host, event);
+    }
+
+    /// `Hooks::screen_key_pressed_pre` (client): the first module that answers `Flow::Cancel` takes the key.
+    fn screen_key_pressed_pre(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut ScreenKeyPressedPreEvent<'_>,
+    ) -> Flow {
+        let _ = (host, event);
+        Flow::Continue
+    }
+
+    /// `Hooks::screen_mouse_button_pressed_pre` (client): the first `Flow::Cancel` takes the click.
+    fn screen_mouse_button_pressed_pre(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut ScreenMouseButtonPressedPreEvent<'_>,
+    ) -> Flow {
+        let _ = (host, event);
+        Flow::Continue
+    }
+
+    /// `Hooks::screen_mouse_scrolled_pre` (client): the first `Flow::Cancel` takes the scroll.
+    fn screen_mouse_scrolled_pre(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut ScreenMouseScrolledPreEvent<'_>,
+    ) -> Flow {
+        let _ = (host, event);
+        Flow::Continue
     }
 }

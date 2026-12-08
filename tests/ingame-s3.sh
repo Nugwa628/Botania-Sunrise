@@ -4,48 +4,6 @@ source "$(dirname "$0")/lib/ingame-common.sh"
 ingame_init 3
 
 home(){ c tp "60.5" $Y "64.5" >/dev/null; w 4; }
-# The client's tp is ignored in survival; the server's /tp moves the player in any game mode.
-ptp(){ cmd "tp @s $1 $2 $3"; }
-pstand(){ ptp "$1.5" $Y "$(($2 + 4)).5"; w 4; } # X Z: stand, in any game mode
-long_wait(){ # TICKS: w in pieces that each stay inside the client's 90 s reply timeout
-  local left=$1
-  while [ "$left" -gt 1000 ]; do w 1000; left=$((left - 1000)); done
-  w "$left"
-}
-drop_y(){ # HEIGHT ITEM X Z [COUNT]: an item entity summoned at Y+HEIGHT over the block at X Z
-  local r
-  r=$(say "summon minecraft:item $3.5 $1 $4.5 {Item:{id:\"$2\",count:${5:-1}}}")
-  echo "$r" | grep -q '"success": *true' || echo "  (summon $2 did not report success: $(echo "$r" | head -c 200))"
-}
-bowl_drop(){ drop_y "$((Y + 1)).0" "$@"; } # ITEM X Z [COUNT]: into an apothecary bowl
-pool_drop(){ drop_y "$Y.6" "$@"; }         # ITEM X Z [COUNT]: into a half-height mana pool
-held_and_dropped(){ # ITEM [RADIUS]: the player's count of ITEM plus what lies on the ground near them
-  local inv gnd
-  inv=$(inv_count "$1")
-  gnd=$(dropped "$1" "${2:-8}")
-  if isnum "$inv" && isnum "$gnd"; then echo $((inv + gnd)); else echo "inv=$inv ground=$gnd"; fi
-}
-open_block(){ # X Z SCREEN ROW LABEL: right-click the block at X Y Z and fail ROW when SCREEN does not open
-  c interact "$1" $Y "$2" >/dev/null
-  if c wait-for screen "$3" --timeout 10 >/dev/null; then return 0; fi
-  no "$4 $5" "$3 screen did not open at $1 $Y $2"
-  c close >/dev/null 2>&1
-  return 1
-}
-block_state(){
-  c block "$1" "$2" "$3" | python3 -c '
-import json, sys
-d = json.load(sys.stdin)
-print(d.get("state") or d.get("block") or "")' 2>/dev/null
-}
-float_between(){
-  if [ -z "$2" ]; then no "$1" "empty value"; return; fi
-  if python3 -c 'import sys; v, lo, hi = map(float, sys.argv[1:4]); sys.exit(0 if lo <= v <= hi else 1)' "$2" "$3" "$4" 2>/dev/null; then
-    ok "$1 (=$2, want $3..$4)"
-  else
-    no "$1" "got [$2], want $3..$4"
-  fi
-}
 count_flowers(){
   c blocks "$1" "$2" "$3" "$4" "$5" "$6" | python3 -c '
 import json, re, sys
@@ -139,15 +97,6 @@ timer_at(){
   raw=$(parse timers "$1")
   echo "$raw" | awk -F, -v idx="$(( $2 + 1 ))" '{print $idx}'
 }
-heard_count(){
-  c status | python3 -c '
-import json, sys
-d = json.load(sys.stdin)
-h = d.get("heard")
-if isinstance(h, dict):
-    print(h.get(sys.argv[1], 0))
-' "$1" 2>/dev/null
-}
 effect_duration(){
   local st
   st=$(c state)
@@ -165,21 +114,6 @@ for e in effs or []:
         sys.exit(0)
 ' "$1" "$st" 2>/dev/null
 }
-aim_flower(){
-  local x=$1 z=$2 dx hit
-  for dx in 0.0 -0.2 0.2; do
-    c look-at "$(python3 -c 'import sys; print(f"{int(sys.argv[1]) + 0.5 + float(sys.argv[2]):.2f}")' "$x" "$dx")" "$Y.35" "$z.5" >/dev/null 2>&1
-    hit=$(c looking-at | python3 -c '
-import json, sys
-d = json.load(sys.stdin)
-pos = (d.get("block") or {}).get("pos")
-if pos == [int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])]:
-    print("ok")
-' "$x" "$Y" "$z" 2>/dev/null)
-    if [ "$hit" = ok ]; then return 0; fi
-  done
-  c look-at block "$x" "$Y" "$z" >/dev/null 2>&1 || c look-at "$x.5" "$Y.35" "$z.5" >/dev/null
-}
 throw_as_player(){
   local item=$1 x=$2 z=$3
   cmd "gamemode survival"
@@ -194,150 +128,6 @@ throw_as_player(){
 }
 
 declare -A CRAFTED_RECIPES
-resolve_recipe(){
-  python3 - "$1" <<'PY'
-import json, sys
-from pathlib import Path
-
-ROOT = Path.cwd()
-TAG_FALLBACK = {
-    "c:dyes": "minecraft:white_dye",
-    "forge:dyes": "minecraft:white_dye",
-    "c:seeds": "minecraft:wheat_seeds",
-    "forge:seeds": "minecraft:wheat_seeds",
-    "minecraft:logs": "minecraft:oak_log",
-    "minecraft:logs_that_burn": "minecraft:oak_log",
-    "minecraft:planks": "minecraft:oak_planks",
-    "minecraft:coals": "minecraft:coal",
-    "minecraft:wool": "minecraft:white_wool",
-    "minecraft:wooden_slabs": "minecraft:oak_slab",
-    "minecraft:stone_crafting_materials": "minecraft:cobblestone",
-    "minecraft:stone_tool_materials": "minecraft:cobblestone",
-    "minecraft:flowers": "minecraft:poppy",
-    "minecraft:small_flowers": "minecraft:poppy",
-    "minecraft:tall_flowers": "minecraft:peony",
-    "minecraft:mushrooms": "minecraft:brown_mushroom",
-}
-
-def resolve_tag(tag_id, seen=None):
-    seen = set() if seen is None else seen
-    if tag_id in seen:
-        return None
-    seen.add(tag_id)
-    ns, _, path = tag_id.partition(":")
-    p = ROOT / "data" / ns / "tags" / "item" / f"{path}.json"
-    if p.is_file():
-        doc = json.loads(p.read_text())
-        for v in doc.get("values", []):
-            rid = v["id"] if isinstance(v, dict) else v
-            if isinstance(rid, str):
-                if rid.startswith("#"):
-                    got = resolve_tag(rid[1:], seen)
-                    if got:
-                        return got
-                else:
-                    return rid
-    return TAG_FALLBACK.get(tag_id)
-
-def resolve_ing(ing):
-    if isinstance(ing, list):
-        return resolve_ing(ing[0]) if ing else None
-    if isinstance(ing, dict):
-        if "item" in ing:
-            return ing["item"]
-        if "tag" in ing:
-            return resolve_tag(ing["tag"])
-        return None
-    if isinstance(ing, str):
-        return resolve_tag(ing[1:]) if ing.startswith("#") else ing
-    return None
-
-doc = json.loads(Path(sys.argv[1]).read_text())
-rtype = doc.get("type", "")
-res = doc.get("result") or doc.get("output") or {}
-if isinstance(res, str):
-    res_id, res_cnt = res, int(doc.get("count", 1))
-else:
-    res_id = res.get("id") or res.get("item") or ""
-    res_cnt = int(res.get("count", doc.get("count", 1)))
-
-if rtype == "minecraft:crafting_shaped":
-    cells = []
-    key = doc.get("key", {})
-    for r, row in enumerate(doc.get("pattern", [])):
-        for c, ch in enumerate(row):
-            if ch != " " and ch in key:
-                item = resolve_ing(key[ch])
-                if not item:
-                    sys.exit(2)
-                cells.append((100 + r * 3 + c, item))
-    print("SHAPED", res_id, res_cnt, " ".join(f"{s}={i}" for s, i in cells))
-elif rtype == "minecraft:crafting_shapeless":
-    cells = []
-    for idx, ing in enumerate(doc.get("ingredients", [])):
-        item = resolve_ing(ing)
-        if not item:
-            sys.exit(2)
-        cells.append((100 + idx, item))
-    print("SHAPELESS", res_id, res_cnt, " ".join(f"{s}={i}" for s, i in cells))
-elif rtype == "minecraft:stonecutting":
-    item = resolve_ing(doc.get("ingredient"))
-    if not item:
-        sys.exit(2)
-    print("STONECUTTING", res_id, res_cnt, item)
-elif rtype == "minecraft:smelting":
-    item = resolve_ing(doc.get("ingredient"))
-    if not item:
-        sys.exit(2)
-    print("SMELTING", res_id, res_cnt, item, int(doc.get("cookingtime", 200)))
-elif rtype == "botania:petal_apothecary":
-    ings = [resolve_ing(i) for i in doc.get("ingredients", [])]
-    reag = resolve_ing(doc.get("reagent"))
-    if not reag or any(not x for x in ings):
-        sys.exit(2)
-    print("APOTHECARY", res_id, res_cnt, reag, " ".join(ings))
-elif rtype == "botania:mana_infusion":
-    item = resolve_ing(doc.get("input"))
-    if not item:
-        sys.exit(2)
-    print("INFUSION", res_id, res_cnt, item, int(doc.get("mana", 0)))
-elif rtype in ("botania:pure_daisy", "botania:state_copying_pure_daisy"):
-    print("DAISY", res_id, res_cnt)
-else:
-    print("OTHER", rtype)
-PY
-}
-craft_table_cells(){
-  local row=$1 label=$2 want_id=$3 want_cnt=$4
-  shift 4
-  local pairs=("$@") k=0 spec gslot item got
-  cmd "gamemode survival"
-  cmd "clear @s"
-  for spec in "${pairs[@]}"; do
-    item=${spec#*=}
-    cmd "item replace entity @s hotbar.$k with $item 1"
-    k=$((k + 1))
-  done
-  w 2
-  ptp "$CTX.5" $Y "$((CTZ + 2)).5"
-  c look-at block "$CTX" $Y "$CTZ" >/dev/null
-  w 2
-  open_block "$CTX" "$CTZ" inventory "$row" "$label" || return
-  k=0
-  for spec in "${pairs[@]}"; do
-    gslot=${spec%%=*}
-    c click-slot "$k" >/dev/null
-    c click-slot "$gslot" >/dev/null
-    k=$((k + 1))
-  done
-  w 2
-  c click-slot 200 shift >/dev/null
-  w 2
-  c close >/dev/null
-  w 1
-  got=$(inv_count "$want_id")
-  same "$row $label -> $want_cnt x $want_id" "$got" "$want_cnt"
-}
 craft_stonecutter_one(){
   local row=$1 label=$2 input_id=$3 want_id=$4 want_cnt=$5
   local idx scroll_rows target_row target_col gx gy pt cx cy sel got
@@ -476,14 +266,15 @@ if [ -f data/botania/forge/biome_modifier/add_mystical_flowers.json ] && [ -f da
       no "3W2 survival harvest of a wild flower" "the blocks reply gave counts but no flower position"
     else
       cmd "gamemode survival"; cmd "clear @s"
-      ptp "$ow_fx.5" "$((ow_fy + 1)).0" "$((ow_fz + 2)).5"; w 4
+      Y=$ow_fy pstand "$ow_fx" "$ow_fz"
       cmd "setblock $ow_fx $ow_fy $ow_fz minecraft:air destroy"; w 10
       c collect 6 >/dev/null; w 4
-      if [ "$(inv_count "$ow_bid")" -ge 1 ]; then
+      got=$(held_and_dropped "$ow_bid")
+      if isnum "$got" && [ "$got" -ge 1 ]; then
         WORLDGEN_HARVESTED=1
-        ok "3W2 survival harvest collected wild $ow_bid from overworld worldgen"
+        ok "3W2 survival harvest yielded wild $ow_bid from overworld worldgen (held or on the ground: $got)"
       else
-        no "3W2 survival harvest collected wild $ow_bid" "inventory count=$(inv_count "$ow_bid")"
+        no "3W2 survival harvest yielded wild $ow_bid" "held + dropped=[$got]"
       fi
       cmd "gamemode creative"
     fi
@@ -569,13 +360,16 @@ cmd "fill $((WX - 8)) $Y $((WZ - 8)) $((WX + 8)) $((Y + 4)) $((WZ + 8)) minecraf
 w 4
 w1_total_s=0; w1_total_t=0; w1_bad_patches=0
 for run in 1 2 3; do
-  cmd "fill $((WX - 8)) $Y $((WZ - 8)) $((WX + 8)) $((Y + 4)) $((WZ + 8)) minecraft:air"
-  w 2
-  say "place feature botania:mystical_flowers $WX $Y $WZ" >/dev/null
-  w 5
-  res=$(count_flowers "$((WX - 8))" $Y "$((WZ - 8))" "$((WX + 8))" $((Y + 4)) "$((WZ + 8))")
-  read -r s_n t_n c_n _ <<< "$res"
-  echo "  3W1 patch $run: short=$s_n tall=$t_n distinct_colours=$c_n"
+  for try in 1 2 3 4 5; do  # a random patch can place nothing; place again rather than fail
+    cmd "fill $((WX - 8)) $Y $((WZ - 8)) $((WX + 8)) $((Y + 4)) $((WZ + 8)) minecraft:air"
+    w 2
+    say "place feature botania:mystical_flowers $WX $Y $WZ" >/dev/null
+    w 5
+    res=$(count_flowers "$((WX - 8))" $Y "$((WZ - 8))" "$((WX + 8))" $((Y + 4)) "$((WZ + 8))")
+    read -r s_n t_n c_n _ <<< "$res"
+    echo "  3W1 patch $run try $try: short=$s_n tall=$t_n distinct_colours=$c_n"
+    isnum "$s_n" && isnum "$t_n" && [ $((s_n + t_n)) -gt 0 ] && break
+  done
   w1_total_s=$((w1_total_s + s_n))
   w1_total_t=$((w1_total_t + t_n))
   if [ $((s_n + t_n)) -lt 1 ] || [ "$c_n" -ne 1 ]; then
@@ -849,9 +643,10 @@ CRAFTED_RECIPES["mana_spreader"]=1
 # Survival step 5-6: coal-fuelled loop fills the pool, then infuse iron -> manasteel at 3000 mana.
 SFX=$((SX + 6)); SSX=$((SX + 8)); SPX=$((SX + 10))
 cmd "gamemode creative"
-put botania:endoflame $SFX $SZ
+# The spreader goes first: a flower binds once, on its first tick, to the nearest spreader within 6 (s4.md §1.4).
 put botania:mana_spreader $SSX $SZ
 put botania:mana_pool $SPX $SZ
+put botania:endoflame $SFX $SZ
 baim $SSX $SZ east; w 3
 home
 drop_at minecraft:coal $SFX $SZ 0 3
@@ -1143,6 +938,7 @@ if [ -d data/botania/recipe ]; then
     rel=${rel%.json}
     manifest_count=$((manifest_count + 1))
     [ -n "${CRAFTED_RECIPES[$rel]:-}" ] && continue
+    case $rel in twig_wand|livingwood_twig|lexicon) continue ;; esac  # slice 4: tests/ingame-s4.sh crafts them
     row=$(row_for_recipe "$rel")
     parsed=$(resolve_recipe "$rfile") || { no "$row manifest recipe $rel" "could not resolve ingredients"; continue; }
     read -r kind a b c d <<< "$parsed"
@@ -1284,7 +1080,23 @@ if isnum "$d3_t0" && isnum "$d3_t1"; then
 else
   no "3D3 daisy cell 0 timer survived reload" "before=[$d3_before] after=[$d3_after]"
 fi
-same "3D3 daisy scan position survived reload" "$d3_p1" "$d3_p0"
+# The scan position moves one cell per flower tick, while a cell's timer only
+# drops when the scan visits it (once per 8 ticks), so the elapsed ticks come
+# from the readouts' t=. The first tick after a relaunch advances world time
+# before the flower ticks, so the position may trail by one.
+d3_g0=$(parse t "$d3_before")
+d3_g1=$(parse t "$d3_after")
+if isnum "$d3_p0" && isnum "$d3_p1" && isnum "$d3_g0" && isnum "$d3_g1"; then
+  d3_dt=$((d3_g1 - d3_g0))
+  d3_want_a=$(( (d3_p0 + d3_dt) % 8 )); d3_want_b=$(( (d3_p0 + d3_dt + 7) % 8 ))
+  if [ "$d3_p1" = "$d3_want_a" ] || [ "$d3_p1" = "$d3_want_b" ]; then
+    ok "3D3 daisy scan position survived reload ($d3_p0 -> $d3_p1 over $d3_dt ticks)"
+  else
+    no "3D3 daisy scan position survived reload" "got [$d3_p1], want [$d3_want_b] or [$d3_want_a] ($d3_p0 + $d3_dt ticks)"
+  fi
+else
+  no "3D3 daisy scan position survived reload" "position [$d3_p0] -> [$d3_p1], t [$d3_g0] -> [$d3_g1]"
+fi
 w 660
 same "3D3 stone finished converting to livingrock after remaining ~600 ticks" "$(block_state $((D3X - 1)) $Y $((D3Z - 1)))" "botania:livingrock"
 

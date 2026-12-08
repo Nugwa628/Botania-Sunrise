@@ -1,0 +1,20 @@
+{
+  "category": "mana",
+  "name": "botania.entry.mIntro",
+  "pages": [
+    {
+      "text": "botania.page.mIntro0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.mIntro1.port",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.mIntro2.port",
+      "type": "text"
+    }
+  ],
+  "priority": true,
+  "sortnum": -10
+}

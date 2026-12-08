@@ -1,39 +1,66 @@
-//! The mana pool (`ManaPoolBlockEntity`): receives bursts, infuses thrown items and answers a click.
+//! The mana pool (`ManaPoolBlockEntity`): receives bursts, infuses thrown items and toggles `outputting` under the wand.
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
 use mod_api::{
-    AnalogOutputEvent, BlockEntityPart, BlockEntityTickEvent, BlockPart, Compound, Flow,
-    GameEventContext, Hand, HasAnalogOutputEvent, HostSide, InteractionResult, ItemEntityRef,
-    LevelHost, LevelRandomHost, LevelRef, Registrar, RegistrationContext, RightClickBlockEvent,
-    ServerHost, SoundSource, StatType, Tag, Text, TransactionError,
+    AnalogOutputEvent, BlockEntityPart, BlockEntityTickEvent, BlockEntityUpdateTagEvent, BlockHit,
+    BlockPart, ClientHost, Compound, DrawContext, GameEventContext, HasAnalogOutputEvent, Host,
+    ItemEntityRef, LevelHost, LevelRandomHost, LevelRef, PreRemoveSideEffectsEvent, Registrar,
+    RegistrationContext, ServerHost, SoundSource, StatType, Tag, TransactionError,
 };
 
+use crate::client::hud::WandHudBlock;
 use crate::content::particles::{SPARKLE, SparkleData, math_random};
-use crate::mana::{ManaBlock, ManaProvider, ManaReceiver};
+use crate::content::wand::WandableBlock;
+use crate::mana::{ManaBlock, ManaProvider, ManaReceiver, hud};
 use crate::module::BotaniaModule;
 use crate::recipes::core::{self, InfusionRecipe, Machine};
 use crate::recipes::infusion;
 use crate::runtime::{POOL_CAPACITY, Pool};
-use crate::state::{self, KEY_MANA, key, mana_field, read_int};
+use crate::state::{self, KEY_MANA, compound, key, mana_field, read_bool, read_int};
 
 /// `BotaniaBlocks.MANA_POOL`.
 pub const ID: &str = "botania:mana_pool";
 const TYPE: &str = "mana_pool";
 const NAME: &str = "Mana Pool";
 
+/// Upstream's saved key (`PoolBE:17`).
+pub const KEY_OUTPUTTING: &str = "outputting";
+
+/// `ManaPoolBlockEntity$WandHud`'s colour.
+const HUD_COLOUR: u32 = 0x00_95FF;
+
 pub static BLOCK: ManaBlock = ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt)));
 
+/// A saved pool: its mana ([`Pool`]) and whether it is outputting (the wand's toggle).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SavedPool {
+    pub pool: Pool,
+    pub outputting: bool,
+}
+
 #[must_use]
-pub fn read(nbt: &Compound) -> Pool {
-    Pool {
-        mana: read_int(nbt, KEY_MANA).clamp(0, POOL_CAPACITY),
+pub fn read(nbt: &Compound) -> SavedPool {
+    SavedPool {
+        pool: Pool {
+            mana: read_int(nbt, KEY_MANA).clamp(0, POOL_CAPACITY),
+        },
+        outputting: read_bool(nbt, KEY_OUTPUTTING, false),
     }
 }
 
-impl ManaReceiver for Pool {
+/// The fields [`read`] reads, which are also what clients get.
+#[must_use]
+pub fn fields(saved: &SavedPool) -> Vec<(&'static str, Tag)> {
+    vec![
+        (KEY_MANA, Tag::Int(saved.pool.mana)),
+        (KEY_OUTPUTTING, Tag::Byte(i8::from(saved.outputting))),
+    ]
+}
+
+impl ManaReceiver for SavedPool {
     fn current_mana(&self) -> i32 {
-        self.mana
+        self.pool.mana
     }
 
     fn capacity(&self) -> i32 {
@@ -41,7 +68,7 @@ impl ManaReceiver for Pool {
     }
 
     fn receive(&mut self, mana: i32) -> i32 {
-        Pool::receive(self, mana)
+        self.pool.receive(mana)
     }
 
     fn can_receive_from_bursts(&self) -> bool {
@@ -50,16 +77,16 @@ impl ManaReceiver for Pool {
 
     fn readout(&self, pos: [i32; 3], time: i64) -> String {
         format!(
-            "{NAME} at {pos:?}: {}/{POOL_CAPACITY} mana, t={time}",
-            self.mana
+            "{NAME} at {pos:?}: {}/{POOL_CAPACITY} mana, outputting {}, t={time}",
+            self.pool.mana, self.outputting
         )
     }
 }
 
-impl ManaProvider for Pool {
+impl ManaProvider for SavedPool {
     fn extract(&mut self, max: i32) -> i32 {
-        let taken = max.clamp(0, self.mana);
-        self.mana -= taken;
+        let taken = max.clamp(0, self.pool.mana);
+        self.pool.mana -= taken;
         taken
     }
 }
@@ -107,7 +134,7 @@ pub fn pull_adjacent(
         let mut pool = read(&nbt);
         let taken = pool.extract(room - pulled);
         // The caller writes the spreader's side, so count only what left the pool.
-        if taken > 0 && state::merge_data(host, level, at, mana_field(pool.mana)) {
+        if taken > 0 && state::merge_data(host, level, at, mana_field(pool.pool.mana)) {
             pulled += taken;
         }
     }
@@ -135,7 +162,9 @@ impl BlockPart for PoolComparatorPart {
         event.output = level
             .block_entity([pos.x, pos.y, pos.z])
             .and_then(|entity| level.block_entity_data(entity))
-            .map_or(0, |nbt| comparator_level(read(&nbt).mana, POOL_CAPACITY));
+            .map_or(0, |nbt| {
+                comparator_level(read(&nbt).pool.mana, POOL_CAPACITY)
+            });
     }
 }
 
@@ -260,7 +289,9 @@ fn infuse_one<'a>(
 ) -> Option<Infused<'a>> {
     let mut spawned = None;
     let outcome = event.subject.transaction(|scope, _| {
-        let mut pool = scope.with_view(|view| read(view.nbt())).ok_or(Refused)?;
+        let mut pool = scope
+            .with_view(|view| read(view.nbt()).pool)
+            .ok_or(Refused)?;
         let Some(recipe) = infuse(scope.host(), level, pos, &mut pool, item, recipes) else {
             return Ok::<_, Refused>(None);
         };
@@ -308,25 +339,57 @@ fn count_crafted(host: &mut dyn ServerHost, item: ItemEntityRef, recipe: &Infusi
     }
 }
 
-/// A tick over the pool's cell, not upstream's `entityInside` (`PoolBlock:184–185`): that callback's view cannot spawn, flag or write mana (s3.md §4.1, route a).
-struct PoolInfusionPart;
+/// `serverTick`'s dispatch (`PoolBE:361–363`): every 10 game ticks, and only when the mana changed since the last send.
+const SYNC_PERIOD: i64 = 10;
+
+type SentMana = HashMap<(LevelRef, [i32; 3]), i32>;
+
+/// Per pool, the mana its last periodic sync carried; unsaved, as upstream's `sendPacket` flag.
+static SENT_MANA: LazyLock<Mutex<SentMana>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+
+/// Whether the pool at `at` syncs now, recording `mana` as sent if so.
+fn sync_due<K: Eq + std::hash::Hash>(
+    sent: &mut HashMap<K, i32>,
+    at: K,
+    mana: i32,
+    now: i64,
+) -> bool {
+    if now % SYNC_PERIOD != 0 || sent.get(&at) == Some(&mana) {
+        return false;
+    }
+    sent.insert(at, mana);
+    true
+}
+
+/// The pool's tick: the periodic sync, then infusion over its cell, not upstream's `entityInside` (`PoolBlock:184–185`): that callback's view cannot spawn, flag or write mana (s3.md §4.1, route a).
+struct PoolPart;
 
 #[mod_api::sunrise_part]
-impl BlockPart for PoolInfusionPart {}
+impl BlockPart for PoolPart {}
 
 #[mod_api::sunrise_part]
-impl BlockEntityPart for PoolInfusionPart {
+impl BlockEntityPart for PoolPart {
     fn block_entity_tick(&self, event: &mut BlockEntityTickEvent<'_>) {
+        let Some((level, pos, mana, handle)) = event.subject.with_view(|view| {
+            let mana = read(view.nbt()).pool.mana;
+            (view.level(), view.position(), mana, view.handle())
+        }) else {
+            return;
+        };
+        let now = level.game_time(&*event.subject.host()).unwrap_or(0);
+        let due = sync_due(
+            &mut SENT_MANA.lock().unwrap_or_else(PoisonError::into_inner),
+            (level, pos),
+            mana,
+            now,
+        );
+        if due {
+            let _ = handle.sync(event.subject.host());
+        }
         let recipes = core::infusion();
         if recipes.is_empty() {
             return;
         }
-        let Some((level, pos)) = event
-            .subject
-            .with_view(|view| (view.level(), view.position()))
-        else {
-            return;
-        };
         let [x, y, z] = pos.map(f64::from);
         let items = core::thrown_items(
             &*event.subject.host(),
@@ -344,6 +407,30 @@ impl BlockEntityPart for PoolInfusionPart {
             crafting_effect(host, level, pos);
         }
     }
+
+    /// `writePacketNBT`: the mana and `outputting`, for the wand HUD.
+    fn block_entity_update_tag(
+        &self,
+        event: &mut BlockEntityUpdateTagEvent<'_>,
+    ) -> Option<Compound> {
+        Some(compound(fields(&read(event.entity.nbt()))))
+    }
+
+    /// A pool placed here later syncs afresh.
+    fn pre_remove_side_effects(
+        &self,
+        level: &mut dyn LevelRandomHost,
+        event: &mut PreRemoveSideEffectsEvent<'_>,
+    ) {
+        let pos = [event.pos.x, event.pos.y, event.pos.z];
+        let dimension = level.dimension();
+        SENT_MANA
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .retain(|(at_level, at), _| {
+                *at != pos || dimension.is_some_and(|d| at_level.dimension() != d)
+            });
+    }
 }
 
 pub struct PoolModule;
@@ -353,53 +440,91 @@ impl BotaniaModule for PoolModule {
         Some(&BLOCK)
     }
 
-    /// A block entity of its own type that saves its mana and ticks infusion; the block answers comparators.
+    fn wandable(&self) -> Option<&'static dyn WandableBlock> {
+        Some(&PoolWand)
+    }
+
+    fn wand_hud(&self) -> Option<&'static dyn WandHudBlock> {
+        Some(&PoolWand)
+    }
+
+    /// A block entity of its own type that saves its mana, syncs and ticks infusion; the block answers comparators.
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         BLOCK.register(r);
         let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
-        let _ = r.block_entity_part(&ty, PoolInfusionPart);
+        let _ = r.block_entity_part(&ty, PoolPart);
         let key = r.block_key(ID);
         r.block_part(key, PoolComparatorPart);
     }
+}
 
-    /// An empty-hand click shows the pool's mana on the action bar (upstream reads it with a wand).
-    fn right_click_block(&self, host: HostSide<'_>, event: &mut RightClickBlockEvent<'_>) -> Flow {
-        let HostSide::Server(host) = host else {
-            return Flow::Continue;
+/// The pool's wand side: `Wandable` and `ManaPoolBlockEntity$WandHud`.
+struct PoolWand;
+
+impl WandableBlock for PoolWand {
+    fn is_at(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
+        BLOCK.is_at(host, level, pos)
+    }
+
+    /// `onUsedByWand` (`PoolBE:513–517`): no player or sneaking toggles `outputting` and syncs; always true.
+    fn on_used_by_wand(
+        &self,
+        host: &mut dyn ServerHost,
+        level: LevelRef,
+        pos: [i32; 3],
+        player: Option<u128>,
+        sneaking: bool,
+        _: BlockHit,
+    ) -> bool {
+        if player.is_some() && !sneaking {
+            return true;
+        }
+        let Some(entity) = host.block_entity(level, pos) else {
+            return true;
         };
-        // The main hand only: an empty main hand also fires an off-hand click, which must not answer twice.
-        if event.click.hand != Hand::Main
-            || event.click.stack.is_some_and(|stack| stack.count() > 0)
+        let Some(nbt) = entity.data(&*host) else {
+            return true;
+        };
+        let outputting = !read(&nbt).outputting;
+        let toggle = compound(vec![(KEY_OUTPUTTING, Tag::Byte(i8::from(outputting)))]);
+        if state::merge_data(host, level, pos, toggle) {
+            let _ = entity.sync(host);
+        }
+        true
+    }
+}
+
+impl WandHudBlock for PoolWand {
+    fn is_at(&self, host: &dyn ClientHost, level: LevelRef, pos: [i32; 3]) -> bool {
+        BLOCK.is_at(host, level, pos)
+    }
+
+    /// `ManaPoolBlockEntity$WandHud.renderHUD` (`PoolBE:529–556`): box, simple HUD, the `outputting` arrow and the pool's icon; the mana tablet is slice 7.
+    fn draw(
+        &self,
+        host: &dyn ClientHost,
+        draw: &mut dyn DrawContext,
+        level: LevelRef,
+        pos: [i32; 3],
+        data: &Compound,
+    ) {
+        if data.get(&key(KEY_MANA)).is_none() {
+            return;
+        }
+        let saved = read(data);
+        let name = hud::block_name(ID);
+        let [cx, cy] = hud::centre(draw);
+        let width = 102.max(hud::width(draw, &name)) + 4;
+        hud::hud_box(draw, [cx - width / 2, cy + 8, cx + width / 2, cy + 48]);
+        hud::simple_mana_hud(draw, HUD_COLOUR, saved.pool.mana, POOL_CAPACITY, &name);
+        let u = if saved.outputting { 22 } else { 0 };
+        hud::blit(draw, [cx - 11, cy + 30], [u, 38], [22, 15], 0xFFFF_FFFF);
+        if let Some(item) = level
+            .block(host, pos)
+            .and_then(|block| host.block_item(block))
         {
-            return Flow::Continue;
+            draw.item(item, [(cx + 15) as f32, (cy + 30) as f32], 16.0);
         }
-        let Some(player) = host.player(event.click.player) else {
-            return Flow::Continue;
-        };
-        let Some(level) = player.level(&*host) else {
-            return Flow::Continue;
-        };
-        let pos = event.click.pos;
-        if !BLOCK.is_at(&*host, level, pos) {
-            return Flow::Continue;
-        }
-        let Some(nbt) = host
-            .block_entity(level, pos)
-            .and_then(|entity| entity.data(&*host))
-        else {
-            return Flow::Continue;
-        };
-        let line = Text::translate(
-            "botania.mana_pool.readout",
-            vec![
-                Text::literal(read(&nbt).mana.to_string()),
-                Text::literal(POOL_CAPACITY.to_string()),
-            ],
-        );
-        let _ = player.action_bar(host, line);
-        // Claimed: the default `Pass` would go on to the item and the other hand.
-        *event.cancellation_result = InteractionResult::Success;
-        Flow::Cancel
     }
 }
 
@@ -476,11 +601,49 @@ mod tests {
 
     #[test]
     fn extract_clamps_to_room_and_to_the_pool() {
-        let mut pool = Pool { mana: 300 };
+        let mut pool = SavedPool {
+            pool: Pool { mana: 300 },
+            outputting: false,
+        };
         assert_eq!(pool.extract(200), 200);
-        assert_eq!(pool.mana, 100);
+        assert_eq!(pool.pool.mana, 100);
         assert_eq!(pool.extract(200), 100);
-        assert_eq!(pool.mana, 0);
+        assert_eq!(pool.pool.mana, 0);
         assert_eq!(pool.extract(-5), 0);
+    }
+
+    #[test]
+    fn outputting_round_trips_and_defaults_off() {
+        assert!(!read(&mana_field(5)).outputting);
+        for outputting in [false, true] {
+            let saved = SavedPool {
+                pool: Pool { mana: 4242 },
+                outputting,
+            };
+            assert_eq!(read(&compound(fields(&saved))), saved);
+        }
+    }
+
+    #[test]
+    fn the_readout_shows_outputting() {
+        let saved = SavedPool {
+            pool: Pool { mana: 320 },
+            outputting: true,
+        };
+        assert_eq!(
+            saved.readout([1, 64, -3], 7),
+            "Mana Pool at [1, 64, -3]: 320/1000000 mana, outputting true, t=7"
+        );
+    }
+
+    #[test]
+    fn a_pool_syncs_every_ten_ticks_and_only_after_a_change() {
+        let mut sent = HashMap::new();
+        assert!(!sync_due(&mut sent, 0, 5, 9));
+        assert!(sync_due(&mut sent, 0, 5, 10));
+        assert!(!sync_due(&mut sent, 0, 5, 20));
+        assert!(!sync_due(&mut sent, 0, 6, 25));
+        assert!(sync_due(&mut sent, 0, 6, 30));
+        assert!(sync_due(&mut sent, 1, 6, 30));
     }
 }

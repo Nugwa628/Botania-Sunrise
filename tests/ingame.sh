@@ -78,12 +78,13 @@ if [ "$tooled" = missing ]; then skip "C8 pool with a pickaxe: sunrise-ctl break
 cmd "gamemode creative"; cmd "clear @s"; cmd "kill @e[type=minecraft:item]"; w 3
 
 echo "== building the lanes"
-put botania:endoflame $AFX $AZ;   put botania:mana_spreader $ASX $AZ; put botania:mana_pool $APX $AZ
+# Spreaders before flowers: a flower binds once, on its first tick, to the nearest spreader within 6 (s4.md §1.4).
+put botania:mana_spreader $ASX $AZ; put botania:mana_pool $APX $AZ; put botania:endoflame $AFX $AZ
 put botania:mana_spreader $BSX $BZ; put botania:mana_pool $BPX $BZ
 put botania:mana_spreader $CSX $CZ; put botania:mana_pool $CPX $CZ
 put botania:endoflame $DFX $DZ;   put botania:mana_pool $DPX $DZ
-put botania:endoflame $R6F $R6Z;  put botania:mana_spreader $R6S $R6Z
-put botania:endoflame $R7F $R7Z;  put botania:mana_spreader $R7S $R7Z
+put botania:mana_spreader $R6S $R6Z; put botania:endoflame $R6F $R6Z
+put botania:mana_spreader $R7S $R7Z; put botania:endoflame $R7F $R7Z
 put botania:endoflame $QX $QZ;    put botania:endoflame $QX $Q2Z
 put botania:endoflame $GX $GZ
 put botania:mana_spreader $HX $HZ; put botania:mana_pool $HPX $HPZ
@@ -100,6 +101,10 @@ I=$(info $ASX $AZ);  same "S1 the spreader's capacity" "$(parse cap "$I")" 1000
 same "H2 /botania aim east reads back as aim 1,0,0 (lane A's spreader)" "$(parse aim "$I")" "1,0,0"
 I=$(info $APX $AZ);  same "P1 the pool's capacity" "$(parse cap "$I")" 1000000
 same "E1 a new flower holds no mana" "$(mana $QX $QZ)" 0
+same "E9 lane A's flower bound itself to its spreader 2 blocks away on its first tick" "$(parse binding "$(info $AFX $AZ)")" "$ASX,$Y,$AZ"
+same "E9 lane R6's flower bound itself to the spreader exactly 6 blocks away" "$(parse binding "$(info $R6F $R6Z)")" "$R6S,$Y,$R6Z"
+same "E9 lane R7's flower, with its only spreader 7 blocks away, is unbound" "$(parse binding "$(info $R7F $R7Z)")" none
+same "E9 lane D's flower, with no spreader, is unbound" "$(parse binding "$(info $DFX $DZ)")" none
 same "E1 a new flower is not burning" "$(burn $QX $QZ)" 0
 
 echo "== E1: 100 ticks with no fuel, nothing anywhere"
@@ -257,13 +262,13 @@ baim $HX $HZ sideways
 same "H2 an unknown axis changes nothing (aim stays west)" "$(parse aim "$(info $HX $HZ)")" "-1,0,0"
 check "H2 /botania mana on a plain block is refused" "$(bt mana 0 99 0 5)" "not\|usage\|error"
 
-echo "== P4: right click with an empty hand on a pool answers its mana on the action bar"
+echo "== P4: since slice 4 an empty-hand right click on a pool answers nothing (the wand HUD replaces it: 4H1)"
 bmana $DPX $DZ 4242
 cmd "clear @s"; c tp "$DPX.5" $Y "$((DZ + 3)).5" >/dev/null; w 4
 c look-at block "$DPX" $Y "$DZ" >/dev/null; w 3
 c interact "$DPX" $Y "$DZ" >/dev/null; w 4
-check "P4 the action bar reads Mana Pool: 4242/1000000" "$(c messages 6)" "Mana Pool: *4242 */ *1000000"
-same "P4 the click was claimed: the pool's mana is untouched" "$(mana $DPX $DZ)" 4242
+nocheck "P4 no Mana Pool readout on the action bar or in chat" "$(c messages 6)" "Mana Pool: *4242"
+same "P4 the click leaves the pool's mana untouched" "$(mana $DPX $DZ)" 4242
 bmana $DPX $DZ 0
 skip "P5 comparator output is checked in tests/ingame-s2.sh (2P1)"
 skip "S7 burst entity is checked in tests/ingame-s2.sh (2B1, 2F1)"

@@ -217,6 +217,17 @@ def respell_recipe(recipe: dict, name: str) -> dict:
     return {"type": kind, **dict(sorted((k, v) for k, v in out.items() if k != "type"))}
 
 
+def item_models(node: dict) -> list:
+    """Every model a 26.3 item model node names, through condition, select and composite nodes."""
+    found = [node["model"]] if isinstance(node.get("model"), str) else []
+    children = [node.get("on_true"), node.get("on_false"), node.get("fallback")]
+    children += [case.get("model") for case in node.get("cases", [])] + node.get("models", [])
+    for child in children:
+        if isinstance(child, dict):
+            found += item_models(child)
+    return found
+
+
 def entries(manifest: str, kind: str, value) -> list:
     """A kind's list: each item a name, or a table {name, transform}."""
     if not isinstance(value, list):
@@ -403,7 +414,8 @@ class Build:
                     if not tex.startswith("#"):
                         ref(tex, "textures", ".png", path)
             elif "/items/" in path:
-                ref(doc["model"]["model"], "models", ".json", path)
+                for model in item_models(doc["model"]):
+                    ref(model, "models", ".json", path)
             elif "/particles/" in path:
                 for tex in doc.get("textures", []):
                     ref(tex, "textures/particle", ".png", path)

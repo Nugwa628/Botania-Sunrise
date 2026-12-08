@@ -3,7 +3,8 @@ pub mod apothecary;
 pub mod core;
 pub mod daisy;
 pub mod infusion;
+pub mod twig_wand;
 
 use crate::module::BotaniaModule;
 
-pub const MODULES: &[&dyn BotaniaModule] = &[&core::RecipeCoreModule];
+pub const MODULES: &[&dyn BotaniaModule] = &[&core::RecipeCoreModule, &twig_wand::TwigWandModule];

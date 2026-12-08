@@ -5,6 +5,24 @@
     ],
     "subtitle": "botania.subtitle.altarCraft"
   },
+  "ding": {
+    "sounds": [
+      "botania:ding"
+    ],
+    "subtitle": "botania.subtitle.ding"
+  },
+  "lexicon_open": {
+    "sounds": [
+      "botania:lexiconopen"
+    ],
+    "subtitle": "botania.subtitle.lexiconOpen"
+  },
+  "lexicon_page": {
+    "sounds": [
+      "botania:lexiconpage"
+    ],
+    "subtitle": "botania.subtitle.lexiconPage"
+  },
   "mana_pool_craft": {
     "sounds": [
       {

@@ -1,0 +1,59 @@
+{
+  "category": "mana",
+  "icon": "botania:mana_pool",
+  "name": "botania.entry.pool",
+  "pages": [
+    {
+      "text": "botania.page.pool0.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:mana_pool"
+      ],
+      "text": "botania.page.pool1",
+      "type": "crafting"
+    },
+    {
+      "text": "botania.page.pool2",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.pool8.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/manasteel",
+        "botania:mana_infusion/manasteel_block"
+      ],
+      "text": "botania.page.pool3",
+      "title": "botania.page.pool16",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/mana_pearl"
+      ],
+      "text": "botania.page.pool4",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/mana_diamond",
+        "botania:mana_infusion/mana_diamond_block"
+      ],
+      "text": "botania.page.pool5",
+      "type": "mana_infusion"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/mana_powder_dust",
+        "botania:mana_infusion/mana_powder_dye"
+      ],
+      "text": "botania.page.pool6",
+      "type": "mana_infusion"
+    }
+  ],
+  "priority": true
+}

@@ -1,0 +1,202 @@
+== Botania in game: slice 4, commit eb6aa0a, 2026-12-08T01:10Z, world BotaniaIngameS4 in ~/code/botania-port/run/game-s4
+== 4W1: items with jar names, no missing textures
+PASS 4W1 no missing texture for the wand, twig or lexicon at load
+PASS 4W1 give botania:twig_wand names it Wand of the Forest
+PASS 4W1 give botania:livingwood_twig names it Livingwood Twig
+PASS 4L1 give botania:lexicon names it Lexica Botania
+== 4W2, 4L1: crafting (crafting table at 52 104, survival)
+PASS 4W2 craft livingwood twigs from livingwood logs -> 1 x botania:livingwood_twig (=1)
+PASS 4W2 craft a wand from a white and a red petal + 3 twigs -> 1 x botania:twig_wand (=1)
+PASS 4W2 the crafted wand's color1 is the first petal's (white = 0) (=0)
+PASS 4W2 the crafted wand's color2 is the second petal's (red = 14) (=14)
+PASS 4W2 craft the mirrored shape (red first, then white) -> 1 x botania:twig_wand (=1)
+PASS 4W2 the mirrored wand's color1 is red (14) (=14)
+PASS 4W2 the mirrored wand's color2 is white (0) (=0)
+PASS 4L1 craft the Lexica from a sapling and a book -> 1 x botania:lexicon (=1)
+SKIP 4X1 engine-blocked: a mod crafting kind has no recipe-book display at the pin (docs/issues/custom-crafting-recipe-book.md)
+PASS 4W3 a new wand is in bind mode (bindMode absent or true) (=1)
+== building the lanes (spreaders aimed down or up, away from any receiver)
+== 4B1, 4B2: a new flower binds once, on its first tick, to the nearest spreader within 6
+PASS 4B1 the flower bound to the nearer spreader (2 away, not 4) (=2,100,8)
+PASS 4B1 ticksExisted is saved under upstream's key
+PASS 4B1 the slice-1 key age is no longer written (=absent)
+PASS 4B1 a flower placed with no spreader within 6 is unbound (=none)
+PASS 4B2 a spreader placed later, 1 block away, does not take the bound flower (=2,100,8)
+PASS 4B2 a spreader placed later does not bind the unbound flower either (=none)
+== 4B5: a bound flower feeds only its binding; no range check on transfer; an unbound flower keeps its mana
+PASS 4B5 setup: a binding written as data, 8 blocks away, reads back (=12,100,24)
+PASS 4B5 setup: the unbound flower (its spreader came later) is unbound (=none)
+PASS 4B5 the bound spreader (2 away) collected the flower's mana (177)
+PASS 4B5 the spreader 4 away got nothing (=0)
+PASS 4B5 the spreader 1 away (placed later) got nothing (=0)
+PASS 4B5 the bound flower holds at most 3 (it hands on every tick) (=3, want 0..3)
+PASS 4B5 a binding 8 blocks away (beyond 6) still receives: no range check on transfer (177)
+PASS 4B5 the unbound flower keeps its mana (180)
+PASS 4B5 and the spreader 3 blocks from it got nothing (=0)
+== 4B3, 4B4: bind mode, sneak-click the flower and then a spreader
+PASS 4B3 sneak-clicking the flower selects it (the wand's boundTile) (=4,100,16)
+PASS 4B3 selecting plays botania:ding (=1, want 1..1)
+PASS 4B3 a spreader 7 blocks away is refused: the flower stays unbound (=none)
+PASS 4B3 and the selection is cleared (=none)
+PASS 4B3 a spreader exactly 6 blocks away binds (=10,100,16)
+PASS 4B3 and the selection is cleared after the bind (=none)
+PASS 4B3 a spreader at (5, 4) (distance squared 41 > 36) is refused: the binding stays (=10,100,16)
+PASS 4B3 and the selection is cleared (=none)
+PASS 4B3 a spreader at (4, 3) (distance squared 25) binds (=8,100,19)
+PASS 4B4 setup: the flower is selected again (=4,100,16)
+PASS 4B4 sneak-clicking the selected flower again deselects it (=none)
+PASS 4B4 and its binding is unchanged (=8,100,19)
+== 4B7, 4X4: bind mode, sneak-click a spreader and then any block; the burst flies along the snapped axis
+PASS 4B7 setup: the spreader is selected (=4,100,32)
+PASS 4B7 bound to a pool 10 blocks east: rotationX points at it (=180.0, want 180.00 +-3)
+PASS 4B7 and rotationY (=-1.4320962, want 0.00 +-3)
+PASS 4B7 its aim is east (=1,0,0)
+PASS 4B7 its receiver is that pool (=14,100,32)
+PASS 4B7 east: the readout's rotation is the saved rotationX/Y (180.0, -1.4320962)
+PASS 4B7 setup: the spreader is selected (=4,100,32)
+PASS 4B7 bound to a pool 20 east and 3 south (no range limit): rotationX points at it (=171.46924, want 171.47 +-3)
+PASS 4B7 and rotationY (=-0.7082374, want 0.00 +-3)
+PASS 4B7 off-axis: the readout's rotation is the saved rotationX/Y (171.46924, -0.7082374)
+PASS 4X4 the off-axis aim snaps to east (=1,0,0)
+PASS 4X4 so the traced receiver is the pool on the east axis, not the off-axis target (=14,100,32)
+PASS 4X4 the burst flew along the east axis into the on-axis pool (=160)
+PASS 4B7 the off-axis target got nothing (the burst does not fly at a free angle) (=0)
+PASS 4B7 setup: the spreader is selected (=4,100,32)
+PASS 4B7 bound to a pool 40 blocks away: rotationX points at it (=182.8624, want 182.86 +-3)
+PASS 4B7 and the aim snaps east (=1,0,0)
+PASS 4B7 setup: the spreader is selected (=4,100,32)
+PASS 4B7 bound to a pool 5 blocks straight above: rotationY is up (90) (=90.0, want 90 +-3)
+PASS 4B7 its aim is up (=0,1,0)
+PASS 4B7 its receiver is the pool above (=4,105,32)
+PASS 4B7 up: the readout's rotation is the saved rotationX/Y (180.0, 90.0)
+PASS 4B7 the burst flew up into the pool above (=160)
+== 4W3: sneak-use in the air flips bind <-> function mode, with a ding
+  screenshot: tests/results/s4-4w1-wand-bind.png
+PASS 4W3 sneak-use in the air: function mode (bindMode false) (=0)
+PASS 4W3 the flip plays botania:ding (=1, want 1..1)
+  screenshot: tests/results/s4-4w3-name-function.png
+  screenshot: tests/results/s4-4w1-wand-function.png
+PASS 4W3 a second flip: bind mode again (=1)
+  screenshot: tests/results/s4-4w3-name-bind.png
+SKIP 4W1 visual: the bind layer shows in bind mode (tests/results/s4-4w1-wand-bind.png vs s4-4w1-wand-function.png)
+SKIP 4W3 visual: the name shows the mode (tests/results/s4-4w3-name-bind.png, s4-4w3-name-function.png)
+PASS 4W3 setup: function mode for 4R1 (=0)
+== 4R1, 4X4: function mode, sneak-click a point on a spreader face; it then fires into the block, away from that face
+PASS 4R1 the east face: aim -1,0,0 (=-1,0,0)
+PASS 4R1 the east face: rotationX (=360.0, want 360 +-1)
+PASS 4R1 the east face: rotationY (=-0.01750946, want 0 +-1)
+PASS 4R1 the east face: its receiver is the pool opposite (=7,100,48)
+PASS 4R1 the east face: rotationX is saved as the readout shows (=360.0)
+PASS 4X4 the burst flew away from the east face into the pool opposite (=160)
+PASS 4R1 the north face: aim 0,0,1 (=0,0,1)
+PASS 4R1 the north face: rotationX (=90.0, want 90 +-1)
+PASS 4R1 the north face: rotationY (=-0.01750946, want 0 +-1)
+PASS 4R1 the north face: its receiver is the pool opposite (=10,100,51)
+PASS 4R1 the north face: rotationX is saved as the readout shows (=90.0)
+PASS 4X4 the burst flew away from the north face into the pool opposite (=160)
+PASS 4R1 the up face: aim 0,-1,0 (=0,-1,0)
+PASS 4R1 the up face: rotationY (=-67.5, want -67.5 +-1)
+PASS 4R1 the up face: its receiver is the pool opposite (=10,99,48)
+PASS 4R1 the up face: rotationX is saved as the readout shows (=90.0)
+PASS 4X4 the burst flew away from the up face into the pool opposite (=160)
+== 4R2: sneak-click rotates other blocks, not #botania:unwandable ones
+PASS 4R2 an oak log's axis cycles y -> z
+PASS 4R2 stairs turn north -> south (upstream rotateFacingDirection)
+PASS 4R2 a bottom slab flips to top on a side-face click
+PASS 4R2 redstone wire (#botania:unwandable) is not turned (=minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none])
+== 4R3: sneak-click a pool toggles outputting
+PASS 4R3 a new pool is not outputting (=false)
+PASS 4R3 sneak-click: outputting true (=true)
+PASS 4R3 outputting is saved under upstream's key
+PASS 4R3 sneak-click again: outputting false (=false)
+PASS 4R3 a plain (not sneaking) wand click does not toggle it (=false)
+PASS 4R3 setup for phase 2: outputting true (=true)
+== 4H1-4H4: the wand HUD (HUD-coloured pixels in the box under the crosshair, against the same view without a wand)
+PASS 4H3 setup: the HUD lane's bound flower is bound to its spreader (=28,100,72)
+  screenshot: tests/results/s4-pool-base.png
+  screenshot: tests/results/s4-pool-f1wand.png
+  screenshot: tests/results/s4-pool-wand.png
+  screenshot: tests/results/s4-pool-nowand.png
+  screenshot: tests/results/s4-pool-offhand.png
+PASS 4H1 wand (wand): the pool HUD draws in 0x0095FF (1422 px)
+PASS 4H1 wand (offhand): the pool HUD draws in 0x0095FF (1422 px)
+PASS 4H4 no wand: no pool HUD (=0, want 0..10)
+PASS 4H4 F1 hides the HUD even with a wand (=0, want 0..10)
+  screenshot: tests/results/s4-spreader-base.png
+  screenshot: tests/results/s4-spreader-f1wand.png
+  screenshot: tests/results/s4-spreader-wand.png
+  screenshot: tests/results/s4-spreader-nowand.png
+  screenshot: tests/results/s4-spreader-offhand.png
+PASS 4H2 the spreader HUD draws in 0x00FF00 (2403 px)
+PASS 4H2 and not without a wand (=0, want 0..10)
+SKIP 4H2 visual: the receiver's icon and name (tests/results/s4-spreader-wand.png)
+  screenshot: tests/results/s4-flower-bound-base.png
+  screenshot: tests/results/s4-flower-bound-f1wand.png
+  screenshot: tests/results/s4-flower-bound-wand.png
+  screenshot: tests/results/s4-flower-bound-nowand.png
+  screenshot: tests/results/s4-flower-bound-offhand.png
+PASS 4H3 the endoflame HUD draws in 0x785000 (7221 px)
+PASS 4H3 a bound flower shows the green check (126 px)
+  screenshot: tests/results/s4-flower-unbound-base.png
+  screenshot: tests/results/s4-flower-unbound-f1wand.png
+  screenshot: tests/results/s4-flower-unbound-wand.png
+  screenshot: tests/results/s4-flower-unbound-nowand.png
+  screenshot: tests/results/s4-flower-unbound-offhand.png
+PASS 4H3 an unbound flower shows the red cross (162 px)
+PASS 4H3 and no green check (=0, want 0..3)
+SKIP 4H3 visual: the bar of 300 and the spreader icon (tests/results/s4-flower-bound-wand.png)
+  screenshot: tests/results/s4-pool-full.png
+PASS 4H4 the bar grows with the mana (50%: 1422 px, 100%: 1863 px)
+== 4L1, 4L2, 4X2, 4X3: the Lexica
+PASS 4X2 no GuideME or Patchouli in the game log
+PASS 4L1 using the Lexica opens a screen (mod)
+PASS 4L1 opening plays botania:lexicon_open (=1, want 1..1)
+PASS 4X2 the book opened with no GuideME installed (a built-in screen)
+  screenshot: tests/results/s4-4l1-landing.png
+  4L2 ui: {"frame":7445,"gui_size":[534.0,300.0],"screen":"mod","widgets":[]}
+SKIP 4L2 visual: the landing page and the shipped entries' jar text (tests/results/s4-4l1-landing.png)
+SKIP 4X3 visual: entries open in a world with no Botania advancements (tests/results/s4-4l1-landing.png)
+PASS 4L1 Escape closes the book (=playing)
+== left for phase 2
+PASS 4B6 setup: the old-format flower has no ticksExisted (=absent)
+PASS 4B6 setup: and no binding before its first tick (=none)
+  B3 flower ticksExisted 1555; R1 spreader rotation 90.0,-67.5
+== phase 2: the same world relaunched
+PASS 4B6 the wand binding survived the restart (=8,100,19)
+PASS 4B6 the first-tick binding survived the restart (=2,100,8)
+PASS 4B6 ticksExisted survived the restart (1555 -> 1572) (=1572, want 1555..1595)
+PASS 4B6 an old-format flower binds on its first tick after the upgrade to the spreader 4 away (=8,100,88)
+PASS 4R3 outputting survived the restart (=true)
+PASS 4R1 the face-click rotation survived the restart (=90.0,-67.5)
+  screenshot: tests/results/s4-pool-reload.png
+PASS 4H4 the pool HUD draws again after the restart (1422 px)
+== 4B6: a world saved by slice 3 still runs its loop (copy of ~/code/botania-port/run/s3-ce0798a-world-src/BotaniaIngameS3)
+  slice-3 flower after the load: {"chat":["Endoflame at [12, 100, 24]: 0/300 mana, burn 0 ticks, binding [14, 100, 24], t=11666"],"ok":true,"result":1,"success":true}
+PASS 4B6 the slice-3 flower bound itself to its spreader on its first tick (=14,100,24)
+PASS 4B6 its saved form now has ticksExisted (=1)
+PASS 4B6 one coal in the slice-3 world's loop reaches its pool (520 -> 1640)
+== rows
+ROW 4W1  ok       pass=3 fail=0 skip=1
+ROW 4W2  ok       pass=7 fail=0 skip=0
+ROW 4W3  ok       pass=5 fail=0 skip=1
+ROW 4B1  ok       pass=4 fail=0 skip=0
+ROW 4B2  ok       pass=2 fail=0 skip=0
+ROW 4B3  ok       pass=9 fail=0 skip=0
+ROW 4B4  ok       pass=3 fail=0 skip=0
+ROW 4B5  ok       pass=9 fail=0 skip=0
+ROW 4B6  ok       pass=9 fail=0 skip=0
+ROW 4B7  ok       pass=20 fail=0 skip=0
+ROW 4R1  ok       pass=15 fail=0 skip=0
+ROW 4R2  ok       pass=4 fail=0 skip=0
+ROW 4R3  ok       pass=7 fail=0 skip=0
+ROW 4H1  ok       pass=2 fail=0 skip=0
+ROW 4H2  ok       pass=2 fail=0 skip=1
+ROW 4H3  ok       pass=5 fail=0 skip=1
+ROW 4H4  ok       pass=4 fail=0 skip=0
+ROW 4L1  ok       pass=5 fail=0 skip=0
+ROW 4L2  skipped  pass=0 fail=0 skip=1
+ROW 4X1  skipped  pass=0 fail=0 skip=1
+ROW 4X2  ok       pass=2 fail=0 skip=0
+ROW 4X3  skipped  pass=0 fail=0 skip=1
+ROW 4X4  ok       pass=6 fail=0 skip=0
+RESULT pass=123 fail=0 skip=7
