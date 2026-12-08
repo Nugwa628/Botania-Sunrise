@@ -11,6 +11,7 @@ and every suite sources the shared harness `tests/lib/ingame-common.sh`:
 | `tests/ingame-s5.sh` | 5, catalogues batch 1 | `## Slice 5:` | `tests/results/ingame-s5-<commit>.log` |
 | `tests/ingame-s6.sh` | 6, sparks and terrasteel | `## Slice 6:` | `tests/results/ingame-s6-<commit>.log` |
 | `tests/ingame-s7.sh` | 7, mana items and manasteel gear | `## Slice 7:` | `tests/results/ingame-s7-<commit>.log` |
+| `tests/ingame-s8.sh` | 8, Alfheim: gateway, pylon, pixie, elementium, bifrost | `## Slice 8:` | `tests/results/ingame-s8-<commit>.log` |
 
 ```
 cargo sunrise-mod build            # a suite launches the game with `cargo sunrise-mod run`
@@ -78,7 +79,7 @@ Sourcing it `cd`s to the repo root and sets `set -u`, `Y=100` (the level the blo
 | | `hand ITEM [N]` | put ITEM in the main hand and select it |
 | readouts | `bt SUB ARGS` | `/botania SUB ARGS` on the console, typed as the player if the console path did not run it |
 | | `info X Z` | the raw `/botania info X Y Z` answer |
-| | `parse KEY TEXT` | `mana cap burn aim flight receiver t` from a readout, slice 5's `cooldown strength decay digesting streak foods ate filter facing wind powered redstone signal items variant lens`, and slice 6's `network upgrade outgoing inbound invis augment comparator activated center stage stageTicks item enchants axis platform recipe`; nothing when absent. `mana`/`cap` also read the enchanter's `mana N/REQUIRED`; `stage` answers `idle gatherenchants gathermana doenchant reset` for a name or an ordinal |
+| | `parse KEY TEXT` | `mana cap burn aim flight receiver t` from a readout, slice 8's `state ticksOpen ticksSinceLastItem stacks` (the Elven Gateway Core's line: `state off|on_x|on_z`; `variant` also reads `elven`), slice 5's `cooldown strength decay digesting streak foods ate filter facing wind powered redstone signal items variant lens`, and slice 6's `network upgrade outgoing inbound invis augment comparator activated center stage stageTicks item enchants axis platform recipe`; nothing when absent. `mana`/`cap` also read the enchanter's `mana N/REQUIRED`; `stage` answers `idle gatherenchants gathermana doenchant reset` for a name or an ordinal |
 | | `spark_info X Z` | the `Spark above [x, y, z]: …` line under the block at X Y Z; nothing without a spark |
 | | `mana X Z`, `burn X Z`, `now X Z` | one key read at X Z; `now` is the game time (`t=`, else `time query gametime`) |
 | | `bmana X Z N`, `baim X Z AXIS` | `/botania mana` and `/botania aim` |
@@ -92,13 +93,15 @@ Sourcing it `cd`s to the repo root and sets `set -u`, `Y=100` (the level the blo
 | | `burst_at` | `t x y z` of the nearest mana burst, read with ticking frozen |
 | client | `target_is X YY Z`, `sneak_air` | the crosshair is on that block; sneak-use the held item at the sky |
 | | `hud_px SHOT REF HEX` | pixels under the crosshair that differ from REF and match colour HEX |
-| recipes | `resolve_recipe FILE` | one line per recipe with each tag resolved to an item; `RUNIC result count mana inputs…` for the altar; `botania:mana_upgrade` and `botania:mana_upgrade_shapeless` read as `SHAPED` and `SHAPELESS` |
+| recipes | `resolve_recipe FILE` | one line per recipe with each tag resolved to an item; `RUNIC result count mana inputs…` for the altar (and its `runic_altar_head` variant); `botania:mana_upgrade`, `botania:mana_upgrade_shapeless` and `botania:twig_wand` read as `SHAPED` and `SHAPELESS`; `ELVEN_TRADE result count inputs…` for `botania:elven_trade` and `ELVEN_TRADE_LEXICON botania:lexicon 1` for the Lexica trade |
 | stacks (slice 7+) | `slot_set SLOT ITEM[COMPONENTS] [N]` | `item replace` into inventory slot SLOT (0–8 hotbar, 9–35 inventory, 100–103 boots to helmet, −106 offhand); never waits, so it works under `tick freeze` |
 | | `slot_data SLOT\|ID PATH`, `slot_mana`, `slot_damage`, `slot_item` | a value under `Inventory[…]` (armour and offhand fall back to `equipment`); `absent` when there is none; mana and damage read 0 when absent |
 | | `drop_with HEIGHT ITEM COMPONENTS X Z` | an item entity with data components (`"botania:mana_item":{mana:5}`) |
 | | `attr_value ATTR`, `at_player CONDITION`, `entity_id TYPE` | the player's attribute, an `execute at @s if` count, the control id of the nearest entity of a type |
 | | `hold`, `survival`, `creative`, `click_top X Z [sneak]`, `empty_hand`, `clear_offhand` | the held-item and click drivers of slices 5 and 6, shared |
 | | `set_at`, `air_at`, `spent`, `grew`, `gives_as`, `craft_data`, `recipe_known`, `makes`, `heard_once` | the slice-6 arena and check helpers, shared |
+| | `with_mana ITEM N`, `default_is ITEM COMPONENT VALUE`, `wear SET`, `bottle_seed INDEX`, `drink SWIGS SEED`, `gametime` | slice-7 helpers, moved here in slice 8 |
+| | `frozen`, `thaw`, `count_blocks REGEX X1 Y1 Z1 X2 Y2 Z2`, `block_light X Y Z` | `tick freeze` / `unfreeze`; blocks of a kind in a box; the stored block light of a cell (`sunrise-ctl light`) |
 | frames | `px_near SHOT HEX TOL [box]`, `hotbar_px SHOT SLOT HEX`, `box_diff SHOT REF DX0 DY0 DX1 DY1`, `pictures_differ A B` | pixel counts and differences in a saved frame; boxes are in GUI pixels from the centre, with the game's automatic GUI scale |
 | book | `book_point CATEGORY [ENTRY]`, `book_entry ROW PREFIX CATEGORY ENTRY` | open the Lexica and shoot an entry's first four spreads as `tests/results/PREFIX-book-CATEGORY-ENTRY-*.png` |
 
@@ -341,3 +344,57 @@ Visual rows record `SKIP` after saving frames to `tests/results/` (the pixel che
 Not covered: the Bands of Aura and Mana worn in an accessory slot (none exists, 7X1), the pick's 5-tick cooldown, the
 tripwire cut, the Unbreaking roll (7X2), equip sounds, the armour set tooltip and the creative tablet's tooltip line
 (nothing offscreen hovers an item).
+
+## `ingame-s8.sh` — slice 8 in game
+
+Covers `PARITY.md`'s `## Slice 8:` rows (`docs/slices/s8.md` §10): the Elven Gateway Core with its frame, pylons, mana cost and
+trades, the 14 elven trades and the Lexica trade, the Natura Pylon, the Elven Mana Spreader, the Wand of the Elven Forest,
+the pixie and its handler, the elementium tools and armour, the Rod of the Bifrost, the dreamwood, glimmering, elf quartz,
+glass and shimmer families, the runic altar's head recipe, the new Lexica entries and a save and reload. Like slices 5 to 7 it
+crafts from `data/botania/recipe` and reads `assets/botania/lexicon`, so it needs the imported assets of the build under test,
+and it uses the same wiped arena.
+
+- The gateway is read through `/botania info` (`Elven Gateway Core at [x, y, z]: state on_z, ticksOpen N, ticksSinceLastItem N,
+  stacks N`; the Natura pylon prints `activated` and `center` as the Mana pylon does, one block above its pool). Everything
+  timed runs under `tick freeze`: the suite wands the core with the world running, then `step_to N` freezes, reads `ticksOpen`
+  and steps to tick N, so the opening cost (200 000 at tick 50), the 4-tick trade delay and the 500-mana trades are exact.
+  Items are counted on the server (`execute if entity ... nbt={Item:{id:...}}`) because the client list lags under a freeze.
+- A frame is built by `frame x|z` around the core at (20, 100, 20): axis x opens as `on_z`, axis z as `on_x`. Up to three Natura
+  pylons each stand on a mana pool (`PYX`/`PYZ`); `pools_paid` reads what each pool paid.
+- The 14 trades each toss their inputs into an open core with 1 000 000 mana in both pools and read the output; the Lexica trade
+  and a Lexica that already has `botania:elven_unlock` are checked by component. The explosion (power 3, bread) is read from dirt
+  blocks placed beside the core: the frame logs are too blast-resistant to show it.
+- The pixie is driven through its handler: `attribute @s botania:pixie_spawn_chance base set 1`, then
+  `damage @s 4 minecraft:mob_attack by <a cow with NoAI>`. Frozen, the queued spawn is absent until the tick ends (8X1), flies
+  0.45 a tick (8P1), hurts the cow for 4 (6 with the sword) and adds one of its four effects with the full set. A cow 140 blocks up
+  keeps a pixie flying until its 200-tick life ends. The bottle's Pixie Friend lives one tick, so 8P5 proves the spawn with
+  `/summon botania:pixie` (a pixie with no target) and the drink with the swig count.
+- Beheading is statistical: 100 NoAI zombies killed through `damage ... minecraft:player_attack by @s` with a Looting III
+  elementium axe (about 23 heads, 8 to 45 accepted) against an iron and a manasteel axe (none).
+- The rod is used from 30 blocks up over the arena's south edge under slow falling, looking north. The bridge is counted with
+  `count_blocks`; the suite checks a 3 x 3 cross-section, the 750 mana, the refusal inside the 600-tick cooldown, that the blocks
+  stay for 500 ticks and are gone by 610, and that the rod works again.
+- `8T5` asserts that holding the Elementium Shears shears nothing around the player while the engine has no entity-shear call
+  (`docs/issues/shear-entity.md`); when the engine gains it that check FAILs and the row moves to **Same**. `8P4` cites
+  `docs/issues/flying-mob-template.md`.
+- Phase 2 relaunches the world with an open core holding one manasteel ingot and reads its state, stack and `ticksOpen`, that the
+  pylons are still lit, and that a second ingot completes the trade begun before the restart.
+- The earlier suites flip with this slice: `ingame-s5.sh` (5X1 crafts Kekimurus, 5X2 crafts the fabulous pool, the head recipe is
+  the 17th runic altar recipe), `ingame-s6.sh` (6X1 crafts the augments, the Tinkerer and the catalyst; 106 catalyst and 12 plain
+  infusions; 16 recipes stay deferred) and `ingame-s7.sh` (7X4: the Pixie Friend summons a pixie that is gone at once).
+  `ingame-s3.sh`'s manifest sweep reads `resolve_recipe` kinds; its `case` needs an `ELVEN_TRADE|ELVEN_TRADE_LEXICON` arm for the 15
+  new trade files (covered here by 8R1).
+
+Visual rows record `SKIP` after saving frames to `tests/results/` (the pixel checks above catch only gross failures):
+
+- `s8-glass.png` (Managlass, Alfglass and the permanent bifrost block, 8D3); `s8-elven-spreader.png` (8S1)
+- `s8-natura-pylon-lit.png`, `s8-natura-pylon-dark.png` (8Y1)
+- `s8-portal-closed.png`, `s8-portal-early.png`, `s8-portal-open.png` (the swirl, 8G8)
+- `s8-pixie-empty.png`, `s8-pixie.png` (8P3); `s8-armor-elementium.png`, `s8-armor-manasteel.png` (8A1)
+- `s8-bifrost-bridge.png` (8B1); `s8-lexicon-plain.png`, `s8-lexicon-elven.png` (the elven model, 8L1)
+- `s8-book-<category>-<entry>-0.png` to `-3.png`: each new entry's first four spreads and the pool entry (8L1)
+
+Not covered: the portal's swirl alpha curve and the open/close particle burst, the Natura pylon's wisps, the pixie's removal
+sparkles, the elementium equip sound and set tooltip, the bifrost's sparkles and beacon colour, pick-block on a temporary
+bifrost block, the elven spreader's loss and motion constants, the other beheading pools, the Lexica trade page layout, and the
+rod's longer proficiency range (8X5).

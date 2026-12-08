@@ -159,28 +159,31 @@ put minecraft:crafting_table $CTX $CTZ
 for r in spark alchemy_catalyst mana_pylon terra_plate; do craft_data 6K1 "$r"; done
 creative
 
-echo "== 6X1: augments, Spark Tinkerer and Conjuration Catalyst have no recipe until Alfheim ships"
+echo "== 6X1: augments, Spark Tinkerer and Conjuration Catalyst craft now that Alfheim ships (slice 8, 8D1)"
 same "6X1 control: the recipe manager knows botania:spark" "$(recipe_known botania:spark)" yes
 same "6X1 control: one shipped recipe makes botania:alchemy_catalyst" "$(makes botania:alchemy_catalyst)" 1
 for r in spark_upgrade_dispersive spark_upgrade_dominant spark_upgrade_recessive spark_upgrade_isolated spark_changer conjuration_catalyst; do
-  same "6X1 the recipe manager has no botania:$r" "$(recipe_known "botania:$r")" no
-  same "6X1 no shipped recipe makes botania:$r" "$(makes "botania:$r")" 0
+  same "6X1 the recipe manager has botania:$r" "$(recipe_known "botania:$r")" yes
+  same "6X1 one shipped recipe makes botania:$r" "$(makes "botania:$r")" 1
+  craft_data 6X1 "$r"
 done
+creative
 
-echo "== 6C1, 6C2, 6X2: 105 catalyst recipes ship, 17 are deferred, short_grass is respelled" # slice 7 added mana_quartz_deconstruct and four plain infusions
+echo "== 6C1, 6C2, 6X2: 106 catalyst recipes ship, 16 are deferred, short_grass is respelled" # slice 7 added mana_quartz_deconstruct and four plain infusions, slice 8 elf_quartz_deconstruct and mana_glass
 same "6C1 shipped infusion recipes with and without a catalyst" "$(python3 -c '
 import json
 from pathlib import Path
 docs = [json.loads(p.read_text()) for p in Path("data/botania/recipe/mana_infusion").glob("*.json")]
 n = sum("catalyst" in d for d in docs)
-print(n, len(docs) - n)')" "105 11"
+print(n, len(docs) - n)')" "106 12"
 deferred=0
 for r in agricarnation_chibi bellethorn_chibi bubbell_chibi clayconia_chibi hopperhock_chibi jiyuulia_chibi marimorphosis_chibi \
          rannuncarpus_chibi solegnolia_chibi tangleberrie_chibi hydroangeas_motif blaze_quartz_deconstruct dark_quartz_deconstruct \
-         elf_quartz_deconstruct lavender_quartz_deconstruct red_quartz_deconstruct sunny_quartz_deconstruct; do
+         lavender_quartz_deconstruct red_quartz_deconstruct sunny_quartz_deconstruct; do
   [ -e "data/botania/recipe/mana_infusion/$r.json" ] && deferred=$((deferred + 1))
 done
-same "6X2 none of the 17 deferred recipes ships" "$deferred" 0
+same "6X2 none of the 16 deferred recipes ships" "$deferred" 0
+same "6X2 elf_quartz_deconstruct ships (slice 8)" "$(recipe_known botania:mana_infusion/elf_quartz_deconstruct)" yes
 for r in grass grass_to_fern dead_bush_to_grass; do
   file=data/botania/recipe/mana_infusion/$r.json
   check "6C2 $r names minecraft:short_grass" "$(cat "$file" 2>/dev/null)" '"minecraft:short_grass"'
@@ -219,6 +222,7 @@ infuse 6C1 $ALC  minecraft:cobblestone minecraft:sand 1 50
 infuse 6C1 $CON  minecraft:cobblestone none
 infuse 6C1 $BARE minecraft:cobblestone none
 infuse 6C1 $ALC  minecraft:iron_ingot  botania:manasteel_ingot 1 3000
+infuse 6X2 $ALC  botania:elf_quartz    botania:quartz_elven 4 25 # slice 8: the 17th deferred recipe ships
 skip "6C3 the pool's catalyst overlay render is not ported"
 
 echo "== 6K2: a spark attaches once to a pool or plate; an off-hand dye sets its network"
