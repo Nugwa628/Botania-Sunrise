@@ -6,12 +6,13 @@ Runic Altar, lenses and flora batch 1).** Mystical flowers grow wild in the over
 stone and logs into livingrock and livingwood with the Pure Daisy. Seven generating flowers (Endoflame, Hydroangeas, \
 Thermalily, Gourmaryllis, Munchdew, Kekimurus and Rosa Arcana) feed Mana Spreaders and Pulse Mana Spreaders, which \
 accept 7 Mana Lenses (Normal, Velocity, Potency, Resistance, Efficiency, Bounce and Gravity), wool padding and \
-scaffolding. Mana Pools (Standard, Diluted, Fabulous and Creative) store and infuse mana and power the Runic Altar \
-(all 16 runes) and functional flora (Jaded Amaranthus, Clayconia, Hopperhock, Bellethorne, Daffomill; Agricarnation's \
-growth step is currently engine-blocked). The Wand of the Forest binds flora, aims spreaders, rotates blocks and \
-displays the mana HUD, and the built-in Lexica Botania documents all shipped systems and recipes. Later Botania \
-systems (sparks, Alfheim, Terra Plate, mana tools/baubles, corporea, Gaia) are planned for slices 6+. What matches \
-the original and what does not is tracked row by row in PARITY.md in the repository.
+scaffolding. Mana Pools (Standard, Diluted, Fabulous and Creative) store and infuse mana and power functional flora \
+(Jaded Amaranthus, Clayconia, Hopperhock, Bellethorne, Daffomill; Agricarnation's growth step is currently \
+engine-blocked), while spreaders charge the Runic Altar (all 16 runes) with mana bursts. The Wand of the Forest binds \
+flora, aims spreaders, rotates blocks and displays the mana HUD, and the built-in Lexica Botania covers the shipped \
+mana loop, generating & functional flora, apothecary, Pure Daisy, Runic Altar, spreaders, lenses, pools, wand and \
+their recipes. Later Botania systems (sparks, Alfheim, Terra Plate, mana tools/baubles, corporea, Gaia) are planned \
+for slices 6+. What matches the original and what does not is tracked row by row in PARITY.md in the repository.
 
 Botania was created by Vazkii (with wiiv, williewillus, dylan4ever, Hubry, Alwinfy, artemisSystem, Falkory220 and \
 Wormbo). This is an alteration of Botania, not Botania itself, and it is not endorsed by its authors. It is ported \
