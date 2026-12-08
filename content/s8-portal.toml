@@ -1,1 +1,29 @@
+# Slice 8, lane s8-portal: Elven Gateway Core block, models, loot and recipe (docs/slices/s8.md §1).
 description = "s8-portal: Elven Gateway Core block, models, loot and recipe (docs/slices/s8.md §1)."
+
+blockstates = ["alfheim_portal"]
+block_models = ["alfheim_portal", "alfheim_portal_activated"]
+item_models = ["alfheim_portal"]
+items = ["alfheim_portal"]
+# The swirl is drawn by the block entity renderer; its and the activated texture's .mcmeta come with the png.
+textures = ["block/alfheim_portal", "block/alfheim_portal_activated", "block/alfheim_portal_swirl"]
+loot_blocks = ["alfheim_portal"]
+recipes = ["alfheim_portal"]
+lang = ["block.botania.alfheim_portal"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/axe"
+values = ["botania:alfheim_portal"]
+
+# BotaniaBlocks.alfPortal: Properties.copy(livingwood).strength(10).sound(WOOD).lightLevel(state != off ? 15 : 0); the 15 is a Part in src/content/portal.rs.
+[authored."data/botania/sunrise/block/alfheim_portal.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 10.0, ignited_by_lava = false, instrument = "BASS", map_color = 34, requires_tool = false, sounds = "minecraft:oak_planks" }
+state_properties = { state = { type = "enum", values = ["off", "on_x", "on_z"] } }
+default_state = { state = "off" }
+
+# The 3x3 plane the renderer draws twice (front and back) over the frame's interior; the renderer tints it with the fade alpha.
+[authored."assets/botania/models/block/alfheim_portal_swirl.json"]
+textures = { particle = "botania:block/alfheim_portal_swirl", swirl = "botania:block/alfheim_portal_swirl" }
+elements = [{ from = [-16, -16, 8], to = [32, 32, 8], faces = { north = { uv = [0, 0, 16, 16], texture = "#swirl", tintindex = 0 }, south = { uv = [0, 0, 16, 16], texture = "#swirl", tintindex = 0 } } }]
