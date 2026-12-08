@@ -671,10 +671,11 @@ pub fn register_with_pool_sparks(host: &mut dyn ServerHost, level: LevelRef, own
 }
 
 /// `setUpgrade`: set the augment, rebuild this spark's lists and tell the network.
-pub fn set_upgrade(host: &mut dyn ServerHost, spark: EntityRef, upgrade: Upgrade) {
+pub fn set_upgrade(host: &mut dyn ServerHost, level: LevelRef, spark: EntityRef, upgrade: Upgrade) {
     let (Some(me), Some(mut state)) = (Spark::locate(&*host, spark), state_of(host, spark)) else {
         return;
     };
+    let me = Spark { level, ..me };
     state.upgrade = upgrade;
     update_transfers(host, &me, &mut state);
     let network = state.network;
@@ -1065,7 +1066,7 @@ pub fn entity_interact(
                         if let Some(augment) = augment_stack(state.upgrade) {
                             drop_item(host, &me, augment);
                         }
-                        set_upgrade(host, entity, Upgrade::None);
+                        set_upgrade(host, me.level, entity, Upgrade::None);
                     }
                 }
                 Click::WandIndicate => {
@@ -1078,7 +1079,7 @@ pub fn entity_interact(
                     }
                 }
                 Click::Augment(upgrade) => {
-                    set_upgrade(host, entity, upgrade);
+                    set_upgrade(host, me.level, entity, upgrade);
                     if let Some(player) = player {
                         shrink_hand(host, player, event.hand, stack);
                     }
