@@ -8,10 +8,12 @@ livingrock and livingwood, which craft into slabs, stairs, walls and bricks. Ite
 manasteel, mana pearls, mana diamonds and mana powder. The Endoflame burns dropped fuel into mana and binds on its \
 first tick to the nearest Mana Spreader within 6 blocks. The Mana Spreader fires 160-mana bursts to the first receiver \
 on its traced path and pulls from adjacent pools. The Mana Pool stores up to 1,000,000 mana with comparator output. \
-The Wand of the Forest binds flowers and aims spreaders in Bind Mode, rotates blocks and toggles pool direction in \
-Function Mode, and shows the mana HUD and rainbow bind beam when held. The built-in Lexica Botania documents every \
-shipped block, item and recipe. Everything else in Botania (the other flowers, runes, tools, armour, rituals) is not \
-here yet. What matches the original and what does not is tracked row by row in PARITY.md in the repository.
+The Wand of the Forest binds flowers and aims spreaders (drawing a rainbow bind beam on a successful bind) in Bind \
+Mode, aims spreaders by face in Function Mode, rotates blocks and toggles a pool's saved `outputting` flag on \
+sneak-click in either mode, and shows the mana HUD when held. The built-in Lexica Botania covers the shipped mana \
+loop, flowers, apothecary, Pure Daisy, wand and their recipes. Everything else in Botania (the other flowers, runes, \
+tools, armour, rituals) is not here yet. What matches the original and what does not is tracked row by row in \
+PARITY.md in the repository.
 
 Botania was created by Vazkii (with wiiv, williewillus, dylan4ever, Hubry, Alwinfy, artemisSystem, Falkory220 and \
 Wormbo). This is an alteration of Botania, not Botania itself, and it is not endorsed by its authors. It is ported \
