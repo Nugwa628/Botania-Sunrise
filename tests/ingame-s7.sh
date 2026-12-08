@@ -19,9 +19,6 @@ wipe(){
   home
 }
 pool_at(){ put botania:mana_pool "$1" "$2"; bmana "$1" "$2" "$3"; } # X Z MANA
-with_mana(){ echo "$1[botania:mana_item={mana:$2}]"; }              # ITEM MANA
-frozen(){ cmd "tick freeze"; sleep 1; } # stops the world, never the player: a rate of a carried item is not measured under it
-thaw(){ cmd "tick unfreeze"; w 3; }
 out_pool(){ # X Z on|off: the wand's sneak-click until the pool's outputting flag is as wanted
   local want=true
   [ "$3" = off ] && want=false
@@ -52,7 +49,6 @@ infuse(){ # ROW UNDER INPUT OUTPUT COUNT MANA: INPUT thrown into a pool of 10000
   same "$1 ${3#*:} over $under becomes $5 x ${4#*:}" "$(dropped "$4" 30)" "$5"
   spent "$1 ${3#*:} over $under costs $6" 100000 "$(mana $AX $AZ)" "$6" "$6"
 }
-gametime(){ say "time query gametime" | grep -oE '"result": *[0-9]+' | grep -oE '[0-9]+'; }
 per_tick(){ # LABEL SLOT: the damaged item in SLOT repairs one point a game tick (+-1 for the two reads)
   local t0 t1 d0 d1
   cmd "tick rate 4"
@@ -67,44 +63,6 @@ aura_gain(){ # LABEL SLOT INTERVAL: over 200 ticks the item in SLOT gains 5 mana
   if ! isnum "$t0" || ! isnum "$t1"; then no "$1" "game time [$t0] -> [$t1]"; return; fi
   dt=$((t1 - t0))
   between "$1 (in $dt ticks)" $((m1 - m0)) $((5 * ((dt - 3) / $3))) $((5 * ((dt + 3) / $3 + 1)))
-}
-default_is(){ # ITEM COMPONENT VALUE: 1 when VALUE is the item's own default: a patch equal to it is not saved on the stack
-  cmd "clear @s"
-  slot_set 0 "$1[$2=$3]"; w 2
-  if [ "$(slot_item 0)" = "$1" ] && [ "$(slot_data 0 .components)" = absent ]; then echo 1; else echo 0; fi
-}
-wear(){ slot_set 103 "botania:$1_helmet"; slot_set 102 "botania:$1_chestplate"; slot_set 101 "botania:$1_leggings"; slot_set 100 "botania:$1_boots"; } # SET: all four pieces
-bottle_seed(){ # INDEX: the first seed whose java.util.Random(seed).nextInt(15) is INDEX
-  python3 - "$1" <<'PY'
-import sys
-
-mask = (1 << 48) - 1
-
-def next_int(seed, bound):
-    s = (seed ^ 0x5DEECE66D) & mask
-    def nxt(bits):
-        nonlocal s
-        s = (s * 0x5DEECE66D + 0xB) & mask
-        return s >> (48 - bits)
-    r = nxt(31); m = bound - 1
-    if bound & m == 0:
-        return (bound * r) >> 31
-    u = r
-    while True:
-        r = u % bound
-        if u - r + m < (1 << 31):
-            return r
-        u = nxt(31)
-
-want = int(sys.argv[1])
-print(next(s for s in range(1, 10000) if next_int(s, 15) == want))
-PY
-}
-drink(){ # SWIGS SEED: a survival player drinks one bottle of that state from the main hand
-  cmd "effect clear @s"
-  slot_set 0 "botania:mana_bottle[botania:mana_bottle={swigsLeft:$1,randomSeed:${2}L}]"; w 2
-  c select 1 >/dev/null; w 2
-  c use-item --hold 1.7 >/dev/null; w 6
 }
 
 launch fresh
@@ -545,7 +503,7 @@ same "7B1 the cookie is eaten" "$(inv_count botania:mana_cookie)" 0
 same "7B1 its Saturation refills the food bar (20)" "$(data_value "entity @s foodLevel")" 20
 cmd "difficulty peaceful"
 
-echo "== 7B2, 7X4: Mana in a Bottle: seeds, effects and swigs"
+echo "== 7B2, 7X4: Mana in a Bottle: seeds, effects and swigs (Pixie Friend summons a pixie since slice 8, 8P5)"
 wipe; survival
 S11=$(bottle_seed 11); S4=$(bottle_seed 4); S6=$(bottle_seed 6); S10=$(bottle_seed 10); S13=$(bottle_seed 13); S2=$(bottle_seed 2)
 S1=$(bottle_seed 1); S7=$(bottle_seed 7); S14=$(bottle_seed 14); S12=$(bottle_seed 12)
@@ -579,8 +537,9 @@ cmd "kill @e[type=minecraft:item]"
 drink 1 "$S11"
 same "7B2 the last swig leaves a glass bottle" "$(inv_count minecraft:glass_bottle)/$(inv_count botania:mana_bottle)" 1/0
 drink 6 "$S12"
-same "7X4 index 12 (Pixie Friend) still uses the swig" "$(slot_data 0 '.components."botania:mana_bottle".swigsLeft')" 5
-same "7X4 and summons nothing yet" "$(entity_count "type=botania:pixie")" 0
+same "7X4 index 12 (Pixie Friend) uses the swig" "$(slot_data 0 '.components."botania:mana_bottle".swigsLeft')" 5
+w 6
+same "7X4 and the pixie it summons has no target and vanishes on its first tick: none is left (8P5 shows the one-tick life)" "$(entity_count "type=botania:pixie")" 0
 skip "7B2 indices 0, 3, 5, 8 and 9 (random motion, mini explosion, random health, neck, highest block) are random or not observable"
 nocheck "7B2 no panic while drinking" "$(grep -i 'panicked' "$GAMELOG")" "panicked"
 wipe; creative

@@ -1,1 +1,78 @@
-description = "s8-pylon: Natura Pylon block, model, texture and recipe (docs/slices/s8.md §3.1)."
+# Slice 8, lane s8-pylon: Natura Pylon block, item, ring and crystal models, texture and recipe (docs/slices/s8.md §3.1).
+description = "s8-pylon: Natura Pylon block, item, ring and crystal models, texture and recipe"
+
+blockstates = ["natura_pylon"]
+# The jar's block model is particle-only; the ring and crystal below are drawn by the block entity renderer.
+block_models = ["natura_pylon"]
+items = ["natura_pylon"]
+loot_blocks = ["natura_pylon"]
+recipes = ["natura_pylon"]
+lang = ["block.botania.natura_pylon"]
+
+# The jar's `textures/model/pylon_natura.png` is an entity-model texture; the block atlas needs it under `block/`.
+[[files]]
+from = "assets/botania/textures/model/pylon_natura.png"
+to = "assets/botania/textures/block/pylon_natura.png"
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = ["botania:natura_pylon"]
+
+# BotaniaBlocks.naturaPylon copies the Mana Pylon's properties with MapColor.EMERALD.
+[authored."data/botania/sunrise/block/natura_pylon.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 5.5, hardness = 5.5, light = 7, map_color = 33, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = true, sounds = "minecraft:iron_block" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.125, 0.0, 0.125, 0.875, 1.3125, 0.875]] }
+collision_shapes = { default = [[0.125, 0.0, 0.125, 0.875, 1.3125, 0.875]] }
+
+# `NaturaPylonModel`'s twelve cubes as block-model elements over the jar's 64x64 texture; the item model draws them still.
+[authored."assets/botania/models/block/natura_pylon_ring.json"]
+textures = { "0" = "botania:block/pylon_natura", particle = "botania:block/pylon_natura" }
+elements = [
+  { name = "platef", from = [4, 4, 14], to = [12, 12, 16], faces = { up = { texture = "#0", uv = [9.5, 0, 11.5, 0.5] }, down = { texture = "#0", uv = [11.5, 0.5, 13.5, 0] }, west = { texture = "#0", uv = [9, 0.5, 9.5, 2.5] }, south = { texture = "#0", uv = [9.5, 0.5, 11.5, 2.5] }, east = { texture = "#0", uv = [11.5, 0.5, 12, 2.5] }, north = { texture = "#0", uv = [12, 0.5, 14, 2.5] } } },
+  { name = "plateb", from = [4, 4, 0], to = [12, 12, 2], faces = { up = { texture = "#0", uv = [9.5, 0, 11.5, 0.5], rotation = 180 }, down = { texture = "#0", uv = [11.5, 0.5, 13.5, 0], rotation = 180 }, east = { texture = "#0", uv = [9, 0.5, 9.5, 2.5] }, north = { texture = "#0", uv = [9.5, 0.5, 11.5, 2.5] }, west = { texture = "#0", uv = [11.5, 0.5, 12, 2.5] }, south = { texture = "#0", uv = [12, 0.5, 14, 2.5] } } },
+  { name = "platel", from = [0, 4, 4], to = [2, 12, 12], faces = { up = { texture = "#0", uv = [9.5, 0, 11.5, 0.5], rotation = 90 }, down = { texture = "#0", uv = [11.5, 0.5, 13.5, 0], rotation = 270 }, north = { texture = "#0", uv = [9, 0.5, 9.5, 2.5] }, west = { texture = "#0", uv = [9.5, 0.5, 11.5, 2.5] }, south = { texture = "#0", uv = [11.5, 0.5, 12, 2.5] }, east = { texture = "#0", uv = [12, 0.5, 14, 2.5] } } },
+  { name = "plater", from = [14, 4, 4], to = [16, 12, 12], faces = { up = { texture = "#0", uv = [9.5, 0, 11.5, 0.5], rotation = 270 }, down = { texture = "#0", uv = [11.5, 0.5, 13.5, 0], rotation = 90 }, south = { texture = "#0", uv = [9, 0.5, 9.5, 2.5] }, east = { texture = "#0", uv = [9.5, 0.5, 11.5, 2.5] }, north = { texture = "#0", uv = [11.5, 0.5, 12, 2.5] }, west = { texture = "#0", uv = [12, 0.5, 14, 2.5] } } },
+]
+
+[authored."assets/botania/models/block/natura_pylon_crystal.json"]
+textures = { "0" = "botania:block/pylon_natura", particle = "botania:block/pylon_natura" }
+elements = [
+  { name = "shardrft", from = [10, 14, 10], to = [13, 21, 13], faces = { up = { texture = "#0", uv = [4.75, 8, 5.5, 8.75] }, down = { texture = "#0", uv = [5.5, 8.75, 6.25, 8] }, west = { texture = "#0", uv = [4, 8.75, 4.75, 10.5] }, south = { texture = "#0", uv = [4.75, 8.75, 5.5, 10.5] }, east = { texture = "#0", uv = [5.5, 8.75, 6.25, 10.5] }, north = { texture = "#0", uv = [6.25, 8.75, 7, 10.5] } } },
+  { name = "shardlbt", from = [3, 10, 3], to = [9, 19, 8], faces = { up = { texture = "#0", uv = [1.25, 0, 2.75, 1.25] }, down = { texture = "#0", uv = [2.75, 1.25, 4.25, 0] }, west = { texture = "#0", uv = [0, 1.25, 1.25, 3.5] }, south = { texture = "#0", uv = [1.25, 1.25, 2.75, 3.5] }, east = { texture = "#0", uv = [2.75, 1.25, 4, 3.5] }, north = { texture = "#0", uv = [4, 1.25, 5.5, 3.5] } } },
+  { name = "shardrbt", from = [11, 12, 3], to = [13, 20, 8], faces = { up = { texture = "#0", uv = [6.75, 0, 7.25, 1.25] }, down = { texture = "#0", uv = [7.25, 1.25, 7.75, 0] }, west = { texture = "#0", uv = [5.5, 1.25, 6.75, 3.25] }, south = { texture = "#0", uv = [6.75, 1.25, 7.25, 3.25] }, east = { texture = "#0", uv = [7.25, 1.25, 8.5, 3.25] }, north = { texture = "#0", uv = [8.5, 1.25, 9, 3.25] } } },
+  { name = "shardlft", from = [3, 8, 10], to = [8, 18, 13], faces = { up = { texture = "#0", uv = [0.75, 8, 2, 8.75] }, down = { texture = "#0", uv = [2, 8.75, 3.25, 8] }, west = { texture = "#0", uv = [0, 8.75, 0.75, 11.25] }, south = { texture = "#0", uv = [0.75, 8.75, 2, 11.25] }, east = { texture = "#0", uv = [2, 8.75, 2.75, 11.25] }, north = { texture = "#0", uv = [2.75, 8.75, 4, 11.25] } } },
+  { name = "shardrfb", from = [10, 3, 10], to = [13, 12, 13], faces = { up = { texture = "#0", uv = [4.75, 10.5, 5.5, 11.25] }, down = { texture = "#0", uv = [5.5, 11.25, 6.25, 10.5] }, west = { texture = "#0", uv = [4, 11.25, 4.75, 13.5] }, south = { texture = "#0", uv = [4.75, 11.25, 5.5, 13.5] }, east = { texture = "#0", uv = [5.5, 11.25, 6.25, 13.5] }, north = { texture = "#0", uv = [6.25, 11.25, 7, 13.5] } } },
+  { name = "shardlbb", from = [3, 1, 3], to = [9, 8, 8], faces = { up = { texture = "#0", uv = [1.25, 3.5, 2.75, 4.75] }, down = { texture = "#0", uv = [2.75, 4.75, 4.25, 3.5] }, west = { texture = "#0", uv = [0, 4.75, 1.25, 6.5] }, south = { texture = "#0", uv = [1.25, 4.75, 2.75, 6.5] }, east = { texture = "#0", uv = [2.75, 4.75, 4, 6.5] }, north = { texture = "#0", uv = [4, 4.75, 5.5, 6.5] } } },
+  { name = "shardrbb", from = [11, 2, 3], to = [13, 10, 8], faces = { up = { texture = "#0", uv = [6.75, 3.25, 7.25, 4.5] }, down = { texture = "#0", uv = [7.25, 4.5, 7.75, 3.25] }, west = { texture = "#0", uv = [5.5, 4.5, 6.75, 6.5] }, south = { texture = "#0", uv = [6.75, 4.5, 7.25, 6.5] }, east = { texture = "#0", uv = [7.25, 4.5, 8.5, 6.5] }, north = { texture = "#0", uv = [8.5, 4.5, 9, 6.5] } } },
+  { name = "shardlfb", from = [3, 0, 10], to = [8, 6, 13], faces = { up = { texture = "#0", uv = [0.75, 11.25, 2, 12] }, down = { texture = "#0", uv = [2, 12, 3.25, 11.25] }, west = { texture = "#0", uv = [0, 12, 0.75, 13.5] }, south = { texture = "#0", uv = [0.75, 12, 2, 13.5] }, east = { texture = "#0", uv = [2, 12, 2.75, 13.5] }, north = { texture = "#0", uv = [2.75, 12, 4, 13.5] } } },
+]
+
+[authored."assets/botania/models/item/natura_pylon.json"]
+textures = { "0" = "botania:block/pylon_natura", particle = "botania:block/pylon_natura" }
+elements = [
+  { name = "platef", from = [4, 1.6, 14], to = [12, 9.6, 16], faces = { up = { texture = "#0", uv = [9.5, 0, 11.5, 0.5] }, down = { texture = "#0", uv = [11.5, 0.5, 13.5, 0] }, west = { texture = "#0", uv = [9, 0.5, 9.5, 2.5] }, south = { texture = "#0", uv = [9.5, 0.5, 11.5, 2.5] }, east = { texture = "#0", uv = [11.5, 0.5, 12, 2.5] }, north = { texture = "#0", uv = [12, 0.5, 14, 2.5] } } },
+  { name = "plateb", from = [4, 1.6, 0], to = [12, 9.6, 2], faces = { up = { texture = "#0", uv = [9.5, 0, 11.5, 0.5], rotation = 180 }, down = { texture = "#0", uv = [11.5, 0.5, 13.5, 0], rotation = 180 }, east = { texture = "#0", uv = [9, 0.5, 9.5, 2.5] }, north = { texture = "#0", uv = [9.5, 0.5, 11.5, 2.5] }, west = { texture = "#0", uv = [11.5, 0.5, 12, 2.5] }, south = { texture = "#0", uv = [12, 0.5, 14, 2.5] } } },
+  { name = "platel", from = [0, 1.6, 4], to = [2, 9.6, 12], faces = { up = { texture = "#0", uv = [9.5, 0, 11.5, 0.5], rotation = 90 }, down = { texture = "#0", uv = [11.5, 0.5, 13.5, 0], rotation = 270 }, north = { texture = "#0", uv = [9, 0.5, 9.5, 2.5] }, west = { texture = "#0", uv = [9.5, 0.5, 11.5, 2.5] }, south = { texture = "#0", uv = [11.5, 0.5, 12, 2.5] }, east = { texture = "#0", uv = [12, 0.5, 14, 2.5] } } },
+  { name = "plater", from = [14, 1.6, 4], to = [16, 9.6, 12], faces = { up = { texture = "#0", uv = [9.5, 0, 11.5, 0.5], rotation = 270 }, down = { texture = "#0", uv = [11.5, 0.5, 13.5, 0], rotation = 90 }, south = { texture = "#0", uv = [9, 0.5, 9.5, 2.5] }, east = { texture = "#0", uv = [9.5, 0.5, 11.5, 2.5] }, north = { texture = "#0", uv = [11.5, 0.5, 12, 2.5] }, west = { texture = "#0", uv = [12, 0.5, 14, 2.5] } } },
+  { name = "shardrft", from = [10, 11.6, 10], to = [13, 18.6, 13], faces = { up = { texture = "#0", uv = [4.75, 8, 5.5, 8.75] }, down = { texture = "#0", uv = [5.5, 8.75, 6.25, 8] }, west = { texture = "#0", uv = [4, 8.75, 4.75, 10.5] }, south = { texture = "#0", uv = [4.75, 8.75, 5.5, 10.5] }, east = { texture = "#0", uv = [5.5, 8.75, 6.25, 10.5] }, north = { texture = "#0", uv = [6.25, 8.75, 7, 10.5] } } },
+  { name = "shardlbt", from = [3, 7.6, 3], to = [9, 16.6, 8], faces = { up = { texture = "#0", uv = [1.25, 0, 2.75, 1.25] }, down = { texture = "#0", uv = [2.75, 1.25, 4.25, 0] }, west = { texture = "#0", uv = [0, 1.25, 1.25, 3.5] }, south = { texture = "#0", uv = [1.25, 1.25, 2.75, 3.5] }, east = { texture = "#0", uv = [2.75, 1.25, 4, 3.5] }, north = { texture = "#0", uv = [4, 1.25, 5.5, 3.5] } } },
+  { name = "shardrbt", from = [11, 9.6, 3], to = [13, 17.6, 8], faces = { up = { texture = "#0", uv = [6.75, 0, 7.25, 1.25] }, down = { texture = "#0", uv = [7.25, 1.25, 7.75, 0] }, west = { texture = "#0", uv = [5.5, 1.25, 6.75, 3.25] }, south = { texture = "#0", uv = [6.75, 1.25, 7.25, 3.25] }, east = { texture = "#0", uv = [7.25, 1.25, 8.5, 3.25] }, north = { texture = "#0", uv = [8.5, 1.25, 9, 3.25] } } },
+  { name = "shardlft", from = [3, 5.6, 10], to = [8, 15.6, 13], faces = { up = { texture = "#0", uv = [0.75, 8, 2, 8.75] }, down = { texture = "#0", uv = [2, 8.75, 3.25, 8] }, west = { texture = "#0", uv = [0, 8.75, 0.75, 11.25] }, south = { texture = "#0", uv = [0.75, 8.75, 2, 11.25] }, east = { texture = "#0", uv = [2, 8.75, 2.75, 11.25] }, north = { texture = "#0", uv = [2.75, 8.75, 4, 11.25] } } },
+  { name = "shardrfb", from = [10, 0.6, 10], to = [13, 9.6, 13], faces = { up = { texture = "#0", uv = [4.75, 10.5, 5.5, 11.25] }, down = { texture = "#0", uv = [5.5, 11.25, 6.25, 10.5] }, west = { texture = "#0", uv = [4, 11.25, 4.75, 13.5] }, south = { texture = "#0", uv = [4.75, 11.25, 5.5, 13.5] }, east = { texture = "#0", uv = [5.5, 11.25, 6.25, 13.5] }, north = { texture = "#0", uv = [6.25, 11.25, 7, 13.5] } } },
+  { name = "shardlbb", from = [3, -1.4, 3], to = [9, 5.6, 8], faces = { up = { texture = "#0", uv = [1.25, 3.5, 2.75, 4.75] }, down = { texture = "#0", uv = [2.75, 4.75, 4.25, 3.5] }, west = { texture = "#0", uv = [0, 4.75, 1.25, 6.5] }, south = { texture = "#0", uv = [1.25, 4.75, 2.75, 6.5] }, east = { texture = "#0", uv = [2.75, 4.75, 4, 6.5] }, north = { texture = "#0", uv = [4, 4.75, 5.5, 6.5] } } },
+  { name = "shardrbb", from = [11, -0.4, 3], to = [13, 7.6, 8], faces = { up = { texture = "#0", uv = [6.75, 3.25, 7.25, 4.5] }, down = { texture = "#0", uv = [7.25, 4.5, 7.75, 3.25] }, west = { texture = "#0", uv = [5.5, 4.5, 6.75, 6.5] }, south = { texture = "#0", uv = [6.75, 4.5, 7.25, 6.5] }, east = { texture = "#0", uv = [7.25, 4.5, 8.5, 6.5] }, north = { texture = "#0", uv = [8.5, 4.5, 9, 6.5] } } },
+  { name = "shardlfb", from = [3, -2.4, 10], to = [8, 3.6, 13], faces = { up = { texture = "#0", uv = [0.75, 11.25, 2, 12] }, down = { texture = "#0", uv = [2, 12, 3.25, 11.25] }, west = { texture = "#0", uv = [0, 12, 0.75, 13.5] }, south = { texture = "#0", uv = [0.75, 12, 2, 13.5] }, east = { texture = "#0", uv = [2, 12, 2.75, 13.5] }, north = { texture = "#0", uv = [2.75, 12, 4, 13.5] } } },
+]
+
+[authored."assets/botania/models/item/natura_pylon.json".display]
+firstperson_righthand = { rotation = [0, 315, 0], scale = [0.4, 0.4, 0.4], translation = [0, 0, 0] }
+fixed = { rotation = [0, 180, 0], scale = [0.5, 0.5, 0.5], translation = [0, 0, 0] }
+ground = { rotation = [0, 0, 0], scale = [0.25, 0.25, 0.25], translation = [0, 3, 0] }
+gui = { rotation = [30, 45, 0], scale = [0.625, 0.625, 0.625], translation = [0, 0, 0] }
+head = { rotation = [0, 180, 0], scale = [1, 1, 1], translation = [0, 0, 0] }
+thirdperson_righthand = { rotation = [75, 315, 0], scale = [0.375, 0.375, 0.375], translation = [0, 2.5, 0] }
+

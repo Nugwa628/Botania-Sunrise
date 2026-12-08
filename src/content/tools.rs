@@ -1,19 +1,23 @@
-//! Manasteel tools and the Vitreous Pickaxe (docs/slices/s7.md §7; lane s7-tools).
+//! Manasteel and Elementium tools and the Vitreous Pickaxe (docs/slices/s7.md §7, s8.md §5.1–5.4).
+use std::cell::Cell;
 use std::sync::OnceLock;
 
 use mod_api::{
-    BlockDropsEvent, BlockFace, BlockPos, CanPerformActionEvent, DamageItemEvent, DataLoadContext,
-    Direction, Flow, Hand, Host, HostBlockStates, HostSide, HostTransaction, InteractionResult,
-    InventoryTickEvent, ItemAbilityContext, ItemDrop, ItemKey, ItemPart, ItemPlace, ItemStack,
-    ItemStackView, LevelHost, LivingRef, LootTableLoadEvent, PlacementContext, PlacementSource,
-    Registrar, RegistrationContext, ServerHost, SoundSource, TagKey, UseOnEvent,
+    BlockClass, BlockDropsEvent, BlockFace, BlockPos, BlockState, BlockUpdateFlags,
+    BreakBlockEvent, CanPerformActionEvent, DamageItemEvent, DataLoadContext, Direction, EntityRef,
+    Flow, GameRuleValue, Hand, Host, HostBlockStates, HostSide, HostTransaction, Identifier,
+    InteractionResult, InventoryTickEvent, ItemAbilityContext, ItemDrop, ItemKey, ItemPart,
+    ItemPlace, ItemStack, ItemStackView, LevelHost, LevelRef, LivingDropsEvent, LivingRef,
+    LootDamageSource, LootDropsEvent, LootTableLoadEvent, PlacementContext, PlacementSource,
+    Registrar, RegistrationContext, ServerHost, SoundSource, SupportsEnchantmentEvent, TagKey,
+    UseOnEvent,
     serde_json::{Value, json},
 };
 
 use crate::mana_item::{self, ARMOR_SLOTS, OFFHAND_SLOT};
 use crate::module::BotaniaModule;
 
-/// `ManasteelPickaxeItem.MANA_PER_DAMAGE` and the other manasteel tools'.
+/// `ManasteelPickaxeItem.MANA_PER_DAMAGE` and the other manasteel and elementium tools'.
 const MANASTEEL_MANA: i32 = 60;
 /// `ManasteelShearsItem.MANA_PER_DAMAGE`.
 const SHEARS_MANA: i32 = 30;
@@ -21,6 +25,26 @@ const SHEARS_MANA: i32 = 30;
 const GLASS_MANA: i32 = 160;
 /// `MPick:80`: the pick's cooldown after placing a torch.
 const PLACE_COOLDOWN_TICKS: i32 = 5;
+
+const ELEMENTIUM_PICK_ID: &str = "botania:elementium_pickaxe";
+const ELEMENTIUM_SHOVEL_ID: &str = "botania:elementium_shovel";
+const ELEMENTIUM_AXE_ID: &str = "botania:elementium_axe";
+
+const BEHEADING_TABLE: &str = "botania:elementium_axe_beheading";
+const LOOTING: &str = "minecraft:looting";
+/// `ItemEntity.setDefaultPickUpDelay`.
+const DROP_PICKUP_DELAY: i32 = 10;
+
+const MOISTURE: &str = "moisture";
+const WET: &str = "7";
+
+/// `Fallable` blocks that are not `FallingBlock`s.
+const NOT_FALLING_BLOCKS: [&str; 4] = [
+    "minecraft:suspicious_sand",
+    "minecraft:suspicious_gravel",
+    "minecraft:pointed_dripstone",
+    "minecraft:sulfur_spike",
+];
 
 /// Vanilla's shears loot predicate, which names `minecraft:shears` alone.
 const CAN_SHEAR: &str = "minecraft:tool/can_shear";
@@ -67,6 +91,8 @@ enum Role {
     Torch,
     /// Right-click places the first sapling in the inventory.
     Sapling,
+    /// Farmland the hoe tills is moist at once.
+    Moisten,
     Shears,
 }
 
@@ -76,7 +102,7 @@ struct ToolSpec {
     role: Role,
 }
 
-const TOOLS: [ToolSpec; 7] = [
+const TOOLS: [ToolSpec; 13] = [
     ToolSpec {
         id: "botania:manasteel_pick",
         mana_per_damage: MANASTEEL_MANA,
@@ -113,6 +139,36 @@ const TOOLS: [ToolSpec; 7] = [
         mana_per_damage: GLASS_MANA,
         role: Role::Torch,
     },
+    ToolSpec {
+        id: ELEMENTIUM_PICK_ID,
+        mana_per_damage: MANASTEEL_MANA,
+        role: Role::Torch,
+    },
+    ToolSpec {
+        id: ELEMENTIUM_SHOVEL_ID,
+        mana_per_damage: MANASTEEL_MANA,
+        role: Role::Plain,
+    },
+    ToolSpec {
+        id: ELEMENTIUM_AXE_ID,
+        mana_per_damage: MANASTEEL_MANA,
+        role: Role::Sapling,
+    },
+    ToolSpec {
+        id: "botania:elementium_hoe",
+        mana_per_damage: MANASTEEL_MANA,
+        role: Role::Moisten,
+    },
+    ToolSpec {
+        id: "botania:elementium_sword",
+        mana_per_damage: MANASTEEL_MANA,
+        role: Role::Plain,
+    },
+    ToolSpec {
+        id: "botania:elementium_shears",
+        mana_per_damage: SHEARS_MANA,
+        role: Role::Shears,
+    },
 ];
 
 /// `botania:glass_pickaxe`, the Vitreous Pickaxe.
@@ -123,6 +179,11 @@ static GLASS_PICK: OnceLock<ItemKey> = OnceLock::new();
 static GLASS_ITEMS: OnceLock<Vec<(String, ItemKey)>> = OnceLock::new();
 static GLASS_BLOCKS: OnceLock<TagKey> = OnceLock::new();
 static GLASS_PANES: OnceLock<TagKey> = OnceLock::new();
+static ELEMENTIUM_PICK: OnceLock<ItemKey> = OnceLock::new();
+static ELEMENTIUM_SHOVEL: OnceLock<ItemKey> = OnceLock::new();
+static DISPOSABLE: OnceLock<TagKey> = OnceLock::new();
+static SEMI_DISPOSABLE: OnceLock<TagKey> = OnceLock::new();
+static MINEABLE_SHOVEL: OnceLock<TagKey> = OnceLock::new();
 
 /// Java's `[A-Z-_.:]`: what may touch the lower-case spelling of a word.
 fn before_lower(c: u8) -> bool {
@@ -321,7 +382,40 @@ fn place_substitute(host: &mut dyn ServerHost, event: &UseOnEvent<'_>, word: &st
     Some(false)
 }
 
-/// A manasteel tool's item Part: mana-paid wear, mana repair and the tool's own right-click.
+/// `ElementiumHoeItem.useOn`: vanilla tills after this returns, so the farmland is moistened by a task.
+fn moisten_once_tilled(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) {
+    let Some(level) = host
+        .player(event.player)
+        .and_then(|player| player.level(&*host))
+    else {
+        return;
+    };
+    let pos = event.pos;
+    let farmland_already = level
+        .block_state(&*host, pos)
+        .is_some_and(|state| matches!(state.property(&host.block_states(), MOISTURE), Ok(Some(_))));
+    if farmland_already {
+        return;
+    }
+    if let Err(why) = host.schedule_task(0, Box::new(move |host| moisten(host, level, pos))) {
+        eprintln!("[botania] elementium hoe could not moisten {pos:?}: {why:?}");
+    }
+}
+
+fn moisten(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
+    let Some(state) = level.block_state(&*host, pos) else {
+        return;
+    };
+    let Ok(wet) = state.with(&host.block_states(), MOISTURE, WET) else {
+        return;
+    };
+    let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
+    if let Err(why) = level.set_block(host, pos, wet, flags) {
+        eprintln!("[botania] elementium hoe could not moisten {pos:?}: {why:?}");
+    }
+}
+
+/// A manasteel or elementium tool's item Part: mana-paid wear, mana repair and the tool's own right-click.
 struct ToolPart {
     mana_per_damage: i32,
     role: Role,
@@ -384,6 +478,12 @@ impl ItemPart for ToolPart {
         let word = match self.role {
             Role::Torch => TORCH,
             Role::Sapling => SAPLING,
+            Role::Moisten => {
+                if let HostSide::Server(host) = host {
+                    moisten_once_tilled(host, event);
+                }
+                return None;
+            }
             Role::Plain | Role::Shears => return None,
         };
         match host {
@@ -476,15 +576,198 @@ fn drop_glass(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
     ));
 }
 
-/// The seven tools' item Parts and the Vitreous Pickaxe's glass drops.
+/// `ElementiumAxeItem.canApplyAtEnchantingTable`: unlike other axes, it also takes Looting.
+struct LootingAxePart;
+
+#[mod_api::sunrise_part]
+impl ItemPart for LootingAxePart {
+    fn supports_enchantment(
+        &self,
+        _: &dyn Host,
+        event: &mut SupportsEnchantmentEvent<'_>,
+    ) -> Option<bool> {
+        (event.enchantment == LOOTING).then_some(true)
+    }
+}
+
+/// `ElementiumPickaxeItem.shouldFilterOut`.
+fn filtered_out(disposable: bool, semi_disposable: bool, sneaking: bool) -> bool {
+    disposable || (semi_disposable && !sneaking)
+}
+
+/// `LootTableMixin.filterDisposables`, for `Hooks::loot_drops`.
+#[expect(dead_code, reason = "s8-integrate forwards Hooks::loot_drops here")]
+pub(crate) fn on_loot_drops(host: &mut dyn ServerHost, event: &mut LootDropsEvent<'_, '_>) {
+    let (Some(pick), Some(disposable), Some(semi_disposable)) = (
+        ELEMENTIUM_PICK.get(),
+        DISPOSABLE.get(),
+        SEMI_DISPOSABLE.get(),
+    ) else {
+        return;
+    };
+    let context = event.context;
+    if context.tool.map(ItemStack::item) != Some(*pick) {
+        return;
+    }
+    let Some(breaker) = context.player.and_then(|uuid| host.player(uuid)) else {
+        return;
+    };
+    let sneaking = breaker.entity().is_shift_key_down(&*host) == Some(true);
+    for index in (0..event.drops.len()).rev() {
+        let Some(item) = event.drops.get(index).map(|stack| stack.item()) else {
+            continue;
+        };
+        let in_tag = |tag: &TagKey| item.is_in_tag(host.tags(), tag.typed()) == Some(true);
+        if filtered_out(in_tag(disposable), in_tag(semi_disposable), sneaking) {
+            event.drops.remove(index);
+        }
+    }
+}
+
+/// `BlockPos.betweenClosed(pos + (0, -12, 0), pos + (1, 12, 1))` without `pos` itself.
+fn shovel_column(pos: [i32; 3]) -> impl Iterator<Item = [i32; 3]> {
+    (0..=1)
+        .flat_map(move |z| {
+            (-12..=12).flat_map(move |y| (0..=1).map(move |x| [pos[0] + x, pos[1] + y, pos[2] + z]))
+        })
+        .filter(move |cell| *cell != pos)
+}
+
+thread_local! {
+    static BREAKING_COLUMN: Cell<bool> = const { Cell::new(false) };
+}
+
+/// `ToolCommons.recCall`: the column's own breaks must not start columns.
+struct ColumnGuard;
+
+impl ColumnGuard {
+    fn enter() -> Option<Self> {
+        (!BREAKING_COLUMN.replace(true)).then(|| Self)
+    }
+}
+
+impl Drop for ColumnGuard {
+    fn drop(&mut self) {
+        BREAKING_COLUMN.set(false);
+    }
+}
+
+/// A `FallingBlock` the shovel mines faster than a bare hand.
+fn starts_column(host: &dyn Host, state: BlockState) -> bool {
+    MINEABLE_SHOVEL
+        .get()
+        .is_some_and(|tag| state.is_in_tag(host.tags(), tag.typed()) == Some(true))
+        && host.block_states().block_class(state, BlockClass::Fallable) == Ok(Some(true))
+        && state
+            .block()
+            .id(host)
+            .is_some_and(|id| !NOT_FALLING_BLOCKS.contains(&id))
+}
+
+/// `ElementiumShovelItem.onBlockStartBreak`, for `Hooks::break_block`.
+#[expect(dead_code, reason = "s8-integrate forwards Hooks::break_block here")]
+pub(crate) fn on_break_block(host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) {
+    let Some(player) = host.players().acting_player() else {
+        return;
+    };
+    let held = host
+        .living(player.entity())
+        .and_then(|living| living.with_hand_item(&*host, Hand::Main, |stack| stack.item()));
+    if held.is_none() || held != ELEMENTIUM_SHOVEL.get().copied() {
+        return;
+    }
+    if !starts_column(&*host, event.state) {
+        return;
+    }
+    let (Some(level), Some(_guard)) = (player.level(&*host), ColumnGuard::enter()) else {
+        return;
+    };
+    for cell in shovel_column(event.pos) {
+        if !level.is_loaded(&*host, cell) {
+            continue;
+        }
+        let Some(state) = level.block_state(&*host, cell) else {
+            continue;
+        };
+        if state.block() != event.state.block()
+            || player
+                .destroy_progress(host, level, cell, state)
+                .is_none_or(|progress| progress == 0.0)
+        {
+            continue;
+        }
+        // The break's own effect skips the breaker, so upstream sends it to them first.
+        level.block_break_effect(host, cell, state);
+        player.destroy_block(host, cell, false);
+    }
+}
+
+/// The entity behind a `HurtSource` id, where 0 names none.
+fn source_entity(host: &dyn Host, id: i32) -> Option<EntityRef> {
+    (id != 0).then(|| host.entity(id.cast_unsigned())).flatten()
+}
+
+/// `LootHandler`: every entity's death also rolls the beheading table, whose conditions pick the axe and victim.
+fn behead(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) {
+    if !event.recently_hit {
+        return;
+    }
+    let Some(victim) = host.entity(event.entity) else {
+        return;
+    };
+    let killer = host
+        .living(victim)
+        .and_then(|living| living.kill_credit(&*host))
+        .and_then(|credit| host.living(credit))
+        .and_then(|living| living.player(&*host));
+    let (Some(killer), Some(level), Some(at)) =
+        (killer, victim.level(&*host), victim.position(&*host))
+    else {
+        return;
+    };
+    if level.game_rule(&*host, "minecraft:mob_drops") == Ok(Some(GameRuleValue::Bool(false))) {
+        return;
+    }
+    let (Ok(table), Ok(damage_type)) = (
+        Identifier::parse(BEHEADING_TABLE),
+        Identifier::parse(event.source.damage_type),
+    ) else {
+        return;
+    };
+    let source = LootDamageSource::new(
+        &damage_type,
+        source_entity(&*host, event.source.causing),
+        source_entity(&*host, event.source.direct),
+    );
+    match victim.roll_death_loot(host, Some(&table), source, Some(killer)) {
+        Ok(heads) => event.drops.extend(
+            heads
+                .into_iter()
+                .map(|head| ItemDrop::new(head, at, [0.0, 0.2, 0.0], DROP_PICKUP_DELAY)),
+        ),
+        Err(why) => eprintln!("[botania] beheading roll for {}: {why}", event.kind),
+    }
+}
+
+/// The tools' item Parts, the Vitreous Pickaxe's glass drops and the Elementium Axe's beheading.
 pub struct ToolsModule;
 
 impl BotaniaModule for ToolsModule {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         for tool in &TOOLS {
             let key = r.item_key(tool.id);
-            if tool.id == GLASS_PICK_ID {
-                let _ = GLASS_PICK.set(key);
+            match tool.id {
+                GLASS_PICK_ID => {
+                    let _ = GLASS_PICK.set(key);
+                }
+                ELEMENTIUM_PICK_ID => {
+                    let _ = ELEMENTIUM_PICK.set(key);
+                }
+                ELEMENTIUM_SHOVEL_ID => {
+                    let _ = ELEMENTIUM_SHOVEL.set(key);
+                }
+                ELEMENTIUM_AXE_ID => r.item_part(key, LootingAxePart),
+                _ => {}
             }
             r.item_part(
                 key,
@@ -512,10 +795,18 @@ impl BotaniaModule for ToolsModule {
         let _ = GLASS_ITEMS.set(glass);
         let _ = GLASS_BLOCKS.set(r.tag_key("c:glass_blocks"));
         let _ = GLASS_PANES.set(r.tag_key("c:glass_panes"));
+        let _ = DISPOSABLE.set(r.tag_key("botania:disposable"));
+        let _ = SEMI_DISPOSABLE.set(r.tag_key("botania:semi_disposable"));
+        let _ = MINEABLE_SHOVEL.set(r.tag_key("minecraft:mineable/shovel"));
     }
 
     fn block_drops(&self, level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) -> Flow {
         drop_glass(level, event);
+        Flow::Continue
+    }
+
+    fn living_drops(&self, host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
+        behead(host, event);
         Flow::Continue
     }
 
@@ -544,6 +835,22 @@ mod tests {
     use super::*;
 
     const MANIFEST: &str = include_str!("../../content/s7-tools.toml");
+    const ELEMENTIUM_MANIFEST: &str = include_str!("../../content/s8-tools.toml");
+
+    fn manifest_of(id: &str) -> &'static str {
+        if id.starts_with("botania:elementium_") {
+            ELEMENTIUM_MANIFEST
+        } else {
+            MANIFEST
+        }
+    }
+
+    fn authored(manifest: &'static str, path: &str) -> &'static str {
+        let (_, body) = manifest
+            .split_once(&format!("[authored.\"{path}\"]"))
+            .expect(path);
+        body.split_once("\n[authored.").map_or(body, |(own, _)| own)
+    }
 
     fn spec(id: &str) -> &'static ToolSpec {
         TOOLS.iter().find(|tool| tool.id == id).expect("a tool")
@@ -556,21 +863,29 @@ mod tests {
         }
         assert_eq!(spec("botania:manasteel_shears").mana_per_damage, 30);
         assert_eq!(spec(GLASS_PICK_ID).mana_per_damage, 160);
+        for id in ["pickaxe", "shovel", "axe", "hoe", "sword"] {
+            assert_eq!(
+                spec(&format!("botania:elementium_{id}")).mana_per_damage,
+                60
+            );
+        }
+        assert_eq!(spec("botania:elementium_shears").mana_per_damage, 30);
     }
 
     #[test]
-    fn only_the_pick_and_axe_place_things() {
+    fn each_tool_keeps_its_right_click() {
         let roles: Vec<_> = TOOLS.iter().map(|tool| (tool.id, tool.role)).collect();
         assert!(roles.contains(&("botania:manasteel_pick", Role::Torch)));
         assert!(roles.contains(&("botania:manasteel_axe", Role::Sapling)));
         assert!(roles.contains(&(GLASS_PICK_ID, Role::Torch)));
-        assert_eq!(
-            roles
-                .iter()
-                .filter(|(_, role)| *role == Role::Shears)
-                .count(),
-            1
-        );
+        assert!(roles.contains(&(ELEMENTIUM_PICK_ID, Role::Torch)));
+        assert!(roles.contains(&(ELEMENTIUM_AXE_ID, Role::Sapling)));
+        assert!(roles.contains(&("botania:elementium_hoe", Role::Moisten)));
+        assert!(roles.contains(&("botania:elementium_shears", Role::Shears)));
+        let placing = roles
+            .iter()
+            .filter(|(_, role)| matches!(role, Role::Torch | Role::Sapling));
+        assert_eq!(placing.count(), 5);
     }
 
     #[test]
@@ -667,15 +982,16 @@ mod tests {
     fn the_manifest_authors_every_tool() {
         for tool in &TOOLS {
             let name = tool.id.trim_start_matches("botania:");
+            let manifest = manifest_of(tool.id);
             assert!(
-                MANIFEST.contains(&format!(
+                manifest.contains(&format!(
                     "[authored.\"data/botania/sunrise/item/{name}.json\"]"
                 )),
                 "{name}"
             );
             let lang = format!("item.botania.{name}");
-            assert!(MANIFEST.contains(&format!("\"{lang}\"")), "{lang}");
-            assert!(MANIFEST.contains(&format!("\"{name}\"")), "{name}");
+            assert!(manifest.contains(&format!("\"{lang}\"")), "{lang}");
+            assert!(manifest.contains(&format!("\"{name}\"")), "{name}");
         }
     }
 
@@ -724,5 +1040,142 @@ mod tests {
         assert_eq!(terms[0]["terms"][0], CAN_SHEAR);
         assert_eq!(terms[0]["terms"][1]["ability"], "shears_dig");
         assert_eq!(terms[1], "minecraft:tool/can_silk_touch");
+    }
+
+    #[test]
+    fn elementium_tools_carry_the_elementium_tier() {
+        for name in ["pickaxe", "shovel", "axe", "hoe", "sword"] {
+            let item = authored(
+                ELEMENTIUM_MANIFEST,
+                &format!("data/botania/sunrise/item/elementium_{name}.json"),
+            );
+            for stat in [
+                "\"minecraft:max_damage\" = 720",
+                "\"minecraft:enchantable\" = { value = 20 }",
+                "#botania:elementium_ingots",
+            ] {
+                assert!(item.contains(stat), "{name}: {stat}");
+            }
+            if name != "sword" {
+                assert!(item.contains("speed = 6.2"), "{name}");
+                assert!(
+                    item.contains("#minecraft:incorrect_for_diamond_tool"),
+                    "{name}"
+                );
+            }
+        }
+        let shears = authored(
+            ELEMENTIUM_MANIFEST,
+            "data/botania/sunrise/item/elementium_shears.json",
+        );
+        assert!(shears.contains("\"minecraft:max_damage\" = 238"));
+        assert!(shears.contains("\"botania:elementium_ingot\", \"botania:manasteel_ingot\""));
+    }
+
+    #[test]
+    fn the_axe_wears_once_a_hit_and_the_sword_draws_pixies() {
+        let axe = authored(
+            ELEMENTIUM_MANIFEST,
+            "data/botania/sunrise/item/elementium_axe.json",
+        );
+        assert!(axe.contains("item_damage_per_attack = 1"));
+        assert!(axe.contains("disable_blocking_for_seconds = 5.0"));
+        let sword = authored(
+            ELEMENTIUM_MANIFEST,
+            "data/botania/sunrise/item/elementium_sword.json",
+        );
+        for modifier in [
+            "id = \"minecraft:base_attack_damage\", amount = 5.0",
+            "id = \"minecraft:base_attack_speed\", amount = -2.4",
+            "type = \"botania:pixie_spawn_chance\", id = \"botania:pixie_spawn_chance/mainhand\", amount = 0.05",
+        ] {
+            assert!(sword.contains(modifier), "{modifier}");
+        }
+    }
+
+    #[test]
+    fn the_elementium_tool_and_drop_tags_are_declared() {
+        for tag in [
+            "minecraft:pickaxes",
+            "minecraft:axes",
+            "minecraft:shovels",
+            "minecraft:hoes",
+            "minecraft:swords",
+            "minecraft:cluster_max_harvestables",
+            "c:tools/shear",
+            "botania:mana_using_items",
+            "botania:disposable",
+            "botania:semi_disposable",
+        ] {
+            assert!(
+                ELEMENTIUM_MANIFEST.contains(&format!("tag = \"{tag}\"")),
+                "{tag}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_beheading_table_has_the_jar_chances() {
+        let table = authored(
+            ELEMENTIUM_MANIFEST,
+            "data/botania/loot_table/elementium_axe_beheading.json",
+        );
+        let pools: Vec<_> = table.split("[[authored.").skip(1).collect();
+        assert_eq!(pools.len(), 6);
+        for (head, chance, per_level) in [
+            ("wither_skeleton_skull", "0.1154", "0.0385"),
+            ("skeleton_skull", "0.1154", "0.0385"),
+            ("zombie_head", "0.0769", "0.0769"),
+            ("piglin_head", "0.0769", "0.0769"),
+            ("creeper_head", "0.0769", "0.0769"),
+            ("player_head", "0.0909", "0.0909"),
+        ] {
+            let pool = pools
+                .iter()
+                .find(|pool| pool.contains(&format!("name = \"minecraft:{head}\"")))
+                .expect(head);
+            assert!(
+                pool.contains(&format!("unenchanted_chance = {chance},")),
+                "{head}"
+            );
+            assert!(
+                pool.contains(&format!("per_level_above_first = {per_level} ")),
+                "{head}"
+            );
+            assert!(
+                pool.contains("items = \"botania:elementium_axe\""),
+                "{head}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_pick_voids_semi_disposables_only_when_standing() {
+        assert!(filtered_out(true, false, false));
+        assert!(filtered_out(true, false, true));
+        assert!(filtered_out(false, true, false));
+        assert!(!filtered_out(false, true, true));
+        assert!(!filtered_out(false, false, false));
+    }
+
+    #[test]
+    fn the_shovel_column_is_two_by_two_and_twelve_each_way() {
+        let cells: Vec<_> = shovel_column([10, 60, -5]).collect();
+        assert_eq!(cells.len(), 2 * 25 * 2 - 1);
+        assert!(!cells.contains(&[10, 60, -5]));
+        assert!(cells.contains(&[10, 48, -5]));
+        assert!(cells.contains(&[11, 72, -4]));
+        assert!(!cells.contains(&[10, 73, -5]));
+        assert!(!cells.contains(&[10, 47, -5]));
+        assert!(!cells.contains(&[9, 60, -5]));
+    }
+
+    #[test]
+    fn a_column_break_does_not_start_another() {
+        let outer = ColumnGuard::enter().expect("idle");
+        assert!(ColumnGuard::enter().is_none());
+        assert!(ColumnGuard::enter().is_none());
+        drop(outer);
+        assert!(ColumnGuard::enter().is_some());
     }
 }

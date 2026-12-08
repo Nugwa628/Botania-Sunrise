@@ -1,1 +1,378 @@
-description = "s8-lexicon: Slice 8 Lexica Botania categories, entries, recipes and overlays (docs/slices/s8.md §8)."
+# Slice 8, lane s8-lexicon (docs/slices/s8.md §8): as s4-lexicon.toml, a `.port` key is the port's own account of the text.
+description = "s8-lexicon: the Alfhomancy and Miscellaneous categories, elven trade and lore pages, Elementium, the Bifrost rod and dreamwood spreaders"
+
+textures = [
+  "gui/elven_trade_overlay", "gui/paper", "gui/paper_left", "gui/entries/elven_garde_left", "block/alfheim_portal_swirl",
+]
+lang = [
+  "botania.category.alfhomancy", "botania.category.alfhomancy.description", "botania.category.misc",
+  "botania.category.misc.description", "item.botania.dreamwood_wand", "botania.entry.aIntro", "botania.page.aIntro0",
+  "botania.page.aIntro1", "botania.page.aIntro2", "botania.page.aIntro3", "botania.page.aIntro4",
+  "botania.page.aIntro5", "botania.page.aIntro6", "botania.page.aIntro7", "botania.entry.elfResources",
+  "botania.page.elfResources0", "botania.page.elfResources1", "botania.page.elfResources2.title",
+  "botania.page.elfResources3", "botania.page.elfResources4", "botania.page.elfResources5",
+  "botania.page.elfResources6", "botania.page.elfResources7", "botania.page.elfResources8",
+  "botania.page.elfResources9", "botania.entry.elvenLore", "botania.page.elvenLore0", "botania.page.elvenLore1",
+  "botania.page.elvenLore2", "botania.page.elvenLore3", "botania.page.elvenLore4", "botania.page.elvenLore5",
+  "botania.page.elvenLore6", "botania.page.elvenLore7", "botania.entry.elfMessage", "botania.page.elfMessage1",
+  "botania.page.elfMessage2", "botania.page.elfMessage3", "botania.page.elfMessage4", "botania.page.elfMessage5",
+  "botania.page.elfMessage6", "botania.entry.dreamwoodSpreader", "botania.page.dreamwoodSpreader0",
+  "botania.page.dreamwoodSpreader1", "botania.entry.elfGear", "botania.page.elfGear0", "botania.page.elfGear1",
+  "botania.page.elfGear3", "botania.page.elfGear4", "botania.page.elfGear5", "botania.page.elfGear6",
+  "botania.page.elfGear7", "botania.page.elfGear7a", "botania.page.elfGear7b", "botania.page.elfGear9",
+  "botania.page.elfGear10", "botania.page.elfGear11", "botania.page.elfGear12", "botania.page.elfGear13",
+  "botania.page.elfGear14", "botania.page.elfGear15", "botania.entry.rainbowRod", "botania.page.rainbowRod0",
+  "botania.page.rainbowRod1", "botania.page.rainbowRod2", "botania.page.rainbowRod4", "botania.page.rainbowRod5",
+  "botania.page.rainbowRod7", "botania.entry.headCreating", "botania.page.headCreating0",
+  "botania.page.headCreating1", "botania.page.headCreating2", "botania.page.headCreating3",
+  "botania.entry.decorativeBlocks", "botania.page.decorativeBlocks0", "botania.page.decorativeBlocks1",
+  "botania.page.decorativeBlocks2", "botania.page.decorativeBlocks4", "botania.page.decorativeBlocks5",
+  "botania.page.decorativeBlocks6", "botania.page.decorativeBlocks7", "botania.page.decorativeBlocks8",
+  "botania.page.decorativeBlocks9",
+]
+
+[lang_authored]
+"botania.page.aIntro4.port" = "The $(item)Elven Gateway Core$(0) goes at the bottom centre of a frame five blocks wide and five tall, around an empty 3x3 opening.$(p)Along the bottom, a $(l:basics/pure_daisy)$(item)Livingwood$(0)$(/l) block sits either side of the core. Up each side, from the bottom: $(item)Livingwood$(0), $(l:misc/decorative_blocks)$(item)Glimmering Livingwood$(0)$(/l), $(item)Livingwood$(0). Across the top: $(item)Livingwood$(0), $(item)Glimmering Livingwood$(0), $(item)Livingwood$(0). The four corners are free."
+"botania.page.elfGear2.port" = "First, the $(item)Elementium Pickaxe$(0) will clear away $(item)Cobblestone$(0), $(item)Dirt$(0), $(item)Netherrack$(0), and other common materials, leaving behind only ores and fine resources. Certain blocks are considered $(o)semi-disposable$(), meaning they won't be voided when broken while sneaking."
+"botania.page.elfGear8.port" = "The $(item)Elementium Shears$(0) are meant to be drawn back like a bow to shear sheep in a large area around the holder, but that area shearing does not work yet."
+
+# The jar's category icons, the Flight Tiara and the Tiny Potato, are not ported.
+[authored."assets/botania/lexicon/categories/alfhomancy.json"]
+name = "botania.category.alfhomancy"
+description = "botania.category.alfhomancy.description"
+icon = "botania:dragonstone"
+sortnum = 8
+
+[authored."assets/botania/lexicon/categories/misc.json"]
+name = "botania.category.misc"
+description = "botania.category.misc.description"
+icon = "botania:livingrock_bricks"
+sortnum = 9
+
+[authored."assets/botania/lexicon/entries/alfhomancy/intro.json"]
+name = "botania.entry.aIntro"
+category = "alfhomancy"
+icon = "botania:lexicon"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.aIntro0" },
+  { type = "text", text = "botania.page.aIntro1" },
+  { type = "crafting", text = "botania.page.aIntro2", recipes = ["botania:alfheim_portal"] },
+  { type = "crafting", text = "botania.page.aIntro3", recipes = ["botania:natura_pylon"] },
+  { type = "text", title = "botania.page.aIntro4", text = "botania.page.aIntro4.port" },
+  { type = "text", text = "botania.page.aIntro5" },
+  { type = "text", text = "botania.page.aIntro6" },
+  { type = "text", text = "botania.page.aIntro7" },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/elf_resources.json"]
+name = "botania.entry.elfResources"
+category = "alfhomancy"
+icon = "botania:dragonstone"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.elfResources0" },
+  { type = "elven_trade", text = "botania.page.elfResources1", recipes = ["botania:elven_trade/dreamwood"] },
+  { type = "crafting", title = "botania.page.elfResources2.title", text = "item.botania.dreamwood_wand", recipes = [
+    "botania:dreamwood_twig", "botania:dreamwood_wand",
+  ] },
+  { type = "elven_trade", text = "botania.page.elfResources3", recipes = [
+    "botania:elven_trade/elementium", "botania:elven_trade/elementium_block",
+  ] },
+  { type = "elven_trade", text = "botania.page.elfResources4", recipes = ["botania:elven_trade/pixie_dust"] },
+  { type = "elven_trade", text = "botania.page.elfResources5", recipes = [
+    "botania:elven_trade/dragonstone", "botania:elven_trade/dragonstone_block",
+  ] },
+  { type = "text", text = "botania.page.elfResources6" },
+  { type = "elven_trade", text = "botania.page.elfResources7", recipes = ["botania:elven_trade/elf_quartz"] },
+  { type = "text", text = "botania.page.elfResources8" },
+  { type = "elven_trade", text = "botania.page.elfResources9", recipes = ["botania:elven_trade/elf_glass"] },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/elven_lore.json"]
+name = "botania.entry.elvenLore"
+category = "alfhomancy"
+icon = "minecraft:writable_book"
+pages = [
+  { type = "text", text = "botania.page.elvenLore0" },
+  { type = "lore_page", right_side = true, text = "botania.page.elvenLore1" },
+  { type = "lore_page", left_side = true, text = "botania.page.elvenLore2" },
+  { type = "lore_page", right_side = true, text = "botania.page.elvenLore3" },
+  { type = "lore_page", left_side = true, text = "botania.page.elvenLore4" },
+  { type = "lore_page", right_side = true, text = "botania.page.elvenLore5" },
+  { type = "lore_page", left_side = true, text = "botania.page.elvenLore6" },
+  { type = "lore_page", right_side = true, text = "botania.page.elvenLore7" },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/elf_message.json"]
+name = "botania.entry.elfMessage"
+category = "alfhomancy"
+icon = "minecraft:writable_book"
+priority = true
+pages = [
+  { type = "lore_page", elven_garde = true },
+  { type = "lore_page", right_side = true, text = "botania.page.elfMessage1" },
+  { type = "lore_page", left_side = true, text = "botania.page.elfMessage2" },
+  { type = "lore_page", right_side = true, text = "botania.page.elfMessage3" },
+  { type = "lore_page", left_side = true, text = "botania.page.elfMessage4" },
+  { type = "lore_page", right_side = true, text = "botania.page.elfMessage5" },
+  { type = "lore_page", left_side = true, text = "botania.page.elfMessage6" },
+]
+
+# The jar's Gaia Spreader pages wait for Slice 10.
+[authored."assets/botania/lexicon/entries/mana/dreamwood_spreader.json"]
+name = "botania.entry.dreamwoodSpreader"
+category = "mana"
+icon = "botania:elven_spreader"
+pages = [
+  { type = "text", text = "botania.page.dreamwoodSpreader0" },
+  { type = "crafting", text = "botania.page.dreamwoodSpreader1", recipes = ["botania:elven_spreader"] },
+]
+
+[authored."assets/botania/lexicon/entries/tools/elf_gear.json"]
+name = "botania.entry.elfGear"
+category = "tools"
+icon = "botania:elementium_pickaxe"
+pages = [
+  { type = "text", text = "botania.page.elfGear0" },
+  { type = "text", text = "botania.page.elfGear1" },
+  { type = "text", text = "botania.page.elfGear2.port" },
+  { type = "crafting", text = "botania.page.elfGear3", recipes = ["botania:elementium_pickaxe"] },
+  { type = "text", text = "botania.page.elfGear4" },
+  { type = "crafting", text = "botania.page.elfGear5", recipes = ["botania:elementium_shovel"] },
+  { type = "text", text = "botania.page.elfGear6" },
+  { type = "crafting", text = "botania.page.elfGear7", recipes = ["botania:elementium_axe"] },
+  { type = "text", text = "botania.page.elfGear7a" },
+  { type = "crafting", text = "botania.page.elfGear7b", recipes = ["botania:elementium_hoe"] },
+  { type = "text", text = "botania.page.elfGear8.port" },
+  { type = "crafting", text = "botania.page.elfGear9", recipes = ["botania:elementium_shears"] },
+  { type = "text", text = "botania.page.elfGear10" },
+  { type = "crafting", text = "botania.page.elfGear11", recipes = ["botania:elementium_sword"] },
+  { type = "crafting", text = "botania.page.elfGear12", recipes = ["botania:elementium_helmet"] },
+  { type = "crafting", text = "botania.page.elfGear13", recipes = ["botania:elementium_chestplate"] },
+  { type = "crafting", text = "botania.page.elfGear14", recipes = ["botania:elementium_leggings"] },
+  { type = "crafting", text = "botania.page.elfGear15", recipes = ["botania:elementium_boots"] },
+]
+
+# The jar's Livingwood Avatar page (rainbowRod6) waits for Slice 13.
+[authored."assets/botania/lexicon/entries/tools/rainbow_rod.json"]
+name = "botania.entry.rainbowRod"
+category = "tools"
+icon = "botania:rainbow_rod"
+pages = [
+  { type = "text", text = "botania.page.rainbowRod0" },
+  { type = "text", text = "botania.page.rainbowRod1" },
+  { type = "crafting", text = "botania.page.rainbowRod2", recipes = ["botania:rainbow_rod"] },
+  { type = "crafting", recipes = ["botania:bifrost_perm", "botania:bifrost_pane"] },
+  { type = "crafting", text = "botania.page.rainbowRod4", recipes = ["botania:shimmerrock"] },
+  { type = "crafting", text = "botania.page.rainbowRod5", recipes = ["botania:shimmerwood_planks"] },
+  { type = "crafting", text = "botania.page.rainbowRod7", recipes = ["botania:fabulous_pool", "botania:fabulous_pool_upgrade"] },
+]
+
+[authored."assets/botania/lexicon/entries/misc/head_creating.json"]
+name = "botania.entry.headCreating"
+category = "misc"
+icon = "minecraft:player_head"
+pages = [
+  { type = "text", text = "botania.page.headCreating0" },
+  { type = "text", text = "botania.page.headCreating3" },
+  { type = "text", text = "botania.page.headCreating2" },
+  { type = "runic_altar", text = "botania.page.headCreating1", recipes = ["botania:runic_altar/head"] },
+]
+
+# The jar's cracked-bricks smelting page and its quartz pages (dark, mana, blaze, lavender, red, sunny) wait for the other quartz families.
+[authored."assets/botania/lexicon/entries/misc/decorative_blocks.json"]
+name = "botania.entry.decorativeBlocks"
+category = "misc"
+icon = "botania:livingrock_bricks"
+pages = [
+  { type = "text", text = "botania.page.decorativeBlocks0" },
+  { type = "crafting", text = "botania.page.decorativeBlocks1", recipes = ["botania:livingrock_bricks", "botania:livingrock_slate"] },
+  { type = "crafting_multi", text = "botania.page.decorativeBlocks2", recipes = [
+    "botania:mossy_livingrock_bricks", "botania:mossy_livingrock_bricks_vine",
+  ] },
+  { type = "crafting", text = "botania.page.decorativeBlocks4", recipes = ["botania:chiseled_livingrock_bricks"] },
+  { type = "crafting", text = "botania.page.decorativeBlocks5", recipes = ["botania:livingwood_planks"] },
+  { type = "crafting_multi", text = "botania.page.decorativeBlocks6", recipes = [
+    "botania:mossy_livingwood_planks", "botania:mossy_livingwood_planks_vine",
+  ] },
+  { type = "crafting", text = "botania.page.decorativeBlocks7", recipes = ["botania:framed_livingwood"] },
+  { type = "crafting", text = "botania.page.decorativeBlocks8", recipes = ["botania:pattern_framed_livingwood"] },
+  { type = "crafting", text = "botania.page.decorativeBlocks9", recipes = [
+    "botania:glimmering_livingwood", "botania:glimmering_livingwood_log",
+  ] },
+]
+
+# The book's recipe copies (s4.md §4.3).
+
+[[files]]
+from = "data/botania/recipes/alfheim_portal.json"
+to = "assets/botania/lexicon/recipes/alfheim_portal.json"
+
+[[files]]
+from = "data/botania/recipes/natura_pylon.json"
+to = "assets/botania/lexicon/recipes/natura_pylon.json"
+
+[[files]]
+from = "data/botania/recipes/dreamwood_twig.json"
+to = "assets/botania/lexicon/recipes/dreamwood_twig.json"
+
+[[files]]
+from = "data/botania/recipes/dreamwood_wand.json"
+to = "assets/botania/lexicon/recipes/dreamwood_wand.json"
+
+[[files]]
+from = "data/botania/recipes/elven_spreader.json"
+to = "assets/botania/lexicon/recipes/elven_spreader.json"
+
+[[files]]
+from = "data/botania/recipes/elementium_pickaxe.json"
+to = "assets/botania/lexicon/recipes/elementium_pickaxe.json"
+
+[[files]]
+from = "data/botania/recipes/elementium_shovel.json"
+to = "assets/botania/lexicon/recipes/elementium_shovel.json"
+
+[[files]]
+from = "data/botania/recipes/elementium_axe.json"
+to = "assets/botania/lexicon/recipes/elementium_axe.json"
+
+[[files]]
+from = "data/botania/recipes/elementium_hoe.json"
+to = "assets/botania/lexicon/recipes/elementium_hoe.json"
+
+[[files]]
+from = "data/botania/recipes/elementium_shears.json"
+to = "assets/botania/lexicon/recipes/elementium_shears.json"
+
+[[files]]
+from = "data/botania/recipes/elementium_sword.json"
+to = "assets/botania/lexicon/recipes/elementium_sword.json"
+
+[[files]]
+from = "data/botania/recipes/elementium_helmet.json"
+to = "assets/botania/lexicon/recipes/elementium_helmet.json"
+
+[[files]]
+from = "data/botania/recipes/elementium_chestplate.json"
+to = "assets/botania/lexicon/recipes/elementium_chestplate.json"
+
+[[files]]
+from = "data/botania/recipes/elementium_leggings.json"
+to = "assets/botania/lexicon/recipes/elementium_leggings.json"
+
+[[files]]
+from = "data/botania/recipes/elementium_boots.json"
+to = "assets/botania/lexicon/recipes/elementium_boots.json"
+
+[[files]]
+from = "data/botania/recipes/rainbow_rod.json"
+to = "assets/botania/lexicon/recipes/rainbow_rod.json"
+
+[[files]]
+from = "data/botania/recipes/bifrost_perm.json"
+to = "assets/botania/lexicon/recipes/bifrost_perm.json"
+
+[[files]]
+from = "data/botania/recipes/bifrost_pane.json"
+to = "assets/botania/lexicon/recipes/bifrost_pane.json"
+
+[[files]]
+from = "data/botania/recipes/shimmerrock.json"
+to = "assets/botania/lexicon/recipes/shimmerrock.json"
+
+[[files]]
+from = "data/botania/recipes/shimmerwood_planks.json"
+to = "assets/botania/lexicon/recipes/shimmerwood_planks.json"
+
+[[files]]
+from = "data/botania/recipes/fabulous_pool.json"
+to = "assets/botania/lexicon/recipes/fabulous_pool.json"
+
+[[files]]
+from = "data/botania/recipes/fabulous_pool_upgrade.json"
+to = "assets/botania/lexicon/recipes/fabulous_pool_upgrade.json"
+
+[[files]]
+from = "data/botania/recipes/runic_altar/head.json"
+to = "assets/botania/lexicon/recipes/runic_altar/head.json"
+
+[[files]]
+from = "data/botania/recipes/livingrock_bricks.json"
+to = "assets/botania/lexicon/recipes/livingrock_bricks.json"
+
+[[files]]
+from = "data/botania/recipes/livingrock_slate.json"
+to = "assets/botania/lexicon/recipes/livingrock_slate.json"
+
+[[files]]
+from = "data/botania/recipes/mossy_livingrock_bricks.json"
+to = "assets/botania/lexicon/recipes/mossy_livingrock_bricks.json"
+
+[[files]]
+from = "data/botania/recipes/mossy_livingrock_bricks_vine.json"
+to = "assets/botania/lexicon/recipes/mossy_livingrock_bricks_vine.json"
+
+[[files]]
+from = "data/botania/recipes/chiseled_livingrock_bricks.json"
+to = "assets/botania/lexicon/recipes/chiseled_livingrock_bricks.json"
+
+[[files]]
+from = "data/botania/recipes/livingwood_planks.json"
+to = "assets/botania/lexicon/recipes/livingwood_planks.json"
+
+[[files]]
+from = "data/botania/recipes/mossy_livingwood_planks.json"
+to = "assets/botania/lexicon/recipes/mossy_livingwood_planks.json"
+
+[[files]]
+from = "data/botania/recipes/mossy_livingwood_planks_vine.json"
+to = "assets/botania/lexicon/recipes/mossy_livingwood_planks_vine.json"
+
+[[files]]
+from = "data/botania/recipes/framed_livingwood.json"
+to = "assets/botania/lexicon/recipes/framed_livingwood.json"
+
+[[files]]
+from = "data/botania/recipes/pattern_framed_livingwood.json"
+to = "assets/botania/lexicon/recipes/pattern_framed_livingwood.json"
+
+[[files]]
+from = "data/botania/recipes/glimmering_livingwood.json"
+to = "assets/botania/lexicon/recipes/glimmering_livingwood.json"
+
+[[files]]
+from = "data/botania/recipes/glimmering_livingwood_log.json"
+to = "assets/botania/lexicon/recipes/glimmering_livingwood_log.json"
+
+[[files]]
+from = "data/botania/recipes/elven_trade/dreamwood.json"
+to = "assets/botania/lexicon/recipes/elven_trade/dreamwood.json"
+
+[[files]]
+from = "data/botania/recipes/elven_trade/elementium.json"
+to = "assets/botania/lexicon/recipes/elven_trade/elementium.json"
+
+[[files]]
+from = "data/botania/recipes/elven_trade/elementium_block.json"
+to = "assets/botania/lexicon/recipes/elven_trade/elementium_block.json"
+
+[[files]]
+from = "data/botania/recipes/elven_trade/pixie_dust.json"
+to = "assets/botania/lexicon/recipes/elven_trade/pixie_dust.json"
+
+[[files]]
+from = "data/botania/recipes/elven_trade/dragonstone.json"
+to = "assets/botania/lexicon/recipes/elven_trade/dragonstone.json"
+
+[[files]]
+from = "data/botania/recipes/elven_trade/dragonstone_block.json"
+to = "assets/botania/lexicon/recipes/elven_trade/dragonstone_block.json"
+
+[[files]]
+from = "data/botania/recipes/elven_trade/elf_quartz.json"
+to = "assets/botania/lexicon/recipes/elven_trade/elf_quartz.json"
+
+[[files]]
+from = "data/botania/recipes/elven_trade/elf_glass.json"
+to = "assets/botania/lexicon/recipes/elven_trade/elf_glass.json"

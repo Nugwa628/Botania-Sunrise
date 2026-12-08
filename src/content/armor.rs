@@ -1,4 +1,4 @@
-//! Manasteel and Manaweave armour: mana repair and wear, set discount and set tooltip (docs/slices/s7.md §8.1–8.3).
+//! Manasteel, Manaweave and Elementium armour: mana repair and wear, set discount and set tooltip (docs/slices/s7.md §8.1–8.3, s8.md §5.5).
 use std::sync::OnceLock;
 
 use mod_api::text::TextStyle;
@@ -34,7 +34,7 @@ pub enum ArmorSet {
 }
 
 impl ArmorSet {
-    const ALL: [Self; 2] = [Self::Manasteel, Self::Manaweave];
+    const ALL: [Self; 3] = [Self::Manasteel, Self::Manaweave, Self::Elementium];
 
     /// The set's item ids, in [`SLOTS`] order.
     const fn pieces(self) -> [&'static str; 4] {
@@ -230,7 +230,7 @@ impl ItemPart for ArmorPart {
     }
 }
 
-/// The eight Manasteel and Manaweave armour pieces.
+/// The twelve Manasteel, Manaweave and Elementium armour pieces.
 pub struct ArmorModule;
 
 impl BotaniaModule for ArmorModule {
@@ -348,5 +348,130 @@ mod tests {
         assert_eq!(lines.len(), 6);
         assert_eq!(key(&lines[1]), "botania.armorset.manasteel.desc");
         assert_eq!(lines[0].children[1].children[0], Text::literal(" (0/4)"));
+    }
+
+    #[test]
+    fn every_set_registers_its_four_distinct_pieces() {
+        let mut ids: Vec<_> = ArmorSet::ALL
+            .into_iter()
+            .flat_map(ArmorSet::pieces)
+            .collect();
+        assert_eq!(ids.len(), 12);
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), 12);
+        assert!(ids.iter().all(|id| id.starts_with("botania:")));
+    }
+
+    #[test]
+    fn elementium_pieces_are_in_slot_order() {
+        assert_eq!(
+            ArmorSet::Elementium.pieces(),
+            [
+                "botania:elementium_helmet",
+                "botania:elementium_chestplate",
+                "botania:elementium_leggings",
+                "botania:elementium_boots",
+            ]
+        );
+    }
+
+    #[test]
+    fn elementium_wears_like_manasteel_and_discounts_tools_by_10_percent() {
+        assert_eq!(ArmorSet::Elementium.mana_per_damage(), 70);
+        let discount = set_discount(&full(ArmorSet::Elementium));
+        assert_eq!(discount, 0.1);
+        assert_eq!(mana_item::discount_for_tool(60, discount), 54);
+    }
+
+    #[test]
+    fn a_partial_or_mixed_elementium_set_gives_no_discount() {
+        for slot in 0..SLOTS.len() {
+            let mut worn = full(ArmorSet::Elementium);
+            worn[slot] = None;
+            assert_eq!(set_discount(&worn), 0.0);
+            worn[slot] = full(ArmorSet::Manasteel)[slot];
+            assert_eq!(set_discount(&worn), 0.0);
+            assert_eq!(ArmorSet::Elementium.pieces_worn(&worn), 3);
+        }
+    }
+
+    #[test]
+    fn the_elementium_tooltip_names_the_blessing_and_counts_pieces() {
+        let mut worn = Worn::default();
+        worn[0] = Some("botania:elementium_helmet");
+        worn[3] = Some("botania:elementium_boots");
+        let lines = tooltip_lines(ArmorSet::Elementium, &worn, true);
+        assert_eq!(lines.len(), 6);
+        let name = &lines[0].children[1];
+        assert_eq!(key(name), "botania.armorset.elementium.name");
+        assert_eq!(name.children[0], Text::literal(" (2/4)"));
+        assert_eq!(key(&lines[1]), "botania.armorset.elementium.desc");
+        let pieces: Vec<_> = lines[2..]
+            .iter()
+            .map(|line| (key(&line.children[0]), color(line)))
+            .collect();
+        assert_eq!(
+            pieces,
+            [
+                ("item.botania.elementium_helmet", Some("green")),
+                ("item.botania.elementium_chestplate", Some("gray")),
+                ("item.botania.elementium_leggings", Some("gray")),
+                ("item.botania.elementium_boots", Some("green")),
+            ]
+        );
+    }
+
+    /// The pieces' data in `content/s8-armor.toml`: (item, max damage, defence, pixie chance, slot, modifier id suffix).
+    const ELEMENTIUM_DATA: [(&str, i32, f32, f32, &str, &str); 4] = [
+        ("helmet", 198, 2.0, 0.11, "head", "head"),
+        ("chestplate", 288, 6.0, 0.17, "chest", "chest"),
+        ("leggings", 270, 5.0, 0.15, "legs", "legs"),
+        ("boots", 234, 2.0, 0.09, "feet", "feet"),
+    ];
+
+    fn piece_block(toml: &str, piece: &str) -> String {
+        let header =
+            format!("[authored.\"data/botania/sunrise/item/elementium_{piece}.json\".components]");
+        let start = toml.find(&header).expect("piece block");
+        let rest = &toml[start + header.len()..];
+        rest[..rest.find("\n[").unwrap_or(rest.len())].to_owned()
+    }
+
+    #[test]
+    fn the_data_matches_the_jar_armor_material_and_pixie_modifiers() {
+        let toml = include_str!("../../content/s8-armor.toml");
+        for (piece, durability, defence, pixie, slot, id) in ELEMENTIUM_DATA {
+            let block = piece_block(toml, piece);
+            assert!(
+                block.contains(&format!("\"minecraft:max_damage\" = {durability}\n")),
+                "{piece}"
+            );
+            assert!(
+                block.contains("\"minecraft:enchantable\" = { value = 18 }"),
+                "{piece}"
+            );
+            assert!(
+                block.contains("items = \"#botania:elementium_ingots\""),
+                "{piece}"
+            );
+            assert!(
+                block.contains(&format!(
+                    "slot = \"{slot}\", equip_sound = \"botania:equip_elementium\""
+                )),
+                "{piece}"
+            );
+            assert!(block.contains(&format!("type = \"minecraft:armor\", id = \"minecraft:armor.{piece}\", amount = {defence:?}")), "{piece}");
+            let modifier = format!(
+                "type = \"botania:pixie_spawn_chance\", id = \"botania:pixie_spawn_chance/{id}\", amount = {pixie}, operation = \"add_value\", slot = \"{slot}\""
+            );
+            assert!(block.contains(&modifier), "{piece}");
+        }
+    }
+
+    #[test]
+    fn the_pixie_chances_of_a_full_set_add_up_to_52_percent() {
+        let total: f32 = ELEMENTIUM_DATA.iter().map(|data| data.3).sum();
+        assert!((total - 0.52).abs() < 1e-6);
     }
 }

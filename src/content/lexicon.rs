@@ -13,10 +13,10 @@ use mod_api::{
     AddClientReloadListenersEvent, ClientHost, ClientReloadContext, ClientReloadListener,
     ClientReloadListenerContext, Component, ComponentType, ComponentTypesEvent, FileToIdConverter,
     Flow, GuiBlitRegion, GuiCanvas, GuiDrawError, HostSide, Identifier, InteractionResult, ItemKey,
-    ItemPart, ItemStack, Registrar, RegistrationContext, ReloadResourceError, ScreenClosingEvent,
-    ScreenInitPostEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent,
-    ScreenMouseScrolledPreEvent, ScreenRenderPostEvent, SoundPlay, SoundSource, Tag, TagMembers,
-    Text, UseItemEvent,
+    ItemModelPropertyEvent, ItemPart, ItemStack, Registrar, RegistrationContext,
+    ReloadResourceError, ScreenClosingEvent, ScreenInitPostEvent, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
+    SoundPlay, SoundSource, Tag, TagMembers, Text, UseItemEvent,
 };
 
 use mod_api::client::hud_layout::PoseOp;
@@ -29,6 +29,8 @@ use crate::recipes::core::{RawState, respell_ingredient, respell_result};
 pub const ID: &str = "botania:lexicon";
 /// `botania:elven_unlock` boolean component marking an elven Lexica Botania (s8.md §8).
 pub const ELVEN_UNLOCK: &str = "botania:elven_unlock";
+/// The `lexicon` item model's `botania:elven` predicate, true on an elven Lexica Botania.
+pub const ELVEN_PROPERTY: &str = "botania:elven";
 
 /// Codec for `botania:elven_unlock` on `botania:lexicon` stacks.
 pub struct ElvenUnlockComponent;
@@ -128,6 +130,16 @@ const TERRA_PLATFORM: [(&str, [f32; 2]); 10] = [
     ("botania:livingrock", [14.0, 15.0]),
     ("botania:terra_plate", [13.0, 0.0]),
 ];
+/// Botania's `elven_trade` template: its height down to the text, overlay, swirl, input slots and output slots.
+const ELVEN_H: f32 = 110.0;
+const ELVEN_OVERLAY: &str = "botania:textures/gui/elven_trade_overlay.png";
+const ELVEN_SWIRL: &str = "botania:textures/block/alfheim_portal_swirl.png";
+const ELVEN_INPUTS: [[f32; 2]; 4] = [[30.0, 14.0], [50.0, 14.0], [70.0, 14.0], [90.0, 14.0]];
+const ELVEN_OUTPUTS: [[f32; 2]; 4] = [[78.0, 54.0], [98.0, 54.0], [78.0, 74.0], [98.0, 74.0]];
+/// Botania's `lore_page` template: the paper's offset from the page origin, its size and its region of the 256-px texture.
+const LORE_AT: [f32; 2] = [-5.0, -10.0];
+const LORE_SIZE: [f32; 2] = [123.0, 163.0];
+const LORE_UV: [f32; 2] = [13.0, 9.0];
 /// `ManaComponent`'s height: the label, the bar and the zoom ratio.
 const MANA_USAGE_H: f32 = 24.0;
 /// `ManaComponent`: the bar holds a full pool, a tenth of one until hovered, drawn blue at 3/4 alpha.
@@ -199,6 +211,26 @@ pub enum PageKind {
     RunicAltar(Vec<String>),
     TerraPlate(Vec<String>),
     ElvenTrade(Vec<String>),
+    /// `botania:lore_page`: a sheet of paper under the page's text.
+    Lore(Paper),
+}
+
+/// Which backdrop a lore page draws, from the template's `left_side`, `right_side` and `elven_garde` guards.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Paper {
+    Left,
+    Right,
+    ElvenGarde,
+}
+
+impl Paper {
+    fn texture(self) -> &'static str {
+        match self {
+            Self::Left => "botania:textures/gui/paper_left.png",
+            Self::Right => "botania:textures/gui/paper.png",
+            Self::ElvenGarde => "botania:textures/gui/entries/elven_garde_left.png",
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -403,7 +435,7 @@ impl Recipe {
                 mana: mana_cost(object)?,
                 output: out("output")?,
             }),
-            "botania:runic_altar" => Ok(Self::RunicAltar {
+            "botania:runic_altar" | "botania:runic_altar_head" => Ok(Self::RunicAltar {
                 inputs: ingredient_list(object)?,
                 mana: mana_cost(object)?,
                 output: out("output")?,
@@ -419,8 +451,44 @@ impl Recipe {
                     output: out("result")?,
                 })
             }
+            "botania:elven_trade" => {
+                let inputs = ingredient_list(object)?;
+                let outputs = object
+                    .get("output")
+                    .and_then(Value::as_array)
+                    .ok_or("missing array `output`")?
+                    .iter()
+                    .map(output)
+                    .collect::<Result<Vec<_>, _>>()?;
+                for (what, len, slots) in [
+                    ("ingredients", inputs.len(), ELVEN_INPUTS.len()),
+                    ("outputs", outputs.len(), ELVEN_OUTPUTS.len()),
+                ] {
+                    if len > slots {
+                        return Err(format!("more than {slots} {what}"));
+                    }
+                }
+                Ok(Self::ElvenTrade { inputs, outputs })
+            }
             other => Err(format!("the book cannot draw recipe type `{other}`")),
         }
+    }
+}
+
+/// The lore page's backdrop: the one guard (`left_side`, `right_side`, `elven_garde`) the page defines.
+fn paper(object: &Map<String, Value>) -> Result<Paper, String> {
+    let mut found = [
+        ("left_side", Paper::Left),
+        ("right_side", Paper::Right),
+        ("elven_garde", Paper::ElvenGarde),
+    ]
+    .into_iter()
+    .filter(|(key, _)| object.contains_key(*key))
+    .map(|(_, paper)| paper);
+    match (found.next(), found.next()) {
+        (Some(paper), None) => Ok(paper),
+        (None, _) => Err("a lore page needs `left_side`, `right_side` or `elven_garde`".into()),
+        _ => Err("a lore page takes one of `left_side`, `right_side` and `elven_garde`".into()),
     }
 }
 
@@ -437,6 +505,8 @@ impl Page {
             "mana_infusion" => PageKind::Infusion(recipes()?),
             "runic_altar" => PageKind::RunicAltar(recipes()?),
             "terra_plate" => PageKind::TerraPlate(recipes()?),
+            "elven_trade" => PageKind::ElvenTrade(recipes()?),
+            "lore_page" => PageKind::Lore(paper(object)?),
             other => return Err(format!("unknown page type `{other}`")),
         };
         Ok(Self {
@@ -853,7 +923,7 @@ fn text_top(book: &Book, look: &dyn Look, page: &Page, first: bool) -> f32 {
     match &page.kind {
         PageKind::Text if first => TEXT_TOP_ENTRY,
         PageKind::Text if page.title.is_some() => TEXT_TOP_TITLED,
-        PageKind::Text => TEXT_TOP_PLAIN,
+        PageKind::Text | PageKind::Lore(_) => entry_title + TEXT_TOP_PLAIN,
         PageKind::Crafting(_) | PageKind::CraftingMulti(_) => {
             entry_title + header_height(book, look, page) - GRID_TEXT_GAP
         }
@@ -868,7 +938,7 @@ fn recipe_height(recipe: &Recipe) -> f32 {
         Recipe::Infusion { .. } => INFUSION_H,
         Recipe::RunicAltar { .. } => ALTAR_H,
         Recipe::TerraPlate { inputs, .. } => terra_mana_y(inputs.len()) + MANA_USAGE_H + 2.0,
-        Recipe::ElvenTrade { .. } => 0.0,
+        Recipe::ElvenTrade { .. } => ELVEN_H,
     }
 }
 
@@ -884,7 +954,7 @@ fn terra_mana_y(inputs: usize) -> f32 {
 /// The recipes a page shows now (one at a time for the cycling kinds), each with the title it draws itself.
 fn shown_recipes<'b>(book: &'b Book, look: &dyn Look, page: &Page) -> Vec<(&'b Recipe, String)> {
     let ids: &[String] = match &page.kind {
-        PageKind::Text | PageKind::Image(_) => &[],
+        PageKind::Text | PageKind::Image(_) | PageKind::Lore(_) => &[],
         PageKind::CraftingMulti(ids)
         | PageKind::Infusion(ids)
         | PageKind::TerraPlate(ids)
@@ -905,8 +975,10 @@ fn shown_recipes<'b>(book: &'b Book, look: &dyn Look, page: &Page) -> Vec<(&'b R
                 look.item_name(&output.0)
             }
             (Recipe::Infusion { .. }, Some(title)) => look.tr(title),
-            // `ManaInfusionProcessor` heads the page with its first recipe's output, whichever is showing.
-            (Recipe::Infusion { .. }, None) => infusion_heading(book, look, page),
+            // The processors head the page with its first recipe's (first) output, whichever recipe is showing.
+            (Recipe::Infusion { .. }, None) | (Recipe::ElvenTrade { .. }, _) => {
+                first_output_name(book, look, page)
+            }
             _ => String::new(),
         };
         let repeated = out.first().is_some_and(|(_, first)| *first == title);
@@ -915,12 +987,16 @@ fn shown_recipes<'b>(book: &'b Book, look: &dyn Look, page: &Page) -> Vec<(&'b R
     out
 }
 
-fn infusion_heading(book: &Book, look: &dyn Look, page: &Page) -> String {
-    let PageKind::Infusion(ids) = &page.kind else {
+fn first_output_name(book: &Book, look: &dyn Look, page: &Page) -> String {
+    let (PageKind::Infusion(ids) | PageKind::ElvenTrade(ids)) = &page.kind else {
         return String::new();
     };
     match ids.first().and_then(|id| book.recipes.get(id)) {
         Some(Recipe::Infusion { output, .. }) => look.item_name(&output.0),
+        Some(Recipe::ElvenTrade { outputs, .. }) => outputs
+            .first()
+            .map(|output| look.item_name(&output.0))
+            .unwrap_or_default(),
         _ => String::new(),
     }
 }
@@ -942,6 +1018,7 @@ fn page_titled(page: &Page) -> bool {
                 | PageKind::CraftingMulti(_)
                 | PageKind::Infusion(_)
                 | PageKind::RunicAltar(_)
+                | PageKind::ElvenTrade(_)
         )
 }
 
@@ -1239,8 +1316,27 @@ impl Frame {
                 }
                 self.mana_usage(look, *mana, x, y + terra_mana_y(inputs.len()));
             }
-            Recipe::ElvenTrade { .. } => {
-                eprintln!("[botania] lexicon: elven_trade page render not yet implemented");
+            Recipe::ElvenTrade { inputs, outputs } => {
+                self.centered(look, title, x, y - 1.0);
+                self.cmds.push(Cmd::Texture {
+                    id: ELVEN_OVERLAY.into(),
+                    dst: [x + 4.0, y + 18.0, 73.0, 77.0],
+                    region: ([19.0, 18.0], [73, 77], [256, 256]),
+                    argb: WHITE,
+                });
+                self.cmds.push(Cmd::Texture {
+                    id: ELVEN_SWIRL.into(),
+                    dst: [x + 7.0, y + 36.0, 48.0, 48.0],
+                    region: ([0.0, 0.0], [48, 48], [48, 768]),
+                    argb: WHITE,
+                });
+                for (input, at) in inputs.iter().zip(ELVEN_INPUTS) {
+                    self.item(look.pick(input), [x + at[0], y + at[1]], 1);
+                }
+                for (output, at) in outputs.iter().zip(ELVEN_OUTPUTS) {
+                    let item = Some(Shown::Id(output.0.clone()));
+                    self.item(item, [x + at[0], y + at[1]], output.1);
+                }
             }
         }
     }
@@ -1303,6 +1399,14 @@ impl Frame {
         {
             self.centered(look, &look.tr(title), x, y);
             y += 12.0;
+        }
+        if let PageKind::Lore(paper) = page.kind {
+            self.cmds.push(Cmd::Texture {
+                id: paper.texture().into(),
+                dst: [x + LORE_AT[0], y + LORE_AT[1], LORE_SIZE[0], LORE_SIZE[1]],
+                region: (LORE_UV, [123, 163], [256, 256]),
+                argb: WHITE,
+            });
         }
         if let PageKind::Image(images) = &page.kind
             && let Some(image) = images.get(look.tick() % images.len().max(1))
@@ -1742,6 +1846,12 @@ impl BotaniaModule for LexiconModule {
 
     fn component_types(&self, _: &RegistrationContext, event: &mut ComponentTypesEvent<'_>) {
         event.register(ComponentType::new(ELVEN_UNLOCK));
+    }
+
+    fn item_model_property(&self, _: &dyn ClientHost, event: &mut ItemModelPropertyEvent<'_>) {
+        if event.property == ELVEN_PROPERTY {
+            event.value = event.stack.get(&ElvenUnlockComponent).unwrap_or(false);
+        }
     }
 
     fn add_client_reload_listeners(
@@ -2770,9 +2880,294 @@ mod tests {
         assert!(Recipe::parse(&recipe).is_err());
     }
 
+    fn trade(name: &str) -> Value {
+        jar_json(&format!("data/botania/recipes/elven_trade/{name}.json"))
+    }
+
+    #[test]
+    fn jar_elven_trade_recipes_parse_into_inputs_and_outputs() {
+        let item = |id: &str| vec![Choice::Item(id.into())];
+        assert_eq!(
+            Recipe::parse(&trade("dreamwood")),
+            Ok(Recipe::ElvenTrade {
+                inputs: vec![item("botania:livingwood")],
+                outputs: vec![("botania:dreamwood".into(), 1)],
+            })
+        );
+        let Ok(Recipe::ElvenTrade { inputs, outputs }) = Recipe::parse(&trade("elementium")) else {
+            panic!("elementium")
+        };
+        let ingots = vec![Choice::Tag("botania:manasteel_ingots".into())];
+        assert_eq!(inputs, [ingots.clone(), ingots]);
+        assert_eq!(outputs, [("botania:elementium_ingot".into(), 1)]);
+        let trades: Vec<_> = jar_recipes("elven_trade")
+            .into_iter()
+            .filter(|(_, json)| json["type"] == "botania:elven_trade")
+            .collect();
+        assert_eq!(trades.len(), 14);
+        for (name, json) in trades {
+            let parsed = Recipe::parse(&json);
+            assert!(
+                matches!(&parsed, Ok(Recipe::ElvenTrade { inputs, outputs })
+                    if !inputs.is_empty() && !outputs.is_empty()),
+                "{name}: {parsed:?}"
+            );
+        }
+        let lexicon = trade("lexicon_elven");
+        assert_eq!(lexicon["type"], "botania:elven_trade_lexicon");
+        assert!(Recipe::parse(&lexicon).is_err(), "the book never draws it");
+    }
+
+    #[test]
+    fn elven_trade_recipes_with_more_slots_than_the_template_are_refused() {
+        for (field, extra) in [
+            (
+                "ingredients",
+                serde_json::json!({"item": "minecraft:stone"}),
+            ),
+            ("output", serde_json::json!({"item": "minecraft:stone"})),
+        ] {
+            let mut json = trade("dreamwood");
+            let list = json[field].as_array_mut().unwrap();
+            while list.len() < 4 {
+                list.push(extra.clone());
+            }
+            assert!(Recipe::parse(&json).is_ok(), "{field}: four fit");
+            json[field].as_array_mut().unwrap().push(extra);
+            assert!(Recipe::parse(&json).is_err(), "{field}: five do not");
+        }
+        let mut bare = trade("dreamwood");
+        bare.as_object_mut().unwrap().remove("output");
+        assert!(Recipe::parse(&bare).is_err());
+    }
+
+    #[test]
+    fn elven_trade_page_follows_the_jar_template() {
+        let book = recipe_page_book("elven_trade", None, &[("dreamwood", trade("dreamwood"))]);
+        assert_eq!(
+            page_items(&book, 0),
+            [
+                shown("botania:livingwood", 30.0, 14.0, 1),
+                shown("botania:dreamwood", 78.0, 54.0, 1),
+            ]
+        );
+        let f = entry_frame(&book);
+        let textures: Vec<_> = f
+            .cmds
+            .iter()
+            .filter_map(|c| match c {
+                Cmd::Texture {
+                    id, dst, region, ..
+                } => Some((id.as_str(), [dst[0] - RIGHT[0], dst[1] - RIGHT[1]], *region)),
+                _ => None,
+            })
+            .filter(|t| t.0.contains("elven_trade") || t.0.contains("swirl"))
+            .collect();
+        assert_eq!(
+            textures,
+            [
+                (
+                    ELVEN_OVERLAY,
+                    [4.0, 18.0],
+                    ([19.0, 18.0], [73, 77], [256, 256])
+                ),
+                (ELVEN_SWIRL, [7.0, 36.0], ([0.0, 0.0], [48, 48], [48, 768])),
+            ]
+        );
+        let texts = texts(&f);
+        let heading = texts
+            .iter()
+            .find(|t| t.0 == "§r§0botania:dreamwood")
+            .unwrap();
+        assert_eq!(heading.1[1], RIGHT[1] - 1.0);
+        let caption = texts.iter().find(|t| t.0.ends_with("caption")).unwrap();
+        assert_eq!(caption.1[1], RIGHT[1] + ELVEN_H);
+        assert!(caption.1[1] + LINE_H * caption.2 <= RIGHT[1] + TEXT_BOTTOM);
+    }
+
+    #[test]
+    fn elven_trade_page_lays_inputs_in_a_row_and_outputs_in_two_columns() {
+        let mut json = trade("elementium");
+        json["ingredients"] = vec![serde_json::json!({"item": "minecraft:stone"}); 4].into();
+        json["output"] = ["a", "b", "c", "d"]
+            .map(|n| serde_json::json!({"item": format!("minecraft:{n}")}))
+            .to_vec()
+            .into();
+        let book = recipe_page_book("elven_trade", None, &[("many", json)]);
+        let at: Vec<[f32; 2]> = page_items(&book, 0).iter().map(|i| i.1).collect();
+        assert_eq!(
+            at,
+            [
+                [30.0, 14.0],
+                [50.0, 14.0],
+                [70.0, 14.0],
+                [90.0, 14.0],
+                [78.0, 54.0],
+                [98.0, 54.0],
+                [78.0, 74.0],
+                [98.0, 74.0],
+            ]
+        );
+    }
+
+    #[test]
+    fn elven_trade_page_cycles_its_recipes_under_the_first_one_s_heading() {
+        let book = recipe_page_book(
+            "elven_trade",
+            None,
+            &[
+                ("ingot", trade("elementium")),
+                ("block", trade("elementium_block")),
+            ],
+        );
+        for (tick, output) in [
+            (0, "botania:elementium_ingot"),
+            (1, "botania:elementium_block"),
+            (2, "botania:elementium_ingot"),
+        ] {
+            let items = page_items(&book, tick);
+            assert_eq!(items.len(), 3, "two inputs and one output at a time");
+            assert_eq!(items[2].0, output);
+        }
+        let mut nav = Nav::default();
+        nav.open(View::Entry(0));
+        let later = frame(&book, &nav, &Later(1), [480.0, 270.0], [0.0, 0.0]);
+        assert!(
+            texts(&later)
+                .iter()
+                .any(|t| t.0 == "§r§0botania:elementium_ingot"),
+            "the heading names the first recipe's output while the second shows"
+        );
+    }
+
+    #[test]
+    fn lore_pages_name_one_paper_and_draw_it_under_the_text() {
+        let page = |json: Value| Page::parse(&json);
+        for (flag, paper) in [
+            ("left_side", Paper::Left),
+            ("right_side", Paper::Right),
+            ("elven_garde", Paper::ElvenGarde),
+        ] {
+            let parsed = page(serde_json::json!({"type": "lore_page", flag: true, "text": "t"}));
+            assert_eq!(parsed.map(|p| p.kind), Ok(PageKind::Lore(paper)), "{flag}");
+        }
+        let jar = page(serde_json::json!({"type": "botania:lore_page", "left_side": "true"}));
+        assert!(jar.is_err(), "the book's page types are unprefixed");
+        assert!(page(serde_json::json!({"type": "lore_page"})).is_err());
+        let both = serde_json::json!({"type": "lore_page", "left_side": true, "right_side": true});
+        assert!(page(both).is_err());
+
+        let book = entry_with(
+            serde_json::json!({"type": "lore_page", "right_side": true, "text": "story"}),
+        );
+        let f = entry_frame(&book);
+        let paper: Vec<_> = f
+            .cmds
+            .iter()
+            .filter_map(|c| match c {
+                Cmd::Texture {
+                    id, dst, region, ..
+                } if id.contains("paper") => Some((id.as_str(), *dst, *region)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            paper,
+            [(
+                "botania:textures/gui/paper.png",
+                [RIGHT[0] - 5.0, RIGHT[1] - 10.0, 123.0, 163.0],
+                ([13.0, 9.0], [123, 163], [256, 256])
+            )]
+        );
+        let story = texts(&f)
+            .into_iter()
+            .find(|t| t.0.ends_with("story"))
+            .unwrap();
+        assert_eq!(story.1, [RIGHT[0], RIGHT[1] - 4.0]);
+    }
+
+    #[test]
+    fn elven_garde_lore_page_starting_an_entry_sits_under_the_entry_title() {
+        let (book, errors) = book_of(&[
+            (
+                "categories/basics",
+                serde_json::json!({"name": "b", "description": "d"}),
+            ),
+            (
+                "entries/basics/a",
+                serde_json::json!({"name": "e", "category": "basics",
+                    "pages": [{"type": "lore_page", "elven_garde": true}]}),
+            ),
+        ]);
+        assert!(errors.is_empty(), "{errors:?}");
+        let f = entry_frame(&book);
+        let garde = f
+            .cmds
+            .iter()
+            .find_map(|c| match c {
+                Cmd::Texture {
+                    id, dst, region, ..
+                } if id.contains("elven_garde") => Some((id.as_str(), *dst, *region)),
+                _ => None,
+            })
+            .unwrap();
+        let left = 240.0 - PAGE_W + INSET_X;
+        let top = 39.0 + INSET_Y + TEXT_TOP_ENTRY;
+        assert_eq!(garde.0, "botania:textures/gui/entries/elven_garde_left.png");
+        assert_eq!(garde.1, [left - 5.0, top - 10.0, 123.0, 163.0]);
+        assert_eq!(garde.2, ([13.0, 9.0], [123, 163], [256, 256]));
+    }
+
+    #[test]
+    fn the_head_recipe_draws_as_a_runic_altar_with_its_alternative_inputs() {
+        let head = jar_json("data/botania/recipes/runic_altar/head.json");
+        assert_eq!(head["type"], "botania:runic_altar_head");
+        let Ok(Recipe::RunicAltar {
+            inputs,
+            mana,
+            output,
+        }) = Recipe::parse(&head)
+        else {
+            panic!("head")
+        };
+        assert_eq!(inputs.len(), 5);
+        assert_eq!(
+            inputs[3],
+            [
+                Choice::Item("minecraft:name_tag".into()),
+                Choice::Item("minecraft:written_book".into())
+            ]
+        );
+        assert_eq!(
+            (mana, output),
+            (22_500, ("minecraft:player_head".into(), 1))
+        );
+    }
+
+    #[test]
+    fn the_elven_unlock_component_is_a_byte_flag_read_from_any_whole_number() {
+        let codec = ElvenUnlockComponent;
+        assert_eq!(codec.id(), ELVEN_UNLOCK);
+        assert_eq!(codec.encode(true), Tag::Byte(1));
+        assert_eq!(codec.encode(false), Tag::Byte(0));
+        for (tag, flag) in [
+            (Tag::Byte(1), true),
+            (Tag::Byte(0), false),
+            (Tag::Int(1), true),
+            (Tag::Long(0), false),
+        ] {
+            assert_eq!(codec.decode(&tag), Some(flag), "{tag:?}");
+        }
+        assert_eq!(codec.decode(&Tag::String("true".into())), None);
+        assert_eq!(ELVEN_PROPERTY, "botania:elven");
+    }
+
     /// The book and lang file `tools/import_assets.py` generates from the manifests, in a scratch directory.
     fn generated_book() -> (Book, Value) {
-        let out = std::env::temp_dir().join(format!("botania-lexicon-{}", std::process::id()));
+        static RUNS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let run = RUNS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let out =
+            std::env::temp_dir().join(format!("botania-lexicon-{}-{run}", std::process::id()));
         let run = std::process::Command::new("python3")
             .arg(concat!(
                 env!("CARGO_MANIFEST_DIR"),
@@ -2871,7 +3266,10 @@ mod tests {
         }
 
         let order: Vec<&str> = book.categories.iter().map(|c| c.id.as_str()).collect();
-        assert_eq!(order[order.len() - 2..], ["tools", "baubles"]);
+        assert_eq!(
+            order[order.len() - 4..],
+            ["tools", "baubles", "alfhomancy", "misc"]
+        );
         let entry = |id: &str| {
             &book.entries[book
                 .entry_index(id)
@@ -2897,15 +3295,73 @@ mod tests {
             pool.iter()
                 .any(|p| p.text.as_deref() == Some("botania.page.poolCharging.port"))
         );
-        let tail: Vec<&PageKind> = pool[pool.len() - 3..].iter().map(|p| &p.kind).collect();
-        assert_eq!(
-            tail,
-            [
-                &PageKind::Infusion(vec!["botania:mana_infusion/mana_string".into()]),
-                &PageKind::Crafting(vec!["botania:cobweb".into()]),
-                &PageKind::Infusion(vec!["botania:mana_infusion/mana_cookie".into()]),
-            ]
+        let mut later: std::slice::Iter<'_, Page> = pool.iter();
+        for kind in [
+            PageKind::Infusion(vec!["botania:mana_infusion/mana_string".into()]),
+            PageKind::Crafting(vec!["botania:cobweb".into()]),
+            PageKind::Infusion(vec!["botania:mana_infusion/mana_cookie".into()]),
+        ] {
+            assert!(
+                later.any(|page| page.kind == kind),
+                "{kind:?} in order, later pages may follow"
+            );
+        }
+    }
+
+    #[test]
+    fn the_generated_book_holds_the_slice_8_alfheim_pages() {
+        let (book, lang) = generated_book();
+        let entry = |id: &str| {
+            &book.entries[book
+                .entry_index(id)
+                .unwrap_or_else(|| panic!("no entry {id}"))]
+        };
+        for id in [
+            "alfhomancy/intro",
+            "alfhomancy/elf_resources",
+            "alfhomancy/elven_lore",
+            "alfhomancy/elf_message",
+            "mana/dreamwood_spreader",
+            "tools/elf_gear",
+            "tools/rainbow_rod",
+            "misc/head_creating",
+            "misc/decorative_blocks",
+        ] {
+            assert_eq!(entry(id).category, id.split('/').next().unwrap(), "{id}");
+        }
+        let intro = entry("alfhomancy/intro");
+        let layout = &intro.pages[4];
+        assert_eq!(layout.kind, PageKind::Text);
+        assert_eq!(layout.title.as_deref(), Some("botania.page.aIntro4"));
+        assert_eq!(layout.text.as_deref(), Some("botania.page.aIntro4.port"));
+        let layout = lang["botania.page.aIntro4.port"].as_str().unwrap();
+        assert!(layout.contains("five blocks wide and five tall") && layout.contains("3x3"));
+        let trades: Vec<&Page> = entry("alfhomancy/elf_resources")
+            .pages
+            .iter()
+            .filter(|p| matches!(p.kind, PageKind::ElvenTrade(_)))
+            .collect();
+        assert_eq!(trades.len(), 6);
+        let lore: Vec<&PageKind> = entry("alfhomancy/elf_message")
+            .pages
+            .iter()
+            .map(|p| &p.kind)
+            .collect();
+        assert_eq!(lore[0], &PageKind::Lore(Paper::ElvenGarde));
+        assert!(
+            lore[1..]
+                .iter()
+                .zip([Paper::Right, Paper::Left].into_iter().cycle())
+                .all(|(kind, paper)| **kind == PageKind::Lore(paper))
         );
+        assert_eq!(
+            entry("misc/head_creating").pages[3].kind,
+            PageKind::RunicAltar(vec!["botania:runic_altar/head".into()])
+        );
+        assert!(matches!(
+            book.recipes["botania:runic_altar/head"],
+            Recipe::RunicAltar { mana: 22_500, .. }
+        ));
     }
 
     #[test]

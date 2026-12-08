@@ -1,0 +1,11 @@
+# Offer a flying living-entity template (and general-entity health) to native mods
+
+**DRAFT — not filed**
+
+On Sunrise Dev `814d486`, a native mod can declare a living entity only from a fixed set of templates: zombie, skeleton, drowned, villager, wandering trader, wolf, cat and parrot (`docs/modding/src/how-to/content-mods.md:1028–1039` in the engine tree). None is a flying mob. The parrot flies, but it is a tameable perching animal with its own goals and sounds, not a base a mod can steer. The other route, `declare_general_entity` (`crates/sunrise-mod-vocab/src/parts/entity_types.rs:185–201`), gives a non-living entity whose category is Misc only. A general entity has no health, armour, hurt animation, death animation or kill credit, and `general_entity_hurt` (`crates/sunrise-mod-vocab/src/hooks/general_entity_hurt.rs`) only lets a mod accept or refuse a hit.
+
+Botania's Pixie extends `FlyingMob` upstream: 2 health, no gravity, a target, and mod-set damage on contact. Slice 8 ships it as a general entity with mod-owned flight and a mod-owned health counter (parity row 8P4). The pixie never shows a death animation, drops nothing and gives no kill credit, and the mod has to implement hit refusal for its summoner itself. Slice 10's Gaia pixies and any later flying mob of a mod need the same thing, with more health and drops.
+
+Please add one template for a flying living entity, or a general way to declare a living entity from an entity category and a movement type. A mod declares the category (Misc, monster or creature), the size, the attribute defaults (max health, flying speed), and picks flying movement without gravity. The engine then supplies health, armour, the hurt and death animation, loot, kill credit, leash and spawn-egg support as it does for the other templates. A mod keeps its own goals and motion through the existing tick hook. Keep `declare_general_entity` for entities that really are not living.
+
+**Acceptance check.** Declare a flying living entity with 2 health and no gravity. Spawn it, give it a target through mod code, and move it each tick. Hit it with a player attack: it takes damage, plays the hurt animation, dies at 0 health with the death animation, drops its loot table and credits the killer. Confirm it never falls when its motion is zero, and that a `damage` command by a living attacker reaches it.

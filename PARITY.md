@@ -22,7 +22,8 @@ the same status.
 | Slice 5: catalogues | 28 | 2 | 1 | 0 | 1 | 32 | **87.5%** |
 | Slice 6: sparks and terrasteel | 25 | 5 | 0 | 1 | 0 | 31 | **80.6%** |
 | Slice 7: mana items and manasteel gear | 28 | 7 | 1 | 0 | 0 | 36 | **77.8%** |
-| **Total (Slices 1–7)** | **186** | **17** | **4** | **1** | **11** | **219** | **84.9%** |
+| Slice 8: Alfheim (gateway, pixie, elementium, bifrost) | 0 | 6 | 1 | 0 | 28 | 35 | **0.0%** |
+| **Total (Slices 1–8)** | **186** | **23** | **5** | **1** | **39** | **254** | **73.2%** |
 
 ## Slice 1: the mana loop (Horizon parity)
 
@@ -194,7 +195,7 @@ Scope: Wand of the Forest binding and HUD, the Lexica Botania. Row ids `4<letter
 | 4L2 | The book shows the shipped entries' jar text and their recipe pages | jar Patchouli entries | untested | `tests/results/ingame-s4-eb6aa0a.log`: SKIP (visual). Probe on the same build: `tests/results/s4-lexicon-landing.png`, `s4-lexicon-category.png`, `s4-lexicon-entry-text.png`, `s4-lexicon-entry-text-resize.png`, `s4-lexicon-entry-crafting.png`, `s4-lexicon-entry-infusion.png`, `s4-lexicon-entry-apothecary.png` show the jar text and recipe pages: each text page holds its own text (long pages shrink to fit, no mid-sentence break, no orphan sheet), the crafting page draws a 3×3 grid, arrow, result and title, the petal ring sits above the caption, the arrows and back button sit on the bottom border, headers are plain. Left: "Basics and Mechanics" on the landing page touches the right page edge |
 | 4X1 | The wand recipe is not in the vanilla recipe book (O1-A) | `docs/engine-checks.md` §8 | engine-blocked | `tests/results/ingame-s4-eb6aa0a.log`: SKIP; `docs/issues/custom-crafting-recipe-book.md` |
 | 4X2 | The Lexica is a built-in book, not Patchouli or GuideME (D1) | D1 | deliberate difference | `tests/results/ingame-s4-eb6aa0a.log`: ROW 4X2 ok (no GuideME or Patchouli in the game log; the book opens as a built-in screen) |
-| 4X3 | Lexicon entries are not locked behind advancements | no Botania advancements yet | deliberate difference | `tests/results/ingame-s4-eb6aa0a.log`: SKIP (visual); in the probe every shipped entry opened in a world with no Botania advancements (`tests/results/s4-lexicon-*.png`) |
+| 4X3 | Lexicon entries are not locked behind advancements; the elven Lexica unlocks nothing (alfhomancy is open without it) | no Botania advancements yet | deliberate difference | `tests/results/ingame-s4-eb6aa0a.log`: SKIP (visual); in the probe every shipped entry opened in a world with no Botania advancements (`tests/results/s4-lexicon-*.png`) Slice 8 (O3 = A): the elven model is the only effect of `botania:elven_unlock`; pending the `tests/results/ingame-s8-<commit>.log` run (8L1) |
 | 4X4 | A wand-aimed spreader keeps upstream's exact `rotationX/Y` but fires along the nearest axis; free-angle bursts are deferred | `ce0798a` `runtime::aim_direction`, `burst::spawn` | deliberate difference | `tests/results/ingame-s4-eb6aa0a.log`: ROW 4X4 ok (an off-axis bind snaps east, traces and fills the on-axis pool; each face click fires along its axis) |
 
 ## Slice 5: catalogues
@@ -234,8 +235,8 @@ Scope: batch 1 of the catalogues (`docs/slices/s5.md`): six generating and six f
 | 5P2 | The creative pool always reports 1 000 000 and never empties | `PoolBE:582` | **Same** | `tests/results/ingame-s5-240d63f.log`: ROW 5P2 ok (reports 1000000 with 0 stored; comparator 15; takes no bursts; a flower and an infusion draw from it without emptying it) |
 | 5P3 | Fabulous pool: mana pool rules, rainbow render | `PoolBlock:192–193` | **Same** | `tests/results/ingame-s5-240d63f.log`: ROW 5P3 ok (capacity 1000000; a burst adds its mana). The hue cycles: `tests/results/s5-fabulous-a.png` vs `s5-fabulous-b.png`, `s5-probe-pools-a.png` vs `-b.png`. The item and HUD icon are untinted grey; upstream's item tint was not checked |
 | 5B1 | The Lexica Botania has the batch-1 entries, the diluted pool entry and the runic altar page | jar Patchouli entries | **Same** | `tests/results/ingame-s5-240d63f.log`: ROW 5B1 ok (35 checks: the 16 entries ship and open; runic altar pages; the diluted pool recipe page; no book file skipped). Jar text and recipe pages: `tests/results/s5-probe-book-landing.png`, `s5-probe-book-altar-0.png` to `-6.png`. A two-spread index was checked with a test-only resource pack of 24 filler entries (`s5-probe-book-index-0.png` to `-2.png`); no shipped category is that long |
-| 5X1 | Kekimurus has no recipe until pixie dust ships (O1-A) | O1 | deliberate difference | No `petal_apothecary/kekimurus` recipe ships (O1=A): `tests/results/ingame-s5-240d63f.log`, ROW 5X1 ok |
-| 5X2 | Fabulous pool has no recipe until Alfheim ships (O2-A) | O2 | deliberate difference | No recipe with a `botania:fabulous_pool` result ships (O2=A): `tests/results/ingame-s5-240d63f.log`, ROW 5X2 ok |
+| 5X1 | Kekimurus has no recipe until pixie dust ships (O1-A) | O1 | deliberate difference | No `petal_apothecary/kekimurus` recipe ships (O1=A): `tests/results/ingame-s5-240d63f.log`, ROW 5X1 ok Slice 8 ships the recipe (8D1); becomes **Same** once `tests/results/ingame-s8-<commit>.log` and the flipped check in `tests/ingame-s5.sh` pass (pending s8-gamerun). |
+| 5X2 | Fabulous pool has no recipe until Alfheim ships (O2-A) | O2 | deliberate difference | No recipe with a `botania:fabulous_pool` result ships (O2=A): `tests/results/ingame-s5-240d63f.log`, ROW 5X2 ok Slice 8 ships `fabulous_pool` and `fabulous_pool_upgrade` (8D3); becomes **Same** once the s8 and the flipped s5 runs pass (pending s8-gamerun). |
 
 ## Slice 6: sparks and terrasteel
 
@@ -270,8 +271,8 @@ Scope: the Spark and its four augments, the Spark Tinkerer, the Alchemy and Conj
 | 6P3 | Right-click drops a recipe input on the plate | `PlateBlock` | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6P3 ok (right-click drops one input onto the plate; a stick stays in the hand) |
 | 6P4 | Terrasteel block/nugget conversions | jar recipes | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6P4 ok (block, 9 ingots, ingot from nuggets and 9 nuggets all craft) |
 | 6L1 | The slice-6 Lexica entries show jar text, catalyst infusion and terrasteel pages | jar entries | **Same** | `tests/results/ingame-s6-6538c5a.log`: ROW 6L1 ok (all 8 entries ship and open; no book file skipped); `tests/results/s6-book-basics-terrasteel-0.png` and `-2.png` (jar text, plate page), `s6-book-devices-mana_alchemy-1.png` and `-mana_conjuration-0.png` (catalyst under the input), `-pylon-list.png` (Natural Apparatus, 4 entries). Multiblock pages show only their title and the augment crafting pages are text only (`docs/slices/s6.md` §7, 6X1) |
-| 6X1 | Augments, Spark Tinkerer and Conjuration Catalyst have no recipe until Alfheim (O1-A) | O1 | deliberate difference | O1 = A. `tests/results/ingame-s6-6538c5a.log`: ROW 6X1 ok (the recipe manager has none of the six) |
-| 6X2 | 17 catalyst recipes are deferred until their items ship (18 before slice 7) | `docs/slices/s6.md` §3 | deliberate difference | `tests/results/ingame-s6-359e6ab.log`: ROW 6X2 ok (none of the 17 ships) |
+| 6X1 | Augments, Spark Tinkerer and Conjuration Catalyst have no recipe until Alfheim (O1-A) | O1 | deliberate difference | O1 = A. `tests/results/ingame-s6-6538c5a.log`: ROW 6X1 ok (the recipe manager has none of the six) Slice 8 ships all six recipes (8D1); becomes **Same** once the s8 run and the flipped `tests/ingame-s6.sh` check pass (pending s8-gamerun). |
+| 6X2 | 16 catalyst recipes are deferred until their items ship (17 before slice 8, 18 before slice 7) | `docs/slices/s6.md` §3 | deliberate difference | `tests/results/ingame-s6-359e6ab.log`: ROW 6X2 ok (none of the 17 ships) Slice 8 ships `elf_quartz_deconstruct`; the flipped `tests/ingame-s6.sh` count (106 catalyst, 12 plain) is pending s8-gamerun |
 | 6X3 | The spark network indicator is sent level-wide, not to the clicker only (G1) | G1 | deliberate difference | O3 = A: the engine has no per-player particle send |
 | 6X4 | No shaders on the plate, enchanter and pylon; plain alpha overlays | `docs/slices/s6.md` §7 | deliberate difference | `tests/results/s6-plate-charging.png`, `s6-enchanter-gathering.png`: plain alpha overlays |
 | 6X5 | Spark network indicator sparkles wiggle and collide with blocks instead of spawning `noClip` | `SparkleData` (`src/content/particles.rs`) | deliberate difference | `tests/results/s6-spark-indicator.png`: indicator line renders, but `SparkleData` has no `noClip` flag yet so sparkles wiggle and collide with blocks |
@@ -315,10 +316,53 @@ Scope: the mana item contract and inventory handler, the Mana Tablet, Mana Mirro
 | 7X1 | Bands work from the inventory and offhand; there is no worn ring slot (O1-A, G1) | O1 | deliberate difference | O1 = A. `docs/issues/accessory-slot.md`; `tests/results/ingame-s7-36b26b9.log`: ROW 7X1 ok |
 | 7X2 | Mana pays for durability after Unbreaking, so the extra Unbreaking roll is not applied again; armour costs differ in expectation (D1) | `docs/slices/s7.md` §1.3 | deliberate difference | D1: the engine's `damage_item` runs after Unbreaking. The random roll is not observable (`tests/results/ingame-s7-36b26b9.log`: SKIP) |
 | 7X3 | Manaweave boots do not walk on powder snow (G2) | G2 | engine-blocked | `docs/issues/powder-snow-walking.md`; `tests/results/ingame-s7-36b26b9.log`: ROW 7X3 ok (the boots sink while leather boots stand) |
-| 7X4 | The bottle's Pixie effect (O3) | O3 | deliberate difference | O3 = A: the swig is used and nothing is summoned until Slice 8; `tests/results/ingame-s7-36b26b9.log`: ROW 7X4 ok |
+| 7X4 | The bottle's Pixie effect (O3) | O3 | deliberate difference | O3 = A: the swig is used and nothing is summoned until Slice 8; `tests/results/ingame-s7-36b26b9.log`: ROW 7X4 ok Slice 8: the Pixie Friend summons a pixie that vanishes on its first tick (as 8P5); becomes **Same** once the s8 and s7 runs pass (pending s8-gamerun). |
 | 7X5 | The pick and axe place the found item's block directly instead of using the item (G3); no remaining-count overlay | G3 | deliberate difference | G3 in `docs/slices/s7.md` §12; `tests/results/ingame-s7-36b26b9.log`: ROW 7X5 ok |
 | 7X6 | A Mana Mirror whose pool is in an unloaded chunk reads 0 and pays nothing; upstream loads the chunk | `Mirror.getManaPool`, `docs/slices/s7.md` §4.2 | deliberate difference | `tests/results/probe-s7-gaps-359e6ab.log`: 123 000 by the pool, 0 and no repair 2 000 blocks away, restored on return |
 | 7X7 | The armour can be trimmed at a smithing table, and the trim draws on vanilla armour shapes over the custom model | 26.3 `#minecraft:trimmable_armor`; the jar adds no trim tag | deliberate difference | A side effect of the 26.3 armour tags the pieces need. `tests/results/s7-probe-trim.png`: a trimmed and a plain set, and the smithing result |
+
+## Slice 8: Alfheim (gateway, pixie, elementium, bifrost)
+
+Suite `tests/ingame-s8.sh`. Pin: Sunrise Dev 2026-12-02 `814d486`. Parity line: **0 / 35 Same (0.0%)** until s8-gamerun (28 rows untested; 8P4 and 8X1–8X5 deliberate differences, 8T5 engine-blocked). Every evidence cell below reads "pending s8-gamerun": the suite is written against `docs/slices/s8.md` §10 and has not run on a build yet. The run fills each cell with `tests/results/ingame-s8-<commit>.log` and the `ROW` line.
+Scope: the Elven Gateway Core and its elven trades, the Natura Pylon, the Elven Mana Spreader, the Wand of the Elven Forest, the Pixie and its handler, elementium tools and armour, the Rod of the Bifrost and the bifrost blocks, the dreamwood, glimmering, elf quartz, glass and shimmer families, the Lexica entries and the earlier slices' deferred recipes (`docs/slices/s8.md`). Row ids `8<letter><n>`: G gateway, R trade, Y pylon, S spreader, W wand, P pixie, T tools, A armour, B bifrost and rod, D blocks and data, L lexicon, X differences. Earlier rows this slice changes: 4X3, 5X1, 5X2, 6X1, 6X2, 7X4 (each cites the rows below and flips after the run).
+
+| # | Behaviour | Baseline | Status | Evidence |
+|---|---|---|---|---|
+| 8D1 | The 66 slice-8 ids and `botania:pixie` register with jar names, models, textures, tags and loot | jar lang, models, tags | untested | pending s8-gamerun |
+| 8G1 | The core opens on a valid frame (any wood axis, both orientations) when wanded; not on an invalid one | `PortalBE:240–253`, `getValidState` | untested | pending s8-gamerun |
+| 8G2 | Opening costs 200 000 split over ≥ 2 Natura pylons' pools at tick 50; fewer pylons or a short pool closes it | `lightPylons`, `consumeMana` | untested | pending s8-gamerun |
+| 8G3 | An open core takes every unflagged item in its box; trade inputs are kept; 4 ticks after the last one, one trade resolves for 500 mana | `PortalBE:131–206`, `resolveRecipes` | untested | pending s8-gamerun |
+| 8G4 | Outputs appear at + (0.5, 1.5, 0.5) and are never taken back | `spawnItem` | untested | pending s8-gamerun |
+| 8G5 | Bread makes the core explode (power 3) | `PortalBE:131–206` | untested | pending s8-gamerun |
+| 8G6 | Breaking the frame closes the core; light 15 / 0 | `getValidState`, `PortalBlock` | untested | pending s8-gamerun |
+| 8G7 | The core saves and reloads its held stacks and open state | `PortalBE` NBT | untested | pending s8-gamerun |
+| 8G8 | The swirl renders translucent and animated, fading in over 60 ticks | `PortalRender` | untested | pending s8-gamerun |
+| 8R1 | The 14 elven trades and the Lexica trade match with jar semantics | `Trade`, `LexTrade` | untested | pending s8-gamerun |
+| 8Y1 | The Natura Pylon lights while its portal is open, goes dark otherwise; particles; enchant power 15 | `PylonBE:41–108` | untested | pending s8-gamerun |
+| 8S1 | Elven spreader: 240 / 1 000, colour `0xFF45C4`, loss 80 / 4.0, motion 1.25 | `ManaSpreaderBlock$Variant` | untested | pending s8-gamerun |
+| 8W1 | The Wand of the Elven Forest crafts from dreamwood twigs and works as the wand; RARE | `Wand`, jar recipe | untested | pending s8-gamerun |
+| 8P1 | Pixie: flies at its target at 0.45, deals its damage and effect on contact, vanishes; dies after 200 ticks or without a target | `Pixie:70–102`, `baseTick` | untested | pending s8-gamerun |
+| 8P2 | Elementium armour and sword add the pixie chance; a hit by a living attacker spawns a pixie with that chance; full set adds a random effect; sword +2 damage | `PixieHandler` | untested | pending s8-gamerun |
+| 8P3 | The pixie renders with its model and sparkles | `PixieModel`, `Pixie.baseTick` | untested | pending s8-gamerun |
+| 8P4 | Pixies have 2 health, ignore their summoner's hits, and vanish when killed without a death animation (G1) | G1 | deliberate difference | `docs/issues/flying-mob-template.md`; pending s8-gamerun for the log |
+| 8P5 | The bottle's Pixie Friend summons a pixie that vanishes at once | `BottledManaItem` | untested | pending s8-gamerun |
+| 8T1 | Elementium tools have the tier stats and pay durability with mana | `Tiers`, `ToolCommons` | untested | pending s8-gamerun |
+| 8T2 | Pick deletes disposable drops (semi-disposable unless sneaking) | `ElementiumPickaxeItem` | untested | pending s8-gamerun |
+| 8T3 | Shovel breaks the falling-block column; hoe leaves moist farmland | `ElementiumShovelItem`, `ElementiumHoeItem` | untested | pending s8-gamerun |
+| 8T4 | Axe beheading table | jar loot table | untested | pending s8-gamerun |
+| 8T5 | Shears shear as manasteel shears; held-use area shearing (G2) | `ElementiumShearsItem` | engine-blocked | `docs/issues/shear-entity.md`; pending s8-gamerun for the log |
+| 8A1 | Elementium armour stats, mana, set tooltip, render | `ArmorMat`, `EArmor` | untested | pending s8-gamerun |
+| 8B1 | The rod builds a temporary 3 × 3 bridge for 750 mana; blocks vanish after their time; cooldown | `Rod`, `BifrostBE` | untested | pending s8-gamerun |
+| 8B2 | Permanent bifrost: glass, rainbow sparkles, beacon colour cycling; the rod returns from its recipe | `PermBifrost`, `SelfReturn` | untested | pending s8-gamerun |
+| 8D2 | Dreamwood and glimmering families: recipes, stripping, light 12 | jar recipes, `Blocks.addAxeStripping` | untested | pending s8-gamerun |
+| 8D3 | Elf quartz, glass, shimmer families and their recipes; Managlass infusion | jar recipes | untested | pending s8-gamerun |
+| 8D4 | Runic altar player head from a named tag or a profile book | `Head` | untested | pending s8-gamerun |
+| 8L1 | The slice-8 Lexica entries, elven trade and lore pages, the elven Lexica model | jar entries | untested | pending s8-gamerun |
+| 8X1 | The pixie handler's spawn runs at the end of the tick that hurt the player and draws from the level random (D1) | `docs/slices/s8.md` §4.4 | deliberate difference | D1; pending s8-gamerun for the log |
+| 8X2 | Pixie modifiers use 26.3 ids, not the 1.20.1 UUIDs (D2) | `docs/slices/s8.md` §4.4 | deliberate difference | D2; pending s8-gamerun for the log |
+| 8X3 | The portal multiblock page is text, not a drawn layout (O5) | O5 | deliberate difference | O5 = A; pending s8-gamerun for the log |
+| 8X4 | The Great Fairy Ring is not in this slice (O4) | O4 | deliberate difference | O4 = A; pending s8-gamerun for the log |
+| 8X5 | The Rod of the Bifrost always uses the no-proficiency range and time (O2) | O2 | deliberate difference | O2 = A; pending s8-gamerun for the log |
 
 ## Not in a slice yet (counted separately, not in any parity line)
 
