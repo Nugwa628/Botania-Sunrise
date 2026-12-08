@@ -205,7 +205,7 @@ Scope: batch 1 of the catalogues (`docs/slices/s5.md`): six generating and six f
 | 5F4 | Agricarnation grows crops (5 each, 6 ticks) | `Agri:43–127` | engine-blocked | Growth needs three reads the SDK does not expose: `is_randomly_ticking`, `is_valid_bonemeal_target` and `Class::Vegetation`. Block, binding, mana draw, HUD and readout are checked under 5F1 in `tests/ingame-s5.sh` |
 | 5F5 | Hopperhock moves items into adjacent inventories; range 6/10; frame filters; wand cycles the filter | `Hopper:62–235` | untested | |
 | 5F6 | Bellethorne damages non-players (4, witches 20; 24 each) | `Belle:51–98` | untested | |
-| 5F7 | Daffomill pushes items; wand turns it; redstone stops it | `Daffo:55–177` | untested | |
+| 5F7 | Daffomill pushes items; a sneaking wand click turns it clockwise (a plain click does not); redstone stops it | `Daffo:55–177` | untested | |
 | 5A1 | Runic Altar crafts with jar recipes; inputs by hand and throw; livingrock + wand triggers | `Altar:82–317` | untested | |
 | 5A2 | Runes used in a recipe come back out | `Altar:300–306` | untested | |
 | 5A3 | Altar takes bursts only while a recipe charges; comparator 0/1/2 | `Altar:180–189`, `:368–383` | untested | |
