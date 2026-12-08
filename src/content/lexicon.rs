@@ -22,7 +22,7 @@ use mod_api::client::hud_layout::PoseOp;
 
 use crate::mana::hud::{MANA_HUD, bar_fill};
 use crate::module::BotaniaModule;
-use crate::recipes::core::{respell_ingredient, respell_result};
+use crate::recipes::core::{RawState, respell_ingredient, respell_result};
 
 /// `botania:lexicon`.
 pub const ID: &str = "botania:lexicon";
@@ -36,6 +36,7 @@ const INDEX: &str = "botania.lexicon.index";
 const INDEX_DESCRIPTION: &str = "botania.lexicon.index.description";
 const MANA_USAGE: &str = "botaniamisc.manaUsage";
 const MANA_RATIO: &str = "botaniamisc.ratio";
+const DROP: &str = "botaniamisc.drop";
 
 /// One page of `lexicon.png` (`[0, 0, 146, 180]`); the spread is a mirrored copy and the page side by side.
 const PAGE_W: f32 = 146.0;
@@ -75,6 +76,38 @@ const ALTAR_H: f32 = 134.0;
 const ALTAR_OVERLAY: &str = "botania:textures/gui/petal_overlay.png";
 const ALTAR_RING: [f32; 2] = [49.0, 53.0];
 const ALTAR_RING_R: f32 = 32.0;
+/// Botania's `mana_infusion` template: its height down to the text, and its drop-in and take-out arrows.
+const INFUSION_H: f32 = 130.0;
+const INFUSION_OVERLAY: &str = "botania:textures/gui/mana_infusion_overlay.png";
+/// Botania's `terrasteel` template: the arrow, the input slots, and `TerraPlateComponent`'s blocks back to front.
+const TERRA_OVERLAY: &str = "botania:textures/gui/terrasteel_overlay.png";
+const TERRA_SLOTS: [[f32; 2]; 10] = [
+    [50.0, 54.0],
+    [31.0, 60.0],
+    [69.0, 60.0],
+    [12.0, 70.0],
+    [88.0, 70.0],
+    [12.0, 88.0],
+    [88.0, 88.0],
+    [30.0, 98.0],
+    [70.0, 98.0],
+    [50.0, 105.0],
+];
+const TERRA_PLATFORM_AT: [f32; 2] = [36.0, 72.0];
+const TERRA_PLATFORM: [(&str, [f32; 2]); 10] = [
+    ("botania:livingrock", [13.0, 1.0]),
+    ("minecraft:lapis_block", [20.0, 4.0]),
+    ("minecraft:lapis_block", [7.0, 4.0]),
+    ("botania:livingrock", [13.0, 8.0]),
+    ("botania:livingrock", [27.0, 8.0]),
+    ("botania:livingrock", [0.0, 8.0]),
+    ("minecraft:lapis_block", [7.0, 12.0]),
+    ("minecraft:lapis_block", [20.0, 12.0]),
+    ("botania:livingrock", [14.0, 15.0]),
+    ("botania:terra_plate", [13.0, 0.0]),
+];
+/// `ManaComponent`'s height: the label, the bar and the zoom ratio.
+const MANA_USAGE_H: f32 = 24.0;
 /// `ManaComponent`: the bar holds a full pool, a tenth of one until hovered, drawn blue at 3/4 alpha.
 const MANA_BAR_FULL: i32 = 1_000_000;
 const MANA_BAR_ZOOM: i32 = 10;
@@ -109,10 +142,17 @@ pub enum Recipe {
     },
     Infusion {
         input: Vec<Choice>,
+        /// The block that must sit under the pool.
+        catalyst: Option<String>,
         mana: u32,
         output: (String, u32),
     },
     RunicAltar {
+        inputs: Vec<Vec<Choice>>,
+        mana: u32,
+        output: (String, u32),
+    },
+    TerraPlate {
         inputs: Vec<Vec<Choice>>,
         mana: u32,
         output: (String, u32),
@@ -128,8 +168,10 @@ pub enum PageKind {
     /// One recipe at a time, cycling each second (`botania:crafting_multi`).
     CraftingMulti(Vec<String>),
     Apothecary(Vec<String>),
+    /// One recipe at a time, cycling each second, as are `TerraPlate`'s.
     Infusion(Vec<String>),
     RunicAltar(Vec<String>),
+    TerraPlate(Vec<String>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -238,6 +280,14 @@ fn ingredient_list(object: &Map<String, Value>) -> Result<Vec<Vec<Choice>>, Stri
         .collect()
 }
 
+fn catalyst(object: &Map<String, Value>) -> Result<Option<String>, String> {
+    match object.get("catalyst").map(RawState::parse).transpose()? {
+        None => Ok(None),
+        Some(RawState::Block(id)) => Ok(Some(id)),
+        Some(RawState::Tag(tag)) => Err(format!("the book cannot draw the catalyst tag {tag}")),
+    }
+}
+
 fn mana_cost(object: &Map<String, Value>) -> Result<u32, String> {
     let mana = object
         .get("mana")
@@ -248,7 +298,7 @@ fn mana_cost(object: &Map<String, Value>) -> Result<u32, String> {
 
 impl Recipe {
     /// A jar recipe: vanilla shaped/shapeless (Garden of Glass alternations read their `base`, as the port loads
-    /// them), `botania:twig_wand` (shaped), `botania:petal_apothecary`, `botania:mana_infusion` and `botania:runic_altar`.
+    /// them), `botania:twig_wand` (shaped) and Botania's apothecary, infusion, runic altar and terra plate types.
     pub fn parse(json: &Value) -> Result<Self, String> {
         let mut object = json.as_object().ok_or("recipe is not an object")?;
         if let Some(base) = object.get("base").and_then(Value::as_object) {
@@ -265,6 +315,7 @@ impl Recipe {
         if kind == "botania:mana_infusion" {
             return Ok(Self::Infusion {
                 input: ingredient(object.get("input").ok_or("missing `input`")?)?,
+                catalyst: catalyst(object)?,
                 mana: mana_cost(object)?,
                 output: output(object.get("output").ok_or("missing `output`")?)?,
             });
@@ -277,6 +328,17 @@ impl Recipe {
             });
         }
         let result = output(object.get("result").ok_or("missing `result`")?)?;
+        if kind == "botania:terra_plate" {
+            let inputs = ingredient_list(object)?;
+            if inputs.len() > TERRA_SLOTS.len() {
+                return Err(format!("more than {} ingredients", TERRA_SLOTS.len()));
+            }
+            return Ok(Self::TerraPlate {
+                inputs,
+                mana: mana_cost(object)?,
+                output: result,
+            });
+        }
         let mut cells = vec![None; 9];
         if let Some(pattern) = object.get("pattern") {
             let rows = pattern.as_array().ok_or("`pattern` is not an array")?;
@@ -332,6 +394,7 @@ impl Page {
             "petal_apothecary" => PageKind::Apothecary(recipes()?),
             "mana_infusion" => PageKind::Infusion(recipes()?),
             "runic_altar" => PageKind::RunicAltar(recipes()?),
+            "terra_plate" => PageKind::TerraPlate(recipes()?),
             other => return Err(format!("unknown page type `{other}`")),
         };
         Ok(Self {
@@ -760,23 +823,30 @@ fn recipe_height(recipe: &Recipe) -> f32 {
     match recipe {
         Recipe::Grid { .. } => GRID_H,
         Recipe::Apothecary { .. } => RING_CENTRE_Y + RING_R + 16.0 + 4.0,
-        Recipe::Infusion { .. } => 30.0,
+        Recipe::Infusion { .. } => INFUSION_H,
         Recipe::RunicAltar { .. } => ALTAR_H,
+        Recipe::TerraPlate { inputs, .. } => terra_mana_y(inputs.len()) + MANA_USAGE_H + 2.0,
     }
 }
 
-/// The recipes a page shows now (one at a time for `crafting_multi`), each with the title it draws itself.
+/// The jar's page has no mana bar: it goes under the platform and the lowest input slot in use.
+fn terra_mana_y(inputs: usize) -> f32 {
+    let platform = TERRA_PLATFORM
+        .iter()
+        .map(|(_, at)| TERRA_PLATFORM_AT[1] + at[1]);
+    let slots = TERRA_SLOTS.iter().take(inputs).map(|at| at[1]);
+    platform.chain(slots).fold(0.0, f32::max) + 17.0
+}
+
+/// The recipes a page shows now (one at a time for the cycling kinds), each with the title it draws itself.
 fn shown_recipes<'b>(book: &'b Book, look: &dyn Look, page: &Page) -> Vec<(&'b Recipe, String)> {
     let ids: &[String] = match &page.kind {
         PageKind::Text | PageKind::Image(_) => &[],
-        PageKind::CraftingMulti(ids) => {
+        PageKind::CraftingMulti(ids) | PageKind::Infusion(ids) | PageKind::TerraPlate(ids) => {
             let at = look.tick() % ids.len().max(1);
             ids.get(at..=at).unwrap_or_default()
         }
-        PageKind::Crafting(ids)
-        | PageKind::Apothecary(ids)
-        | PageKind::Infusion(ids)
-        | PageKind::RunicAltar(ids) => ids,
+        PageKind::Crafting(ids) | PageKind::Apothecary(ids) | PageKind::RunicAltar(ids) => ids,
     };
     let recipes: Vec<&Recipe> = ids.iter().filter_map(|id| book.recipes.get(id)).collect();
     let mut out: Vec<(&Recipe, String)> = Vec::new();
@@ -788,12 +858,25 @@ fn shown_recipes<'b>(book: &'b Book, look: &dyn Look, page: &Page) -> Vec<(&'b R
             (Recipe::Grid { output, .. } | Recipe::RunicAltar { output, .. }, None) => {
                 look.item_name(&output.0)
             }
+            (Recipe::Infusion { .. }, Some(title)) => look.tr(title),
+            // `ManaInfusionProcessor` heads the page with its first recipe's output, whichever is showing.
+            (Recipe::Infusion { .. }, None) => infusion_heading(book, look, page),
             _ => String::new(),
         };
         let repeated = out.first().is_some_and(|(_, first)| *first == title);
         out.push((recipe, if repeated { String::new() } else { title }));
     }
     out
+}
+
+fn infusion_heading(book: &Book, look: &dyn Look, page: &Page) -> String {
+    let PageKind::Infusion(ids) = &page.kind else {
+        return String::new();
+    };
+    match ids.first().and_then(|id| book.recipes.get(id)) {
+        Some(Recipe::Infusion { output, .. }) => look.item_name(&output.0),
+        _ => String::new(),
+    }
 }
 
 /// A recipe block's height: an untitled crafting grid gives its title's room back, as `PageDoubleRecipe` does.
@@ -804,12 +887,15 @@ fn block_height(recipe: &Recipe, title: &str) -> f32 {
     }
 }
 
-/// Whether the page draws its own title above its body; crafting and runic altar recipes title themselves.
+/// Whether the page draws its own title above its body; crafting, infusion and runic altar recipes title themselves.
 fn page_titled(page: &Page) -> bool {
     page.title.is_some()
         && !matches!(
             page.kind,
-            PageKind::Crafting(_) | PageKind::CraftingMulti(_) | PageKind::RunicAltar(_)
+            PageKind::Crafting(_)
+                | PageKind::CraftingMulti(_)
+                | PageKind::Infusion(_)
+                | PageKind::RunicAltar(_)
         )
 }
 
@@ -999,7 +1085,15 @@ impl Frame {
         );
     }
 
-    fn recipe(&mut self, look: &dyn Look, recipe: &Recipe, title: &str, x: f32, y: f32) {
+    /// `step` picks among an infusion input's alternatives.
+    fn recipe(
+        &mut self,
+        look: &dyn Look,
+        recipe: &Recipe,
+        title: &str,
+        step: usize,
+        [x, y]: [f32; 2],
+    ) {
         let cx = x + TEXT_W / 2.0;
         match recipe {
             Recipe::Grid { cells, output } => self.grid(look, cells, output, title, x, y),
@@ -1019,25 +1113,32 @@ impl Frame {
             }
             Recipe::Infusion {
                 input,
+                catalyst,
                 mana,
                 output,
             } => {
-                self.item(look.pick(input), [cx - 42.0, y + 2.0], 1);
-                self.item(
-                    Some(Shown::Id("botania:mana_pool".into())),
-                    [cx - 8.0, y + 2.0],
-                    1,
-                );
+                self.cmds.push(Cmd::Texture {
+                    id: INFUSION_OVERLAY.into(),
+                    dst: [x + 1.0, y + 16.0, 116.0, 106.0],
+                    region: ([17.0, 28.0], [116, 106], [256, 256]),
+                    argb: WHITE,
+                });
+                self.centered(look, title, x, y - 1.0);
+                self.text(format!("§r§8{}", look.tr(DROP)), [x + 27.0, y + 17.0]);
+                // One alternative a turn, as `interweaveIngredients` shows every one across the page's cycle.
+                let input = input.get(step % input.len().max(1));
+                let input = input.and_then(|c| look.pick(std::slice::from_ref(c)));
+                self.item(input, [x + 20.0, y + 41.0], 1);
+                let catalyst = catalyst.clone().map(Shown::Id);
+                self.item(catalyst, [x + 20.0, y + 65.0], 1);
+                let pool = Shown::Id("botania:mana_pool".into());
+                self.item(Some(pool), [x + 49.0, y + 41.0], 1);
                 self.item(
                     Some(Shown::Id(output.0.clone())),
-                    [cx + 26.0, y + 2.0],
+                    [x + 78.0, y + 41.0],
                     output.1,
                 );
-                let mana = format!("{mana} Mana");
-                self.text(
-                    format!("§r§3{mana}"),
-                    [cx - look.width(&mana) / 2.0, y + 19.0],
-                );
+                self.mana_usage(look, *mana, x, y + 90.0);
             }
             Recipe::RunicAltar {
                 inputs,
@@ -1063,6 +1164,34 @@ impl Frame {
                 let ring = [x + ALTAR_RING[0], y + ALTAR_RING[1]];
                 self.ring(look, inputs, ring, ALTAR_RING_R);
                 self.mana_usage(look, *mana, x, y + 100.0);
+            }
+            Recipe::TerraPlate {
+                inputs,
+                mana,
+                output,
+            } => {
+                self.cmds.push(Cmd::Texture {
+                    id: TERRA_OVERLAY.into(),
+                    dst: [x + 50.0, y + 22.0, 15.0, 29.0],
+                    region: ([65.0, 48.0], [15, 29], [256, 256]),
+                    argb: WHITE,
+                });
+                for (input, at) in inputs.iter().zip(TERRA_SLOTS) {
+                    self.item(look.pick(input), [x + at[0], y + at[1]], 1);
+                }
+                self.item(
+                    Some(Shown::Id(output.0.clone())),
+                    [x + 50.0, y + 4.0],
+                    output.1,
+                );
+                for (block, at) in TERRA_PLATFORM {
+                    let at = [
+                        x + TERRA_PLATFORM_AT[0] + at[0],
+                        y + TERRA_PLATFORM_AT[1] + at[1],
+                    ];
+                    self.item(Some(Shown::Id(block.into())), at, 1);
+                }
+                self.mana_usage(look, *mana, x, y + terra_mana_y(inputs.len()));
             }
         }
     }
@@ -1137,8 +1266,12 @@ impl Frame {
                 argb: WHITE,
             });
         }
+        let step = match &page.kind {
+            PageKind::Infusion(ids) => look.tick() / ids.len().max(1),
+            _ => look.tick(),
+        };
         for (recipe, title) in shown_recipes(book, look, page) {
-            self.recipe(look, recipe, &title, x, y);
+            self.recipe(look, recipe, &title, step, [x, y]);
             y += block_height(recipe, &title);
         }
     }
@@ -2272,6 +2405,271 @@ mod tests {
         assert_eq!(fill([0.0, 0.0]), (12.0, 12), "12 000 of 100 000");
         let hovered = [RIGHT[0] + 58.0, RIGHT[1] + 111.0];
         assert_eq!(fill(hovered), (1.0, 1), "12 000 of 1 000 000");
+    }
+
+    struct Later(usize);
+
+    impl Look for Later {
+        fn tr(&self, key: &str) -> String {
+            key.to_owned()
+        }
+        fn width(&self, text: &str) -> f32 {
+            mono(text)
+        }
+        fn item_name(&self, id: &str) -> String {
+            id.to_owned()
+        }
+        fn tick(&self) -> usize {
+            self.0
+        }
+        fn pick(&self, choices: &[Choice]) -> Option<Shown> {
+            FakeLook.pick(choices)
+        }
+    }
+
+    /// An entry whose second page, on the right, shows `recipes`.
+    fn recipe_page_book(kind: &str, title: Option<&str>, recipes: &[(&str, Value)]) -> Book {
+        let ids: Vec<String> = recipes
+            .iter()
+            .map(|(n, _)| format!("botania:{n}"))
+            .collect();
+        let mut page = serde_json::json!({"type": kind, "recipes": ids, "text": "caption"});
+        if let Some(title) = title {
+            page["title"] = title.into();
+        }
+        let mut files = vec![
+            (
+                "categories/basics".to_owned(),
+                serde_json::json!({"name": "b", "description": "d"}),
+            ),
+            (
+                "entries/basics/a".to_owned(),
+                serde_json::json!({"name": "e", "category": "basics",
+                    "pages": [{"type": "text", "text": "t"}, page]}),
+            ),
+        ];
+        files.extend(
+            recipes
+                .iter()
+                .map(|(n, json)| (format!("recipes/{n}"), json.clone())),
+        );
+        let files: Vec<(&str, Value)> =
+            files.iter().map(|(p, v)| (p.as_str(), v.clone())).collect();
+        let (book, errors) = book_of(&files);
+        assert!(errors.is_empty(), "{errors:?}");
+        book
+    }
+
+    /// The right page's items, relative to its origin, `tick` seconds after the book opened.
+    fn page_items(book: &Book, tick: usize) -> Vec<(String, [f32; 2], u32)> {
+        let mut nav = Nav::default();
+        nav.open(View::Entry(0));
+        frame(book, &nav, &Later(tick), [480.0, 270.0], [0.0, 0.0])
+            .cmds
+            .into_iter()
+            .filter_map(|c| match c {
+                Cmd::Item {
+                    item: Shown::Id(id),
+                    at,
+                    count,
+                    ..
+                } => Some((id, [at[0] - RIGHT[0], at[1] - RIGHT[1]], count)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn shown(id: &str, x: f32, y: f32, count: u32) -> (String, [f32; 2], u32) {
+        (id.to_owned(), [x, y], count)
+    }
+
+    fn infusion(name: &str) -> Value {
+        jar_json(&format!("data/botania/recipes/mana_infusion/{name}.json"))
+    }
+
+    #[test]
+    fn jar_infusion_recipes_parse_their_catalyst() {
+        let catalyst = |name: &str| match Recipe::parse(&infusion(name)) {
+            Ok(Recipe::Infusion { catalyst, .. }) => catalyst,
+            other => panic!("{name}: {other:?}"),
+        };
+        assert_eq!(
+            catalyst("oak_log_to_spruce_log").as_deref(),
+            Some("botania:alchemy_catalyst")
+        );
+        assert_eq!(
+            catalyst("redstone_dupe").as_deref(),
+            Some("botania:conjuration_catalyst")
+        );
+        assert_eq!(catalyst("manasteel"), None);
+        for (name, json) in jar_recipes("mana_infusion") {
+            let parsed = Recipe::parse(&json);
+            assert!(
+                matches!(&parsed, Ok(Recipe::Infusion { catalyst, .. })
+                    if catalyst.is_some() == json.get("catalyst").is_some()),
+                "{name}: {parsed:?}"
+            );
+        }
+        let mut tagged = infusion("redstone_dupe");
+        tagged["catalyst"] = serde_json::json!({"type": "tag", "tag": "minecraft:logs"});
+        assert!(Recipe::parse(&tagged).is_err());
+    }
+
+    #[test]
+    fn infusion_page_draws_the_catalyst_under_the_input_as_the_jar_template_does() {
+        let book = recipe_page_book(
+            "mana_infusion",
+            None,
+            &[("dupe", infusion("redstone_dupe"))],
+        );
+        assert_eq!(
+            page_items(&book, 0),
+            [
+                shown("minecraft:redstone", 20.0, 41.0, 1),
+                shown("botania:conjuration_catalyst", 20.0, 65.0, 1),
+                shown("botania:mana_pool", 49.0, 41.0, 1),
+                shown("minecraft:redstone", 78.0, 41.0, 2),
+            ]
+        );
+        let f = entry_frame(&book);
+        let texts = texts(&f);
+        assert!(texts.iter().any(|t| t.0 == "§r§0minecraft:redstone"));
+        let caption = texts.iter().find(|t| t.0.ends_with("caption")).unwrap();
+        assert_eq!(caption.1[1], RIGHT[1] + INFUSION_H);
+        assert!(caption.1[1] + LINE_H * caption.2 <= RIGHT[1] + TEXT_BOTTOM);
+        let zoom = texts.iter().find(|t| t.0.ends_with(MANA_RATIO)).unwrap();
+        assert!(zoom.1[1] + LINE_H * zoom.2 <= caption.1[1]);
+
+        let plain = recipe_page_book("mana_infusion", None, &[("steel", infusion("manasteel"))]);
+        assert_eq!(page_items(&plain, 0).len(), 3, "no catalyst slot");
+    }
+
+    #[test]
+    fn infusion_page_cycles_its_recipes_under_one_heading() {
+        let logs = [
+            ("oak", infusion("oak_log_to_spruce_log")),
+            ("spruce", infusion("spruce_log_to_birch_log")),
+        ];
+        let book = recipe_page_book("mana_infusion", None, &logs);
+        for (tick, log) in [(0, "oak"), (1, "spruce"), (2, "oak")] {
+            let items = page_items(&book, tick);
+            assert_eq!(items.len(), 4, "one recipe at a time");
+            assert_eq!(items[0].0, format!("minecraft:{log}_log"));
+        }
+        let mut nav = Nav::default();
+        nav.open(View::Entry(0));
+        let later = frame(&book, &nav, &Later(1), [480.0, 270.0], [0.0, 0.0]);
+        assert!(
+            texts(&later)
+                .iter()
+                .any(|t| t.0 == "§r§0minecraft:spruce_log")
+        );
+        let titled = recipe_page_book("mana_infusion", Some("Wood"), &logs);
+        let f = entry_frame(&titled);
+        let headings: Vec<_> = texts(&f)
+            .into_iter()
+            .filter(|t| t.0 == "§r§0Wood")
+            .collect();
+        assert_eq!(headings.len(), 1);
+        assert_eq!(headings[0].1[1], RIGHT[1] - 1.0);
+    }
+
+    #[test]
+    fn infusion_page_shows_every_alternative_input_across_its_cycle() {
+        let book = recipe_page_book(
+            "mana_infusion",
+            None,
+            &[
+                ("dust", infusion("mana_powder_dust")),
+                ("dye", infusion("mana_powder_dye")),
+            ],
+        );
+        let mut inputs: Vec<String> = (0..8)
+            .step_by(2)
+            .map(|tick| page_items(&book, tick)[0].0.clone())
+            .collect();
+        inputs.sort();
+        inputs.dedup();
+        assert_eq!(inputs.len(), 4, "{inputs:?}");
+    }
+
+    fn terrasteel() -> Value {
+        jar_json("data/botania/recipes/terra_plate/terrasteel_ingot.json")
+    }
+
+    #[test]
+    fn jar_terrasteel_recipe_parses() {
+        let parsed = Recipe::parse(&terrasteel());
+        let Ok(Recipe::TerraPlate {
+            inputs,
+            mana,
+            output,
+        }) = parsed
+        else {
+            panic!("{parsed:?}")
+        };
+        let item = |id: &str| vec![Choice::Item(id.into())];
+        assert_eq!(
+            inputs,
+            [
+                item("botania:manasteel_ingot"),
+                item("botania:mana_pearl"),
+                item("botania:mana_diamond")
+            ]
+        );
+        assert_eq!(
+            (mana, output),
+            (500_000, ("botania:terrasteel_ingot".into(), 1))
+        );
+        let mut crowded = terrasteel();
+        crowded["ingredients"] = vec![serde_json::json!({"item": "minecraft:stone"}); 11].into();
+        assert!(Recipe::parse(&crowded).is_err());
+    }
+
+    #[test]
+    fn terra_plate_page_follows_the_jar_template_with_a_mana_bar_below_it() {
+        let book = recipe_page_book("terra_plate", None, &[("steel", terrasteel())]);
+        let items = page_items(&book, 0);
+        assert_eq!(
+            items[..4],
+            [
+                shown("botania:manasteel_ingot", 50.0, 54.0, 1),
+                shown("botania:mana_pearl", 31.0, 60.0, 1),
+                shown("botania:mana_diamond", 69.0, 60.0, 1),
+                shown("botania:terrasteel_ingot", 50.0, 4.0, 1),
+            ]
+        );
+        assert_eq!(items.len(), 4 + TERRA_PLATFORM.len());
+        assert_eq!(
+            items.last(),
+            Some(&shown("botania:terra_plate", 49.0, 72.0, 1)),
+            "the plate is drawn over its platform"
+        );
+        let f = entry_frame(&book);
+        let texts = texts(&f);
+        let usage = texts.iter().find(|t| t.0.ends_with(MANA_USAGE)).unwrap();
+        let lowest = items.iter().map(|i| i.1[1] + 16.0).fold(0.0, f32::max);
+        assert!(usage.1[1] >= RIGHT[1] + lowest);
+        let zoom = texts.iter().find(|t| t.0.ends_with(MANA_RATIO)).unwrap();
+        let caption = texts.iter().find(|t| t.0.ends_with("caption")).unwrap();
+        assert!(zoom.1[1] + LINE_H * zoom.2 <= caption.1[1]);
+        assert_eq!(caption.1[1], RIGHT[1] + 130.0);
+        assert!(caption.1[1] + LINE_H * caption.2 <= RIGHT[1] + TEXT_BOTTOM);
+    }
+
+    #[test]
+    fn terra_plate_mana_bar_clears_every_input_slot_in_use() {
+        for n in 1..=TERRA_SLOTS.len() {
+            let mut json = terrasteel();
+            json["ingredients"] = vec![serde_json::json!({"item": "minecraft:stone"}); n].into();
+            let book = recipe_page_book("terra_plate", None, &[("steel", json)]);
+            let lowest = page_items(&book, 0)
+                .iter()
+                .map(|i| i.1[1] + 16.0)
+                .fold(0.0, f32::max);
+            assert!(terra_mana_y(n) >= lowest, "{n} inputs");
+            assert!(terra_mana_y(n) + MANA_USAGE_H <= TEXT_BOTTOM, "{n} inputs");
+        }
     }
 
     #[test]
