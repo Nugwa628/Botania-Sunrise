@@ -1,1 +1,23 @@
-# Slice 6, lane s6-spark-changer: Spark Tinkerer block and item (docs/slices/s6.md §2).
+# Slice 6, lane s6-spark-changer: the Spark Tinkerer (docs/slices/s6.md §2); no recipe until Alfheim ships (O1-A).
+description = "s6-spark-changer: Spark Tinkerer"
+
+blockstates = ["spark_changer"]
+block_models = ["spark_changer", "shapes/three_high_bottom_top"]
+item_models = ["spark_changer"]
+items = ["spark_changer"]
+textures = ["block/spark_changer_bottom", "block/spark_changer_side", "block/spark_changer_top"]
+loot_blocks = ["spark_changer"]
+lang = ["block.botania.spark_changer"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = ["botania:spark_changer"]
+
+# BotaniaBlocks.sparkChanger copies livingrock; waterloggable, 3 pixels high, `powered` starts true.
+[authored."data/botania/sunrise/block/spark_changer.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, occludes = false, requires_tool = true, sounds = "minecraft:stone" }
+state_properties = { powered = { type = "boolean" }, waterlogged = { type = "boolean" } }
+default_state = { powered = "true", waterlogged = "false" }
+shapes = { default = [[0.0, 0.0, 0.0, 1.0, 0.1875, 1.0]] }
