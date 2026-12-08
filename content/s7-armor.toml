@@ -1,2 +1,202 @@
-# Slice 7, lane s7-armor (docs/slices/s7.md §8): populated by s7-armor.
+# Slice 7, lane s7-armor: Manasteel and Manaweave armour (docs/slices/s7.md §8). Format: docs/assets.md.
 description = "s7-armor: Manasteel and Manaweave armour, equipment assets and equip sounds"
+
+# The jar's manaweave models override to holiday textures, which are out of scope.
+item_models = [
+  "manasteel_helmet", "manasteel_chestplate", "manasteel_leggings", "manasteel_boots",
+  { name = "manaweave_helmet", transform = "drop_overrides" },
+  { name = "manaweave_chestplate", transform = "drop_overrides" },
+  { name = "manaweave_leggings", transform = "drop_overrides" },
+  { name = "manaweave_boots", transform = "drop_overrides" },
+]
+items = [
+  "manasteel_helmet", "manasteel_chestplate", "manasteel_leggings", "manasteel_boots",
+  "manaweave_helmet", "manaweave_chestplate", "manaweave_leggings", "manaweave_boots",
+]
+textures = [
+  "item/manasteel_helmet", "item/manasteel_chestplate", "item/manasteel_leggings", "item/manasteel_boots",
+  "item/manaweave_helmet", "item/manaweave_chestplate", "item/manaweave_leggings", "item/manaweave_boots",
+  # The 64x128 textures of the custom models (src/client/armor_render.rs).
+  "model/armor_manasteel", "model/armor_manaweave",
+]
+recipes = [
+  "manasteel_helmet", "manasteel_chestplate", "manasteel_leggings", "manasteel_boots",
+  "manaweave_helmet", "manaweave_chestplate", "manaweave_leggings", "manaweave_boots",
+]
+sounds = ["equip_manasteel", "equip_manaweave"]
+lang = [
+  "item.botania.manasteel_helmet", "item.botania.manasteel_chestplate", "item.botania.manasteel_leggings",
+  "item.botania.manasteel_boots", "item.botania.manaweave_helmet", "item.botania.manaweave_chestplate",
+  "item.botania.manaweave_leggings", "item.botania.manaweave_boots",
+  "botaniamisc.shiftinfo", "botaniamisc.armorset", "botania.armorset.manasteel.name",
+  "botania.armorset.manasteel.desc", "botania.armorset.manaweave.name", "botania.armorset.manaweave.desc0",
+  "botania.armorset.manaweave.desc1", "botania.subtitle.equipManasteel", "botania.subtitle.equipManaweave",
+]
+
+[[tags]]
+registry = "item"
+tag = "botania:mana_using_items"
+values = [
+  "botania:manasteel_boots", "botania:manasteel_chestplate", "botania:manasteel_helmet", "botania:manasteel_leggings",
+  "botania:manaweave_boots", "botania:manaweave_chestplate", "botania:manaweave_helmet", "botania:manaweave_leggings",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:freeze_immune_wearables"
+values = [
+  "botania:manaweave_helmet", "botania:manaweave_chestplate", "botania:manaweave_leggings", "botania:manaweave_boots",
+]
+
+# 26.3's form of the jar's forge:armors/*: these feed c:armors/humanoid and the enchantable/* armour tags.
+[[tags]]
+registry = "item"
+tag = "minecraft:head_armor"
+authored_values = ["botania:manasteel_helmet", "botania:manaweave_helmet"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:chest_armor"
+authored_values = ["botania:manasteel_chestplate", "botania:manaweave_chestplate"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:leg_armor"
+authored_values = ["botania:manasteel_leggings", "botania:manaweave_leggings"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:foot_armor"
+authored_values = ["botania:manasteel_boots", "botania:manaweave_boots"]
+
+# Equipment assets back the custom models; the game draws a model once per layer, so each wearer kind needs one.
+[authored."assets/botania/equipment/manasteel.json".layers]
+humanoid = [{ texture = "botania:manasteel" }]
+humanoid_baby = [{ texture = "botania:manasteel" }]
+humanoid_leggings = [{ texture = "botania:manasteel" }]
+
+[authored."assets/botania/equipment/manaweave.json".layers]
+humanoid = [{ texture = "botania:manaweave" }]
+humanoid_baby = [{ texture = "botania:manaweave" }]
+humanoid_leggings = [{ texture = "botania:manaweave" }]
+
+[[files]]
+from = "assets/botania/textures/model/armor_manasteel.png"
+to = "assets/botania/textures/entity/equipment/humanoid/manasteel.png"
+
+[[files]]
+from = "assets/botania/textures/model/armor_manasteel.png"
+to = "assets/botania/textures/entity/equipment/humanoid_baby/manasteel.png"
+
+[[files]]
+from = "assets/botania/textures/model/armor_manasteel.png"
+to = "assets/botania/textures/entity/equipment/humanoid_leggings/manasteel.png"
+
+[[files]]
+from = "assets/botania/textures/model/armor_manaweave.png"
+to = "assets/botania/textures/entity/equipment/humanoid/manaweave.png"
+
+[[files]]
+from = "assets/botania/textures/model/armor_manaweave.png"
+to = "assets/botania/textures/entity/equipment/humanoid_baby/manaweave.png"
+
+[[files]]
+from = "assets/botania/textures/model/armor_manaweave.png"
+to = "assets/botania/textures/entity/equipment/humanoid_leggings/manaweave.png"
+
+# ArmorMat: durability 16x / 5x of 13/15/16/11 (feet to head), defence 2/5/6/2 and 1/2/3/1, enchantability 18.
+[authored."data/botania/sunrise/item/manasteel_helmet.json"]
+template = "minecraft:iron_helmet"
+
+[authored."data/botania/sunrise/item/manasteel_helmet.json".components]
+"minecraft:max_damage" = 176
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "#botania:manasteel_ingots" }
+"minecraft:equippable" = { slot = "head", equip_sound = "botania:equip_manasteel", asset_id = "botania:manasteel" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.helmet", amount = 2.0, operation = "add_value", slot = "head" },
+]
+
+[authored."data/botania/sunrise/item/manasteel_chestplate.json"]
+template = "minecraft:iron_chestplate"
+
+[authored."data/botania/sunrise/item/manasteel_chestplate.json".components]
+"minecraft:max_damage" = 256
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "#botania:manasteel_ingots" }
+"minecraft:equippable" = { slot = "chest", equip_sound = "botania:equip_manasteel", asset_id = "botania:manasteel" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.chestplate", amount = 6.0, operation = "add_value", slot = "chest" },
+]
+
+[authored."data/botania/sunrise/item/manasteel_leggings.json"]
+template = "minecraft:iron_leggings"
+
+[authored."data/botania/sunrise/item/manasteel_leggings.json".components]
+"minecraft:max_damage" = 240
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "#botania:manasteel_ingots" }
+"minecraft:equippable" = { slot = "legs", equip_sound = "botania:equip_manasteel", asset_id = "botania:manasteel" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.leggings", amount = 5.0, operation = "add_value", slot = "legs" },
+]
+
+[authored."data/botania/sunrise/item/manasteel_boots.json"]
+template = "minecraft:iron_boots"
+
+[authored."data/botania/sunrise/item/manasteel_boots.json".components]
+"minecraft:max_damage" = 208
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "#botania:manasteel_ingots" }
+"minecraft:equippable" = { slot = "feet", equip_sound = "botania:equip_manasteel", asset_id = "botania:manasteel" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.boots", amount = 2.0, operation = "add_value", slot = "feet" },
+]
+
+[authored."data/botania/sunrise/item/manaweave_helmet.json"]
+template = "minecraft:iron_helmet"
+
+[authored."data/botania/sunrise/item/manaweave_helmet.json".components]
+"minecraft:max_damage" = 55
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "botania:manaweave_cloth" }
+"minecraft:equippable" = { slot = "head", equip_sound = "botania:equip_manaweave", asset_id = "botania:manaweave" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.helmet", amount = 1.0, operation = "add_value", slot = "head" },
+]
+
+[authored."data/botania/sunrise/item/manaweave_chestplate.json"]
+template = "minecraft:iron_chestplate"
+
+[authored."data/botania/sunrise/item/manaweave_chestplate.json".components]
+"minecraft:max_damage" = 80
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "botania:manaweave_cloth" }
+"minecraft:equippable" = { slot = "chest", equip_sound = "botania:equip_manaweave", asset_id = "botania:manaweave" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.chestplate", amount = 3.0, operation = "add_value", slot = "chest" },
+]
+
+[authored."data/botania/sunrise/item/manaweave_leggings.json"]
+template = "minecraft:iron_leggings"
+
+[authored."data/botania/sunrise/item/manaweave_leggings.json".components]
+"minecraft:max_damage" = 75
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "botania:manaweave_cloth" }
+"minecraft:equippable" = { slot = "legs", equip_sound = "botania:equip_manaweave", asset_id = "botania:manaweave" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.leggings", amount = 2.0, operation = "add_value", slot = "legs" },
+]
+
+[authored."data/botania/sunrise/item/manaweave_boots.json"]
+template = "minecraft:iron_boots"
+
+[authored."data/botania/sunrise/item/manaweave_boots.json".components]
+"minecraft:max_damage" = 65
+"minecraft:enchantable" = { value = 18 }
+"minecraft:repairable" = { items = "botania:manaweave_cloth" }
+"minecraft:equippable" = { slot = "feet", equip_sound = "botania:equip_manaweave", asset_id = "botania:manaweave" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.boots", amount = 1.0, operation = "add_value", slot = "feet" },
+]
