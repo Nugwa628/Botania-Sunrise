@@ -36,7 +36,7 @@ const MODULES: &[&[&dyn BotaniaModule]] = &[
     recipes::MODULES,
 ];
 
-fn modules() -> impl Iterator<Item = &'static dyn BotaniaModule> {
+pub(crate) fn modules() -> impl Iterator<Item = &'static dyn BotaniaModule> {
     MODULES.iter().flat_map(|list| list.iter().copied())
 }
 

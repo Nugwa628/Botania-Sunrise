@@ -13,7 +13,8 @@ pub use super::apothecary::ApothecaryRecipe;
 pub use super::daisy::DaisyRecipe;
 pub use super::infusion::InfusionRecipe;
 pub use super::runic::RunicRecipe;
-use super::{apothecary, daisy, infusion, runic};
+pub use super::terra_plate::TerraPlateRecipe;
+use super::{apothecary, daisy, infusion, runic, terra_plate};
 use crate::module::BotaniaModule;
 use crate::state::{compound, read_bool};
 
@@ -123,23 +124,31 @@ pub const INVENTORY_KEY: &str = "Items";
 pub const SLOT_KEY: &str = "Slot";
 
 /// The recipe types Botania declares (`BotaniaRecipeTypes`), the machines' own.
-pub const RECIPE_TYPES: [&str; 4] = [apothecary::TYPE, infusion::TYPE, daisy::TYPE, runic::TYPE];
+pub const RECIPE_TYPES: [&str; 5] = [
+    apothecary::TYPE,
+    infusion::TYPE,
+    daisy::TYPE,
+    runic::TYPE,
+    terra_plate::TYPE,
+];
 
 type Check = fn(&Value) -> Result<(), String>;
 
 /// Each machine serializer and the recipe type it loads into.
-const SERIALIZERS: [(&str, &str, Check); 5] = [
+const SERIALIZERS: [(&str, &str, Check); 6] = [
     (runic::TYPE, runic::TYPE, runic::check),
     (apothecary::TYPE, apothecary::TYPE, apothecary::check),
     (infusion::TYPE, infusion::TYPE, infusion::check),
     (daisy::TYPE, daisy::TYPE, daisy::check),
     (daisy::STATE_COPYING, daisy::TYPE, daisy::check_copying),
+    (terra_plate::TYPE, terra_plate::TYPE, terra_plate::check),
 ];
 
 static APOTHECARY: RwLock<Option<Arc<[ApothecaryRecipe]>>> = RwLock::new(None);
 static INFUSION: RwLock<Option<Arc<[InfusionRecipe]>>> = RwLock::new(None);
 static DAISY: RwLock<Option<Arc<[DaisyRecipe]>>> = RwLock::new(None);
 static RUNIC: RwLock<Option<Arc<[RunicRecipe]>>> = RwLock::new(None);
+static TERRA_PLATE: RwLock<Option<Arc<[TerraPlateRecipe]>>> = RwLock::new(None);
 
 fn cached<T>(cache: &RwLock<Option<Arc<[T]>>>) -> Arc<[T]> {
     cache
@@ -175,6 +184,12 @@ pub fn daisy() -> Arc<[DaisyRecipe]> {
 #[must_use]
 pub fn runic() -> Arc<[RunicRecipe]> {
     cached(&RUNIC)
+}
+
+/// The loaded `botania:terra_plate` recipes, in recipe-manager order.
+#[must_use]
+pub fn terra_plate() -> Arc<[TerraPlateRecipe]> {
+    cached(&TERRA_PLATE)
 }
 
 /// `PetalsRecipe.matches`: each slot takes the first remaining input that `accepts` it, and none may remain.
@@ -409,6 +424,10 @@ impl BotaniaModule for RecipeCoreModule {
         publish(&INFUSION, load(cx, infusion::TYPE, infusion::decode));
         publish(&DAISY, load(cx, daisy::TYPE, daisy::decode));
         publish(&RUNIC, load(cx, runic::TYPE, runic::decode));
+        publish(
+            &TERRA_PLATE,
+            load(cx, terra_plate::TYPE, terra_plate::decode),
+        );
     }
 }
 
@@ -550,5 +569,7 @@ pub(crate) mod tests {
                 "{name}"
             );
         }
+        assert!(RECIPE_TYPES.contains(&terra_plate::TYPE));
+        assert!(terra_plate().is_empty());
     }
 }

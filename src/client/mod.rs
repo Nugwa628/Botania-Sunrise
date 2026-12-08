@@ -2,10 +2,14 @@
 pub mod altar_hud;
 pub mod apothecary_render;
 pub mod burst_fx;
+pub mod enchanter_render;
 pub mod fx;
 pub mod hud;
 pub mod pool_render;
+pub mod pylon_render;
+pub mod spark_render;
 pub mod spreader_render;
+pub mod terra_plate_render;
 
 use crate::module::BotaniaModule;
 
@@ -17,4 +21,8 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &hud::HudModule,
     &altar_hud::AltarHudModule,
     &pool_render::PoolRenderModule,
+    &spark_render::SparkRenderModule,
+    &enchanter_render::EnchanterRenderModule,
+    &pylon_render::PylonRenderModule,
+    &terra_plate_render::TerraPlateRenderModule,
 ];

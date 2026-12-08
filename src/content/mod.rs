@@ -1,6 +1,8 @@
 //! The blocks and entities, one module each; the coordinator adds each new module's `mod` line and `MODULES` entry.
 pub mod apothecary;
 pub mod burst;
+pub mod catalyst;
+pub mod enchanter;
 pub mod endoflame;
 pub mod flowers;
 pub mod lens;
@@ -11,8 +13,12 @@ pub mod particles;
 pub mod petals;
 pub mod pool;
 pub mod pure_daisy;
+pub mod pylon;
 pub mod runic_altar;
+pub mod spark;
+pub mod spark_changer;
 pub mod spreader;
+pub mod terra_plate;
 pub mod wand;
 
 use crate::module::BotaniaModule;
@@ -46,4 +52,10 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &flowers::functional::daffomill::DaffomillModule,
     &runic_altar::RunicAltarModule,
     &lens::LensModule,
+    &spark::SparkModule,
+    &spark_changer::SparkChangerModule,
+    &catalyst::CatalystModule,
+    &pylon::PylonModule,
+    &enchanter::EnchanterModule,
+    &terra_plate::TerraPlateModule,
 ];

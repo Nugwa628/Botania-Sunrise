@@ -11,7 +11,8 @@ use mod_api::{
     ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
 };
 
-use crate::client::hud::WandHudBlock;
+use crate::client::hud::{WandHudBlock, WandHudEntity};
+use crate::content::spark::SparkAttachable;
 use crate::content::wand::{BindableBlock, WandableBlock};
 use crate::mana::ManaBlock;
 
@@ -33,6 +34,16 @@ pub trait BotaniaModule: Sync {
 
     /// The block whose wand HUD this module draws ([`crate::client::hud::hud_at`]), if any.
     fn wand_hud(&self) -> Option<&'static dyn WandHudBlock> {
+        None
+    }
+
+    /// The entity whose wand HUD this module draws ([`crate::client::hud::hud_for_entity`]), if any.
+    fn wand_hud_entity(&self) -> Option<&'static dyn WandHudEntity> {
+        None
+    }
+
+    /// The block this module lets a spark attach above ([`crate::content::spark::attachable_at`]), if any.
+    fn spark_attachable(&self) -> Option<&'static dyn SparkAttachable> {
         None
     }
 
