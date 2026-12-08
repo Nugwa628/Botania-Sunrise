@@ -9,7 +9,7 @@ use mod_api::{
 use crate::content::particles::{SPARKLE, SparkleData, WISP, WispData, math_random};
 use crate::content::petals::{COLOURS, PETAL_COLOURS, mystical_flower};
 use crate::module::BotaniaModule;
-use crate::state::{self, compound, key, read_bool};
+use crate::state::{self, compound, key, whole_number};
 
 /// `BotaniaBlocks.manaPylon`.
 pub const ID: &str = "botania:mana_pylon";
@@ -45,7 +45,10 @@ pub fn read(nbt: &Compound) -> Pylon {
         _ => None,
     };
     Pylon {
-        activated: read_bool(nbt, KEY_ACTIVATED, false),
+        activated: nbt
+            .get(&key(KEY_ACTIVATED))
+            .and_then(whole_number)
+            .is_some_and(|value| value != 0),
         center,
     }
 }
@@ -270,7 +273,11 @@ impl BotaniaModule for PylonModule {
             return None;
         }
         let nbt = host.block_entity(level, pos)?.data(host)?;
-        Some(readout(&read(&nbt), pos))
+        let mut pylon = read(&nbt);
+        pylon.center = pylon
+            .center
+            .filter(|at| block_is(host, level, *at, ENCHANTER_ID));
+        Some(readout(&pylon, pos))
     }
 }
 
@@ -409,6 +416,20 @@ mod tests {
                     center: None
                 }
             );
+        }
+    }
+
+    #[test]
+    fn activated_reads_any_whole_number() {
+        for (tag, expected) in [
+            (Tag::Byte(1), true),
+            (Tag::Byte(0), false),
+            (Tag::Int(1), true),
+            (Tag::Short(0), false),
+            (Tag::String("1".into()), false),
+        ] {
+            let nbt = compound(vec![(KEY_ACTIVATED, tag)]);
+            assert_eq!(read(&nbt).activated, expected);
         }
     }
 
