@@ -5,6 +5,7 @@ use mod_api::{
     RegistrationContext, ServerHost, Tag,
 };
 
+use crate::content::flowers::generating::rosa_arcana::read_enchantments;
 use crate::module::BotaniaModule;
 use crate::state::{key, whole_number};
 
@@ -16,6 +17,9 @@ pub const OFFHAND_SLOT: i32 = -106;
 
 /// `ItemPlace::PlayerSlot` slot numbers for armour (feet to head).
 pub const ARMOR_SLOTS: [i32; 4] = [100, 101, 102, 103];
+
+/// `inventory.items` size: the slots the handler scans before the offhand.
+const INVENTORY_SLOTS: i32 = 36;
 
 const KEY_MANA: &str = "mana";
 const KEY_CREATIVE: &str = "creative";
@@ -194,7 +198,246 @@ pub fn edit(place: &ItemPlace, host: &mut dyn ServerHost, f: impl FnOnce(&mut Ma
     .is_ok()
 }
 
-/// Request up to `n` mana from `player`'s inventory (seam stub; s7-mana-item implements).
+/// One mana item found in the player's inventory.
+struct Held<'a> {
+    slot: i32,
+    id: String,
+    item: &'a dyn ManaItem,
+    data: ManaData,
+    count: i32,
+}
+
+impl Held<'_> {
+    fn mana(&self) -> i32 {
+        self.item.mana(&self.data, self.count)
+    }
+}
+
+/// The stack asking for or offering mana; an absent one is a request with no stack behind it.
+struct Requester<'a> {
+    slot: Option<i32>,
+    id: String,
+    item: Option<&'a dyn ManaItem>,
+    data: ManaData,
+}
+
+impl<'a> Requester<'a> {
+    fn none() -> Self {
+        Self {
+            slot: None,
+            id: String::new(),
+            item: None,
+            data: ManaData::default(),
+        }
+    }
+
+    fn is(&self, held: &Held<'_>) -> bool {
+        self.slot == Some(held.slot)
+    }
+
+    fn accepts_from(&self, source: &Held<'_>) -> bool {
+        self.item
+            .is_none_or(|item| item.can_receive_from(&self.data, Source::Item(&source.id)))
+    }
+
+    fn exports_to_items(&self) -> bool {
+        self.item
+            .is_none_or(|item| item.can_export_to_item(&self.data))
+    }
+}
+
+/// What a planned request takes: the mana found and the per-slot amounts to remove.
+struct Taken {
+    got: i32,
+    removals: Vec<(i32, i32)>,
+}
+
+/// `requestMana` / `requestManaExact` over a snapshot: walk in order, take `min(n - got, mana)` from each source.
+fn plan_request(held: &[Held<'_>], requester: &Requester<'_>, n: i32) -> Taken {
+    let mut taken = Taken {
+        got: 0,
+        removals: Vec::new(),
+    };
+    for source in held {
+        if requester.is(source)
+            || !source.item.can_export_to_item(&source.data)
+            || source.mana() <= 0
+            || !requester.accepts_from(source)
+        {
+            continue;
+        }
+        let take = (n - taken.got).min(source.mana());
+        taken.removals.push((source.slot, take));
+        taken.got += take;
+        if taken.got >= n {
+            break;
+        }
+    }
+    taken
+}
+
+/// `dispatchMana` / `dispatchManaExact`: the first slot that accepts and can hold the mana, with the amount it takes in.
+fn plan_dispatch(
+    held: &[Held<'_>],
+    requester: &Requester<'_>,
+    n: i32,
+    exact: bool,
+) -> Option<(i32, i32)> {
+    held.iter().find_map(|target| {
+        if requester.is(target)
+            || !target
+                .item
+                .can_receive_from(&target.data, Source::Item(&requester.id))
+            || !requester.exports_to_items()
+        {
+            return None;
+        }
+        let total = i64::from(target.mana()) + i64::from(n);
+        let max = i64::from(target.item.max_mana(&target.data, target.count));
+        if exact && total > max {
+            return None;
+        }
+        let taken = if total <= max {
+            n
+        } else {
+            (max - i64::from(target.mana())) as i32
+        };
+        Some((target.slot, taken.max(0)))
+    })
+}
+
+/// The slots the handler scans, in order: `inventory.items`, then the offhand (O1: no accessories).
+fn discovery_slots() -> impl Iterator<Item = i32> {
+    (0..INVENTORY_SLOTS).chain(std::iter::once(OFFHAND_SLOT))
+}
+
+fn collect<'a>(
+    host: &mut dyn ServerHost,
+    player: PlayerRef,
+    lookup: &impl Fn(&str) -> Option<&'a dyn ManaItem>,
+) -> Vec<Held<'a>> {
+    let uuid = player.uuid();
+    discovery_slots()
+        .filter_map(|slot| {
+            let place = ItemPlace::PlayerSlot { player: uuid, slot };
+            let (key, count, data) =
+                place.with_stack(host, |view| (view.item(), view.count(), read_view(&view)))?;
+            let id = key.id(&*host)?.to_owned();
+            let item = lookup(&id)?;
+            Some(Held {
+                slot,
+                id,
+                item,
+                data,
+                count: i32::try_from(count).unwrap_or(i32::MAX),
+            })
+        })
+        .collect()
+}
+
+/// The requesting stack; `None` when `stack_place` names a place with nothing in it (upstream answers nothing for an empty stack).
+fn requester_at<'a>(
+    host: &mut dyn ServerHost,
+    stack_place: Option<&ItemPlace>,
+    lookup: &impl Fn(&str) -> Option<&'a dyn ManaItem>,
+) -> Option<Requester<'a>> {
+    let Some(place) = stack_place else {
+        return Some(Requester::none());
+    };
+    let (key, data) = place.with_stack(host, |view| (view.item(), read_view(&view)))?;
+    let id = key.id(&*host)?.to_owned();
+    let slot = match place {
+        ItemPlace::PlayerSlot { slot, .. } => Some(*slot),
+        _ => None,
+    };
+    Some(Requester {
+        slot,
+        item: lookup(&id),
+        id,
+        data,
+    })
+}
+
+/// Write each `(slot, delta)` of mana into the held item at that slot in one transaction.
+fn apply(
+    host: &mut dyn ServerHost,
+    player: PlayerRef,
+    held: &[Held<'_>],
+    deltas: &[(i32, i32)],
+) -> bool {
+    let uuid = player.uuid();
+    host.transaction(|host, tx| {
+        for &(slot, delta) in deltas {
+            let Some(target) = held.iter().find(|h| h.slot == slot) else {
+                continue;
+            };
+            ItemPlace::PlayerSlot { player: uuid, slot }
+                .edit(host, tx, |editor| {
+                    let mut data = editor.get(&ManaItemComponent).unwrap_or_default();
+                    target.item.add_mana(&mut data, target.count, delta);
+                    let _ = editor.set(&ManaItemComponent, data);
+                })
+                .map_err(|_| ())?;
+        }
+        Ok::<(), ()>(())
+    })
+    .is_ok()
+}
+
+fn registry_lookup(id: &str) -> Option<&'static dyn ManaItem> {
+    mana_item(id)
+}
+
+/// The mana found for a request, `None` for an empty requester, a short exact request or a failed write.
+fn request_with<'a>(
+    host: &mut dyn ServerHost,
+    stack_place: Option<&ItemPlace>,
+    player: PlayerRef,
+    n: i32,
+    remove: bool,
+    exact: bool,
+    lookup: &impl Fn(&str) -> Option<&'a dyn ManaItem>,
+) -> Option<i32> {
+    let requester = requester_at(host, stack_place, lookup)?;
+    let held = collect(host, player, lookup);
+    let taken = plan_request(&held, &requester, n);
+    if exact && taken.got != n {
+        return None;
+    }
+    if remove {
+        let deltas: Vec<(i32, i32)> = taken
+            .removals
+            .iter()
+            .filter(|(_, take)| *take != 0)
+            .map(|&(slot, take)| (slot, -take))
+            .collect();
+        if !apply(host, player, &held, &deltas) {
+            return None;
+        }
+    }
+    Some(taken.got)
+}
+
+/// The mana the target takes in, `None` when nothing accepts, the requester is empty or the write fails.
+fn dispatch_with<'a>(
+    host: &mut dyn ServerHost,
+    stack_place: Option<&ItemPlace>,
+    player: PlayerRef,
+    n: i32,
+    add: bool,
+    exact: bool,
+    lookup: &impl Fn(&str) -> Option<&'a dyn ManaItem>,
+) -> Option<i32> {
+    let requester = requester_at(host, stack_place, lookup)?;
+    let held = collect(host, player, lookup);
+    let (slot, taken) = plan_dispatch(&held, &requester, n, exact)?;
+    if add && !apply(host, player, &held, &[(slot, n)]) {
+        return None;
+    }
+    Some(taken)
+}
+
+/// Request up to `n` mana from `player`'s inventory and offhand, answering how much was found (`Handler.requestMana`).
 pub fn request_mana(
     host: &mut dyn ServerHost,
     stack_place: Option<&ItemPlace>,
@@ -202,11 +445,19 @@ pub fn request_mana(
     n: i32,
     remove: bool,
 ) -> i32 {
-    let _ = (host, stack_place, player, n, remove);
-    0
+    request_with(
+        host,
+        stack_place,
+        player,
+        n,
+        remove,
+        false,
+        &registry_lookup,
+    )
+    .unwrap_or(0)
 }
 
-/// Request all `n` mana or none from `player`'s inventory (seam stub; s7-mana-item implements).
+/// Request all `n` mana or none (`Handler.requestManaExact`).
 pub fn request_mana_exact(
     host: &mut dyn ServerHost,
     stack_place: Option<&ItemPlace>,
@@ -214,11 +465,10 @@ pub fn request_mana_exact(
     n: i32,
     remove: bool,
 ) -> bool {
-    let _ = (host, stack_place, player, n, remove);
-    false
+    request_with(host, stack_place, player, n, remove, true, &registry_lookup).is_some()
 }
 
-/// Dispatch up to `n` mana into `player`'s inventory (seam stub; s7-mana-item implements).
+/// Dispatch up to `n` mana into the first accepting item, answering how much it takes in (`Handler.dispatchMana`).
 pub fn dispatch_mana(
     host: &mut dyn ServerHost,
     stack_place: Option<&ItemPlace>,
@@ -226,11 +476,10 @@ pub fn dispatch_mana(
     n: i32,
     add: bool,
 ) -> i32 {
-    let _ = (host, stack_place, player, n, add);
-    0
+    dispatch_with(host, stack_place, player, n, add, false, &registry_lookup).unwrap_or(0)
 }
 
-/// Dispatch all `n` mana into the first eligible item (seam stub; s7-mana-item implements).
+/// Dispatch all `n` mana into the first accepting item that can hold it (`Handler.dispatchManaExact`).
 pub fn dispatch_mana_exact(
     host: &mut dyn ServerHost,
     stack_place: Option<&ItemPlace>,
@@ -238,15 +487,29 @@ pub fn dispatch_mana_exact(
     n: i32,
     add: bool,
 ) -> bool {
-    let _ = (host, stack_place, player, n, add);
-    false
+    dispatch_with(host, stack_place, player, n, add, true, &registry_lookup).is_some()
 }
 
-/// Full tool mana discount from armour set bonuses and Unbreaking (seam stub; s7-mana-item implements).
+const UNBREAKING: &str = "minecraft:unbreaking";
+const ENCHANTMENTS: &str = "minecraft:enchantments";
+
+fn unbreaking_level(patch: &Compound) -> u32 {
+    read_enchantments(patch, ENCHANTMENTS)
+        .into_iter()
+        .find_map(|(id, level)| (id == UNBREAKING).then_some(level))
+        .unwrap_or(0)
+}
+
+/// Full tool mana discount: the armour slots' set bonuses, then Unbreaking × 0.05 (`Handler.getFullDiscountForTools`).
 #[must_use]
 pub fn full_discount_for_tools(host: &dyn Host, stack: &ItemStack, player: PlayerRef) -> f32 {
-    let _ = (host, stack, player);
-    0.0
+    let armor: f32 = ARMOR_SLOTS.iter().fold(0.0, |sum, &slot| {
+        sum + crate::content::armor::discount(host, player, slot)
+    });
+    let unbreaking = stack
+        .components()
+        .map_or(0, |components| unbreaking_level(components.as_nbt()));
+    armor + unbreaking as f32 * 0.05
 }
 
 /// Apply `discount` to a mana cost `n`: `(n as f32 * max(0, 1 - discount)) as i32`.
@@ -255,7 +518,11 @@ pub fn discount_for_tool(n: i32, discount: f32) -> i32 {
     (n as f32 * (1.0 - discount).max(0.0)) as i32
 }
 
-/// Request up to `n` discounted mana for a tool (seam stub; s7-mana-item implements).
+fn discounted(host: &mut dyn ServerHost, stack: &ItemStack, player: PlayerRef, n: i32) -> i32 {
+    discount_for_tool(n, full_discount_for_tools(&*host, stack, player))
+}
+
+/// Request up to `n` mana for a tool, after its discount (`Handler.requestManaForTool`).
 pub fn request_mana_for_tool(
     host: &mut dyn ServerHost,
     stack: &ItemStack,
@@ -264,11 +531,11 @@ pub fn request_mana_for_tool(
     n: i32,
     remove: bool,
 ) -> i32 {
-    let _ = (host, stack, stack_place, player, n, remove);
-    0
+    let cost = discounted(host, stack, player, n);
+    request_mana(host, stack_place, player, cost, remove)
 }
 
-/// Request all `n` discounted mana or none for a tool (seam stub; s7-mana-item implements).
+/// Request all `n` mana for a tool, after its discount, or none (`Handler.requestManaExactForTool`).
 pub fn request_mana_exact_for_tool(
     host: &mut dyn ServerHost,
     stack: &ItemStack,
@@ -277,11 +544,11 @@ pub fn request_mana_exact_for_tool(
     n: i32,
     remove: bool,
 ) -> bool {
-    let _ = (host, stack, stack_place, player, n, remove);
-    false
+    let cost = discounted(host, stack, player, n);
+    request_mana_exact(host, stack_place, player, cost, remove)
 }
 
-/// Pay durability `amount` with mana at `mana_per_damage` per point; answers remaining damage (seam stub).
+/// Pay durability `amount` with mana at `mana_per_damage` per point; answers the points left (`ToolCommons.damageItemIfPossible`).
 pub fn tool_damage(
     host: &mut dyn ServerHost,
     stack: &ItemStack,
@@ -289,8 +556,18 @@ pub fn tool_damage(
     amount: i32,
     mana_per_damage: i32,
 ) -> i32 {
-    let _ = (host, stack, entity, mana_per_damage);
-    amount
+    let Some(player) = entity
+        .and_then(|entity| entity.entity().uuid(host))
+        .and_then(|uuid| host.player(uuid))
+    else {
+        return amount;
+    };
+    let mut left = amount;
+    while left > 0 && request_mana_exact_for_tool(host, stack, None, player, mana_per_damage, true)
+    {
+        left -= 1;
+    }
+    left
 }
 
 /// Registers the `botania:mana_item` data component.
@@ -428,5 +705,269 @@ mod tests {
     #[test]
     fn empty_registry_returns_none() {
         assert!(mana_item("botania:mana_tablet").is_none());
+    }
+
+    struct Fake {
+        id: &'static str,
+        max: i32,
+        exports: bool,
+        rejects_source: &'static str,
+    }
+
+    impl ManaItem for Fake {
+        fn id(&self) -> &'static str {
+            self.id
+        }
+        fn mana(&self, d: &ManaData, count: i32) -> i32 {
+            d.mana * count
+        }
+        fn max_mana(&self, _: &ManaData, _: i32) -> i32 {
+            self.max
+        }
+        fn add_mana(&self, d: &mut ManaData, _: i32, n: i32) {
+            d.mana = (d.mana + n).clamp(0, self.max);
+        }
+        fn can_receive_from_pool(&self, _: &ManaData) -> bool {
+            true
+        }
+        fn can_receive_from(&self, _: &ManaData, source: Source<'_>) -> bool {
+            !matches!(source, Source::Item(id) if id == self.rejects_source)
+        }
+        fn can_export_to_pool(&self, _: &ManaData) -> bool {
+            true
+        }
+        fn can_export_to_item(&self, _: &ManaData) -> bool {
+            self.exports
+        }
+        fn bar_visible(&self, _: &ManaData) -> bool {
+            true
+        }
+    }
+
+    static TABLET: Fake = Fake {
+        id: "botania:mana_tablet",
+        max: 500_000,
+        exports: true,
+        rejects_source: "botania:mana_tablet",
+    };
+    static BAND: Fake = Fake {
+        id: "botania:mana_ring",
+        max: 1_000_000,
+        exports: true,
+        rejects_source: "",
+    };
+    static SEALED: Fake = Fake {
+        id: "botania:sealed",
+        max: 100,
+        exports: false,
+        rejects_source: "",
+    };
+
+    fn held(slot: i32, item: &'static Fake, mana: i32) -> Held<'static> {
+        Held {
+            slot,
+            id: item.id.to_owned(),
+            item,
+            data: ManaData {
+                mana,
+                ..ManaData::default()
+            },
+            count: 1,
+        }
+    }
+
+    fn requester(slot: Option<i32>, item: &'static Fake, mana: i32) -> Requester<'static> {
+        Requester {
+            slot,
+            id: item.id.to_owned(),
+            item: Some(item),
+            data: ManaData {
+                mana,
+                ..ManaData::default()
+            },
+        }
+    }
+
+    fn removals(taken: &Taken) -> Vec<(i32, i32)> {
+        taken.removals.clone()
+    }
+
+    #[test]
+    fn discovery_scans_inventory_then_offhand() {
+        let slots: Vec<i32> = discovery_slots().collect();
+        assert_eq!(slots.len(), 37);
+        assert_eq!(slots[0], 0);
+        assert_eq!(slots[35], 35);
+        assert_eq!(slots[36], OFFHAND_SLOT);
+        assert!(slots.iter().all(|slot| !ARMOR_SLOTS.contains(slot)));
+    }
+
+    #[test]
+    fn request_takes_in_slot_order_and_stops_at_n() {
+        let inv = [
+            held(2, &BAND, 300),
+            held(5, &BAND, 500),
+            held(9, &BAND, 900),
+        ];
+        let taken = plan_request(&inv, &Requester::none(), 600);
+        assert_eq!(taken.got, 600);
+        assert_eq!(removals(&taken), vec![(2, 300), (5, 300)]);
+    }
+
+    #[test]
+    fn request_answers_the_shortfall_when_sources_run_dry() {
+        let inv = [held(0, &BAND, 100), held(1, &BAND, 50)];
+        let taken = plan_request(&inv, &Requester::none(), 1000);
+        assert_eq!(taken.got, 150);
+        assert_eq!(removals(&taken), vec![(0, 100), (1, 50)]);
+    }
+
+    #[test]
+    fn request_skips_the_requesting_slot() {
+        let inv = [held(3, &BAND, 800), held(4, &BAND, 800)];
+        let taken = plan_request(&inv, &requester(Some(3), &BAND, 0), 500);
+        assert_eq!(removals(&taken), vec![(4, 500)]);
+    }
+
+    #[test]
+    fn request_skips_empty_and_non_exporting_sources() {
+        let inv = [held(0, &BAND, 0), held(1, &SEALED, 90), held(2, &BAND, 40)];
+        let taken = plan_request(&inv, &Requester::none(), 100);
+        assert_eq!(taken.got, 40);
+        assert_eq!(removals(&taken), vec![(2, 40)]);
+    }
+
+    #[test]
+    fn request_honours_what_the_requester_accepts() {
+        let inv = [held(0, &TABLET, 700), held(1, &BAND, 700)];
+        let taken = plan_request(&inv, &requester(Some(8), &TABLET, 0), 500);
+        assert_eq!(removals(&taken), vec![(1, 500)]);
+    }
+
+    #[test]
+    fn request_without_a_stack_accepts_every_source() {
+        let inv = [held(0, &TABLET, 700)];
+        let taken = plan_request(&inv, &Requester::none(), 500);
+        assert_eq!(removals(&taken), vec![(0, 500)]);
+    }
+
+    #[test]
+    fn exact_request_is_all_or_nothing() {
+        let inv = [held(0, &BAND, 100), held(1, &BAND, 50)];
+        assert_ne!(plan_request(&inv, &Requester::none(), 151).got, 151);
+        assert_eq!(plan_request(&inv, &Requester::none(), 150).got, 150);
+    }
+
+    #[test]
+    fn requesting_zero_takes_nothing() {
+        let inv = [held(0, &BAND, 100)];
+        let taken = plan_request(&inv, &Requester::none(), 0);
+        assert_eq!(taken.got, 0);
+        assert_eq!(removals(&taken), vec![(0, 0)]);
+    }
+
+    #[test]
+    fn dispatch_fills_the_first_accepting_target() {
+        let inv = [held(1, &BAND, 900_000), held(2, &BAND, 0)];
+        let source = requester(Some(7), &TABLET, 5000);
+        assert_eq!(plan_dispatch(&inv, &source, 400, false), Some((1, 400)));
+    }
+
+    #[test]
+    fn dispatch_stops_at_a_full_first_target_as_upstream_does() {
+        let inv = [held(1, &BAND, 1_000_000), held(2, &BAND, 0)];
+        let source = requester(Some(7), &TABLET, 5000);
+        assert_eq!(plan_dispatch(&inv, &source, 400, false), Some((1, 0)));
+        assert_eq!(plan_dispatch(&inv, &source, 400, true), Some((2, 400)));
+    }
+
+    #[test]
+    fn dispatch_reports_only_what_fits() {
+        let inv = [held(4, &TABLET, 499_900)];
+        let source = requester(Some(7), &BAND, 5000);
+        assert_eq!(plan_dispatch(&inv, &source, 400, false), Some((4, 100)));
+        let full = [held(4, &TABLET, 500_000)];
+        assert_eq!(plan_dispatch(&full, &source, 400, false), Some((4, 0)));
+    }
+
+    #[test]
+    fn exact_dispatch_needs_room_for_all_of_it() {
+        let source = requester(Some(7), &BAND, 5000);
+        let tight = [held(4, &TABLET, 499_900), held(5, &BAND, 10)];
+        assert_eq!(plan_dispatch(&tight, &source, 400, true), Some((5, 400)));
+        let snug = [held(4, &TABLET, 499_600)];
+        assert_eq!(plan_dispatch(&snug, &source, 400, true), Some((4, 400)));
+        let over = [held(4, &TABLET, 499_601)];
+        assert_eq!(plan_dispatch(&over, &source, 400, true), None);
+    }
+
+    #[test]
+    fn dispatch_skips_targets_that_reject_the_source() {
+        let inv = [held(0, &TABLET, 0), held(1, &BAND, 0)];
+        let source = requester(Some(7), &TABLET, 5000);
+        assert_eq!(plan_dispatch(&inv, &source, 100, false), Some((1, 100)));
+    }
+
+    #[test]
+    fn dispatch_needs_a_source_that_can_export() {
+        let inv = [held(0, &BAND, 0)];
+        let sealed = requester(Some(7), &SEALED, 50);
+        assert_eq!(plan_dispatch(&inv, &sealed, 10, false), None);
+        assert_eq!(plan_dispatch(&inv, &sealed, 10, true), None);
+    }
+
+    #[test]
+    fn dispatch_skips_the_dispatching_slot() {
+        let inv = [held(7, &BAND, 0)];
+        let source = requester(Some(7), &TABLET, 500);
+        assert_eq!(plan_dispatch(&inv, &source, 10, false), None);
+    }
+
+    #[test]
+    fn dispatch_into_an_empty_inventory_finds_nothing() {
+        let source = requester(Some(7), &BAND, 500);
+        assert_eq!(plan_dispatch(&[], &source, 10, false), None);
+    }
+
+    #[test]
+    fn fake_inventory_round_trip_conserves_mana() {
+        let mut inv = vec![held(0, &BAND, 300), held(1, &BAND, 300)];
+        let taken = plan_request(&inv, &Requester::none(), 450);
+        for &(slot, take) in &taken.removals {
+            let target = inv.iter_mut().find(|h| h.slot == slot).expect("slot");
+            target.item.add_mana(&mut target.data, 1, -take);
+        }
+        assert_eq!(inv.iter().map(Held::mana).sum::<i32>(), 150);
+        let source = requester(Some(9), &BAND, 0);
+        let (slot, _) = plan_dispatch(&inv, &source, 450, false).expect("target");
+        let target = inv.iter_mut().find(|h| h.slot == slot).expect("slot");
+        target.item.add_mana(&mut target.data, 1, 450);
+        assert_eq!(inv.iter().map(Held::mana).sum::<i32>(), 600);
+    }
+
+    #[test]
+    fn unbreaking_level_reads_the_enchantments_patch() {
+        let levels = compound(vec![
+            ("minecraft:sharpness", Tag::Int(5)),
+            ("minecraft:unbreaking", Tag::Int(3)),
+        ]);
+        let patch = compound(vec![(ENCHANTMENTS, Tag::Compound(levels))]);
+        assert_eq!(unbreaking_level(&patch), 3);
+        assert_eq!(unbreaking_level(&Compound::new()), 0);
+        let other = compound(vec![(
+            ENCHANTMENTS,
+            Tag::Compound(compound(vec![("minecraft:mending", Tag::Int(1))])),
+        )]);
+        assert_eq!(unbreaking_level(&other), 0);
+    }
+
+    #[test]
+    fn unbreaking_adds_five_percent_a_level_to_the_discount() {
+        let level_three = 3.0_f32 * 0.05;
+        assert_eq!(
+            discount_for_tool(60, level_three),
+            (60.0_f32 * (1.0 - level_three)) as i32
+        );
+        assert_eq!(discount_for_tool(100, 0.05 + 0.4), 54); // f32 truncation, as upstream
     }
 }
