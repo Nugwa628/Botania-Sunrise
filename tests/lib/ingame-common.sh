@@ -319,6 +319,8 @@ TAG_FALLBACK = {
     "minecraft:sand": "minecraft:sand",
     "c:glass_blocks/colorless": "minecraft:glass",
     "c:glass_panes/colorless": "minecraft:glass_pane",
+    "forge:glass/colorless": "minecraft:glass",
+    "c:gems/quartz": "minecraft:quartz",
 }
 
 def resolve_tag(tag_id, seen=None):
@@ -363,7 +365,7 @@ else:
     res_id = res.get("id") or res.get("item") or ""
     res_cnt = int(res.get("count", doc.get("count", 1)))
 
-if rtype == "minecraft:crafting_shaped":
+if rtype in ("minecraft:crafting_shaped", "botania:mana_upgrade"):
     cells = []
     key = doc.get("key", {})
     for r, row in enumerate(doc.get("pattern", [])):
@@ -374,7 +376,7 @@ if rtype == "minecraft:crafting_shaped":
                     sys.exit(2)
                 cells.append((100 + r * 3 + c, item))
     print("SHAPED", res_id, res_cnt, " ".join(f"{s}={i}" for s, i in cells))
-elif rtype == "minecraft:crafting_shapeless":
+elif rtype in ("minecraft:crafting_shapeless", "botania:mana_upgrade_shapeless"):
     cells = []
     for idx, ing in enumerate(doc.get("ingredients", [])):
         item = resolve_ing(ing)
@@ -546,6 +548,206 @@ for y in range(h // 2 + 24, h // 2 + 140):
             n += 1
 print(n)
 PY
+}
+
+# ---- Shared by the slice-7+ suites: stacks in the player's inventory, their components, small arena helpers, frames, the book.
+slot_name(){ # N: the `item replace` slot of inventory slot N (0-8 hotbar, 9-35 inventory, 100-103 boots..helmet, -106 offhand)
+  case $1 in
+    [0-8]) echo "hotbar.$1" ;;
+    9|1[0-9]|2[0-9]|3[0-5]) echo "inventory.$(($1 - 9))" ;;
+    100) echo armor.feet ;; 101) echo armor.legs ;; 102) echo armor.chest ;; 103) echo armor.head ;;
+    -106) echo weapon.offhand ;;
+    *) echo "hotbar.0" ;;
+  esac
+}
+slot_set(){ local slot=$1; shift; cmd "item replace entity @s $(slot_name "$slot") with $*"; } # SLOT ITEM[COMPONENTS] [COUNT]: no wait, so it also works under `tick freeze`
+slot_data(){ # SLOT|ITEM-ID PATH: the value at PATH under that Inventory entry (armour and offhand fall back to `equipment`); `absent` when none
+  local sel v alt
+  if isnum "$1"; then sel="{Slot:${1}b}"; else sel="{id:\"$1\"}"; fi
+  v=$(data_value "entity @s Inventory[$sel]$2")
+  if [ "$v" = absent ] && isnum "$1"; then
+    case $1 in 100) alt='feet' ;; 101) alt='legs' ;; 102) alt='chest' ;; 103) alt='head' ;; -106) alt='offhand' ;; *) alt='' ;; esac
+    [ -n "$alt" ] && v=$(data_value "entity @s equipment.$alt$2")
+  fi
+  echo "$v"
+}
+slot_mana(){ local v; v=$(slot_data "$1" '.components."botania:mana_item".mana'); [ "$v" = absent ] && v=0; echo "$v"; } # SLOT|ITEM-ID: 0 when it holds none
+slot_damage(){ local v; v=$(slot_data "$1" '.components."minecraft:damage"'); [ "$v" = absent ] && v=0; echo "$v"; }
+slot_item(){ slot_data "$1" .id | tr -d '"'; } # `absent` for an empty slot
+drop_with(){ # HEIGHT ITEM COMPONENTS X Z: an item entity at Y+HEIGHT over the block at X Z, COMPONENTS as SNBT (`"botania:mana_item":{mana:5}`)
+  local r
+  r=$(say "summon minecraft:item $4.5 $1 $5.5 {Item:{id:\"$2\",count:1,components:{$3}}}")
+  echo "$r" | grep -q '"success": *true' || echo "  (summon $2 did not report success: $(echo "$r" | head -c 200))"
+}
+at_player(){ # CONDITION...: 1 when `execute at @s if CONDITION` passes for the player, else 0
+  say "execute at @s if $*" | python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)
+chat = " ".join(str(x) for x in d.get("chat", []))
+m = re.search(r"count:\s*(\d+)", chat)
+print(m.group(1) if m else (1 if "Test passed" in chat else 0))' 2>/dev/null
+}
+attr_value(){ # ATTRIBUTE: the player's value of it, a whole number without its .0
+  say "attribute @s $1 get" | python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)
+chat = " ".join(str(x) for x in d.get("chat", []))
+m = re.search(r"value of (-?[0-9.]+)", chat)
+if m:
+    v = float(m.group(1))
+    print(int(v) if v == int(v) else v)' 2>/dev/null
+}
+entity_id(){ # TYPE: the control id of the nearest entity of that type, from `sunrise-ctl entities`
+  c entities 10 | python3 -c '
+import json, sys
+want = sys.argv[1]
+for e in json.load(sys.stdin).get("entities", []):
+    if any(isinstance(v, str) and (v == want or v.endswith(":" + want) or v.endswith("." + want)) for v in e.values()):
+        for k in ("id", "entity_id", "eid"):
+            if k in e:
+                print(e[k])
+                sys.exit(0)' "$1" 2>/dev/null
+}
+set_at(){ cmd "setblock $2 $Y $3 $1"; w 2; } # STATE X Z
+air_at(){ cmd "setblock $1 $Y $2 minecraft:air"; w 2; } # X Z
+spent(){ # LABEL BEFORE AFTER LO HI: BEFORE - AFTER in range
+  if isnum "$2" && isnum "$3"; then between "$1" $(($2 - $3)) "$4" "$5"; else no "$1" "before [$2] after [$3]"; fi
+}
+grew(){ # LABEL BEFORE AFTER LO HI: AFTER - BEFORE in range
+  if isnum "$2" && isnum "$3"; then between "$1" $(($3 - $2)) "$4" "$5"; else no "$1" "before [$2] after [$3]"; fi
+}
+hold(){ cmd "item replace entity @s hotbar.0 with $1 ${2:-1}"; w 2; c select 1 >/dev/null; w 2; } # ITEM[COMPONENTS] [N]: in hotbar slot 1, selected
+empty_hand(){ c select 9 >/dev/null; w 2; }
+clear_offhand(){ cmd "item replace entity @s weapon.offhand with minecraft:air"; w 2; }
+survival(){ cmd "gamemode survival"; cmd "clear @s"; w 2; }
+creative(){ cmd "gamemode creative"; cmd "clear @s"; w 2; }
+click_top(){ # X Z [sneak]: right-click the top of the block at X Y Z from 2 south
+  ptp "$1.5" $Y "$(($2 + 2)).5"; w 3
+  [ "${3:-}" = sneak ] && { c key shift down >/dev/null; w 2; }
+  c look-at block "$1" $Y "$2" up >/dev/null || c look-at "$1.5" "$Y.1" "$2.5" >/dev/null # the driver finds no face on a thin block
+  w 2
+  target_is "$1" "$Y" "$2" || no "SETUP crosshair on $1 $Y $2" "$(c looking-at | head -c 200)"
+  c mouse right click >/dev/null; w 4
+  [ "${3:-}" = sneak ] && { c key shift up >/dev/null; w 2; }
+  return 0
+}
+gives_as(){ # ROW ID NAME: /give works and its feedback carries the jar's English name
+  local r
+  r=$(say "give @s $2")
+  if echo "$r" | grep -q '"success": *true' && echo "$r" | grep -qF "$3"; then ok "$1 /give $2 names it $3"
+  else no "$1 /give $2 names it $3" "$r"; fi
+}
+craft_data(){ # ROW RECIPE: craft data/botania/recipe/RECIPE.json at the crafting table at CTX CTZ
+  local file=data/botania/recipe/$2.json parsed kind result count cells pairs
+  if [ ! -f "$file" ] || ! parsed=$(resolve_recipe "$file"); then no "$1 recipe $2" "$file missing or unresolvable"; return; fi
+  read -r kind result count cells <<< "$parsed"
+  read -r -a pairs <<< "$cells"
+  case $kind in
+    SHAPED|SHAPELESS) craft_table_cells "$1" "craft $2" "$result" "$count" "${pairs[@]}" ;;
+    *) no "$1 recipe $2" "not a crafting-table recipe: $parsed" ;;
+  esac
+}
+recipe_known(){ # ID: yes when the server's recipe manager has it
+  cmd "recipe take @s *"
+  if say "recipe give @s $1" | grep -q '"success": *true'; then echo yes; else echo no; fi
+}
+makes(){ # ID: how many shipped recipes have ID as their result
+  python3 - "$1" <<'PY'
+import json, sys
+from pathlib import Path
+n = 0
+for p in Path("data/botania/recipe").rglob("*.json"):
+    d = json.loads(p.read_text())
+    r = d.get("result") or d.get("output") or {}
+    n += (r if isinstance(r, str) else r.get("id") or r.get("item")) == sys.argv[1]
+print(n)
+PY
+}
+heard_once(){ # LABEL SOUND BEFORE: the client heard SOUND exactly once since BEFORE
+  local after
+  after=$(heard_count "$2")
+  if isnum "$3" && isnum "$after"; then between "$1 (the client heard $2)" $((after - $3)) 1 1; else no "$1" "heard [$3] -> [$after]"; fi
+}
+pictures_differ(){ python3 -c 'import sys; from PIL import Image, ImageChops; a, b = (Image.open(p).convert("RGB") for p in sys.argv[1:3]); sys.exit(0 if ImageChops.difference(a, b).getbbox() else 1)' "$1" "$2" 2>/dev/null; }
+px_near(){ # SHOT HEX TOL [FX0 FY0 FX1 FY1]: pixels within TOL per channel of colour HEX, in a box given as fractions of the frame
+  python3 - "$@" <<'PY' 2>/dev/null || echo NaN
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+w, h = im.size
+want = tuple(int(sys.argv[2][i:i + 2], 16) for i in (0, 2, 4))
+tol = int(sys.argv[3])
+fx0, fy0, fx1, fy1 = (float(v) for v in sys.argv[4:8]) if len(sys.argv) > 7 else (0.0, 0.0, 1.0, 1.0)
+px = im.load()
+print(sum(1 for y in range(int(h * fy0), int(h * fy1)) for x in range(int(w * fx0), int(w * fx1))
+          if all(abs(a - b) <= tol for a, b in zip(px[x, y], want))))
+PY
+}
+hotbar_px(){ # SHOT SLOT HEX: pixels of colour HEX (+-12) inside hotbar slot SLOT (0-8) of a frame; the GUI scale is the game's automatic one
+  python3 - "$@" <<'PY' 2>/dev/null || echo NaN
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+w, h = im.size
+scale = max(1, min(w // 320, h // 240))
+slot = int(sys.argv[2])
+want = tuple(int(sys.argv[3][i:i + 2], 16) for i in (0, 2, 4))
+x0 = int((w / scale / 2 - 90 + 20 * slot) * scale)
+px = im.load()
+print(sum(1 for y in range(h - 22 * scale, h) for x in range(x0, x0 + 20 * scale)
+          if all(abs(a - b) <= 12 for a, b in zip(px[x, y], want))))
+PY
+}
+box_diff(){ # SHOT REF DX0 DY0 DX1 DY1: pixels that differ between two frames inside a box, in GUI pixels from the frame's centre
+  python3 - "$@" <<'PY' 2>/dev/null || echo NaN
+import sys
+from PIL import Image
+a = Image.open(sys.argv[1]).convert("RGB")
+b = Image.open(sys.argv[2]).convert("RGB")
+w, h = a.size
+scale = max(1, min(w // 320, h // 240))
+dx0, dy0, dx1, dy1 = (int(v) * scale for v in sys.argv[3:7])
+pa, pb = a.load(), b.load()
+print(sum(1 for y in range(max(0, h // 2 + dy0), min(h, h // 2 + dy1)) for x in range(max(0, w // 2 + dx0), min(w, w // 2 + dx1))
+          if sum(abs(i - j) for i, j in zip(pa[x, y], pb[x, y])) > 48))
+PY
+}
+book_point(){ # CATEGORY [ENTRY]: "x y" GUI pixels of its row, laid out as src/content/lexicon.rs does
+  python3 - "$(c ui)" "$@" <<'PY' 2>/dev/null
+import json, sys
+from pathlib import Path
+
+width, height = json.loads(sys.argv[1])["gui_size"]
+root = Path("assets/botania/lexicon")
+lang = json.loads(Path("assets/botania/lang/en_us.json").read_text())
+load = lambda kind: {p.relative_to(root / kind).with_suffix("").as_posix(): json.loads(p.read_text()) for p in (root / kind).rglob("*.json")}
+categories = load("categories")
+if len(sys.argv) == 3:
+    row = sorted(categories, key=lambda i: (categories[i].get("sortnum", 0), i)).index(sys.argv[2])
+else:
+    entries = {i: e for i, e in load("entries").items() if e["category"].split(":")[-1] == sys.argv[2]}
+    key = lambda i: (not entries[i].get("priority", False), entries[i].get("sortnum", 0), lang.get(entries[i]["name"], entries[i]["name"]))
+    row = sorted(entries, key=key).index(f"{sys.argv[2]}/{sys.argv[3]}")
+mid, top = int(width // 2), int((height - 192) // 2)
+print(mid + 16 + 20, top + 14 + row * 11 + 5)
+PY
+}
+book_entry(){ # ROW PREFIX CATEGORY ENTRY: open the book, click through to the entry and shoot its first four spreads as tests/results/PREFIX-book-CATEGORY-ENTRY-*.png
+  local pt x y name="$2-book-$3-$4" k
+  c close >/dev/null 2>&1; w 4
+  hold botania:lexicon; home; c look 0 0 >/dev/null; w 2
+  c use-item >/dev/null; w 10
+  pt=$(book_point "$3")
+  if [ -z "$pt" ]; then no "$1 open $3/$4" "no category row for $3"; return; fi
+  read -r x y <<< "$pt"; c click-at "$x" "$y" >/dev/null; w 6
+  shot "$name-list.png"
+  pt=$(book_point "$3" "$4")
+  if [ -z "$pt" ]; then no "$1 open $3/$4" "no entry row"; return; fi
+  read -r x y <<< "$pt"; c click-at "$x" "$y" >/dev/null; w 6
+  shot "$name-0.png"
+  if pictures_differ "tests/results/$name-list.png" "tests/results/$name-0.png"; then ok "$1 $3/$4 opens from the book"
+  else no "$1 $3/$4 opens from the book" "the click changed nothing"; fi
+  for k in 1 2 3; do c key right tap >/dev/null; w 5; shot "$name-$k.png"; done
 }
 
 # ---- The report.

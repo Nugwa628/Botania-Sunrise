@@ -10,6 +10,7 @@ and every suite sources the shared harness `tests/lib/ingame-common.sh`:
 | `tests/ingame-sN.sh` | N ≥ 3 | `## Slice N:` | `tests/results/ingame-sN-<commit>.log` |
 | `tests/ingame-s5.sh` | 5, catalogues batch 1 | `## Slice 5:` | `tests/results/ingame-s5-<commit>.log` |
 | `tests/ingame-s6.sh` | 6, sparks and terrasteel | `## Slice 6:` | `tests/results/ingame-s6-<commit>.log` |
+| `tests/ingame-s7.sh` | 7, mana items and manasteel gear | `## Slice 7:` | `tests/results/ingame-s7-<commit>.log` |
 
 ```
 cargo sunrise-mod build            # a suite launches the game with `cargo sunrise-mod run`
@@ -91,7 +92,15 @@ Sourcing it `cd`s to the repo root and sets `set -u`, `Y=100` (the level the blo
 | | `burst_at` | `t x y z` of the nearest mana burst, read with ticking frozen |
 | client | `target_is X YY Z`, `sneak_air` | the crosshair is on that block; sneak-use the held item at the sky |
 | | `hud_px SHOT REF HEX` | pixels under the crosshair that differ from REF and match colour HEX |
-| recipes | `resolve_recipe FILE` | one line per recipe with each tag resolved to an item; `RUNIC result count mana inputs…` for the altar |
+| recipes | `resolve_recipe FILE` | one line per recipe with each tag resolved to an item; `RUNIC result count mana inputs…` for the altar; `botania:mana_upgrade` and `botania:mana_upgrade_shapeless` read as `SHAPED` and `SHAPELESS` |
+| stacks (slice 7+) | `slot_set SLOT ITEM[COMPONENTS] [N]` | `item replace` into inventory slot SLOT (0–8 hotbar, 9–35 inventory, 100–103 boots to helmet, −106 offhand); never waits, so it works under `tick freeze` |
+| | `slot_data SLOT\|ID PATH`, `slot_mana`, `slot_damage`, `slot_item` | a value under `Inventory[…]` (armour and offhand fall back to `equipment`); `absent` when there is none; mana and damage read 0 when absent |
+| | `drop_with HEIGHT ITEM COMPONENTS X Z` | an item entity with data components (`"botania:mana_item":{mana:5}`) |
+| | `attr_value ATTR`, `at_player CONDITION`, `entity_id TYPE` | the player's attribute, an `execute at @s if` count, the control id of the nearest entity of a type |
+| | `hold`, `survival`, `creative`, `click_top X Z [sneak]`, `empty_hand`, `clear_offhand` | the held-item and click drivers of slices 5 and 6, shared |
+| | `set_at`, `air_at`, `spent`, `grew`, `gives_as`, `craft_data`, `recipe_known`, `makes`, `heard_once` | the slice-6 arena and check helpers, shared |
+| frames | `px_near SHOT HEX TOL [box]`, `hotbar_px SHOT SLOT HEX`, `box_diff SHOT REF DX0 DY0 DX1 DY1`, `pictures_differ A B` | pixel counts and differences in a saved frame; boxes are in GUI pixels from the centre, with the game's automatic GUI scale |
+| book | `book_point CATEGORY [ENTRY]`, `book_entry ROW PREFIX CATEGORY ENTRY` | open the Lexica and shoot an entry's first four spreads as `tests/results/PREFIX-book-CATEGORY-ENTRY-*.png` |
 
 New readout keys go into `parse` (the one function that knows the format); a helper only one slice needs stays in
 that slice's suite.
@@ -287,3 +296,42 @@ Visual rows record `SKIP` after saving frames to `tests/results/`:
 
 Not covered: invisible sparks (phantom ink is not shipped), Dispersive giving mana to items (none holds any), and who
 besides the clicker sees the network line (one player).
+
+## `ingame-s7.sh` — slice 7 in game
+
+Covers `PARITY.md`'s `## Slice 7:` rows (`docs/slices/s7.md` §10): the mana item contract and the inventory handler, the Mana
+Tablet, Mana Mirror and the Bands of Mana and Aura, the pool's `outputting` mode, the Dispersive spark, the Biscuit of
+Totality and Mana in a Bottle, the Mana Quartz family, manasteel tools and armour, Manaweave, the Vitreous Pickaxe, the
+new Lexica entries and a save and reload. Like slices 5 and 6 it crafts from `data/botania/recipe` and reads
+`assets/botania/lexicon`, so it needs the imported assets of the build under test, and it uses the same wiped arena.
+
+- Mana items sit in numbered inventory slots (`slot_set`) and are read back with `data get entity @s Inventory[{Slot:Nb}]`
+  (`botania:mana_item` and `minecraft:damage`). Under `tick freeze` the suite sets its stacks first and then `step`s, so
+  a rate is an exact count of ticks. Armour and offhand slots fall back to the `equipment` path when `Inventory` lacks them.
+- Item stats that live on the item prototype (durability, enchantability, repair) are read with an `execute if items`
+  predicate, because `data get` shows only a stack's own component changes.
+- Pool charging and draining are measured on the pool's mana (1 000 a tick) and checked against the tablet once the player
+  has stepped into the pool block to pick it up (the mana lost equals the mana gained).
+- Repair costs are the deterministic way to read the tool discount: one tick repairs one point for twice the per-point mana
+  (120 for the manasteel tools), less 10 % or 40 % with a full set and 5 % a level of Unbreaking.
+- The bottle's effect is chosen by `java.util.Random(seed).nextInt(15)`; the suite finds a seed for each index it checks.
+  Indices 0, 3, 5, 8 and 9 are random or have no readout and are a SKIP.
+- Bars are checked by colour in the hotbar slot of a frame (`hotbar_px`); the creative tablet's name is checked for the
+  EPIC colour in the held-item label.
+- `7X3` asserts that Manaweave boots sink into powder snow while leather boots stand: when the engine gains the hook
+  (`docs/issues/powder-snow-walking.md`) that check FAILs and the row moves to **Same**.
+- Phase 2 relaunches the world and reads back a tablet's mana, a creative tablet, a bound Mana Mirror, a bottle's swigs
+  and seed, and that an outputting pool still charges a tablet.
+
+Visual rows record `SKIP` after saving frames to `tests/results/` (the pixel checks above catch only gross failures):
+
+- `s7-mana-bars.png`, `s7-creative-tablet-name.png`, `s7-plain-tablet-name.png`: bar colours, tint and name (7M2)
+- `s7-hip-none.png`, `s7-hip-tablets.png`: the hip layer, third person and without the HUD (7M6)
+- `s7-pool-charging.png`: charging wisps (7P2); `s7-pool-wand.png`, `s7-pool-nowand.png`: the pool HUD with its tablet icon (7P3)
+- `s7-bottle-swigs-1.png` to `-6.png`: the bottle model per swig (7B3)
+- `s7-armor-stands.png`, `s7-armor-manasteel.png`, `s7-armor-manaweave.png`: both sets on armour stands (7A4)
+- `s7-book-<category>-<entry>-0.png` to `-3.png`: each new entry's first four spreads and the pool entry (7L1)
+
+Not covered: the Bands of Aura and Mana worn in an accessory slot (none exists, 7X1), the pick's 5-tick cooldown, the
+tripwire cut, the Unbreaking roll (7X2), equip sounds, the armour set tooltip and the creative tablet's tooltip line
+(nothing offscreen hovers an item).
