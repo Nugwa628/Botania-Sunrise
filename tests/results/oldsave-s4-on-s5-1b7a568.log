@@ -1,0 +1,165 @@
+== slice-4 save (fe2ff4e, 0.4.0-alpha.1) loaded by the slice-5 build 1b7a568, sunrise-ctl, offscreen, single player
+== game dir ~/code/botania-port/run/game-s5oldsave, world BotaniaS4Old
+== A: fe2ff4e build, 2026-12-08T03:07Z
+== A state at the save (frozen)
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 579 ticks, binding [2, 100, 8], t=347
+  [2 100 8] Mana Spreader at [2, 100, 8]: 10/1000 mana, aim [1, 0, 0], in flight true, receiver [4, 100, 8], rotation [180.0, 0.0], t=347
+  [4 100 8] Mana Pool at [4, 100, 8]: 160/1000000 mana, outputting false, t=347
+  [0 100 16] Endoflame at [0, 100, 16]: 3/300 mana, burn 579 ticks, binding [5, 100, 16], t=347
+  [3 100 16] Mana Spreader at [3, 100, 16]: 160/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], t=347
+  [5 100 16] Mana Spreader at [5, 100, 16]: 10/1000 mana, aim [-1, 0, 0], in flight true, receiver [3, 100, 16], rotation [0.0, 0.0], t=347
+  [20 100 16] Endoflame at [20, 100, 16]: 3/300 mana, burn 580 ticks, binding [26, 100, 16], t=347
+  [26 100 16] Mana Spreader at [26, 100, 16]: 327/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], t=347
+  [4 100 24] Mana Spreader at [4, 100, 24]: 700/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], t=347
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, outputting false, t=347
+  [14 100 24] Mana Pool at [14, 100, 24]: 2000/1000000 mana, outputting true, t=347
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], rotation [270.0, 0.0], t=347
+  [12 100 32] Mana Spreader at [12, 100, 32]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver none, rotation [171.47, 0.0], t=347
+  [4 100 40] Mana Spreader at [4, 100, 40]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [17, 100, 40], rotation [180.0, 0.0], t=347
+  [17 100 40] Mana Pool at [17, 100, 40]: 0/1000000 mana, outputting false, t=347
+  [4 100 48] Mana Pool at [4, 100, 48]: 1000000/1000000 mana, outputting false, t=347
+  [10 100 48] Mana Pool at [10, 100, 48]: 500000/1000000 mana, outputting false, t=347
+  manaCap [4 100 8] = absent, mana = 160
+  manaCap [10 100 24] = absent, mana = 123456
+  manaCap [14 100 24] = absent, mana = 2000
+  manaCap [17 100 40] = absent, mana = absent
+  manaCap [4 100 48] = absent, mana = 1000000
+  manaCap [10 100 48] = absent, mana = 500000
+  bursts in flight: 3; comparators: full pool 15, half pool 7
+PASS SETUP the comparators read full and half before the save (=15/7)
+  nbt [4 100 8]: {mana: 160, x: 4, y: 100, z: 8, id: "botania:mana_pool"}
+  nbt [4 100 24]: {lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, rotationX: 0.0f, rotationY: 0.0f, mana: 700, pingbackTicks: 0, x: 4, y: 100, z: 24, id: "botania:mana_spreader", canShootBurst: 1b}
+  nbt [0 100 16]: {mana: 3, ticksExisted: 246, burnTime: 579, x: 0, binding: {X: 5, Y: 100, Z: 16}, y: 100, z: 16, id: "botania:endoflame"}
+PASS SETUP the 13-block burst is in flight at the save (=true)
+PASS SETUP its pool is still empty (=0)
+PASS SETUP the flower bound the far spreader before the near one existed (=5,100,16)
+PASS SETUP an old pool has no manaCap (=absent)
+== A done
+== B: 1b7a568 build on the slice-4 save, 2026-12-08T03:08Z
+== B after the load
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 543 ticks, binding [2, 100, 8], t=384
+  [2 100 8] Mana Spreader at [2, 100, 8]: 64/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], rotation [180.0, 0.0], variant mana, lens none, t=385
+  [4 100 8] Mana Pool at [4, 100, 8]: 320/1000000 mana, outputting false, t=385
+  [0 100 16] Endoflame at [0, 100, 16]: 3/300 mana, burn 541 ticks, binding [5, 100, 16], t=386
+  [3 100 16] Mana Spreader at [3, 100, 16]: 320/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=386
+  [5 100 16] Mana Spreader at [5, 100, 16]: 67/1000 mana, aim [-1, 0, 0], in flight false, receiver [3, 100, 16], rotation [0.0, 0.0], variant mana, lens none, t=386
+  [20 100 16] Endoflame at [20, 100, 16]: 0/300 mana, burn 541 ticks, binding [26, 100, 16], t=387
+  [26 100 16] Mana Spreader at [26, 100, 16]: 387/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=387
+  [4 100 24] Mana Spreader at [4, 100, 24]: 700/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=387
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, outputting false, t=388
+  [14 100 24] Mana Pool at [14, 100, 24]: 2000/1000000 mana, outputting true, t=388
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], rotation [270.0, 0.0], variant mana, lens none, t=389
+  [12 100 32] Mana Spreader at [12, 100, 32]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver none, rotation [171.47, 0.0], variant mana, lens none, t=389
+  [4 100 40] Mana Spreader at [4, 100, 40]: 0/1000 mana, aim [1, 0, 0], in flight true, receiver [17, 100, 40], rotation [180.0, 0.0], variant mana, lens none, t=389
+  [17 100 40] Mana Pool at [17, 100, 40]: 148/1000000 mana, outputting false, t=390
+  [4 100 48] Mana Pool at [4, 100, 48]: 1000000/1000000 mana, outputting false, t=390
+  [10 100 48] Mana Pool at [10, 100, 48]: 500000/1000000 mana, outputting false, t=390
+  manaCap [4 100 8] = 1000000, mana = 320
+  manaCap [10 100 24] = 1000000, mana = 123456
+  manaCap [14 100 24] = 1000000, mana = 2000
+  manaCap [17 100 40] = 1000000, mana = 148
+  manaCap [4 100 48] = 1000000, mana = 1000000
+  manaCap [10 100 48] = 1000000, mana = 500000
+== B 100 ticks
+  [0 100 8] Endoflame at [0, 100, 8]: 3/300 mana, burn 452 ticks, binding [2, 100, 8], t=475
+  [2 100 8] Mana Spreader at [2, 100, 8]: 42/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], rotation [180.0, 0.0], variant mana, lens none, t=476
+  [4 100 8] Mana Pool at [4, 100, 8]: 480/1000000 mana, outputting false, t=476
+  [0 100 16] Endoflame at [0, 100, 16]: 0/300 mana, burn 450 ticks, binding [5, 100, 16], t=477
+  [3 100 16] Mana Spreader at [3, 100, 16]: 480/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=477
+  [5 100 16] Mana Spreader at [5, 100, 16]: 45/1000 mana, aim [-1, 0, 0], in flight false, receiver [3, 100, 16], rotation [0.0, 0.0], variant mana, lens none, t=477
+  [20 100 16] Endoflame at [20, 100, 16]: 3/300 mana, burn 450 ticks, binding [26, 100, 16], t=478
+  [26 100 16] Mana Spreader at [26, 100, 16]: 522/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=478
+  [4 100 24] Mana Spreader at [4, 100, 24]: 700/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=478
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, outputting false, t=479
+  [14 100 24] Mana Pool at [14, 100, 24]: 2000/1000000 mana, outputting true, t=479
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], rotation [270.0, 0.0], variant mana, lens none, t=479
+  [12 100 32] Mana Spreader at [12, 100, 32]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver none, rotation [171.47, 0.0], variant mana, lens none, t=480
+  [4 100 40] Mana Spreader at [4, 100, 40]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [17, 100, 40], rotation [180.0, 0.0], variant mana, lens none, t=480
+  [17 100 40] Mana Pool at [17, 100, 40]: 148/1000000 mana, outputting false, t=481
+  [4 100 48] Mana Pool at [4, 100, 48]: 1000000/1000000 mana, outputting false, t=481
+  [10 100 48] Mana Pool at [10, 100, 48]: 500000/1000000 mana, outputting false, t=481
+PASS OLD the burst in flight at the save landed once with 148 (=148)
+PASS OLD and its spreader is free (=false)
+PASS OLD no burst entity is left over on that lane (=0)
+PASS OLD flower [0 8] keeps its binding (=2,100,8)
+PASS OLD flower [0 16] keeps the farther binding (=5,100,16)
+PASS OLD flower [20 16] keeps its 6-block binding (=26,100,16)
+PASS OLD pool [4 8] gained manaCap (=1000000)
+PASS OLD pool [4 8] reports capacity 1000000 (=1000000)
+PASS OLD pool [10 24] gained manaCap (=1000000)
+PASS OLD pool [10 24] reports capacity 1000000 (=1000000)
+PASS OLD pool [14 24] gained manaCap (=1000000)
+PASS OLD pool [14 24] reports capacity 1000000 (=1000000)
+PASS OLD pool [17 40] gained manaCap (=1000000)
+PASS OLD pool [17 40] reports capacity 1000000 (=1000000)
+PASS OLD pool [4 48] gained manaCap (=1000000)
+PASS OLD pool [4 48] reports capacity 1000000 (=1000000)
+PASS OLD pool [10 48] gained manaCap (=1000000)
+PASS OLD pool [10 48] reports capacity 1000000 (=1000000)
+PASS OLD lone pool kept 123456 (=123456)
+PASS OLD pool kept outputting true (=true)
+PASS OLD full pool kept 1000000 (=1000000)
+PASS OLD half pool kept 500000 (=500000)
+PASS OLD full-pool comparator unchanged (=15)
+PASS OLD half-pool comparator unchanged (=7)
+PASS OLD spreader kept 700 (=700)
+PASS OLD spreader kept aim west (=-1,0,0)
+PASS OLD spreader kept aim north (=0,0,-1)
+PASS OLD off-axis rotation kept (=171.47,0.0)
+PASS OLD an old spreader reads as the mana variant (=mana)
+PASS OLD and has no lens (=none)
+== B 900 ticks (the coals are spent)
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 0 ticks, binding [2, 100, 8], t=1391
+  [2 100 8] Mana Spreader at [2, 100, 8]: 77/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], rotation [180.0, 0.0], variant mana, lens none, t=1392
+  [4 100 8] Mana Pool at [4, 100, 8]: 1120/1000000 mana, outputting false, t=1392
+  [0 100 16] Endoflame at [0, 100, 16]: 0/300 mana, burn 0 ticks, binding [5, 100, 16], t=1393
+  [3 100 16] Mana Spreader at [3, 100, 16]: 1000/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=1393
+  [5 100 16] Mana Spreader at [5, 100, 16]: 80/1000 mana, aim [-1, 0, 0], in flight false, receiver [3, 100, 16], rotation [0.0, 0.0], variant mana, lens none, t=1393
+  [20 100 16] Endoflame at [20, 100, 16]: 197/300 mana, burn 0 ticks, binding [26, 100, 16], t=1394
+  [26 100 16] Mana Spreader at [26, 100, 16]: 1000/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=1394
+  [4 100 24] Mana Spreader at [4, 100, 24]: 700/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=1394
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, outputting false, t=1395
+  [14 100 24] Mana Pool at [14, 100, 24]: 2000/1000000 mana, outputting true, t=1395
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], rotation [270.0, 0.0], variant mana, lens none, t=1396
+  [12 100 32] Mana Spreader at [12, 100, 32]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver none, rotation [171.47, 0.0], variant mana, lens none, t=1396
+  [4 100 40] Mana Spreader at [4, 100, 40]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [17, 100, 40], rotation [180.0, 0.0], variant mana, lens none, t=1396
+  [17 100 40] Mana Pool at [17, 100, 40]: 148/1000000 mana, outputting false, t=1397
+  [4 100 48] Mana Pool at [4, 100, 48]: 1000000/1000000 mana, outputting false, t=1397
+  [10 100 48] Mana Pool at [10, 100, 48]: 500000/1000000 mana, outputting false, t=1397
+PASS OLD the loop kept filling its pool in whole bursts (160 -> 1120)
+PASS OLD a new coal runs the old loop again (1120 -> 1440)
+PASS OLD the wand survived in the inventory (=1)
+PASS OLD the lexicon survived in the inventory (=1)
+  nbt [4 100 8]: {manaCap: 1000000, mana: 1440, x: 4, y: 100, z: 8, id: "botania:mana_pool"}
+  nbt [4 100 24]: {lastPingbackZ: 0.0d, lastPingbackY: 0.0d, lastPingbackX: 0.0d, rotationX: 0.0f, rotationY: 0.0f, mana: 700, pingbackTicks: 0, x: 4, y: 100, z: 24, id: "botania:mana_spreader", canShootBurst: 1b}
+  nbt [0 100 16]: {mana: 0, ticksExisted: 1501, burnTime: 0, x: 0, binding: {X: 5, Y: 100, Z: 16}, y: 100, z: 16, id: "botania:endoflame"}
+== B relaunch on the migrated save
+  [0 100 8] Endoflame at [0, 100, 8]: 0/300 mana, burn 0 ticks, binding [2, 100, 8], t=2621
+  [2 100 8] Mana Spreader at [2, 100, 8]: 154/1000 mana, aim [1, 0, 0], in flight false, receiver [4, 100, 8], rotation [180.0, 0.0], variant mana, lens none, t=2622
+  [4 100 8] Mana Pool at [4, 100, 8]: 2240/1000000 mana, outputting false, t=2622
+  [0 100 16] Endoflame at [0, 100, 16]: 0/300 mana, burn 0 ticks, binding [5, 100, 16], t=2622
+  [3 100 16] Mana Spreader at [3, 100, 16]: 1000/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=2623
+  [5 100 16] Mana Spreader at [5, 100, 16]: 80/1000 mana, aim [-1, 0, 0], in flight false, receiver [3, 100, 16], rotation [0.0, 0.0], variant mana, lens none, t=2623
+  [20 100 16] Endoflame at [20, 100, 16]: 197/300 mana, burn 0 ticks, binding [26, 100, 16], t=2623
+  [26 100 16] Mana Spreader at [26, 100, 16]: 1000/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=2624
+  [4 100 24] Mana Spreader at [4, 100, 24]: 700/1000 mana, aim [-1, 0, 0], in flight false, receiver none, rotation [0.0, 0.0], variant mana, lens none, t=2624
+  [10 100 24] Mana Pool at [10, 100, 24]: 123456/1000000 mana, outputting false, t=2625
+  [14 100 24] Mana Pool at [14, 100, 24]: 2000/1000000 mana, outputting true, t=2625
+  [4 100 32] Mana Spreader at [4, 100, 32]: 0/1000 mana, aim [0, 0, -1], in flight false, receiver [4, 100, 24], rotation [270.0, 0.0], variant mana, lens none, t=2625
+  [12 100 32] Mana Spreader at [12, 100, 32]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver none, rotation [171.47, 0.0], variant mana, lens none, t=2626
+  [4 100 40] Mana Spreader at [4, 100, 40]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [17, 100, 40], rotation [180.0, 0.0], variant mana, lens none, t=2626
+  [17 100 40] Mana Pool at [17, 100, 40]: 148/1000000 mana, outputting false, t=2626
+  [4 100 48] Mana Pool at [4, 100, 48]: 1000000/1000000 mana, outputting false, t=2627
+  [10 100 48] Mana Pool at [10, 100, 48]: 500000/1000000 mana, outputting false, t=2627
+  manaCap [4 100 8] = 1000000, mana = 2240
+  manaCap [10 100 24] = 1000000, mana = 123456
+  manaCap [14 100 24] = 1000000, mana = 2000
+  manaCap [17 100 40] = 1000000, mana = 148
+  manaCap [4 100 48] = 1000000, mana = 1000000
+  manaCap [10 100 48] = 1000000, mana = 500000
+PASS OLD2 manaCap persisted (=1000000)
+PASS OLD2 flower [0 16] binding persisted (=5,100,16)
+PASS OLD2 lone pool still 123456 (=123456)
+PASS OLD2 the burst lane still holds exactly 148 (=148)
+PASS OLD2 no botania error in the game log
+RESULT pass=44 fail=0 skip=0

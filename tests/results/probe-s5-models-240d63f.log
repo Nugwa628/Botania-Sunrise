@@ -1,0 +1,8 @@
+== slice-5 visual probe, commit 240d63f, 2026-12-08T03:47Z, offscreen
+== 12 slice-5 flowers: back row generating (hydroangeas thermalily gourmaryllis munchdew kekimurus rosa_arcana), front row functional
+  screenshot: tests/results/s5-probe-flowers.png
+== spreader HUD with both a receiver and a lens line (4H2)
+  screenshot: tests/results/s5-probe-hud-receiver-lens.png
+  {"chat":["Mana Spreader at [17, 100, 20]: 0/1000 mana, aim [1, 0, 0], in flight false, receiver [21, 100, 20], rotation [180.0, 0.0], variant mana, lens botania:lens_time, t=175"],"ok":true,"result":1,"success":true}
+== missing model / texture lines for botania in the game log: 0
+== done

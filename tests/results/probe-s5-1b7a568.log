@@ -1,0 +1,63 @@
+== probe of tests/ingame-s5.sh run-1 failures, commit 1b7a568, 2026-12-08T02:45Z; PASS/FAIL state the hypothesis under test
+== P0 SETUP fillbiome
+  fillbiome plains: {"chat":["No biome entries were changed"],"ok":true,"result":0,"success":false}
+  execute if biome plains: {"chat":["Test passed"],"ok":true,"result":1,"success":true}
+  fillbiome desert (control, must change): {"chat":["363 biome entry/entries set between 0, 96, 0 and 40, 104, 40"],"ok":true,"result":363,"success":true}
+  fillbiome plains back: {"chat":["363 biome entry/entries set between 0, 96, 0 and 40, 104, 40"],"ok":true,"result":363,"success":true}
+== P1 the suite's hold(): 'select 1' then 'item replace weapon.mainhand', starting from another slot
+  hold() from slot 9, 20 tries: landed in hotbar.0 (selected) 0 times, elsewhere 20 times
+  last try: hotbar.8 count = 1
+  hold() from slot 8, 20 tries: landed in hotbar.0 0 times
+  hold() from slot 1, 20 tries: landed in hotbar.0 20 times
+  explicit-slot variant, 20 tries: selected item correct 20 times
+== P1b 5S3 padding and 5L1 Mana Lens with the explicit slot
+PASS P1 wool pads the spreader (taken from the hand) (=0)
+PASS P1 paddingColor saved (white 0) (=0)
+PASS P1 padding plays its sound (the client heard botania:spreader_cover) (=1, want 1..1)
+PASS P1 red swaps and returns the white padding (=1)
+PASS P1 padding now red (=14)
+PASS P1 Mana Lens inserted from another slot (=botania:lens_normal)
+PASS P1 lens_normal in the spreader (=botania:lens_normal)
+PASS P1 with a Mana Lens the 13-block pool gets 148 (=148)
+== P1c 5A1 livingrock check (suite lines 575-580) with the explicit slot
+  suite hold() after empty_hand: livingrock inventory 1 (in unselected hotbar.8: 1), dropped 0
+PASS P1 livingrock is not stored (=0)
+  items field: []; inventory 0, dropped 1
+PASS P1 livingrock left the hand and lies on top (=0/1)
+== P2 5F5 double chest filter
+  frames: 1; chest AX+1 minecraft:chest[facing=south,type=right,waterlogged=false]; chest AX+2 minecraft:chest[facing=south,type=left,waterlogged=false]
+  screen opened from the AX+1 half: container 90 slots = 36 player + 54 chest
+FAIL P2 filter 0, apple framed on the FAR half: apples/dirt taken (parity 1/0): got [1/1], want [1/0]
+PASS P2 filter 0, apple framed on the NEAR half: apples/dirt taken (parity 1/0) (=1/0)
+PASS P2 filter 1, apple framed on the NEAR half: apples/dirt taken (parity 0/1) (=0/1)
+== P2b 5F5 wand: the suite's wand_hand replaces the wand with a new one
+PASS SETUP the wand is in function mode (=0)
+  after wand_function: bindMode=0
+  sneak-click 1: filter=1
+  after wand_hand (suite line 461): bindMode=absent
+PASS SETUP the wand is in function mode (=0)
+PASS P2 sneak-click 2 with a function-mode wand: filter 2 (=2)
+PASS P2 sneak-click 3 with the same wand: filter 0 (=0)
+== P3 comparators after 'data merge block' (suite smana) vs the mod's own write (/botania mana)
+  vanilla barrel after data merge of 4 stacks: Items[3] = 64, comparator 0
+PASS P3 the same barrel after a neighbor update of the comparator (merge took, only the notify is missing) (=3)
+  mana_pool after data merge 500000: comparator 0
+  mana_pool after /botania mana 500001: comparator 7
+  diluted_pool after data merge 5000: comparator 0, info mana 5000
+PASS P3 diluted pool at half, written by /botania mana: comparator 7 (=7)
+  creative_pool, comparator setblocked after the pool: comparator 0
+PASS P3 creative pool after any neighbor update of the comparator: 15 (=15)
+PASS P3 creative pool placed next to an existing comparator: 15 (=15)
+== P4 5F2: spend against flower count, both read under tick freeze
+  frozen read 1: flowers 4, spent 400
+  frozen read 2: flowers 4, spent 400
+  frozen read 3: flowers 5, spent 500
+  frozen read 4: flowers 6, spent 600
+  frozen read 5: flowers 6, spent 600
+  frozen read 6: flowers 6, spent 600
+  frozen read 7: flowers 6, spent 600
+  frozen read 8: flowers 7, spent 700
+  frozen read 9: flowers 8, spent 800
+  frozen read 10: flowers 8, spent 800
+PASS P4 frozen reads where spend differs from 100 x flowers (=0)
+RESULT pass=21 fail=1 (probe hypotheses, not PARITY rows)
