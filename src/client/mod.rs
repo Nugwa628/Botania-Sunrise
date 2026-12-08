@@ -7,7 +7,9 @@ pub mod enchanter_render;
 pub mod fx;
 pub mod hud;
 pub mod mana_item_render;
+pub mod pixie_render;
 pub mod pool_render;
+pub mod portal_render;
 pub mod pylon_render;
 pub mod spark_render;
 pub mod spreader_render;
@@ -29,4 +31,6 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &terra_plate_render::TerraPlateRenderModule,
     &armor_render::ArmorRenderModule,
     &mana_item_render::ManaItemRenderModule,
+    &pixie_render::PixieRenderModule,
+    &portal_render::PortalRenderModule,
 ];

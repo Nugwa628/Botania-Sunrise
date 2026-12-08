@@ -27,9 +27,10 @@ type Worn = [Option<&'static str>; 4];
 static PIECES: OnceLock<Vec<(ItemKey, &'static str)>> = OnceLock::new();
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum ArmorSet {
+pub enum ArmorSet {
     Manasteel,
     Manaweave,
+    Elementium,
 }
 
 impl ArmorSet {
@@ -50,13 +51,19 @@ impl ArmorSet {
                 "botania:manaweave_leggings",
                 "botania:manaweave_boots",
             ],
+            Self::Elementium => [
+                "botania:elementium_helmet",
+                "botania:elementium_chestplate",
+                "botania:elementium_leggings",
+                "botania:elementium_boots",
+            ],
         }
     }
 
     /// `getManaPerDamage`.
     const fn mana_per_damage(self) -> i32 {
         match self {
-            Self::Manasteel => 70,
+            Self::Manasteel | Self::Elementium => 70,
             Self::Manaweave => 30,
         }
     }
@@ -64,7 +71,7 @@ impl ArmorSet {
     /// `getDiscount` of the set's helmet while the whole set is worn.
     const fn discount(self) -> f32 {
         match self {
-            Self::Manasteel => 0.1,
+            Self::Manasteel | Self::Elementium => 0.1,
             Self::Manaweave => 0.4,
         }
     }
@@ -73,6 +80,7 @@ impl ArmorSet {
         match self {
             Self::Manasteel => "botania.armorset.manasteel.name",
             Self::Manaweave => "botania.armorset.manaweave.name",
+            Self::Elementium => "botania.armorset.elementium.name",
         }
     }
 
@@ -83,6 +91,7 @@ impl ArmorSet {
                 "botania.armorset.manaweave.desc0",
                 "botania.armorset.manaweave.desc1",
             ],
+            Self::Elementium => &["botania.armorset.elementium.desc"],
         }
     }
 
@@ -111,6 +120,12 @@ fn set_discount(worn: &Worn) -> f32 {
         .into_iter()
         .find(|set| set.pieces_worn(worn) == SLOTS.len())
         .map_or(0.0, ArmorSet::discount)
+}
+
+/// How many pieces of `set` `player` is wearing (0..=4).
+#[must_use]
+pub fn pieces_worn(host: &dyn Host, player: PlayerRef, set: ArmorSet) -> usize {
+    set.pieces_worn(&worn_by(host, player))
 }
 
 /// Armour set mana discount contributed by the `ItemPlace::PlayerSlot` armour `slot`: only the helmet's gives one.

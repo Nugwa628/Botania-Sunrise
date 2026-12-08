@@ -26,16 +26,20 @@ use crate::state::{self, KEY_MANA, compound, key, non_negative, read_bool, read_
 pub const ID: &str = "botania:mana_spreader";
 /// `BotaniaBlocks.REDSTONE_SPREADER` ("Pulse Mana Spreader").
 pub const REDSTONE_ID: &str = "botania:redstone_spreader";
+/// `BotaniaBlocks.ELVEN_SPREADER` ("Elven Mana Spreader").
+pub const ELVEN_ID: &str = "botania:elven_spreader";
 const TYPE: &str = "mana_spreader";
 const NAME: &str = "Mana Spreader";
 const REDSTONE_NAME: &str = "Pulse Mana Spreader";
+const ELVEN_NAME: &str = "Elven Mana Spreader";
 
-/// `ManaSpreaderBlock$Variant` (s5.md §5.1).
+/// `ManaSpreaderBlock$Variant` (s5.md §5.1, s8.md §3.2).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SpreaderVariant {
     #[default]
     Mana,
     Redstone,
+    Elven,
 }
 
 impl SpreaderVariant {
@@ -44,6 +48,7 @@ impl SpreaderVariant {
         match id {
             ID => Some(Self::Mana),
             REDSTONE_ID => Some(Self::Redstone),
+            ELVEN_ID => Some(Self::Elven),
             _ => None,
         }
     }
@@ -63,6 +68,7 @@ impl SpreaderVariant {
         match self {
             Self::Mana => "mana",
             Self::Redstone => "redstone",
+            Self::Elven => "elven",
         }
     }
 
@@ -72,6 +78,7 @@ impl SpreaderVariant {
         match self {
             Self::Mana => ID,
             Self::Redstone => REDSTONE_ID,
+            Self::Elven => ELVEN_ID,
         }
     }
 
@@ -81,6 +88,7 @@ impl SpreaderVariant {
         match self {
             Self::Mana => NAME,
             Self::Redstone => REDSTONE_NAME,
+            Self::Elven => ELVEN_NAME,
         }
     }
 
@@ -90,24 +98,39 @@ impl SpreaderVariant {
         match self {
             Self::Mana => 0x00_FF00,
             Self::Redstone => 0xFF_0000,
+            Self::Elven => 0xFF_00AE,
         }
     }
 }
 
-/// Base burst properties for `variant` (`ManaSpreaderBlock$Variant`; s5.md §5.1).
+/// Base burst properties for `variant` (`ManaSpreaderBlock$Variant`; s5.md §5.1, s8.md §3.2).
 #[must_use]
 pub fn variant_props(variant: SpreaderVariant) -> BurstProps {
-    let color = match variant {
-        SpreaderVariant::Mana => runtime::BURST_COLOR,
-        SpreaderVariant::Redstone => 0x00FF_2020,
-    };
-    BurstProps {
-        mana: runtime::SPREADER_BURST_MANA,
-        pre_loss: i32::try_from(runtime::BURST_PRE_LOSS_TICKS).unwrap_or(i32::MAX),
-        loss: runtime::BURST_LOSS_PER_TICK as f32,
-        gravity: 0.0,
-        motion: 1.0,
-        color,
+    match variant {
+        SpreaderVariant::Mana => BurstProps {
+            mana: runtime::SPREADER_BURST_MANA,
+            pre_loss: i32::try_from(runtime::BURST_PRE_LOSS_TICKS).unwrap_or(i32::MAX),
+            loss: runtime::BURST_LOSS_PER_TICK as f32,
+            gravity: 0.0,
+            motion: 1.0,
+            color: runtime::BURST_COLOR,
+        },
+        SpreaderVariant::Redstone => BurstProps {
+            mana: runtime::SPREADER_BURST_MANA,
+            pre_loss: i32::try_from(runtime::BURST_PRE_LOSS_TICKS).unwrap_or(i32::MAX),
+            loss: runtime::BURST_LOSS_PER_TICK as f32,
+            gravity: 0.0,
+            motion: 1.0,
+            color: 0x00FF_2020,
+        },
+        SpreaderVariant::Elven => BurstProps {
+            mana: 240,
+            pre_loss: 80,
+            loss: 4.0,
+            gravity: 0.0,
+            motion: 1.25,
+            color: 0x00FF_45C4,
+        },
     }
 }
 
@@ -156,7 +179,7 @@ const LEGACY_KEYS: [&str; 3] = [KEY_TICKS_LEFT, KEY_PAYLOAD, KEY_ARRIVAL];
 /// `botania:spreader_fire` (`BotaniaSounds.spreaderFire`).
 const FIRE_SOUND: &str = "botania:spreader_fire";
 
-/// The mana spreader; it answers for the pulse spreader too ([`ManaBlock::with_sibling`]).
+/// The mana spreader; it answers for the pulse and elven spreaders too ([`ManaBlock::with_sibling`]).
 pub static BLOCK: ManaBlock = ManaBlock::new(ID, NAME, |nbt| {
     Box::new(SpreaderBlock::new(read(nbt), SpreaderVariant::Mana))
 })
@@ -164,6 +187,11 @@ pub static BLOCK: ManaBlock = ManaBlock::new(ID, NAME, |nbt| {
 
 static REDSTONE_BLOCK: ManaBlock = ManaBlock::new(REDSTONE_ID, REDSTONE_NAME, |nbt| {
     Box::new(SpreaderBlock::new(read(nbt), SpreaderVariant::Redstone))
+})
+.with_sibling(&ELVEN_BLOCK);
+
+static ELVEN_BLOCK: ManaBlock = ManaBlock::new(ELVEN_ID, ELVEN_NAME, |nbt| {
+    Box::new(SpreaderBlock::new(read(nbt), SpreaderVariant::Elven))
 });
 
 static ITEM: OnceLock<ItemKey> = OnceLock::new();
@@ -529,12 +557,17 @@ impl BotaniaModule for SpreaderModule {
         BLOCK.register(r);
         let item = r.item_key(ID);
         let _ = ITEM.set(item);
-        let ty = r.block_entity_type(TYPE).blocks(&[ID, REDSTONE_ID]).build();
+        let ty = r
+            .block_entity_type(TYPE)
+            .blocks(&[ID, REDSTONE_ID, ELVEN_ID])
+            .build();
         let _ = r.block_entity_part(&ty, SpreaderPart);
         r.item_part(item, SpreaderPlacementPart);
-        let redstone_item = r.item_key(REDSTONE_ID);
-        r.item_part(redstone_item, SpreaderPlacementPart);
-        for block in [ID, REDSTONE_ID] {
+        for extra in [REDSTONE_ID, ELVEN_ID] {
+            let key = r.item_key(extra);
+            r.item_part(key, SpreaderPlacementPart);
+        }
+        for block in [ID, REDSTONE_ID, ELVEN_ID] {
             let key = r.block_key(block);
             r.block_part(key, SpreaderUsePart);
         }
@@ -646,7 +679,7 @@ impl BlockEntityPart for SpreaderPart {
         let traced = traced_receiver(host, level, pos, aim, variant, saved.lens);
         let receiver = traced.receiver;
         // A pulse spreader pulls from the pool it is aimed at too (`SpreaderBE:172`).
-        let skipped = receiver.filter(|_| variant == SpreaderVariant::Mana);
+        let skipped = receiver.filter(|_| variant != SpreaderVariant::Redstone);
         let pulled = pool::pull_adjacent(host, level, pos, skipped, spreader.room());
         spreader.receive(pulled);
         let powered = level.has_neighbor_signal(&*host, pos);
@@ -767,7 +800,7 @@ fn migrate_slice1_flight(
 #[must_use]
 pub fn shoots(variant: SpreaderVariant, powered: bool, powered_last_tick: bool) -> bool {
     match variant {
-        SpreaderVariant::Mana => !powered,
+        SpreaderVariant::Mana | SpreaderVariant::Elven => !powered,
         SpreaderVariant::Redstone => powered && !powered_last_tick,
     }
 }
@@ -781,7 +814,7 @@ pub fn fire_gate(
     target: Option<&dyn ManaReceiver>,
 ) -> bool {
     match variant {
-        SpreaderVariant::Mana => target.is_some_and(mana::takes_burst),
+        SpreaderVariant::Mana | SpreaderVariant::Elven => target.is_some_and(mana::takes_burst),
         SpreaderVariant::Redstone => trace_valid,
     }
 }

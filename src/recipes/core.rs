@@ -11,10 +11,11 @@ use mod_api::{
 
 pub use super::apothecary::ApothecaryRecipe;
 pub use super::daisy::DaisyRecipe;
+pub use super::elven_trade::ElvenTrade;
 pub use super::infusion::InfusionRecipe;
 pub use super::runic::RunicRecipe;
 pub use super::terra_plate::TerraPlateRecipe;
-use super::{apothecary, daisy, infusion, runic, terra_plate};
+use super::{apothecary, daisy, elven_trade, infusion, runic, terra_plate};
 use crate::module::BotaniaModule;
 use crate::state::{compound, read_bool};
 
@@ -73,12 +74,14 @@ pub struct ItemFlags {
     pub apothecary_spawned: bool,
     pub infusion_spawned: bool,
     pub runic_altar_spawned: bool,
+    pub elven_portal_spawned: bool,
 }
 
 /// `ItemFlagsComponent.writeToNbt` keys (`ItemFlagsComponent:55–60`).
 const KEY_APOTHECARY_SPAWNED: &str = "ApothecarySpawned";
 const KEY_INFUSION_SPAWNED: &str = "ManaInfusionSpawned";
 const KEY_RUNIC_ALTAR_SPAWNED: &str = "runicAltarSpawned";
+const KEY_ELVEN_PORTAL_SPAWNED: &str = "ElvenPortalSpawned";
 
 impl ItemFlags {
     fn fields(self) -> Compound {
@@ -95,6 +98,10 @@ impl ItemFlags {
                 KEY_RUNIC_ALTAR_SPAWNED,
                 Tag::Byte(i8::from(self.runic_altar_spawned)),
             ),
+            (
+                KEY_ELVEN_PORTAL_SPAWNED,
+                Tag::Byte(i8::from(self.elven_portal_spawned)),
+            ),
         ])
     }
 
@@ -103,6 +110,7 @@ impl ItemFlags {
             apothecary_spawned: read_bool(nbt, KEY_APOTHECARY_SPAWNED, false),
             infusion_spawned: read_bool(nbt, KEY_INFUSION_SPAWNED, false),
             runic_altar_spawned: read_bool(nbt, KEY_RUNIC_ALTAR_SPAWNED, false),
+            elven_portal_spawned: read_bool(nbt, KEY_ELVEN_PORTAL_SPAWNED, false),
         }
     }
 }
@@ -116,6 +124,7 @@ pub enum Machine {
     Apothecary,
     Infusion,
     RunicAltar,
+    ElvenPortal,
 }
 
 /// `SimpleInventoryBlockEntity.writePacketNBT` (`:57–58`) saves through `ContainerHelper.saveAllItems` (`m_18973_`): an `Items` list.
@@ -124,24 +133,32 @@ pub const INVENTORY_KEY: &str = "Items";
 pub const SLOT_KEY: &str = "Slot";
 
 /// The recipe types Botania declares (`BotaniaRecipeTypes`), the machines' own.
-pub const RECIPE_TYPES: [&str; 5] = [
+pub const RECIPE_TYPES: [&str; 7] = [
     apothecary::TYPE,
     infusion::TYPE,
     daisy::TYPE,
     runic::TYPE,
     terra_plate::TYPE,
+    elven_trade::TYPE,
+    elven_trade::LEXICON_TYPE,
 ];
 
 type Check = fn(&Value) -> Result<(), String>;
 
 /// Each machine serializer and the recipe type it loads into.
-const SERIALIZERS: [(&str, &str, Check); 6] = [
+const SERIALIZERS: [(&str, &str, Check); 8] = [
     (runic::TYPE, runic::TYPE, runic::check),
     (apothecary::TYPE, apothecary::TYPE, apothecary::check),
     (infusion::TYPE, infusion::TYPE, infusion::check),
     (daisy::TYPE, daisy::TYPE, daisy::check),
     (daisy::STATE_COPYING, daisy::TYPE, daisy::check_copying),
     (terra_plate::TYPE, terra_plate::TYPE, terra_plate::check),
+    (elven_trade::TYPE, elven_trade::TYPE, elven_trade::check),
+    (
+        elven_trade::LEXICON_TYPE,
+        elven_trade::TYPE,
+        elven_trade::check_lexicon,
+    ),
 ];
 
 static APOTHECARY: RwLock<Option<Arc<[ApothecaryRecipe]>>> = RwLock::new(None);
@@ -149,6 +166,7 @@ static INFUSION: RwLock<Option<Arc<[InfusionRecipe]>>> = RwLock::new(None);
 static DAISY: RwLock<Option<Arc<[DaisyRecipe]>>> = RwLock::new(None);
 static RUNIC: RwLock<Option<Arc<[RunicRecipe]>>> = RwLock::new(None);
 static TERRA_PLATE: RwLock<Option<Arc<[TerraPlateRecipe]>>> = RwLock::new(None);
+static ELVEN_TRADE: RwLock<Option<Arc<[ElvenTrade]>>> = RwLock::new(None);
 
 fn cached<T>(cache: &RwLock<Option<Arc<[T]>>>) -> Arc<[T]> {
     cache
@@ -190,6 +208,12 @@ pub fn runic() -> Arc<[RunicRecipe]> {
 #[must_use]
 pub fn terra_plate() -> Arc<[TerraPlateRecipe]> {
     cached(&TERRA_PLATE)
+}
+
+/// The loaded `botania:elven_trade` and `botania:elven_trade_lexicon` recipes, in recipe-manager order.
+#[must_use]
+pub fn elven_trade() -> Arc<[ElvenTrade]> {
+    cached(&ELVEN_TRADE)
 }
 
 /// `PetalsRecipe.matches`: each slot takes the first remaining input that `accepts` it, and none may remain.
@@ -253,6 +277,7 @@ pub fn set_flag(host: &mut dyn ServerHost, item: ItemEntityRef, by: Machine) {
         Machine::Apothecary => flags.apothecary_spawned = true,
         Machine::Infusion => flags.infusion_spawned = true,
         Machine::RunicAltar => flags.runic_altar_spawned = true,
+        Machine::ElvenPortal => flags.elven_portal_spawned = true,
     }
     let _ = key.set(host, Holder::Entity(item.entity().id()), flags);
 }
@@ -428,6 +453,10 @@ impl BotaniaModule for RecipeCoreModule {
             &TERRA_PLATE,
             load(cx, terra_plate::TYPE, terra_plate::decode),
         );
+        publish(
+            &ELVEN_TRADE,
+            load(cx, elven_trade::TYPE, elven_trade::decode),
+        );
     }
 }
 
@@ -552,11 +581,13 @@ pub(crate) mod tests {
             apothecary_spawned: true,
             infusion_spawned: false,
             runic_altar_spawned: true,
+            elven_portal_spawned: true,
         };
         let nbt = flags.fields();
         assert!(read_bool(&nbt, "ApothecarySpawned", false));
         assert!(!read_bool(&nbt, "ManaInfusionSpawned", true));
         assert!(read_bool(&nbt, "runicAltarSpawned", false));
+        assert!(read_bool(&nbt, "ElvenPortalSpawned", false));
         assert_eq!(ItemFlags::read(&nbt), flags);
         assert_eq!(ItemFlags::read(&Compound::new()), ItemFlags::default());
     }
@@ -571,5 +602,8 @@ pub(crate) mod tests {
         }
         assert!(RECIPE_TYPES.contains(&terra_plate::TYPE));
         assert!(terra_plate().is_empty());
+        assert!(RECIPE_TYPES.contains(&elven_trade::TYPE));
+        assert!(RECIPE_TYPES.contains(&elven_trade::LEXICON_TYPE));
+        assert!(elven_trade().is_empty());
     }
 }

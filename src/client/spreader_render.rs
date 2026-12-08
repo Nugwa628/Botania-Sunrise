@@ -17,6 +17,8 @@ use crate::state::{key, read_float, read_int};
 pub const CORE_MODEL: &str = "botania:block/mana_spreader_core";
 /// `MiscellaneousModels.redstoneSpreaderCore`.
 pub const REDSTONE_CORE_MODEL: &str = "botania:block/redstone_spreader_core";
+/// `MiscellaneousModels.elvenSpreaderCore`.
+pub const ELVEN_CORE_MODEL: &str = "botania:block/elven_spreader_core";
 /// `MiscellaneousModels.manaSpreaderScaffolding`; the pulse spreader draws it too (`getScaffoldingModel`).
 pub const SCAFFOLDING_MODEL: &str = "botania:block/mana_spreader_scaffolding";
 
@@ -75,7 +77,7 @@ pub const PADDING_TURNS: [([f32; 3], f32); 2] = [(EAST, -90.0), (UP, 180.0)];
 /// The models the renderer draws, resolved for the current resources; a slot is `None` until `client_setup` or when it failed to bake.
 #[derive(Clone, Copy, Default)]
 struct Models {
-    cores: [Option<ModelRef>; 2],
+    cores: [Option<ModelRef>; 3],
     paddings: [Option<ModelRef>; 16],
     scaffolding: Option<ModelRef>,
 }
@@ -96,6 +98,7 @@ pub const fn core_model_id(variant: SpreaderVariant) -> &'static str {
     match variant {
         SpreaderVariant::Mana => CORE_MODEL,
         SpreaderVariant::Redstone => REDSTONE_CORE_MODEL,
+        SpreaderVariant::Elven => ELVEN_CORE_MODEL,
     }
 }
 
@@ -103,6 +106,7 @@ const fn variant_slot(variant: SpreaderVariant) -> usize {
     match variant {
         SpreaderVariant::Mana => 0,
         SpreaderVariant::Redstone => 1,
+        SpreaderVariant::Elven => 2,
     }
 }
 
@@ -160,7 +164,11 @@ fn resolve_models(host: &dyn ClientReloadHost) {
             .and_then(|id| host.render_assets().model(&id).ok())
     };
     let mut models = Models::default();
-    for variant in [SpreaderVariant::Mana, SpreaderVariant::Redstone] {
+    for variant in [
+        SpreaderVariant::Mana,
+        SpreaderVariant::Redstone,
+        SpreaderVariant::Elven,
+    ] {
         models.cores[variant_slot(variant)] = resolve(core_model_id(variant));
     }
     for (dye, slot) in models.paddings.iter_mut().enumerate() {
@@ -191,6 +199,7 @@ impl BotaniaModule for SpreaderRenderModule {
     fn standalone_models(&self, _: &RegistrationContext, event: &mut StandaloneModelsEvent<'_>) {
         event.register_model(CORE_MODEL);
         event.register_model(REDSTONE_CORE_MODEL);
+        event.register_model(ELVEN_CORE_MODEL);
         event.register_model(SCAFFOLDING_MODEL);
         for dye in 0..DYE_NAMES.len() {
             if let Some(id) = padding_model_id(dye as i32) {

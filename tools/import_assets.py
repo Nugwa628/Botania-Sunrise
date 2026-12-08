@@ -49,7 +49,7 @@ FORGE_TAGS = {"forge:dyes": "c:dyes", "forge:seeds": "c:seeds", "forge:glass/col
               "forge:armors/helmets": "minecraft:head_armor", "forge:armors/chestplates": "minecraft:chest_armor",
               "forge:armors/leggings": "minecraft:leg_armor", "forge:armors/boots": "minecraft:foot_armor"}
 ITEM_RENAMES = {"minecraft:grass": "minecraft:short_grass"}
-CUT_RECIPE_TYPES = {"botania:runic_altar_head"}
+CUT_RECIPE_TYPES = set()
 GOG = "botania:gog_alternation"
 LOOT_FUNCTIONS = {"minecraft:set_count": {"count", "add"}, "minecraft:explosion_decay": set()}
 TOP_KEYS = set(SIMPLE_KINDS) | {"description", "items", "lang", "lang_authored", "tags", "sounds", "files", "authored"}

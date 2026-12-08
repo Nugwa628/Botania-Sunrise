@@ -21,8 +21,9 @@ use mod_api::{
     self, AddClientReloadListenersEvent, BlockDropsEvent, ClientHost, ClientReloadHost,
     ClientReloadListenerContext, ClientResourcesReloadedEvent, ClientSetupContext,
     ClientSetupEvent, ClientTickPostEvent, ComponentTypesEvent, DataLoadContext,
-    EntityInteractEvent, Flow, Hooks, HostSide, InteractionResult, ItemModelPropertyEvent,
-    LevelHost, LivingEntityUseItemFinishEvent, LootTableLoadEvent, RegisterBlockTintSourcesEvent,
+    EntityInteractEvent, Flow, HitHost, Hooks, HostSide, InteractionResult, ItemModelPropertyEvent,
+    LevelHost, LevelTickPostEvent, LivingDamagePostEvent, LivingDropsEvent,
+    LivingEntityUseItemFinishEvent, LootTableLoadEvent, RegisterBlockTintSourcesEvent,
     RegisterClientItemExtensionsEvent, RegisterClientTooltipComponentFactoriesEvent,
     RegisterCommandsEvent, RegisterEntityLayersEvent, RegisterEntityRenderersEvent,
     RegisterGuiLayersEvent, RegisterItemTintSourcesEvent, RegisterParticleProvidersEvent,
@@ -267,6 +268,26 @@ impl Hooks for Botania {
             if *event.result != before {
                 break;
             }
+        }
+    }
+
+    fn living_damage_post(&self, level: &mut dyn HitHost, event: &mut LivingDamagePostEvent<'_>) {
+        modules().for_each(|module| module.living_damage_post(level, event));
+    }
+
+    fn living_drops(&self, host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
+        let mut flow = Flow::Continue;
+        for module in modules() {
+            if matches!(module.living_drops(host, event), Flow::Cancel) {
+                flow = Flow::Cancel;
+            }
+        }
+        flow
+    }
+
+    fn level_tick_post(&self, host: HostSide<'_>, event: &mut LevelTickPostEvent) {
+        if let HostSide::Server(host) = host {
+            modules().for_each(|module| module.level_tick_post(host, event));
         }
     }
 }

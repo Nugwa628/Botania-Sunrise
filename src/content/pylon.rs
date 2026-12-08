@@ -13,15 +13,72 @@ use crate::state::{self, compound, key, whole_number};
 
 /// `BotaniaBlocks.manaPylon`.
 pub const ID: &str = "botania:mana_pylon";
+/// `BotaniaBlocks.naturaPylon`.
+pub const NATURA_ID: &str = "botania:natura_pylon";
 const TYPE: &str = "mana_pylon";
 const NAME: &str = "Mana Pylon";
+const NATURA_NAME: &str = "Natura Pylon";
 /// `PylonBlock$Variant.MANA.getTargetBlock()`, the block an activated pylon glows toward (formed by the s6-enchanter lane).
 pub const ENCHANTER_ID: &str = "botania:enchanter";
 
 /// `PylonBlock$Variant.MANA.enchantPowerBonus`: eight bookshelves.
 pub const ENCHANT_POWER: f32 = 8.0;
+/// `PylonBlock$Variant.NATURA.enchantPowerBonus`: fifteen bookshelves.
+pub const NATURA_ENCHANT_POWER: f32 = 15.0;
 /// `PylonBlock$Variant.MANA`'s `r`, `g`, `b`: the idle sparkles' colour.
 const MANA_COLOUR: [f32; 3] = [0.5, 0.5, 1.0];
+/// `PylonBlock$Variant.NATURA`'s `r`, `g`, `b`.
+const NATURA_COLOUR: [f32; 3] = [0.5, 1.0, 0.5];
+
+/// `PylonBlock$Variant` (s8.md §3.1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PylonVariant {
+    Mana,
+    Natura,
+}
+
+impl PylonVariant {
+    #[must_use]
+    pub fn from_block_id(id: &str) -> Option<Self> {
+        match id {
+            ID => Some(Self::Mana),
+            NATURA_ID => Some(Self::Natura),
+            _ => None,
+        }
+    }
+
+    #[must_use]
+    pub const fn block_id(self) -> &'static str {
+        match self {
+            Self::Mana => ID,
+            Self::Natura => NATURA_ID,
+        }
+    }
+
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Mana => NAME,
+            Self::Natura => NATURA_NAME,
+        }
+    }
+
+    #[must_use]
+    pub const fn enchant_power(self) -> f32 {
+        match self {
+            Self::Mana => ENCHANT_POWER,
+            Self::Natura => NATURA_ENCHANT_POWER,
+        }
+    }
+
+    #[must_use]
+    pub const fn colour(self) -> [f32; 3] {
+        match self {
+            Self::Mana => MANA_COLOUR,
+            Self::Natura => NATURA_COLOUR,
+        }
+    }
+}
 
 /// `PylonBlockEntity.activated`; saved here because a block entity's whole compound is what the game keeps and syncs.
 pub const KEY_ACTIVATED: &str = "activated";
@@ -68,11 +125,18 @@ pub fn fields(pylon: &Pylon) -> Vec<(&'static str, Tag)> {
 /// The fixed `/botania info` line (s6.md §9.1 item 6).
 #[must_use]
 pub fn readout(pylon: &Pylon, pos: [i32; 3]) -> String {
+    readout_for(PylonVariant::Mana, pylon, pos)
+}
+
+/// The fixed `/botania info` line for `variant` (s6.md §9.1, s8.md §10.3).
+#[must_use]
+pub fn readout_for(variant: PylonVariant, pylon: &Pylon, pos: [i32; 3]) -> String {
     let center = pylon
         .center
         .map_or_else(|| "none".to_owned(), |at| format!("{at:?}"));
     format!(
-        "{NAME} at {pos:?}: activated {}, center {center}",
+        "{} at {pos:?}: activated {}, center {center}",
+        variant.name(),
         pylon.activated
     )
 }
@@ -84,7 +148,7 @@ fn block_is(host: &dyn Host, level: LevelRef, pos: [i32; 3], id: &str) -> bool {
         == Some(id)
 }
 
-/// The enchanter at `center` sets the pylon at `pos` for this tick (`Ench:160–176`); answers whether a pylon is there.
+/// The enchanter or portal at `center` sets the pylon at `pos` for this tick; answers whether a pylon is there.
 pub fn set_active(
     host: &mut dyn ServerHost,
     level: LevelRef,
@@ -92,7 +156,12 @@ pub fn set_active(
     activated: bool,
     center: [i32; 3],
 ) -> bool {
-    if !block_is(&*host, level, pos, ID) {
+    let is_pylon = level
+        .block_state(&*host, pos)
+        .and_then(|state| state.block().id(&*host))
+        .and_then(PylonVariant::from_block_id)
+        .is_some();
+    if !is_pylon {
         return false;
     }
     let wanted = Pylon {
@@ -269,15 +338,15 @@ impl BotaniaModule for PylonModule {
     }
 
     fn readout(&self, host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<String> {
-        if level.block(host, pos)? != *BLOCK.get()? {
-            return None;
-        }
+        let variant = PylonVariant::from_block_id(level.block(host, pos)?.id(host)?)?;
         let nbt = host.block_entity(level, pos)?.data(host)?;
         let mut pylon = read(&nbt);
-        pylon.center = pylon
-            .center
-            .filter(|at| block_is(host, level, *at, ENCHANTER_ID));
-        Some(readout(&pylon, pos))
+        let target = match variant {
+            PylonVariant::Mana => ENCHANTER_ID,
+            PylonVariant::Natura => crate::content::portal::ID,
+        };
+        pylon.center = pylon.center.filter(|at| block_is(host, level, *at, target));
+        Some(readout_for(variant, &pylon, pos))
     }
 }
 

@@ -107,7 +107,9 @@ fn run_aim(
     let Some(aim) = aim else {
         return Err(failure(AIM_USAGE.to_owned()));
     };
-    if !mana::block_at(&*host, level, pos).is_some_and(|(kind, _)| kind.id == spreader::ID) {
+    if !mana::block_at(&*host, level, pos)
+        .is_some_and(|(kind, _)| spreader::SpreaderVariant::from_block_id(kind.id).is_some())
+    {
         return Err(not_a(pos, "mana spreader"));
     }
     spreader::set_aim(host, level, pos, aim);

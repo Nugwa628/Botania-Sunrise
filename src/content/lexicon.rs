@@ -11,11 +11,12 @@ use std::time::Instant;
 use mod_api::serde_json::{self, Map, Value};
 use mod_api::{
     AddClientReloadListenersEvent, ClientHost, ClientReloadContext, ClientReloadListener,
-    ClientReloadListenerContext, FileToIdConverter, Flow, GuiBlitRegion, GuiCanvas, GuiDrawError,
-    HostSide, Identifier, InteractionResult, ItemKey, ItemPart, ItemStack, Registrar,
-    RegistrationContext, ReloadResourceError, ScreenClosingEvent, ScreenInitPostEvent,
-    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
-    ScreenRenderPostEvent, SoundPlay, SoundSource, TagMembers, Text, UseItemEvent,
+    ClientReloadListenerContext, Component, ComponentType, ComponentTypesEvent, FileToIdConverter,
+    Flow, GuiBlitRegion, GuiCanvas, GuiDrawError, HostSide, Identifier, InteractionResult, ItemKey,
+    ItemPart, ItemStack, Registrar, RegistrationContext, ReloadResourceError, ScreenClosingEvent,
+    ScreenInitPostEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent,
+    ScreenMouseScrolledPreEvent, ScreenRenderPostEvent, SoundPlay, SoundSource, Tag, TagMembers,
+    Text, UseItemEvent,
 };
 
 use mod_api::client::hud_layout::PoseOp;
@@ -26,6 +27,27 @@ use crate::recipes::core::{RawState, respell_ingredient, respell_result};
 
 /// `botania:lexicon`.
 pub const ID: &str = "botania:lexicon";
+/// `botania:elven_unlock` boolean component marking an elven Lexica Botania (s8.md §8).
+pub const ELVEN_UNLOCK: &str = "botania:elven_unlock";
+
+/// Codec for `botania:elven_unlock` on `botania:lexicon` stacks.
+pub struct ElvenUnlockComponent;
+
+impl Component for ElvenUnlockComponent {
+    type Value = bool;
+
+    fn id(&self) -> &str {
+        ELVEN_UNLOCK
+    }
+
+    fn decode(&self, value: &Tag) -> Option<bool> {
+        crate::state::whole_number(value).map(|v| v != 0)
+    }
+
+    fn encode(&self, value: bool) -> Tag {
+        Tag::Byte(i8::from(value))
+    }
+}
 const MOD_ID: &str = "botania";
 const OPEN_SOUND: &str = "botania:lexicon_open";
 const PAGE_SOUND: &str = "botania:lexicon_page";
@@ -157,6 +179,10 @@ pub enum Recipe {
         mana: u32,
         output: (String, u32),
     },
+    ElvenTrade {
+        inputs: Vec<Vec<Choice>>,
+        outputs: Vec<(String, u32)>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -172,6 +198,7 @@ pub enum PageKind {
     Infusion(Vec<String>),
     RunicAltar(Vec<String>),
     TerraPlate(Vec<String>),
+    ElvenTrade(Vec<String>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -841,6 +868,7 @@ fn recipe_height(recipe: &Recipe) -> f32 {
         Recipe::Infusion { .. } => INFUSION_H,
         Recipe::RunicAltar { .. } => ALTAR_H,
         Recipe::TerraPlate { inputs, .. } => terra_mana_y(inputs.len()) + MANA_USAGE_H + 2.0,
+        Recipe::ElvenTrade { .. } => 0.0,
     }
 }
 
@@ -857,7 +885,10 @@ fn terra_mana_y(inputs: usize) -> f32 {
 fn shown_recipes<'b>(book: &'b Book, look: &dyn Look, page: &Page) -> Vec<(&'b Recipe, String)> {
     let ids: &[String] = match &page.kind {
         PageKind::Text | PageKind::Image(_) => &[],
-        PageKind::CraftingMulti(ids) | PageKind::Infusion(ids) | PageKind::TerraPlate(ids) => {
+        PageKind::CraftingMulti(ids)
+        | PageKind::Infusion(ids)
+        | PageKind::TerraPlate(ids)
+        | PageKind::ElvenTrade(ids) => {
             let at = look.tick() % ids.len().max(1);
             ids.get(at..=at).unwrap_or_default()
         }
@@ -1207,6 +1238,9 @@ impl Frame {
                     self.item(Some(Shown::Id(block.into())), at, 1);
                 }
                 self.mana_usage(look, *mana, x, y + terra_mana_y(inputs.len()));
+            }
+            Recipe::ElvenTrade { .. } => {
+                eprintln!("[botania] lexicon: elven_trade page render not yet implemented");
             }
         }
     }
@@ -1704,6 +1738,10 @@ impl BotaniaModule for LexiconModule {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let key = r.item_key(ID);
         r.item_part(key, LexiconPart);
+    }
+
+    fn component_types(&self, _: &RegistrationContext, event: &mut ComponentTypesEvent<'_>) {
+        event.register(ComponentType::new(ELVEN_UNLOCK));
     }
 
     fn add_client_reload_listeners(
@@ -2805,7 +2843,7 @@ mod tests {
                 }
                 use PageKind::*;
                 if let Crafting(ids) | CraftingMulti(ids) | Apothecary(ids) | Infusion(ids)
-                | RunicAltar(ids) | TerraPlate(ids) = &page.kind
+                | RunicAltar(ids) | TerraPlate(ids) | ElvenTrade(ids) = &page.kind
                 {
                     for id in ids {
                         assert!(book.recipes.contains_key(id), "{}: {id}", entry.id);
@@ -2820,9 +2858,9 @@ mod tests {
                     inputs, reagent, ..
                 } => inputs.iter().flatten().chain(reagent).collect(),
                 Recipe::Infusion { input, .. } => input.iter().collect(),
-                Recipe::RunicAltar { inputs, .. } | Recipe::TerraPlate { inputs, .. } => {
-                    inputs.iter().flatten().collect()
-                }
+                Recipe::RunicAltar { inputs, .. }
+                | Recipe::TerraPlate { inputs, .. }
+                | Recipe::ElvenTrade { inputs, .. } => inputs.iter().flatten().collect(),
             };
             assert!(
                 !choices
