@@ -703,8 +703,20 @@ mod tests {
     }
 
     #[test]
-    fn empty_registry_returns_none() {
-        assert!(mana_item("botania:mana_tablet").is_none());
+    fn unknown_item_id_is_not_a_mana_item() {
+        assert!(mana_item("minecraft:stone").is_none());
+    }
+
+    #[test]
+    fn dispatch_from_a_non_mana_item_requester_skips_the_export_check() {
+        let inv = [held(1, &BAND, 10)];
+        let aura = Requester {
+            slot: Some(3),
+            id: "botania:aura_ring".to_owned(),
+            item: None,
+            data: ManaData::default(),
+        };
+        assert_eq!(plan_dispatch(&inv, &aura, 50, true), Some((1, 50)));
     }
 
     struct Fake {
