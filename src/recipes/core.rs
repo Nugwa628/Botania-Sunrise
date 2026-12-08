@@ -12,7 +12,8 @@ use mod_api::{
 pub use super::apothecary::ApothecaryRecipe;
 pub use super::daisy::DaisyRecipe;
 pub use super::infusion::InfusionRecipe;
-use super::{apothecary, daisy, infusion};
+pub use super::runic::RunicRecipe;
+use super::{apothecary, daisy, infusion, runic};
 use crate::module::BotaniaModule;
 use crate::state::{compound, read_bool};
 
@@ -122,12 +123,13 @@ pub const INVENTORY_KEY: &str = "Items";
 pub const SLOT_KEY: &str = "Slot";
 
 /// The recipe types Botania declares (`BotaniaRecipeTypes`), the machines' own.
-pub const RECIPE_TYPES: [&str; 3] = [apothecary::TYPE, infusion::TYPE, daisy::TYPE];
+pub const RECIPE_TYPES: [&str; 4] = [apothecary::TYPE, infusion::TYPE, daisy::TYPE, runic::TYPE];
 
 type Check = fn(&Value) -> Result<(), String>;
 
 /// Each machine serializer and the recipe type it loads into.
-const SERIALIZERS: [(&str, &str, Check); 4] = [
+const SERIALIZERS: [(&str, &str, Check); 5] = [
+    (runic::TYPE, runic::TYPE, runic::check),
     (apothecary::TYPE, apothecary::TYPE, apothecary::check),
     (infusion::TYPE, infusion::TYPE, infusion::check),
     (daisy::TYPE, daisy::TYPE, daisy::check),
@@ -137,6 +139,7 @@ const SERIALIZERS: [(&str, &str, Check); 4] = [
 static APOTHECARY: RwLock<Option<Arc<[ApothecaryRecipe]>>> = RwLock::new(None);
 static INFUSION: RwLock<Option<Arc<[InfusionRecipe]>>> = RwLock::new(None);
 static DAISY: RwLock<Option<Arc<[DaisyRecipe]>>> = RwLock::new(None);
+static RUNIC: RwLock<Option<Arc<[RunicRecipe]>>> = RwLock::new(None);
 
 fn cached<T>(cache: &RwLock<Option<Arc<[T]>>>) -> Arc<[T]> {
     cache
@@ -166,6 +169,12 @@ pub fn infusion() -> Arc<[InfusionRecipe]> {
 #[must_use]
 pub fn daisy() -> Arc<[DaisyRecipe]> {
     cached(&DAISY)
+}
+
+/// The loaded `botania:runic_altar` recipes, in recipe-manager order.
+#[must_use]
+pub fn runic() -> Arc<[RunicRecipe]> {
+    cached(&RUNIC)
 }
 
 /// `PetalsRecipe.matches`: each slot takes the first remaining input that `accepts` it, and none may remain.
@@ -399,6 +408,7 @@ impl BotaniaModule for RecipeCoreModule {
         publish(&APOTHECARY, load(cx, apothecary::TYPE, apothecary::decode));
         publish(&INFUSION, load(cx, infusion::TYPE, infusion::decode));
         publish(&DAISY, load(cx, daisy::TYPE, daisy::decode));
+        publish(&RUNIC, load(cx, runic::TYPE, runic::decode));
     }
 }
 
