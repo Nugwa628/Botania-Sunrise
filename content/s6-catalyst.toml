@@ -1,1 +1,141 @@
 # Slice 6, lane s6-catalyst: Alchemy and Conjuration Catalysts and catalyst infusion recipes (docs/slices/s6.md §3).
+description = "s6-catalyst: Alchemy and Conjuration Catalysts and 104 catalyst infusion recipes"
+
+blockstates = ["alchemy_catalyst", "conjuration_catalyst"]
+block_models = ["alchemy_catalyst", "conjuration_catalyst", "shapes/cube_checkered"]
+item_models = ["alchemy_catalyst", "conjuration_catalyst"]
+items = ["alchemy_catalyst", "conjuration_catalyst"]
+textures = [
+  "block/alchemy_catalyst", "block/alchemy_catalyst_overlay",
+  "block/conjuration_catalyst", "block/conjuration_catalyst_mirrored", "block/conjuration_catalyst_overlay",
+]
+loot_blocks = ["alchemy_catalyst", "conjuration_catalyst"]
+lang = ["block.botania.alchemy_catalyst", "block.botania.conjuration_catalyst"]
+
+# The Conjuration Catalyst has no recipe until Alfheim ships (O1-A); `copy_respell` is for 26.3's `short_grass` (O2-A).
+recipes = [
+  "alchemy_catalyst",
+  { name = "mana_infusion/acacia_log_to_dark_oak_log", transform = "copy" },
+  { name = "mana_infusion/acacia_sapling_to_dark_oak_sapling", transform = "copy" },
+  { name = "mana_infusion/allium_to_azure_bluet", transform = "copy" },
+  { name = "mana_infusion/andesite_to_diorite", transform = "copy" },
+  { name = "mana_infusion/apple_to_sweet_berries", transform = "copy" },
+  { name = "mana_infusion/azure_bluet_to_red_tulip", transform = "copy" },
+  { name = "mana_infusion/beetroot_seeds_to_melon_seeds", transform = "copy" },
+  { name = "mana_infusion/birch_log_to_jungle_log", transform = "copy" },
+  { name = "mana_infusion/birch_sapling_to_jungle_sapling", transform = "copy" },
+  { name = "mana_infusion/blaze_rod_to_nether_wart", transform = "copy" },
+  { name = "mana_infusion/blue_orchid_to_allium", transform = "copy" },
+  { name = "mana_infusion/book_to_name_tag", transform = "copy" },
+  { name = "mana_infusion/brick_deconstruct", transform = "copy" },
+  { name = "mana_infusion/cactus_to_slime", transform = "copy" },
+  { name = "mana_infusion/calcite_to_deepslate", transform = "copy" },
+  { name = "mana_infusion/carrot_to_beetroot_seeds", transform = "copy" },
+  { name = "mana_infusion/cherry_log_to_oak_log", transform = "copy" },
+  { name = "mana_infusion/cherry_sapling_to_oak_sapling", transform = "copy" },
+  { name = "mana_infusion/chiseled_stone_bricks", transform = "copy" },
+  { name = "mana_infusion/chorus_fruit_to_flower", transform = "copy" },
+  { name = "mana_infusion/clay_deconstruct", transform = "copy" },
+  { name = "mana_infusion/coarse_dirt", transform = "copy" },
+  { name = "mana_infusion/cobble_to_sand", transform = "copy" },
+  { name = "mana_infusion/cocoa_beans_to_wheat_seeds", transform = "copy" },
+  { name = "mana_infusion/cod_to_salmon", transform = "copy" },
+  { name = "mana_infusion/cornflower_to_lily_of_the_valley", transform = "copy" },
+  { name = "mana_infusion/dandelion_to_poppy", transform = "copy" },
+  { name = "mana_infusion/dark_oak_log_to_mangrove_log", transform = "copy" },
+  { name = "mana_infusion/dark_oak_sapling_to_mangrove_propagule", transform = "copy" },
+  { name = "mana_infusion/dead_bush_to_grass", transform = "copy_respell" },
+  { name = "mana_infusion/deepslate_to_tuff", transform = "copy" },
+  { name = "mana_infusion/diorite_to_granite", transform = "copy" },
+  { name = "mana_infusion/dripleaf_shrinking", transform = "copy" },
+  { name = "mana_infusion/ender_pearl_from_ghast_tear", transform = "copy" },
+  { name = "mana_infusion/fern_to_dead_bush", transform = "copy" },
+  { name = "mana_infusion/flint_to_gunpowder", transform = "copy" },
+  { name = "mana_infusion/glow_berries_to_apple", transform = "copy" },
+  { name = "mana_infusion/glowstone_deconstruct", transform = "copy" },
+  { name = "mana_infusion/glowstone_dust_to_redstone", transform = "copy" },
+  { name = "mana_infusion/granite_to_andesite", transform = "copy" },
+  { name = "mana_infusion/grass_to_fern", transform = "copy_respell" },
+  { name = "mana_infusion/gunpowder_to_flint", transform = "copy" },
+  { name = "mana_infusion/ice", transform = "copy" },
+  { name = "mana_infusion/jungle_log_to_acacia_log", transform = "copy" },
+  { name = "mana_infusion/jungle_sapling_to_acacia_sapling", transform = "copy" },
+  { name = "mana_infusion/lilac_to_rose_bush", transform = "copy" },
+  { name = "mana_infusion/lily_of_the_valley_to_sunflower", transform = "copy" },
+  { name = "mana_infusion/lily_pad_to_vine", transform = "copy" },
+  { name = "mana_infusion/mangrove_log_to_cherry_log", transform = "copy" },
+  { name = "mana_infusion/mangrove_propagule_to_cherry_sapling", transform = "copy" },
+  { name = "mana_infusion/melon_seeds_to_pumpkin_seeds", transform = "copy" },
+  { name = "mana_infusion/oak_log_to_spruce_log", transform = "copy" },
+  { name = "mana_infusion/oak_sapling_to_spruce_sapling", transform = "copy" },
+  { name = "mana_infusion/ochre_froglight_to_verdant_froglight", transform = "copy" },
+  { name = "mana_infusion/orange_tulip_to_white_tulip", transform = "copy" },
+  { name = "mana_infusion/oxeye_daisy_to_cornflower", transform = "copy" },
+  { name = "mana_infusion/pearlescent_froglight_to_ochre_froglight", transform = "copy" },
+  { name = "mana_infusion/peony_to_dandelion", transform = "copy" },
+  { name = "mana_infusion/pink_tulip_to_oxeye_daisy", transform = "copy" },
+  { name = "mana_infusion/poppy_to_blue_orchid", transform = "copy" },
+  { name = "mana_infusion/potato_to_carrot", transform = "copy" },
+  { name = "mana_infusion/potato_unpoison", transform = "copy" },
+  { name = "mana_infusion/pufferfish_to_cod", transform = "copy" },
+  { name = "mana_infusion/pumpkin_seeds_to_cocoa_beans", transform = "copy" },
+  { name = "mana_infusion/quartz_deconstruct", transform = "copy" },
+  { name = "mana_infusion/red_tulip_to_orange_tulip", transform = "copy" },
+  { name = "mana_infusion/redstone_to_glowstone_dust", transform = "copy" },
+  { name = "mana_infusion/rose_bush_to_peony", transform = "copy" },
+  { name = "mana_infusion/rotten_flesh_to_leather", transform = "copy" },
+  { name = "mana_infusion/salmon_to_tropical_fish", transform = "copy" },
+  { name = "mana_infusion/slime_to_cactus", transform = "copy" },
+  { name = "mana_infusion/soul_soil", transform = "copy" },
+  { name = "mana_infusion/spruce_log_to_birch_log", transform = "copy" },
+  { name = "mana_infusion/spruce_sapling_to_birch_sapling", transform = "copy" },
+  { name = "mana_infusion/stone_to_andesite", transform = "copy" },
+  { name = "mana_infusion/sunflower_to_lilac", transform = "copy" },
+  { name = "mana_infusion/sweet_berries_to_glow_berries", transform = "copy" },
+  { name = "mana_infusion/terracotta_to_red_sand", transform = "copy" },
+  { name = "mana_infusion/tropical_fish_to_pufferfish", transform = "copy" },
+  { name = "mana_infusion/tuff_to_calcite", transform = "copy" },
+  { name = "mana_infusion/verdant_froglight_to_pearlescent_froglight", transform = "copy" },
+  { name = "mana_infusion/vine_to_lily_pad", transform = "copy" },
+  { name = "mana_infusion/wheat_seeds_to_potato", transform = "copy" },
+  { name = "mana_infusion/white_tulip_to_pink_tulip", transform = "copy" },
+  { name = "mana_infusion/wool_deconstruct", transform = "copy" },
+  { name = "mana_infusion/acacia_leaves_dupe", transform = "copy" },
+  { name = "mana_infusion/azalea_leaves_dupe", transform = "copy" },
+  { name = "mana_infusion/birch_leaves_dupe", transform = "copy" },
+  { name = "mana_infusion/cherry_leaves_dupe", transform = "copy" },
+  { name = "mana_infusion/coal_dupe", transform = "copy" },
+  { name = "mana_infusion/dark_oak_leaves_dupe", transform = "copy" },
+  { name = "mana_infusion/flowering_azalea_leaves_dupe", transform = "copy" },
+  { name = "mana_infusion/glowstone_dupe", transform = "copy" },
+  { name = "mana_infusion/grass", transform = "copy_respell" },
+  { name = "mana_infusion/gravel_dupe", transform = "copy" },
+  { name = "mana_infusion/jungle_leaves_dupe", transform = "copy" },
+  { name = "mana_infusion/mangrove_leaves_dupe", transform = "copy" },
+  { name = "mana_infusion/netherrack_dupe", transform = "copy" },
+  { name = "mana_infusion/oak_leaves_dupe", transform = "copy" },
+  { name = "mana_infusion/quartz_dupe", transform = "copy" },
+  { name = "mana_infusion/redstone_dupe", transform = "copy" },
+  { name = "mana_infusion/snowball_dupe", transform = "copy" },
+  { name = "mana_infusion/soul_sand_dupe", transform = "copy" },
+  { name = "mana_infusion/spruce_leaves_dupe", transform = "copy" },
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = ["botania:alchemy_catalyst", "botania:conjuration_catalyst"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:piglin_loved"
+values = ["botania:alchemy_catalyst"]
+
+# Both copy livingrock's properties (BotaniaBlocks).
+[authored."data/botania/sunrise/block/alchemy_catalyst.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }
+
+[authored."data/botania/sunrise/block/conjuration_catalyst.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 2.0, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:stone" }

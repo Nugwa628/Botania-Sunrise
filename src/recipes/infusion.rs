@@ -97,6 +97,10 @@ pub(crate) fn decode(cx: &dyn ReloadContext, id: &str, json: &Value) -> Option<I
 
 #[cfg(test)]
 mod tests {
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::path::PathBuf;
+    use std::process::Command;
+
     use super::*;
     use crate::recipes::core::tests::{jar_json, jar_recipes};
 
@@ -173,6 +177,155 @@ mod tests {
         assert_eq!(dye.mana, 400);
         assert_eq!(dye.input.as_array().map(Vec::len), Some(16));
         assert_eq!(dye.output["id"], "botania:mana_powder");
+    }
+
+    const DEFERRED: [&str; 18] = [
+        "agricarnation_chibi",
+        "bellethorn_chibi",
+        "blaze_quartz_deconstruct",
+        "bubbell_chibi",
+        "clayconia_chibi",
+        "dark_quartz_deconstruct",
+        "elf_quartz_deconstruct",
+        "hopperhock_chibi",
+        "hydroangeas_motif",
+        "jiyuulia_chibi",
+        "lavender_quartz_deconstruct",
+        "mana_quartz_deconstruct",
+        "marimorphosis_chibi",
+        "rannuncarpus_chibi",
+        "red_quartz_deconstruct",
+        "solegnolia_chibi",
+        "sunny_quartz_deconstruct",
+        "tangleberrie_chibi",
+    ];
+
+    /// What `tools/import_assets.py` generates from the manifests, written to a temporary directory.
+    struct Shipped(PathBuf);
+
+    impl Shipped {
+        fn generate() -> Self {
+            let out = std::env::temp_dir().join(format!("botania-infusion-{}", std::process::id()));
+            let run = Command::new("python3")
+                .arg(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/tools/import_assets.py"
+                ))
+                .arg("--out")
+                .arg(&out)
+                .output()
+                .expect("python3 runs");
+            assert!(
+                run.status.success(),
+                "{}",
+                String::from_utf8_lossy(&run.stderr)
+            );
+            Self(out)
+        }
+
+        fn infusions(&self) -> BTreeMap<String, Value> {
+            std::fs::read_dir(self.0.join("data/botania/recipe/mana_infusion"))
+                .expect("generated recipes")
+                .map(|entry| {
+                    let path = entry.expect("entry").path();
+                    let name = path.file_stem().expect("name").to_string_lossy();
+                    let text = std::fs::read_to_string(&path).expect("recipe");
+                    let json = mod_api::serde_json::from_str(&text).expect("json");
+                    (name.into_owned(), json)
+                })
+                .collect()
+        }
+
+        fn declares(&self, kind: &str, id: &str) -> bool {
+            id.strip_prefix("botania:").is_some_and(|name| {
+                self.0
+                    .join(format!("data/botania/sunrise/{kind}/{name}.json"))
+                    .is_file()
+            })
+        }
+    }
+
+    impl Drop for Shipped {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn item_ids(value: &Value) -> Vec<&str> {
+        match value {
+            Value::Array(entries) => entries.iter().flat_map(item_ids).collect(),
+            other => vec![other.as_str().expect("item id")],
+        }
+    }
+
+    #[test]
+    fn shipped_infusion_recipes_load_against_the_shipped_items() {
+        let shipped = Shipped::generate();
+        let recipes = shipped.infusions();
+
+        let expected: BTreeSet<String> = jar_recipes("mana_infusion")
+            .into_iter()
+            .filter(|(_, json)| json.get("catalyst").is_some())
+            .map(|(path, _)| {
+                let file = path.rsplit('/').next().expect("file");
+                file.trim_end_matches(".json").to_owned()
+            })
+            .filter(|name| !DEFERRED.contains(&name.as_str()))
+            .collect();
+        let catalysed: BTreeSet<String> = recipes
+            .iter()
+            .filter(|(_, json)| json.get("catalyst").is_some())
+            .map(|(name, _)| name.clone())
+            .collect();
+        assert_eq!(catalysed, expected);
+
+        let mut by_catalyst = BTreeMap::new();
+        for (name, json) in &recipes {
+            let raw = Raw::parse(json).unwrap_or_else(|e| panic!("{name}: {e}"));
+            // `core::load` silently drops a recipe whose ids do not resolve, so each one is checked here.
+            let mut ids = item_ids(&raw.input);
+            ids.push(raw.output["id"].as_str().expect("output id"));
+            for id in ids {
+                // Vanilla ids and tags are checked by `tools/check_recipes.py`, which has the 26.3 registries.
+                if id.starts_with("botania:") {
+                    assert!(
+                        shipped.declares("item", id) || shipped.declares("block", id),
+                        "{name}: {id} is not shipped"
+                    );
+                }
+                assert_ne!(id, "minecraft:grass", "{name}");
+            }
+            let catalyst = match raw.catalyst {
+                None => None,
+                Some(RawState::Block(block)) => {
+                    assert!(shipped.declares("block", &block), "{name}: {block}");
+                    Some(block)
+                }
+                Some(RawState::Tag(tag)) => panic!("{name}: catalyst tag {tag}"),
+            };
+            *by_catalyst.entry(catalyst).or_insert(0) += 1;
+        }
+        assert_eq!(
+            by_catalyst,
+            BTreeMap::from([
+                (None, 7),
+                (Some("botania:alchemy_catalyst".to_owned()), 85),
+                (Some("botania:conjuration_catalyst".to_owned()), 19),
+            ])
+        );
+
+        for (name, field, id) in [
+            ("grass", "input", "minecraft:short_grass"),
+            ("grass_to_fern", "input", "minecraft:short_grass"),
+            ("dead_bush_to_grass", "output", "minecraft:short_grass"),
+        ] {
+            let raw = Raw::parse(&recipes[name]).expect("parses");
+            let found = match field {
+                "input" => raw.input.as_str(),
+                _ => raw.output["id"].as_str(),
+            };
+            assert_eq!(found, Some(id), "{name}");
+        }
     }
 
     #[test]
