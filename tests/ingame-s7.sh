@@ -319,6 +319,11 @@ check "7T3 the pick places a torch on the clicked face" "$(block_state $AX $((Y 
 check "7X5 the found item's block is placed directly" "$(block_state $AX $((Y + 1)) $AZ)" "soul_torch"
 same "7T3 the soul torch (first torch in the inventory) loses one" "$(inv_count minecraft:soul_torch)" 3
 same "7T3 and the plain torches are untouched" "$(inv_count minecraft:torch)" 16
+cmd "setblock $AX $((Y + 2)) $AZ minecraft:stone"; w 2
+ptp "$AX.5" $Y "$((AZ + 3)).5"; w 3
+use_on_block $AX $((Y + 2)) $AZ south; home
+check "7T3 clicking the side of a floating block places a wall torch facing south" "$(block_state $AX $((Y + 2)) $((AZ + 1)))" "soul_wall_torch\[facing=south\]"
+same "7T3 wall torch placement uses one soul torch" "$(inv_count minecraft:soul_torch)" 2
 skip "7T3 the 5-tick cooldown is not observable through sunrise-ctl"
 wipe; survival
 set_at minecraft:dirt $AX $AZ

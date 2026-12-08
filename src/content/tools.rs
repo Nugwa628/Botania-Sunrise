@@ -179,37 +179,57 @@ fn face_of(normal: [i32; 3]) -> Option<(Direction, BlockFace)> {
     })
 }
 
-/// The first inventory stack (main, armour, then the off hand) whose block's description id has `word`.
-fn find_substitute(
+/// `StandingAndWallBlockItem`: the wall block of a standing torch, when clicked on a horizontal face.
+fn wall_variant(standing: &str) -> Option<&'static str> {
+    match standing {
+        "minecraft:torch" => Some("minecraft:wall_torch"),
+        "minecraft:soul_torch" => Some("minecraft:soul_wall_torch"),
+        "minecraft:redstone_torch" => Some("minecraft:redstone_wall_torch"),
+        "minecraft:copper_torch" => Some("minecraft:copper_wall_torch"),
+        _ => None,
+    }
+}
+
+/// Every inventory stack (main, armour, then the off hand) whose block's description id has `word`.
+fn find_substitutes(
     host: &dyn Host,
     player: mod_api::PlayerRef,
     word: &str,
-) -> Option<(i32, ItemKey)> {
-    let carried = player.with_inventory(host, |view| {
+) -> Vec<(i32, ItemKey)> {
+    let Some(carried) = player.with_inventory(host, |view| {
         view.iter()
             .map(|(slot, stack)| (slot, stack.item()))
             .collect::<Vec<_>>()
-    })?;
+    }) else {
+        return Vec::new();
+    };
     let ordered = carried
         .iter()
         .filter(|(slot, _)| *slot < 36)
         .chain(carried.iter().filter(|(slot, _)| (36..=40).contains(slot)));
+    let mut found = Vec::new();
     for &(slot, item) in ordered {
         let matched = block_description_id(host, item).is_some_and(|id| matches_word(&id, word));
         if let (true, Some(place)) = (matched, place_slot(slot)) {
-            return Some((place, item));
+            found.push((place, item));
         }
     }
-    None
+    found
 }
 
-/// `PlayerHelper.substituteUse` for a block item (G3): place the block the substitute item places on `event`'s face.
+/// `PlayerHelper.substituteUse` for a block item (G3): try each matching stack in order and place its block on `event`'s face.
 fn place_substitute(host: &mut dyn ServerHost, event: &UseOnEvent<'_>, word: &str) -> Option<bool> {
     let player = host.player(event.player)?;
     let level = player.level(&*host)?;
-    let (slot, item) = find_substitute(&*host, player, word)?;
-    let block = host.item_block(item)?;
+    let candidates = find_substitutes(&*host, player, word);
+    if candidates.is_empty() {
+        return Some(false);
+    }
     let (direction, face) = face_of(event.hit.face)?;
+    let horizontal = matches!(
+        direction,
+        Direction::North | Direction::South | Direction::East | Direction::West
+    );
     let clicked = level.block_state(&*host, event.pos)?;
     let replace_clicked = host.block_states().replaceable(clicked)?;
     let target = if replace_clicked {
@@ -221,60 +241,84 @@ fn place_substitute(host: &mut dyn ServerHost, event: &UseOnEvent<'_>, word: &st
     if !host.block_states().replaceable(target_state)? {
         return Some(false);
     }
-    let mut context = PlacementContext::new(
-        BlockPos::new(target[0], target[1], target[2]),
-        direction,
-        Some(item),
-    );
-    context.hit_pos = BlockPos::new(event.pos[0], event.pos[1], event.pos[2]);
-    context.hit = event.hit.point;
-    context.inside = event.hit.inside;
-    context.replace_clicked = replace_clicked;
     let rotation = player.entity().rotation(&*host).unwrap_or_default();
     let sneaking = player.is_secondary_use_active(&*host) == Some(true);
-    if let PlacementSource::Player {
-        yaw,
-        pitch,
-        sneaking: sneak,
-        ..
-    } = &mut context.source
-    {
-        (*yaw, *pitch, *sneak) = (rotation[0], rotation[1], sneaking);
-    }
-    let state = level.state_for_placement(&*host, block, &context).ok()??;
-    if !level.can_survive(&*host, target, state).unwrap_or(false) {
-        return Some(false);
-    }
-    if player
-        .place_block(host, level, target, state, face, true)
-        .is_err()
-    {
-        return Some(false);
-    }
-    if let Some(sound) = host.block_states().sound(state) {
-        let at = target.map(|c| f64::from(c) + 0.5);
-        let (volume, pitch) = ((sound.volume + 1.0) / 2.0, sound.pitch * 0.8);
-        level.play_sound(
-            host,
-            sound.place.as_str(),
-            at,
-            SoundSource::Blocks,
-            volume,
-            pitch,
-            None,
-        );
-    }
-    if player.is_creative(&*host) != Some(true) {
-        let place = ItemPlace::PlayerSlot {
-            player: event.player,
-            slot,
+    for (slot, item) in candidates {
+        let Some(standing) = host.item_block(item) else {
+            continue;
         };
-        let _ = host.transaction(|host, tx| {
-            let resource = place.resource(host).ok_or(())?;
-            place.extract(host, tx, &resource, 1).map_err(|_| ())
-        });
+        let mut context = PlacementContext::new(
+            BlockPos::new(target[0], target[1], target[2]),
+            direction,
+            Some(item),
+        );
+        context.hit_pos = BlockPos::new(event.pos[0], event.pos[1], event.pos[2]);
+        context.hit = event.hit.point;
+        context.inside = event.hit.inside;
+        context.replace_clicked = replace_clicked;
+        if let PlacementSource::Player {
+            yaw,
+            pitch,
+            sneaking: sneak,
+            ..
+        } = &mut context.source
+        {
+            (*yaw, *pitch, *sneak) = (rotation[0], rotation[1], sneaking);
+        }
+        let wall = if horizontal {
+            standing
+                .id(&*host)
+                .and_then(wall_variant)
+                .and_then(|id| host.block_key(id))
+        } else {
+            None
+        };
+        // `StandingAndWallBlockItem.getPlacementState`: try the wall variant first on a horizontal face, then standing.
+        let state = wall
+            .into_iter()
+            .chain(std::iter::once(standing))
+            .find_map(|block| {
+                let candidate = level.state_for_placement(&*host, block, &context).ok()??;
+                level
+                    .can_survive(&*host, target, candidate)
+                    .unwrap_or(false)
+                    .then_some(candidate)
+            });
+        let Some(state) = state else {
+            continue;
+        };
+        if player
+            .place_block(host, level, target, state, face, true)
+            .is_err()
+        {
+            continue;
+        }
+        if let Some(sound) = host.block_states().sound(state) {
+            let at = target.map(|c| f64::from(c) + 0.5);
+            let (volume, pitch) = ((sound.volume + 1.0) / 2.0, sound.pitch * 0.8);
+            level.play_sound(
+                host,
+                sound.place.as_str(),
+                at,
+                SoundSource::Blocks,
+                volume,
+                pitch,
+                None,
+            );
+        }
+        if player.is_creative(&*host) != Some(true) {
+            let place = ItemPlace::PlayerSlot {
+                player: event.player,
+                slot,
+            };
+            let _ = host.transaction(|host, tx| {
+                let resource = place.resource(host).ok_or(())?;
+                place.extract(host, tx, &resource, 1).map_err(|_| ())
+            });
+        }
+        return Some(true);
     }
-    Some(true)
+    Some(false)
 }
 
 /// A manasteel tool's item Part: mana-paid wear, mana repair and the tool's own right-click.
@@ -335,33 +379,46 @@ impl ItemPart for ToolPart {
         });
     }
 
-    /// `MPick:62–84` and `MAxe`: place a torch or sapling from the inventory; the server decides.
+    /// `MPick:62–84` and `MAxe`: place a torch or sapling from the inventory; client avoids predicting a strip when a substitute is carried.
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let word = match self.role {
             Role::Torch => TORCH,
             Role::Sapling => SAPLING,
             Role::Plain | Role::Shears => return None,
         };
-        let HostSide::Server(host) = host else {
-            return None;
-        };
-        let player = host.player(event.player)?;
-        let off_hand_places =
-            LivingRef::new(player.entity()).with_hand_item(&*host, Hand::Off, |view| {
-                host.item_block(view.item()).is_some()
-            }) == Some(true);
-        if event.hand == Hand::Main && off_hand_places {
-            return Some(InteractionResult::Pass);
+        match host {
+            HostSide::Client(host) => {
+                let player = host.local_player()?;
+                let off_hand_places =
+                    LivingRef::new(player.entity()).with_hand_item(&*host, Hand::Off, |view| {
+                        host.item_block(view.item()).is_some()
+                    }) == Some(true);
+                if event.hand == Hand::Main && off_hand_places {
+                    return Some(InteractionResult::Pass);
+                }
+                (!find_substitutes(&*host, player, word).is_empty())
+                    .then_some(InteractionResult::Success)
+            }
+            HostSide::Server(host) => {
+                let player = host.player(event.player)?;
+                let off_hand_places =
+                    LivingRef::new(player.entity()).with_hand_item(&*host, Hand::Off, |view| {
+                        host.item_block(view.item()).is_some()
+                    }) == Some(true);
+                if event.hand == Hand::Main && off_hand_places {
+                    return Some(InteractionResult::Pass);
+                }
+                if !place_substitute(host, event, word)? {
+                    return None;
+                }
+                if self.role == Role::Torch
+                    && let Some(group) = event.stack.item().id(&*host).map(str::to_owned)
+                {
+                    player.set_item_cooldown(host, &group, PLACE_COOLDOWN_TICKS);
+                }
+                Some(InteractionResult::Success)
+            }
         }
-        if !place_substitute(host, event, word)? {
-            return None;
-        }
-        if self.role == Role::Torch
-            && let Some(group) = event.stack.item().id(&*host).map(str::to_owned)
-        {
-            player.set_item_cooldown(host, &group, PLACE_COOLDOWN_TICKS);
-        }
-        Some(InteractionResult::Success)
     }
 
     /// `ShearsItem` abilities: the template's `minecraft:tool` mines, but vanilla's shears abilities answer for `minecraft:shears` alone.
@@ -537,6 +594,27 @@ mod tests {
         ] {
             assert!(!matches_word(id, TORCH), "{id}");
         }
+    }
+
+    #[test]
+    fn standing_torches_map_to_their_wall_blocks() {
+        assert_eq!(
+            wall_variant("minecraft:torch"),
+            Some("minecraft:wall_torch")
+        );
+        assert_eq!(
+            wall_variant("minecraft:soul_torch"),
+            Some("minecraft:soul_wall_torch")
+        );
+        assert_eq!(
+            wall_variant("minecraft:redstone_torch"),
+            Some("minecraft:redstone_wall_torch")
+        );
+        assert_eq!(
+            wall_variant("minecraft:copper_torch"),
+            Some("minecraft:copper_wall_torch")
+        );
+        assert_eq!(wall_variant("minecraft:oak_sapling"), None);
     }
 
     #[test]
