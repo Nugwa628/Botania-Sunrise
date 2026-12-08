@@ -10,6 +10,7 @@ use mod_api::{
 };
 
 use crate::client::hud::WandHudBlock;
+use crate::content::lens::{self, BurstProps, LensKind};
 use crate::content::wand::{BindableBlock, WandableBlock};
 use crate::content::{burst, flowers, pool};
 use crate::mana::{self, ManaBlock, ManaReceiver, hud};
@@ -21,8 +22,67 @@ use crate::state::{self, KEY_MANA, compound, key, non_negative, read_bool, read_
 
 /// `BotaniaBlocks.MANA_SPREADER`, the block and its item.
 pub const ID: &str = "botania:mana_spreader";
+pub const REDSTONE_ID: &str = "botania:redstone_spreader";
 const TYPE: &str = "mana_spreader";
 const NAME: &str = "Mana Spreader";
+
+/// `ManaSpreaderBlock$Variant` (s5.md §5.1).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SpreaderVariant {
+    #[default]
+    Mana,
+    Redstone,
+}
+
+impl SpreaderVariant {
+    #[must_use]
+    pub fn from_block_id(id: &str) -> Option<Self> {
+        match id {
+            ID => Some(Self::Mana),
+            REDSTONE_ID => Some(Self::Redstone),
+            _ => None,
+        }
+    }
+
+    #[must_use]
+    pub fn at(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Self {
+        level
+            .block(host, pos)
+            .and_then(|block| block.id(host))
+            .and_then(Self::from_block_id)
+            .unwrap_or_default()
+    }
+}
+
+/// Base burst properties for `variant` (`ManaSpreaderBlock$Variant`; s5.md §5.1).
+#[must_use]
+pub fn variant_props(variant: SpreaderVariant) -> BurstProps {
+    match variant {
+        SpreaderVariant::Mana => BurstProps {
+            mana: runtime::SPREADER_BURST_MANA,
+            pre_loss: i32::try_from(runtime::BURST_PRE_LOSS_TICKS).unwrap_or(i32::MAX),
+            loss: runtime::BURST_LOSS_PER_TICK as f32,
+            gravity: 0.0,
+            motion: 1.0,
+            color: runtime::BURST_COLOR,
+        },
+        SpreaderVariant::Redstone => BurstProps {
+            mana: runtime::SPREADER_BURST_MANA,
+            pre_loss: i32::try_from(runtime::BURST_PRE_LOSS_TICKS).unwrap_or(i32::MAX),
+            loss: runtime::BURST_LOSS_PER_TICK as f32,
+            gravity: 0.0,
+            motion: 1.0,
+            color: 0x00FF_2020,
+        },
+    }
+}
+
+/// The lens currently installed in the spreader at `pos` (stub `None` until lane s5-spreader lands).
+#[must_use]
+pub fn lens_in(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> Option<LensKind> {
+    let _ = (host, level, pos);
+    None
+}
 
 /// Upstream's saved keys.
 pub const KEY_ROTATION_X: &str = "rotationX";
@@ -494,11 +554,16 @@ impl BlockEntityPart for SpreaderPart {
         let room = receiver
             .and_then(|at| mana::receiver_at(&*host, level, at))
             .is_some_and(|target| !target.is_full());
-        if spreader.ready_to_fire(room)
-            && let Some((_, uuid)) = burst::spawn(host, level, pos, aim)
-        {
-            spreader.fire(&mut lock, uuid, runtime::burst_origin(pos));
-            play_fire_sound(host, level, pos);
+        if spreader.ready_to_fire(room) {
+            let mut props = variant_props(SpreaderVariant::at(&*host, level, pos));
+            let lens = lens_in(&*host, level, pos);
+            if let Some(kind) = lens {
+                lens::apply(kind, &mut props);
+            }
+            if let Some((_, uuid)) = burst::spawn_with_props(host, level, pos, aim, props, lens) {
+                spreader.fire(&mut lock, uuid, runtime::burst_origin(pos));
+                play_fire_sound(host, level, pos);
+            }
         }
         let mut out = fields(&spreader);
         out.extend(lock_fields(&lock));
@@ -921,5 +986,33 @@ mod tests {
         assert_eq!(flowers::read_pos(&nbt, KEY_RECEIVER), Some([1, -2, 3]));
         nbt.insert(key(KEY_RECEIVER), receiver_tag(None));
         assert_eq!(flowers::read_pos(&nbt, KEY_RECEIVER), None);
+    }
+
+    #[test]
+    fn spreader_variants_and_base_props_match_spec() {
+        assert_eq!(
+            SpreaderVariant::from_block_id(ID),
+            Some(SpreaderVariant::Mana)
+        );
+        assert_eq!(
+            SpreaderVariant::from_block_id(REDSTONE_ID),
+            Some(SpreaderVariant::Redstone)
+        );
+        assert_eq!(SpreaderVariant::from_block_id("minecraft:stone"), None);
+        let mana = variant_props(SpreaderVariant::Mana);
+        assert_eq!(
+            (
+                mana.mana,
+                mana.pre_loss,
+                mana.loss,
+                mana.gravity,
+                mana.motion,
+                mana.color
+            ),
+            (160, 60, 4.0, 0.0, 1.0, 0x0020_FF20)
+        );
+        let redstone = variant_props(SpreaderVariant::Redstone);
+        assert_eq!(redstone.color, 0x00FF_2020);
+        assert_eq!(redstone.mana, 160);
     }
 }

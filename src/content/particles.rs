@@ -326,6 +326,8 @@ mod tests {
             source: [0, 64, 0],
             left_source: true,
             last_collision: None,
+            gravity: 0.0,
+            lens: None,
         }
     }
 

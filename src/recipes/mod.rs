@@ -3,6 +3,7 @@ pub mod apothecary;
 pub mod core;
 pub mod daisy;
 pub mod infusion;
+pub mod runic;
 pub mod twig_wand;
 
 use crate::module::BotaniaModule;

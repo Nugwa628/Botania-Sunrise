@@ -9,6 +9,7 @@ use mod_api::{
     SpawnBody, Tag, TagKey,
 };
 
+use crate::content::lens::{self, BurstProps, LensKind};
 use crate::content::{particles, spreader};
 use crate::mana;
 use crate::module::BotaniaModule;
@@ -29,6 +30,8 @@ pub const KEY_COLOR: &str = "color";
 pub const KEY_SPREADER: [&str; 3] = ["spreaderX", "spreaderY", "spreaderZ"];
 pub const KEY_LEFT_SOURCE: &str = "leftSource";
 pub const KEY_LAST_COLLISION: [&str; 3] = ["lastCollisionX", "lastCollisionY", "lastCollisionZ"];
+pub const KEY_GRAVITY: &str = "gravity";
+pub const KEY_LENS_STACK: &str = "lensStack";
 
 /// The burst's own state (`botania:burst_state`); position and velocity are the entity's.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -43,6 +46,8 @@ pub struct BurstState {
     pub source: [i32; 3],
     pub left_source: bool,
     pub last_collision: Option<[i32; 3]>,
+    pub gravity: f32,
+    pub lens: Option<LensKind>,
 }
 
 impl BurstState {
@@ -71,6 +76,16 @@ impl BurstState {
                 put(name, Tag::Int(value));
             }
         }
+        put(KEY_GRAVITY, Tag::Float(self.gravity.to_bits()));
+        if let Some(kind) = self.lens {
+            put(
+                KEY_LENS_STACK,
+                Tag::Compound(state::compound(vec![
+                    ("id", Tag::String(kind.item_id().into())),
+                    ("count", Tag::Int(1)),
+                ])),
+            );
+        }
         nbt
     }
 
@@ -91,7 +106,20 @@ impl BurstState {
             left_source: read_bool(nbt, KEY_LEFT_SOURCE, false),
             last_collision: has_collision
                 .then(|| KEY_LAST_COLLISION.map(|name| read_int(nbt, name))),
+            gravity: read_float(nbt, KEY_GRAVITY),
+            lens: read_lens(nbt),
         }
+    }
+}
+
+fn read_lens(nbt: &Compound) -> Option<LensKind> {
+    match nbt.get(&key(KEY_LENS_STACK))? {
+        Tag::Compound(stack) => match stack.get(&key("id"))? {
+            Tag::String(id) => lens::from_item(&id.to_string_lossy()),
+            _ => None,
+        },
+        Tag::String(id) => lens::from_item(&id.to_string_lossy()),
+        _ => None,
     }
 }
 
@@ -108,12 +136,44 @@ pub fn spawn(
     spreader_pos: [i32; 3],
     aim: [i32; 3],
 ) -> Option<(EntityRef, u128)> {
+    spawn_with_props(
+        host,
+        level,
+        spreader_pos,
+        aim,
+        spreader::variant_props(spreader::SpreaderVariant::Mana),
+        None,
+    )
+}
+
+/// Spawn a burst with explicit [`BurstProps`] and optional [`LensKind`]; answers the entity and its UUID.
+pub fn spawn_with_props(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    spreader_pos: [i32; 3],
+    aim: [i32; 3],
+    props: BurstProps,
+    lens: Option<LensKind>,
+) -> Option<(EntityRef, u128)> {
     let key = STATE.get()?;
     let mut spawn = EntitySpawn::new(SpawnBody::General);
-    spawn.velocity = runtime::burst_velocity(aim);
+    spawn.velocity = runtime::burst_velocity(aim).map(|v| v * f64::from(props.motion));
     spawn.rotation = Some(runtime::burst_rotation(aim));
     let entity = level.spawn_entity(host, KIND, runtime::burst_origin(spreader_pos), &spawn)?;
-    let state = runtime::new_burst(spreader_pos);
+    let state = BurstState {
+        mana: props.mana,
+        starting_mana: props.mana,
+        min_mana_loss: props.pre_loss,
+        loss_per_tick: props.loss,
+        accumulated_loss: 0.0,
+        ticks_existed: 0,
+        color: props.color,
+        source: spreader_pos,
+        left_source: false,
+        last_collision: None,
+        gravity: props.gravity,
+        lens,
+    };
     let holder = Holder::Entity(entity.id());
     let uuid = key
         .set(host, holder, state)
@@ -361,10 +421,24 @@ mod tests {
             source: [3, 64, -7],
             left_source: true,
             last_collision: Some([10, 64, -7]),
+            gravity: 0.0015,
+            lens: Some(LensKind::Gravity),
         };
         assert_eq!(BurstState::read(&state.fields()), state);
         state.last_collision = None;
+        state.gravity = 0.0;
+        state.lens = None;
         assert_eq!(BurstState::read(&state.fields()), state);
+    }
+
+    #[test]
+    fn slice_two_burst_saves_default_gravity_and_lens() {
+        let mut nbt = runtime::new_burst([1, 64, 2]).fields();
+        nbt.remove(&key(KEY_GRAVITY));
+        nbt.remove(&key(KEY_LENS_STACK));
+        let loaded = BurstState::read(&nbt);
+        assert_eq!(loaded.gravity, 0.0);
+        assert_eq!(loaded.lens, None);
     }
 
     #[test]

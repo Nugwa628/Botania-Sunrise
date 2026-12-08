@@ -392,6 +392,8 @@ pub fn new_burst(source: [i32; 3]) -> BurstState {
         source,
         left_source: false,
         last_collision: None,
+        gravity: 0.0,
+        lens: None,
     }
 }
 
