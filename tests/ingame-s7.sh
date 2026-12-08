@@ -560,7 +560,7 @@ same "7B2 seed $S11 is index 11: Night Vision" "$(effect_on night_vision)" 1
 same "7B2 a swig leaves 5" "$(slot_data 0 '.components."botania:mana_bottle".swigsLeft')" 5
 nseed=$(slot_data 0 '.components."botania:mana_bottle".randomSeed')
 if [ "$nseed" != absent ] && [ "$nseed" != "$S11" ]; then ok "7B2 and draws a new seed ($nseed)"; else no "7B2 and draws a new seed" "seed [$nseed] was $S11"; fi
-drink 6 "$S4"; same "7B2 index 4: Jump Boost" "$(effect_on jump_boost)" 1
+drink 6 "$S4"; same "7B2 index 4: Resistance (mega jump)" "$(effect_on resistance)" 1
 drink 6 "$S6"; same "7B2 index 6: Absorption" "$(effect_on absorption)" 1
 drink 6 "$S10"; same "7B2 index 10: Speed" "$(effect_on speed)" 1
 drink 6 "$S13"; same "7B2 index 13: Nausea" "$(effect_on nausea)/$(effect_on blindness)" 1/1
