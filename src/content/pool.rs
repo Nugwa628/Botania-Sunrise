@@ -1,4 +1,4 @@
-//! The mana pool (`ManaPoolBlockEntity`): receives bursts, infuses thrown items and toggles `outputting` under the wand.
+//! The mana pool (`ManaPoolBlockEntity`): receives bursts, infuses thrown items, charges or drains thrown mana items and toggles `outputting` under the wand.
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
@@ -6,16 +6,18 @@ use mod_api::text::TextStyle;
 use mod_api::{
     AnalogOutputEvent, BlockEntityPart, BlockEntityTickEvent, BlockEntityUpdateTagEvent, BlockHit,
     BlockPart, ClientHost, Compound, DrawContext, GameEventContext, HasAnalogOutputEvent, Host,
-    ItemEntityRef, ItemPart, LevelHost, LevelRandomHost, LevelRef, PreRemoveSideEffectsEvent,
-    Registrar, RegistrationContext, ServerHost, SoundSource, StatType, Tag, Text, TooltipEvent,
-    TransactionError,
+    Identifier, ItemEntityRef, ItemKey, ItemPart, ItemStack, LevelHost, LevelRandomHost, LevelRef,
+    PreRemoveSideEffectsEvent, Registrar, RegistrationContext, ServerHost, SoundSource, StatType,
+    Tag, Text, TooltipEvent, TransactionError,
 };
 
 use crate::client::hud::WandHudBlock;
+use crate::client::pool_render;
 use crate::content::particles::{SPARKLE, SparkleData, math_random};
 use crate::content::spark::SparkAttachable;
 use crate::content::wand::WandableBlock;
 use crate::mana::{ManaBlock, ManaProvider, ManaReceiver, hud};
+use crate::mana_item::{self, ManaData, ManaItem, ManaItemComponent};
 use crate::module::BotaniaModule;
 use crate::recipes::core::{self, InfusionRecipe, Machine};
 use crate::recipes::infusion;
@@ -44,6 +46,11 @@ pub const CREATIVE_MANA: i32 = 1_000_000;
 
 /// `ManaPoolBlockEntity$WandHud`'s colour.
 const HUD_COLOUR: u32 = 0x00_95FF;
+/// The item the wand HUD draws beside the arrow (`PoolBE:549`).
+const TABLET_ID: &str = "botania:mana_tablet";
+
+/// Mana a pool moves to or from a thrown item each tick (`PoolBE:379`); bellows, which multiply it, are not ported.
+pub const ITEM_TRANSFER_RATE: i32 = 1_000;
 
 /// `ManaPoolBlock$Variant` (`PoolBlock:73–77`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -515,6 +522,73 @@ fn infuse_one<'a>(
     }
 }
 
+/// `serverTick`'s item transfer (`PoolBE:375–405`): charge `data` while outputting, else drain it; true when upstream counts it as work.
+pub fn transfer(
+    pool: &mut SavedPool,
+    item: &dyn ManaItem,
+    data: &mut ManaData,
+    count: i32,
+) -> bool {
+    let (held, max) = (item.mana(data, count), item.max_mana(data, count));
+    if pool.outputting {
+        if !item.can_receive_from_pool(data) {
+            return false;
+        }
+        let working = pool.current_mana() > 0 && held < max;
+        let moved = ITEM_TRANSFER_RATE.min(pool.current_mana().min(max.saturating_sub(held)));
+        item.add_mana(data, count, moved);
+        pool.receive(-moved);
+        working
+    } else {
+        if !item.can_export_to_pool(data) {
+            return false;
+        }
+        let working = held > 0 && !pool.is_full();
+        let moved = ITEM_TRANSFER_RATE.min(available_space(pool).min(held));
+        item.add_mana(data, count, -moved);
+        pool.receive(moved);
+        working
+    }
+}
+
+/// One thrown mana item's tick: its stack and the pool's mana change atomically; `Some(outputting)` when there was work.
+fn transfer_one(
+    event: &mut BlockEntityTickEvent<'_>,
+    variant: Variant,
+    item: ItemEntityRef,
+) -> Option<bool> {
+    let host = &*event.subject.host();
+    let mut stack = item.with_stack(host, |stack| stack.project()).flatten()?;
+    let handler = mana_item::mana_item(stack.item().id(host)?)?;
+    let count = i32::try_from(stack.count()).unwrap_or(i32::MAX);
+    let outcome = event.subject.transaction(|scope, _| {
+        let mut pool = scope
+            .with_view(|view| read_variant(view.nbt(), variant))
+            .ok_or(Refused)?;
+        let held = pool.pool.mana;
+        let before = mana_item::read(&stack);
+        let mut data = before.clone();
+        let working = transfer(&mut pool, handler, &mut data, count);
+        if data != before {
+            stack.set(&ManaItemComponent, data).map_err(|_| Refused)?;
+            if item.set_stack(scope.host(), Some(stack)) != Ok(true) {
+                return Err(Refused);
+            }
+        }
+        if pool.pool.mana != held {
+            let handle = scope
+                .with_view(|mut view| {
+                    view.set_nbt(key(KEY_MANA), Some(Tag::Int(pool.pool.mana)));
+                    view.handle()
+                })
+                .ok_or(Refused)?;
+            let _ = handle.set_changed(scope.host());
+        }
+        Ok::<_, Refused>(working.then_some(pool.outputting))
+    });
+    outcome.ok().flatten()
+}
+
 /// `ItemStack.onCraftedBy` for the thrower (`PoolBE:197`): the vanilla crafted-item statistic.
 fn count_crafted(host: &mut dyn ServerHost, item: ItemEntityRef, recipe: &InfusionRecipe) {
     let player = item
@@ -550,7 +624,7 @@ fn sync_due<K: Eq + std::hash::Hash>(
     true
 }
 
-/// The pool's tick: the periodic sync, then infusion over its cell, not upstream's `entityInside` (`PoolBlock:184–185`): that callback's view cannot spawn, flag or write mana (s3.md §4.1, route a).
+/// The pool's tick: the periodic sync, infusion over its cell (not upstream's `entityInside`, whose view cannot spawn, flag or write mana; s3.md §4.1, route a), then mana items.
 struct PoolPart;
 
 #[mod_api::sunrise_part]
@@ -593,10 +667,6 @@ impl BlockEntityPart for PoolPart {
         if due {
             let _ = handle.sync(event.subject.host());
         }
-        let recipes = core::infusion();
-        if recipes.is_empty() {
-            return;
-        }
         let [x, y, z] = pos.map(f64::from);
         let items = core::thrown_items(
             &*event.subject.host(),
@@ -604,15 +674,33 @@ impl BlockEntityPart for PoolPart {
             [x, y, z],
             [x + 1.0, y + 1.0, z + 1.0],
         );
+        let recipes = core::infusion();
+        if !recipes.is_empty() {
+            for &item in &items {
+                let Some(done) = infuse_one(event, level, pos, variant, item, &recipes) else {
+                    continue;
+                };
+                let host = event.subject.host();
+                core::award(host, done.item, &done.recipe.id);
+                count_crafted(host, done.item, done.recipe);
+                crafting_effect(host, level, pos);
+            }
+        }
         for item in items {
-            let Some(done) = infuse_one(event, level, pos, variant, item, &recipes) else {
+            let Some(charging) = transfer_one(event, variant, item) else {
                 continue;
             };
-            let host = event.subject.host();
-            core::award(host, done.item, &done.recipe.id);
-            count_crafted(host, done.item, done.recipe);
-            crafting_effect(host, level, pos);
+            if let Some(at) = item.entity().position(&*event.subject.host()) {
+                pool_render::start_flow(level, pos, at, charging, now);
+            }
         }
+        let Some(saved) = event
+            .subject
+            .with_view(|view| read_variant(view.nbt(), variant))
+        else {
+            return;
+        };
+        pool_render::tick_flows(event.subject.host(), level, pos, saved.pool.mana, saved.cap);
     }
 
     /// `writePacketNBT`: the mana and `outputting`, for the wand HUD.
@@ -623,7 +711,7 @@ impl BlockEntityPart for PoolPart {
         Some(compound(fields(&read(event.entity.nbt()))))
     }
 
-    /// A pool placed here later syncs afresh.
+    /// A pool placed here later syncs afresh and starts with no effects.
     fn pre_remove_side_effects(
         &self,
         level: &mut dyn LevelRandomHost,
@@ -631,12 +719,14 @@ impl BlockEntityPart for PoolPart {
     ) {
         let pos = [event.pos.x, event.pos.y, event.pos.z];
         let dimension = level.dimension();
+        let elsewhere = |(at_level, at): &(LevelRef, [i32; 3])| {
+            *at != pos || dimension.is_some_and(|d| at_level.dimension() != d)
+        };
         SENT_MANA
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .retain(|(at_level, at), _| {
-                *at != pos || dimension.is_some_and(|d| at_level.dimension() != d)
-            });
+            .retain(|at, _| elsewhere(at));
+        pool_render::retain_flows(elsewhere);
     }
 }
 
@@ -801,6 +891,17 @@ impl ItemPart for CreativePoolTooltip {
     }
 }
 
+/// `ManaTabletItem.setStackCreative` on a new tablet, the wand HUD's icon (`PoolBE:549–550`).
+fn creative_tablet(tablet: ItemKey) -> Option<ItemStack> {
+    let mut stack = ItemStack::of(tablet);
+    let data = ManaData {
+        creative: true,
+        ..ManaData::default()
+    };
+    stack.set(&ManaItemComponent, data).ok()?;
+    Some(stack)
+}
+
 /// The pool's wand side: `Wandable` and `ManaPoolBlockEntity$WandHud`.
 struct PoolWand(Variant);
 
@@ -842,7 +943,7 @@ impl WandHudBlock for PoolWand {
         self.0.block().is_at(host, level, pos)
     }
 
-    /// `ManaPoolBlockEntity$WandHud.renderHUD` (`PoolBE:529–556`): box, simple HUD, the `outputting` arrow and the pool's icon; the mana tablet is slice 7.
+    /// `ManaPoolBlockEntity$WandHud.renderHUD` (`PoolBE:529–556`): box, simple HUD, a creative tablet, the `outputting` arrow and the pool's icon.
     fn draw(
         &self,
         host: &dyn ClientHost,
@@ -862,6 +963,13 @@ impl WandHudBlock for PoolWand {
         hud::simple_mana_hud(draw, HUD_COLOUR, saved.pool.mana, saved.cap, &name);
         let u = if saved.outputting { 22 } else { 0 };
         hud::blit(draw, [cx - 11, cy + 30], [u, 38], [22, 15], 0xFFFF_FFFF);
+        let tablet = Identifier::parse(TABLET_ID)
+            .ok()
+            .and_then(|id| host.item_key(&id))
+            .and_then(creative_tablet);
+        if let Some(tablet) = tablet {
+            draw.item_stack(&tablet, [(cx - 31) as f32, (cy + 30) as f32], 16.0);
+        }
         if let Some(item) = level
             .block(host, pos)
             .and_then(|block| host.block_item(block))
@@ -1197,6 +1305,165 @@ mod tests {
             assert!(creative.charge(10_000));
         }
         assert_eq!(creative.pool.mana, 1_000_000);
+    }
+
+    /// A tablet by `ManaTabletItem`'s rules, with each pool flag switchable.
+    struct Tablet {
+        receives: bool,
+        exports: bool,
+    }
+
+    const TABLET: Tablet = Tablet {
+        receives: true,
+        exports: true,
+    };
+
+    impl ManaItem for Tablet {
+        fn id(&self) -> &'static str {
+            TABLET_ID
+        }
+        fn mana(&self, d: &ManaData, count: i32) -> i32 {
+            if d.creative {
+                self.max_mana(d, count)
+            } else {
+                d.mana * count
+            }
+        }
+        fn max_mana(&self, d: &ManaData, count: i32) -> i32 {
+            count * if d.creative { 501_000 } else { 500_000 }
+        }
+        fn add_mana(&self, d: &mut ManaData, count: i32, n: i32) {
+            if !d.creative {
+                d.mana = (d.mana + n).clamp(0, self.max_mana(d, count));
+            }
+        }
+        fn can_receive_from_pool(&self, _: &ManaData) -> bool {
+            self.receives
+        }
+        fn can_receive_from(&self, _: &ManaData, _: mana_item::Source<'_>) -> bool {
+            self.receives
+        }
+        fn can_export_to_pool(&self, _: &ManaData) -> bool {
+            self.exports
+        }
+        fn can_export_to_item(&self, _: &ManaData) -> bool {
+            true
+        }
+        fn bar_visible(&self, d: &ManaData) -> bool {
+            !d.creative
+        }
+    }
+
+    fn pool_set(variant: Variant, mana: i32, outputting: bool) -> SavedPool {
+        SavedPool {
+            outputting,
+            ..SavedPool::new(variant, mana)
+        }
+    }
+
+    fn holding(mana: i32) -> ManaData {
+        ManaData {
+            mana,
+            ..ManaData::default()
+        }
+    }
+
+    #[test]
+    fn an_outputting_pool_fills_an_empty_tablet_in_five_hundred_ticks() {
+        let mut pool = pool_set(Variant::Default, 1_000_000, true);
+        let mut data = holding(0);
+        assert!(transfer(&mut pool, &TABLET, &mut data, 1));
+        assert_eq!((data.mana, pool.pool.mana), (1_000, 999_000));
+        for tick in 1..500 {
+            assert!(transfer(&mut pool, &TABLET, &mut data, 1), "{tick}");
+        }
+        assert_eq!((data.mana, pool.pool.mana), (500_000, 500_000));
+        assert!(!transfer(&mut pool, &TABLET, &mut data, 1));
+        assert_eq!((data.mana, pool.pool.mana), (500_000, 500_000));
+    }
+
+    #[test]
+    fn charging_stops_at_what_the_pool_holds_and_what_the_item_lacks() {
+        let mut pool = pool_set(Variant::Default, 300, true);
+        let mut data = holding(0);
+        assert!(transfer(&mut pool, &TABLET, &mut data, 1));
+        assert_eq!((data.mana, pool.pool.mana), (300, 0));
+        assert!(!transfer(&mut pool, &TABLET, &mut data, 1));
+        assert_eq!((data.mana, pool.pool.mana), (300, 0));
+        let mut pool = pool_set(Variant::Default, 5_000, true);
+        let mut nearly = holding(499_900);
+        assert!(transfer(&mut pool, &TABLET, &mut nearly, 1));
+        assert_eq!((nearly.mana, pool.pool.mana), (500_000, 4_900));
+    }
+
+    #[test]
+    fn a_pool_that_is_not_outputting_drains_the_item_until_empty_or_full() {
+        let mut pool = pool_set(Variant::Default, 0, false);
+        let mut data = holding(1_500);
+        assert!(transfer(&mut pool, &TABLET, &mut data, 1));
+        assert_eq!((data.mana, pool.pool.mana), (500, 1_000));
+        assert!(transfer(&mut pool, &TABLET, &mut data, 1));
+        assert_eq!((data.mana, pool.pool.mana), (0, 1_500));
+        assert!(!transfer(&mut pool, &TABLET, &mut data, 1));
+        let mut diluted = pool_set(Variant::Diluted, 9_600, false);
+        let mut data = holding(5_000);
+        assert!(transfer(&mut diluted, &TABLET, &mut data, 1));
+        assert_eq!((data.mana, diluted.pool.mana), (4_600, 10_000));
+        assert!(!transfer(&mut diluted, &TABLET, &mut data, 1));
+        assert_eq!((data.mana, diluted.pool.mana), (4_600, 10_000));
+    }
+
+    #[test]
+    fn a_creative_tablet_fills_a_pool_without_losing_mana() {
+        let mut pool = pool_set(Variant::Default, 0, false);
+        let mut data = ManaData {
+            creative: true,
+            ..ManaData::default()
+        };
+        for _ in 0..1_000 {
+            assert!(transfer(&mut pool, &TABLET, &mut data, 1));
+        }
+        assert_eq!(pool.pool.mana, 1_000_000);
+        assert!(!transfer(&mut pool, &TABLET, &mut data, 1));
+        assert_eq!(TABLET.mana(&data, 1), 501_000);
+        let mut outputting = pool_set(Variant::Default, 5_000, true);
+        assert!(!transfer(&mut outputting, &TABLET, &mut data, 1));
+        assert_eq!(outputting.pool.mana, 5_000);
+    }
+
+    #[test]
+    fn a_creative_pool_charges_without_draining_and_takes_nothing_back() {
+        let mut pool = pool_set(Variant::Creative, 0, true);
+        let mut data = holding(0);
+        assert!(transfer(&mut pool, &TABLET, &mut data, 1));
+        assert_eq!((data.mana, pool.pool.mana), (1_000, CREATIVE_MANA));
+        pool.outputting = false;
+        assert!(!transfer(&mut pool, &TABLET, &mut data, 1));
+        assert_eq!((data.mana, pool.pool.mana), (1_000, CREATIVE_MANA));
+    }
+
+    #[test]
+    fn each_direction_asks_only_its_own_flag() {
+        let no_receive = Tablet {
+            receives: false,
+            exports: true,
+        };
+        let no_export = Tablet {
+            receives: true,
+            exports: false,
+        };
+        for (item, outputting, moves) in [
+            (&no_receive, true, false),
+            (&no_receive, false, true),
+            (&no_export, true, true),
+            (&no_export, false, false),
+        ] {
+            let mut pool = pool_set(Variant::Default, 50_000, outputting);
+            let mut data = holding(50_000);
+            assert_eq!(transfer(&mut pool, item, &mut data, 1), moves);
+            assert_eq!(pool.pool.mana != 50_000, moves);
+            assert_eq!(data.mana != 50_000, moves);
+        }
     }
 
     #[test]
