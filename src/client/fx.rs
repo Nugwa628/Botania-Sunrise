@@ -69,7 +69,7 @@ impl CustomParticle for Wisp {
 struct WispProvider;
 
 impl ParticleProvider<WispData> for WispProvider {
-    // FXWisp:37–58: alpha 0.375, size (0.5..1) × 2 × size, life 28 / (0.7..1) ticks, collides.
+    // FXWisp:37–58: alpha 0.375, size (0.5..1) × 2 × size, life 28 / (0.7..1) × maxAgeMul ticks, collides.
     fn create_particle(
         &self,
         spawn: &mut ParticleSpawn<'_, WispData>,
@@ -77,7 +77,7 @@ impl ParticleProvider<WispData> for WispProvider {
     ) -> Option<Box<dyn CustomParticle>> {
         let d = *spawn.options;
         let scale = (spawn.random.next_float() * 0.5 + 0.5) * 2.0 * d.size;
-        let lifetime = (28.0 / (math_random() * 0.3 + 0.7)) as i32;
+        let lifetime = (28.0 / (math_random() * 0.3 + 0.7) * f64::from(d.max_age_mul)) as i32;
         p.set_velocity(spawn.velocity);
         p.set_rgba([d.r, d.g, d.b, 0.375]);
         p.set_lifetime(lifetime);

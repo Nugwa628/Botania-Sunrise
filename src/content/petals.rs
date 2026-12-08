@@ -270,12 +270,12 @@ fn send_wisps(host: &mut dyn ServerHost, level: LevelRef, origin: [i32; 3]) {
     let wisps = level.with_random(host, |random| {
         (0..15)
             .map(|_| {
-                let data = WispData {
-                    size: 0.15 + random.next_float() * 0.25,
-                    r: random.next_float(),
-                    g: random.next_float(),
-                    b: random.next_float(),
-                };
+                let data = WispData::new(
+                    0.15 + random.next_float() * 0.25,
+                    random.next_float(),
+                    random.next_float(),
+                    random.next_float(),
+                );
                 let x = ox - 3.0 + f64::from(random.next_int_bound(7)) + random.next_double();
                 let z = oz - 3.0 + f64::from(random.next_int_bound(7)) + random.next_double();
                 let motion = random.next_double() * 0.1 - 0.05;

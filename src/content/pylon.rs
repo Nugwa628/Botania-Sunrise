@@ -193,7 +193,7 @@ pub fn activated_fx(
             at[1] - 0.5,
             at[2] + 0.5 + (random() - 0.5) * 0.25,
         ],
-        data: WispData { size, r, g, b },
+        data: WispData::new(size, r, g, b),
         motion: [0.0, f64::from(0.04_f32), 0.0],
     });
     let size = random() as f32 / 5.0;
@@ -203,7 +203,7 @@ pub fn activated_fx(
             at[1] + 1.5,
             at[2] + 0.5 + (random() - 0.5) * 0.125,
         ],
-        data: WispData { size, r, g, b },
+        data: WispData::new(size, r, g, b),
         motion: [0.0, f64::from(0.001_f32), 0.0],
     });
     let size = random() as f32 / 8.0;
@@ -213,7 +213,7 @@ pub fn activated_fx(
             at[1] + 1.5,
             at[2] + 0.5 + (random() - 0.5) * 0.25,
         ],
-        data: WispData { size, r, g, b },
+        data: WispData::new(size, r, g, b),
         motion: toward,
     });
     out

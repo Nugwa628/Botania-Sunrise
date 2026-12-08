@@ -236,12 +236,7 @@ fn send_wisps(host: &mut dyn ServerHost, level: LevelRef, cell: [i32; 3]) {
             f64::from(cell[1]) + math_random() + 0.5,
             f64::from(cell[2]) + math_random(),
         ];
-        let options = wisp.options(WispData {
-            size: math_random() as f32 / 2.0,
-            r: 1.0,
-            g: 1.0,
-            b: 1.0,
-        });
+        let options = wisp.options(WispData::new(math_random() as f32 / 2.0, 1.0, 1.0, 1.0));
         let _ = level.send_particles(host, &options, None, at, [0.0; 3], 0.0, 0);
     }
 }

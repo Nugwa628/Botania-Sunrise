@@ -255,12 +255,10 @@ pub fn charge_wisps(
     let radius = (f64::from(ticks - 100) / 10.0).sin() * 2.0;
     let rise = (degrees * PI / 180.0 * 0.55).sin();
     let progress = ticks as f32 / 100.0;
-    let wisp = |size, at, motion| ChargeWisp {
+    let wisp = |size, max_age_mul, at, motion| ChargeWisp {
         data: WispData {
-            size,
-            r: 0.0,
-            g: progress,
-            b: 1.0 - progress,
+            max_age_mul,
+            ..WispData::new(size, 0.0, progress, 1.0 - progress)
         },
         at,
         motion,
@@ -274,15 +272,16 @@ pub fn charge_wisps(
             z + angle.cos() * radius + 0.5,
         ];
         degrees += STEP;
-        wisps.push(wisp(0.85, at, [0.0, f64::from((-rise * 0.05) as f32), 0.0]));
+        let fall = [0.0, f64::from((-rise * 0.05) as f32), 0.0];
+        wisps.push(wisp(0.85, 0.25, at, fall));
         let size = random() as f32 * 0.1 + 0.1;
         let drift = std::array::from_fn(|_| f64::from((random() - 0.5) as f32 * 0.05));
-        wisps.push(wisp(size, at, drift));
+        wisps.push(wisp(size, 0.9, at, drift));
         if ticks == 100 {
             for _ in 0..15 {
                 let size = random() as f32 * 0.15 + 0.15;
                 let burst = std::array::from_fn(|_| f64::from((random() - 0.5) as f32 * 0.125));
-                wisps.push(wisp(size, [x + 0.5, y + 0.5, z + 0.5], burst));
+                wisps.push(wisp(size, 1.0, [x + 0.5, y + 0.5, z + 0.5], burst));
             }
         }
     }
@@ -730,6 +729,8 @@ mod tests {
         assert_eq!((full[0].data.g, full[0].data.b), (1.0, 0.0));
         assert_eq!(full[0].at, [0.5, 64.25, 0.5]);
         assert_eq!(full[2].at, [0.5, 64.5, 0.5]);
+        let lives: Vec<f32> = full[..3].iter().map(|w| w.data.max_age_mul).collect();
+        assert_eq!(lives, [0.25, 0.9, 1.0]);
     }
 
     #[test]

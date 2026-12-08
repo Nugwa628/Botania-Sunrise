@@ -254,7 +254,7 @@ fn flow_wisp(
     }
     let [r, g, b] = rgb;
     let size = 0.125 + 0.125 * random() as f32;
-    (start, motion, WispData { size, r, g, b })
+    (start, motion, WispData::new(size, r, g, b))
 }
 
 /// Mana moving between the entity centres `from` and `to`, sent to the players nearby.

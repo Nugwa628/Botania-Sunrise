@@ -11,13 +11,28 @@ use crate::content::burst::BurstState;
 use crate::module::BotaniaModule;
 use crate::state::{compound, key};
 
-/// `WispParticleData`'s options; `maxAgeMul` 1, `noClip` off, `gravity` 0 and `depthTest` on are fixed here.
+/// `WispParticleData`'s options; `noClip` off, `gravity` 0 and `depthTest` on are fixed here.
 #[derive(Debug, Clone, Copy, PartialEq, mod_api::Wire)]
 pub struct WispData {
     pub size: f32,
     pub r: f32,
     pub g: f32,
     pub b: f32,
+    pub max_age_mul: f32,
+}
+
+impl WispData {
+    /// `WispParticleData.wisp(size, r, g, b)`: the full lifetime.
+    #[must_use]
+    pub const fn new(size: f32, r: f32, g: f32, b: f32) -> Self {
+        Self {
+            size,
+            r,
+            g,
+            b,
+            max_age_mul: 1.0,
+        }
+    }
 }
 
 /// `SparkleParticleData`'s options; `noClip`, `fake` and `corrupt` are always false here.
@@ -108,24 +123,14 @@ pub fn trail(
             [r, g, b] = [or, og, ob].map(|c| c + random() as f32 * 0.125);
         }
         size = osize + (random() as f32 - 0.5) * 0.065 + (f64::from(seed).sin() as f32) * 0.4;
-        let data = WispData {
-            size: 0.2 * size,
-            r,
-            g,
-            b,
-        };
+        let data = WispData::new(0.2 * size, r, g, b);
         wisps.push(TrailWisp { at, data, motion });
         at = std::array::from_fn(|i| at[i] + norm[i] * STEP);
         if len(diff(at)) <= STEP {
             break;
         }
     }
-    let end = WispData {
-        size: 0.1 * size,
-        r: or,
-        g: og,
-        b: ob,
-    };
+    let end = WispData::new(0.1 * size, or, og, ob);
     let motion = std::array::from_fn(|_| f64::from((random() - 0.5) as f32 * 0.06));
     wisps.push(TrailWisp {
         at,
@@ -214,12 +219,7 @@ pub fn impact(host: &mut dyn ServerHost, level: LevelRef, at: [f64; 3], color: u
     };
     let [r, g, b] = rgb(color);
     // Burst:468–471: four wisps of 0.15 × size; a zero count sends each one moving along `spread`.
-    let wisp = wisp.options(WispData {
-        size: 0.15 * size,
-        r,
-        g,
-        b,
-    });
+    let wisp = wisp.options(WispData::new(0.15 * size, r, g, b));
     for _ in 0..4 {
         level.send_particles(host, &wisp, None, at, jitter(0.04), 1.0, 0);
     }
@@ -250,12 +250,16 @@ fn float(nbt: &Compound, name: &str) -> Result<f32, String> {
 fn wisp_codec() -> ParticleMapCodec<WispData> {
     ParticleMapCodec::new(
         |nbt, _: &ParticleRegistryView<'_>| {
-            Ok(WispData {
-                size: float(nbt, "size")?,
-                r: float(nbt, "r")?,
-                g: float(nbt, "g")?,
-                b: float(nbt, "b")?,
-            })
+            let mut data = WispData::new(
+                float(nbt, "size")?,
+                float(nbt, "r")?,
+                float(nbt, "g")?,
+                float(nbt, "b")?,
+            );
+            if nbt.get(&key("maxAgeMul")).is_some() {
+                data.max_age_mul = float(nbt, "maxAgeMul")?;
+            }
+            Ok(data)
         },
         |d, _| {
             Ok(compound(vec![
@@ -263,6 +267,7 @@ fn wisp_codec() -> ParticleMapCodec<WispData> {
                 ("r", Tag::Float(d.r.to_bits())),
                 ("g", Tag::Float(d.g.to_bits())),
                 ("b", Tag::Float(d.b.to_bits())),
+                ("maxAgeMul", Tag::Float(d.max_age_mul.to_bits())),
             ]))
         },
     )

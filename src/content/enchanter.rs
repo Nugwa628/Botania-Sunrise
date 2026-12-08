@@ -800,7 +800,7 @@ fn form_wisps(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
         let [r, g, b] = std::array::from_fn(|_| math_random() as f32);
         let size = math_random() as f32 * 0.15 + 0.15;
         let spread = [(); 3].map(|()| (math_random() - 0.5) * 6.0);
-        let data = WispData { size, r, g, b };
+        let data = WispData::new(size, r, g, b);
         let at = [x + spread[0], y + spread[1], z + spread[2]];
         let motion = spread.map(|d| f64::from((-d) as f32 * 0.07));
         level.send_particles(host, &wisp.options(data), None, at, motion, 1.0, 0);
@@ -817,7 +817,7 @@ fn fade_wisps(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
         let [r, g, b] = std::array::from_fn(|_| math_random() as f32);
         let size = math_random() as f32 * 0.15 + 0.15;
         let motion = [(); 3].map(|()| f64::from((math_random() - 0.5) as f32 * 0.25));
-        let data = WispData { size, r, g, b };
+        let data = WispData::new(size, r, g, b);
         level.send_particles(host, &wisp.options(data), None, at, motion, 1.0, 0);
     }
 }

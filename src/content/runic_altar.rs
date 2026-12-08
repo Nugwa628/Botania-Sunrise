@@ -401,12 +401,7 @@ fn cooldown_wisp(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
         return;
     };
     let [x, y, z] = pos.map(f64::from);
-    let data = WispData {
-        size: 0.2,
-        r: 0.2,
-        g: 0.2,
-        b: 0.2,
-    };
+    let data = WispData::new(0.2, 0.2, 0.2, 0.2);
     let at = [x + math_random(), y + 0.8, z + math_random()];
     level.send_particles(
         host,

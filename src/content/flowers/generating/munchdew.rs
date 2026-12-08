@@ -252,12 +252,7 @@ fn rest_wisp(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
     if math_random() >= 0.5 {
         return;
     }
-    let options = wisp.options(WispData {
-        size: 0.05,
-        r: 0.5,
-        g: 0.5,
-        b: 0.5,
-    });
+    let options = wisp.options(WispData::new(0.05, 0.5, 0.5, 0.5));
     let at = [
         f64::from(pos[0]) + 0.2 + math_random() * 0.6,
         f64::from(pos[1]) + 0.6 + math_random() * 0.3,
