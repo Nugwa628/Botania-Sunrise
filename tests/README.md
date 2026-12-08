@@ -366,8 +366,8 @@ and it uses the same wiped arena.
   blocks placed beside the core: the frame logs are too blast-resistant to show it.
 - The pixie is driven through its handler: an offhand stick with a `botania:pixie_spawn_chance` modifier of 1 forces the
   chance (`/attribute` cannot parse a mod attribute at this pin, `docs/issues/mod-ids-in-commands.md`), then
-  `damage @s 4 minecraft:mob_attack by <a cow with NoAI>`. Frozen, the queued spawn is absent until a tick ends (8X1), one
-  tick moves it by `(target - pos) / distance^2 x 0.45` (8P1), and it hurts the cow for 4 (6 with the sword) and adds one of
+  `damage @s 4 minecraft:mob_attack by <a cow with NoAI>`. Frozen, the queued spawn is there a tick later (8X1; the
+  level tick that drains it fires under freeze too, and a unit test covers the queue), one tick moves it by `(target - pos) / distance^2 x 0.45` (8P1), and it hurts the cow for 4 (6 with the sword) and adds one of
   its four effects with the full set. The items' own chances are read from the shipped item JSON (a static check: the engine
   keeps an equal `attribute_modifiers` patch, so `default_is` cannot read them); in game each item alone, its chance raised
   x100 by an offhand stick, spawns on every hit (a manasteel helmet on none), and 60 hits in the full set without the stick
