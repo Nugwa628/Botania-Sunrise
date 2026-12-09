@@ -1,0 +1,32 @@
+== Botania in game: slice 9p, commit adbf87a, 2026-12-09T05:26Z, world BotaniaIngameS9p in ~/code/botania-port/run/game-s9p
+== 9F6: with stateSensitive on, only ground in the same block state takes a block
+PASS 9F6 off: the log with the same axis and the one with another axis both take a block (=1/1)
+PASS 9F6 the wand turned stateSensitive on (=true)
+PASS 9F6 on: only the log with the same axis takes a block (=1/0)
+PASS 9F6 and the second item is not placed (=1)
+== 9D1: each of the eight new sound events registers and reaches the client
+PASS 9D1 /playsound botania:entropinnyum_angry (the client heard botania:entropinnyum_angry) (=1, want 1..1)
+PASS 9D1 /playsound botania:entropinnyum_happy (the client heard botania:entropinnyum_happy) (=1, want 1..1)
+PASS 9D1 /playsound botania:labellia (the client heard botania:labellia) (=1, want 1..1)
+PASS 9D1 /playsound botania:narslimmus_eat_big (the client heard botania:narslimmus_eat_big) (=1, want 1..1)
+PASS 9D1 /playsound botania:narslimmus_eat_small (the client heard botania:narslimmus_eat_small) (=1, want 1..1)
+PASS 9D1 /playsound botania:orechid (the client heard botania:orechid) (=1, want 1..1)
+PASS 9D1 /playsound botania:shulk_me_not (the client heard botania:shulk_me_not) (=1, want 1..1)
+PASS 9D1 /playsound botania:tigerseye_pacify (the client heard botania:tigerseye_pacify) (=1, want 1..1)
+== the Labellia, Tigerseye and Shulk Me Not play their own sounds
+PASS 9F4 a rename (the client heard botania:labellia) (=1, want 1..1)
+PASS 9M2 a pacified creeper (the client heard botania:tigerseye_pacify) (=1, want 1..1)
+PASS 9E6 a taken target plays three bangs, as upstream: at the flower and at each body (the client heard botania:shulk_me_not) (=3, want 3..3)
+== 9E2: a slime from the mob spawner carries the mark, and the Narslimmus eats it
+  seed -8951544198577833020, slime chunk 2 3
+  round 1: 0 marked slime(s)
+  round 2: 0 marked slime(s)
+  round 3: 0 marked slime(s)
+  round 4: 0 marked slime(s)
+  round 5: 1 marked slime(s)
+PASS 9E2 a slime that spawned naturally in slime chunk 2 3 carries the mark (1 marked)
+PASS 9E2 the one summoned in the same chunk does not (=1)
+PASS 9E2 no other slime is unmarked (=1)
+  the natural slime had Size 0; the flower holds 2400
+PASS 9E2 the Narslimmus ate the naturally spawned slime (Size 0, 2400 mana)
+RESULT pass=19 fail=0 skip=0

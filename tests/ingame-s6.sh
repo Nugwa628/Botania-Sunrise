@@ -202,7 +202,7 @@ infuse 6C1 $CON  minecraft:oak_log     none
 infuse 6C1 $BARE minecraft:oak_log     none
 infuse 6C2 $ALC  minecraft:short_grass minecraft:fern 1 500
 infuse 6C2 $CON  minecraft:short_grass minecraft:short_grass 2 800
-infuse 6C2 $BARE minecraft:short_grass none
+infuse 6C2 $BARE minecraft:short_grass botania:grass_seeds 1 2500 # slice 9's plain grass_seeds recipe: no catalyst needed
 infuse 6C2 $ALC  minecraft:dead_bush   minecraft:short_grass 1 500
 infuse 6C2 $CON  minecraft:dead_bush   none
 infuse 6C2 $BARE minecraft:dead_bush   none

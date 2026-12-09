@@ -1,0 +1,763 @@
+== Botania in game: slice 8, commit adbf87a, 2026-12-09T04:40Z, world BotaniaIngameS8 in ~/code/botania-port/run/game-s8
+== 8D1: the slice-8 content registers with jar names, textures and recipes
+PASS 8D1 no missing botania texture at load
+PASS 8D1 66 slice-8 items are named (the temporary bifrost block has no item) (=66)
+PASS 8D1 /give botania:alfheim_portal names it Elven Gateway Core
+PASS 8D1 /give botania:natura_pylon names it Natura Pylon
+PASS 8D1 /give botania:elven_spreader names it Elven Mana Spreader
+PASS 8D1 /give botania:glimmering_livingwood_log names it Glimmering Livingwood Log
+PASS 8D1 /give botania:glimmering_livingwood names it Glimmering Livingwood
+PASS 8D1 /give botania:glimmering_stripped_livingwood_log names it Glimmering Stripped Livingwood Log
+PASS 8D1 /give botania:glimmering_stripped_livingwood names it Glimmering Stripped Livingwood
+PASS 8D1 /give botania:dreamwood_log names it Dreamwood Log
+PASS 8D1 /give botania:dreamwood names it Dreamwood
+PASS 8D1 /give botania:stripped_dreamwood_log names it Stripped Dreamwood Log
+PASS 8D1 /give botania:stripped_dreamwood names it Stripped Dreamwood
+PASS 8D1 /give botania:glimmering_dreamwood_log names it Glimmering Dreamwood Log
+PASS 8D1 /give botania:glimmering_dreamwood names it Glimmering Dreamwood
+PASS 8D1 /give botania:glimmering_stripped_dreamwood_log names it Glimmering Stripped Dreamwood Log
+PASS 8D1 /give botania:glimmering_stripped_dreamwood names it Glimmering Stripped Dreamwood
+PASS 8D1 /give botania:dreamwood_planks names it Dreamwood Planks
+PASS 8D1 /give botania:dreamwood_planks_stairs names it Dreamwood Plank Stairs
+PASS 8D1 /give botania:dreamwood_planks_slab names it Dreamwood Plank Slab
+PASS 8D1 /give botania:mossy_dreamwood_planks names it Mossy Dreamwood Planks
+PASS 8D1 /give botania:framed_dreamwood names it Framed Dreamwood Planks
+PASS 8D1 /give botania:pattern_framed_dreamwood names it Pattern Framed Dreamwood Planks
+PASS 8D1 /give botania:dreamwood_stairs names it Dreamwood Stairs
+PASS 8D1 /give botania:dreamwood_slab names it Dreamwood Slab
+PASS 8D1 /give botania:dreamwood_wall names it Dreamwood Wall
+PASS 8D1 /give botania:stripped_dreamwood_stairs names it Stripped Dreamwood Stairs
+PASS 8D1 /give botania:stripped_dreamwood_slab names it Stripped Dreamwood Slab
+PASS 8D1 /give botania:stripped_dreamwood_wall names it Stripped Dreamwood Wall
+PASS 8D1 /give botania:dreamwood_fence names it Dreamwood Fence
+PASS 8D1 /give botania:dreamwood_fence_gate names it Dreamwood Fence Gate
+PASS 8D1 /give botania:dreamwood_twig names it Dreamwood Twig
+PASS 8D1 /give botania:dreamwood_wand names it Wand of the Elven Forest
+PASS 8D1 /give botania:elementium_ingot names it Elementium Ingot
+PASS 8D1 /give botania:elementium_nugget names it Elementium Nugget
+PASS 8D1 /give botania:elementium_block names it Block of Elementium
+PASS 8D1 /give botania:elementium_pickaxe names it Elementium Pickaxe
+PASS 8D1 /give botania:elementium_shovel names it Elementium Shovel
+PASS 8D1 /give botania:elementium_axe names it Elementium Axe
+PASS 8D1 /give botania:elementium_hoe names it Elementium Hoe
+PASS 8D1 /give botania:elementium_sword names it Elementium Sword
+PASS 8D1 /give botania:elementium_shears names it Elementium Shears
+PASS 8D1 /give botania:elementium_helmet names it Elementium Helmet
+PASS 8D1 /give botania:elementium_chestplate names it Elementium Chestplate
+PASS 8D1 /give botania:elementium_leggings names it Elementium Leggings
+PASS 8D1 /give botania:elementium_boots names it Elementium Boots
+PASS 8D1 /give botania:pixie_dust names it Pixie Dust
+PASS 8D1 /give botania:dragonstone names it Dragonstone
+PASS 8D1 /give botania:dragonstone_block names it Block of Dragonstone
+PASS 8D1 /give botania:quartz_elven names it Elven Quartz
+PASS 8D1 /give botania:elf_quartz names it Block of Elven Quartz
+PASS 8D1 /give botania:chiseled_elf_quartz names it Chiseled Elven Quartz Block
+PASS 8D1 /give botania:elf_quartz_pillar names it Pillar Elven Quartz Block
+PASS 8D1 /give botania:elf_quartz_slab names it Elven Quartz Slab
+PASS 8D1 /give botania:elf_quartz_stairs names it Elven Quartz Stairs
+PASS 8D1 /give botania:mana_glass names it Managlass
+PASS 8D1 /give botania:mana_glass_pane names it Managlass Pane
+PASS 8D1 /give botania:elf_glass names it Alfglass
+PASS 8D1 /give botania:elf_glass_pane names it Alfglass Pane
+PASS 8D1 /give botania:bifrost_perm names it Bifrost Block
+PASS 8D1 /give botania:bifrost_pane names it Bifrost Pane
+PASS 8D1 /give botania:rainbow_rod names it Rod of the Bifrost
+PASS 8D1 /give botania:shimmerrock names it Shimmerrock
+PASS 8D1 /give botania:shimmerrock_slab names it Shimmerrock Slab
+PASS 8D1 /give botania:shimmerrock_stairs names it Shimmerrock Stairs
+PASS 8D1 /give botania:shimmerwood_planks names it Shimmerwood Planks
+PASS 8D1 /give botania:shimmerwood_planks_slab names it Shimmerwood Plank Slab
+PASS 8D1 /give botania:shimmerwood_planks_stairs names it Shimmerwood Plank Stairs
+PASS 8D1 the temporary bifrost block places (=1)
+PASS 8D1 and with no time left it goes on its first tick (=1)
+PASS 8D1 botania:pixie summons
+PASS 8D1 the recipe manager has botania:alfheim_portal (=yes)
+PASS 8D1 the recipe manager has botania:natura_pylon (=yes)
+PASS 8D1 the recipe manager has botania:elven_spreader (=yes)
+PASS 8D1 the recipe manager has botania:dreamwood_twig (=yes)
+PASS 8D1 the recipe manager has botania:dreamwood_wand (=yes)
+PASS 8D1 the recipe manager has botania:rainbow_rod (=yes)
+PASS 8D1 the recipe manager has botania:bifrost_perm (=yes)
+PASS 8D1 the recipe manager has botania:bifrost_pane (=yes)
+PASS 8D1 the recipe manager has botania:fabulous_pool (=yes)
+PASS 8D1 the recipe manager has botania:fabulous_pool_upgrade (=yes)
+PASS 8D1 the recipe manager has botania:elementium_pickaxe (=yes)
+PASS 8D1 the recipe manager has botania:elementium_shovel (=yes)
+PASS 8D1 the recipe manager has botania:elementium_axe (=yes)
+PASS 8D1 the recipe manager has botania:elementium_hoe (=yes)
+PASS 8D1 the recipe manager has botania:elementium_sword (=yes)
+PASS 8D1 the recipe manager has botania:elementium_shears (=yes)
+PASS 8D1 the recipe manager has botania:elementium_helmet (=yes)
+PASS 8D1 the recipe manager has botania:elementium_chestplate (=yes)
+PASS 8D1 the recipe manager has botania:elementium_leggings (=yes)
+PASS 8D1 the recipe manager has botania:elementium_boots (=yes)
+PASS 8D1 the recipe manager has botania:elementium_block (=yes)
+PASS 8D1 the recipe manager has botania:dragonstone_block (=yes)
+PASS 8D1 the recipe manager has botania:conversions/elementium_from_nuggets (=yes)
+PASS 8D1 the recipe manager has botania:conversions/elementium_to_nuggets (=yes)
+PASS 8D1 the recipe manager has botania:conversions/elementium_block_deconstruct (=yes)
+PASS 8D1 the recipe manager has botania:conversions/dragonstone_block_deconstruct (=yes)
+PASS 8D1 the recipe manager has botania:elf_quartz (=yes)
+PASS 8D1 the recipe manager has botania:chiseled_elf_quartz (=yes)
+PASS 8D1 the recipe manager has botania:elf_quartz_pillar (=yes)
+PASS 8D1 the recipe manager has botania:elf_quartz_slab (=yes)
+PASS 8D1 the recipe manager has botania:elf_quartz_stairs (=yes)
+PASS 8D1 the recipe manager has botania:slab_recombine/elf_quartz (=yes)
+PASS 8D1 the recipe manager has botania:stonecutting/elf_quartz_to_chiseled_elf_quartz (=yes)
+PASS 8D1 the recipe manager has botania:stonecutting/elf_quartz_to_elf_quartz_pillar (=yes)
+PASS 8D1 the recipe manager has botania:stonecutting/elf_quartz_to_elf_quartz_slab (=yes)
+PASS 8D1 the recipe manager has botania:stonecutting/elf_quartz_to_elf_quartz_stairs (=yes)
+PASS 8D1 the recipe manager has botania:stonecutting/shimmerrock_to_shimmerrock_slab (=yes)
+PASS 8D1 the recipe manager has botania:stonecutting/shimmerrock_to_shimmerrock_stairs (=yes)
+PASS 8D1 the recipe manager has botania:mana_glass_pane (=yes)
+PASS 8D1 the recipe manager has botania:elf_glass_pane (=yes)
+PASS 8D1 the recipe manager has botania:shimmerrock (=yes)
+PASS 8D1 the recipe manager has botania:shimmerrock_slab (=yes)
+PASS 8D1 the recipe manager has botania:shimmerrock_stairs (=yes)
+PASS 8D1 the recipe manager has botania:shimmerwood_planks (=yes)
+PASS 8D1 the recipe manager has botania:shimmerwood_planks_slab (=yes)
+PASS 8D1 the recipe manager has botania:shimmerwood_planks_stairs (=yes)
+PASS 8D1 the recipe manager has botania:mana_infusion/mana_glass (=yes)
+PASS 8D1 the recipe manager has botania:mana_infusion/elf_quartz_deconstruct (=yes)
+PASS 8D1 the recipe manager has botania:petal_apothecary/kekimurus (=yes)
+PASS 8D1 the recipe manager has botania:runic_altar/head (=yes)
+PASS 8D1 the recipe manager has botania:spark_upgrade_dispersive (=yes)
+PASS 8D1 the recipe manager has botania:spark_upgrade_dominant (=yes)
+PASS 8D1 the recipe manager has botania:spark_upgrade_recessive (=yes)
+PASS 8D1 the recipe manager has botania:spark_upgrade_isolated (=yes)
+PASS 8D1 the recipe manager has botania:spark_changer (=yes)
+PASS 8D1 the recipe manager has botania:conjuration_catalyst (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/dreamwood (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/dreamwood_log (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/elementium (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/elementium_block (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/pixie_dust (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/dragonstone (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/dragonstone_block (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/elf_quartz (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/elf_glass (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/diamond_return (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/diamond_block_return (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/iron_return (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/iron_block_return (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/ender_pearl_return (=yes)
+PASS 8D1 the recipe manager has botania:elven_trade/lexicon_elven (=yes)
+PASS 8D1 the 14 elven trades and the Lexica trade ship (=15)
+PASS 8D1 (5X1, 5X2, 6X1) a shipped recipe makes botania:kekimurus (=yes)
+PASS 8D1 (5X1, 5X2, 6X1) a shipped recipe makes botania:fabulous_pool (=yes)
+PASS 8D1 (5X1, 5X2, 6X1) a shipped recipe makes botania:spark_upgrade_dispersive (=yes)
+PASS 8D1 (5X1, 5X2, 6X1) a shipped recipe makes botania:spark_upgrade_dominant (=yes)
+PASS 8D1 (5X1, 5X2, 6X1) a shipped recipe makes botania:spark_upgrade_recessive (=yes)
+PASS 8D1 (5X1, 5X2, 6X1) a shipped recipe makes botania:spark_upgrade_isolated (=yes)
+PASS 8D1 (5X1, 5X2, 6X1) a shipped recipe makes botania:spark_changer (=yes)
+PASS 8D1 (5X1, 5X2, 6X1) a shipped recipe makes botania:conjuration_catalyst (=yes)
+PASS 8D1 (6X2) the 5 recipes still deferred stay out: botania:mana_infusion/blaze_quartz_deconstruct (=no)
+PASS 8D1 (6X2) the 5 recipes still deferred stay out: botania:mana_infusion/dark_quartz_deconstruct (=no)
+PASS 8D1 (6X2) the 5 recipes still deferred stay out: botania:mana_infusion/lavender_quartz_deconstruct (=no)
+PASS 8D1 (6X2) the 5 recipes still deferred stay out: botania:mana_infusion/red_quartz_deconstruct (=no)
+PASS 8D1 (6X2) the 5 recipes still deferred stay out: botania:mana_infusion/sunny_quartz_deconstruct (=no)
+PASS 8D1 the 17 runic altar recipes include the head recipe (=17/1)
+== 8D2: dreamwood and glimmering families craft, strip, glow and carry their tags
+PASS 8D2 craft glimmering_livingwood_log -> 1 x botania:glimmering_livingwood_log (=1)
+PASS 8D2 craft glimmering_livingwood -> 1 x botania:glimmering_livingwood (=1)
+PASS 8D2 craft glimmering_livingwood_from_log -> 3 x botania:glimmering_livingwood (=3)
+PASS 8D2 craft glimmering_stripped_livingwood_log -> 1 x botania:glimmering_stripped_livingwood_log (=1)
+PASS 8D2 craft glimmering_stripped_livingwood -> 1 x botania:glimmering_stripped_livingwood (=1)
+PASS 8D2 craft glimmering_stripped_livingwood_from_log -> 3 x botania:glimmering_stripped_livingwood (=3)
+PASS 8D2 craft dreamwood -> 3 x botania:dreamwood (=3)
+PASS 8D2 craft dreamwood_planks -> 4 x botania:dreamwood_planks (=4)
+PASS 8D2 craft dreamwood_planks_stairs -> 4 x botania:dreamwood_planks_stairs (=4)
+PASS 8D2 craft dreamwood_planks_slab -> 6 x botania:dreamwood_planks_slab (=6)
+PASS 8D2 craft mossy_dreamwood_planks -> 1 x botania:mossy_dreamwood_planks (=1)
+PASS 8D2 craft mossy_dreamwood_planks_vine -> 1 x botania:mossy_dreamwood_planks (=1)
+PASS 8D2 craft framed_dreamwood -> 4 x botania:framed_dreamwood (=4)
+PASS 8D2 craft pattern_framed_dreamwood -> 4 x botania:pattern_framed_dreamwood (=4)
+PASS 8D2 craft dreamwood_stairs -> 4 x botania:dreamwood_stairs (=4)
+PASS 8D2 craft dreamwood_slab -> 6 x botania:dreamwood_slab (=6)
+PASS 8D2 craft dreamwood_wall -> 6 x botania:dreamwood_wall (=6)
+PASS 8D2 craft stripped_dreamwood -> 3 x botania:stripped_dreamwood (=3)
+PASS 8D2 craft stripped_dreamwood_stairs -> 4 x botania:stripped_dreamwood_stairs (=4)
+PASS 8D2 craft stripped_dreamwood_slab -> 6 x botania:stripped_dreamwood_slab (=6)
+PASS 8D2 craft stripped_dreamwood_wall -> 6 x botania:stripped_dreamwood_wall (=6)
+PASS 8D2 craft dreamwood_fence -> 3 x botania:dreamwood_fence (=3)
+PASS 8D2 craft dreamwood_fence_gate -> 1 x botania:dreamwood_fence_gate (=1)
+PASS 8D2 craft glimmering_dreamwood -> 1 x botania:glimmering_dreamwood (=1)
+PASS 8D2 craft glimmering_dreamwood_log -> 1 x botania:glimmering_dreamwood_log (=1)
+PASS 8D2 craft glimmering_dreamwood_from_log -> 3 x botania:glimmering_dreamwood (=3)
+PASS 8D2 craft glimmering_stripped_dreamwood -> 1 x botania:glimmering_stripped_dreamwood (=1)
+PASS 8D2 craft glimmering_stripped_dreamwood_log -> 1 x botania:glimmering_stripped_dreamwood_log (=1)
+PASS 8D2 craft glimmering_stripped_dreamwood_from_log -> 3 x botania:glimmering_stripped_dreamwood (=3)
+PASS 8D2 craft dreamwood_twig -> 1 x botania:dreamwood_twig (=1)
+PASS 8D2 craft slab_recombine/dreamwood -> 1 x botania:dreamwood (=1)
+PASS 8D2 craft slab_recombine/dreamwood_planks -> 1 x botania:dreamwood_planks (=1)
+PASS 8D2 glimmering_livingwood_log gives off light 12 (=12)
+PASS 8D2 glimmering_livingwood gives off light 12 (=12)
+PASS 8D2 glimmering_dreamwood_log gives off light 12 (=12)
+PASS 8D2 glimmering_dreamwood gives off light 12 (=12)
+PASS 8D2 glimmering_stripped_livingwood_log gives off light 8 (=8)
+PASS 8D2 glimmering_stripped_livingwood gives off light 8 (=8)
+PASS 8D2 glimmering_stripped_dreamwood_log gives off light 8 (=8)
+PASS 8D2 glimmering_stripped_dreamwood gives off light 8 (=8)
+PASS 8D2 livingwood_log gives off no light (=0)
+PASS 8D2 dreamwood_log gives off no light (=0)
+PASS 8D2 dreamwood_planks gives off no light (=0)
+PASS 8D2 glimmering_livingwood_log is in #botania:glimmering_livingwood_logs (=1)
+PASS 8D2 glimmering_livingwood_log is in #botania:livingwood_logs (=1)
+PASS 8D2 glimmering_stripped_livingwood is in #botania:livingwood_logs (=1)
+PASS 8D2 dreamwood_log is in #botania:dreamwood_logs (=1)
+PASS 8D2 glimmering_dreamwood_log is in #botania:glimmering_dreamwood_logs (=1)
+PASS 8D2 glimmering_dreamwood_log is in #botania:dreamwood_logs (=1)
+PASS 8D2 stripped_dreamwood is in #botania:dreamwood_logs (=1)
+PASS 8D2 dreamwood_log is in #minecraft:logs (=1)
+PASS 8D2 dreamwood_planks is in #minecraft:planks (=1)
+PASS 8D2 dreamwood_stairs is in #minecraft:wooden_stairs (=1)
+PASS 8D2 dreamwood_fence is in #minecraft:wooden_fences (=1)
+PASS 8D2 an iron axe strips glimmering_livingwood_log to glimmering_stripped_livingwood_log
+PASS 8D2 an iron axe strips glimmering_livingwood to glimmering_stripped_livingwood
+PASS 8D2 an iron axe strips dreamwood_log to stripped_dreamwood_log
+PASS 8D2 an iron axe strips dreamwood to stripped_dreamwood
+PASS 8D2 an iron axe strips glimmering_dreamwood_log to glimmering_stripped_dreamwood_log
+PASS 8D2 an iron axe strips glimmering_dreamwood to glimmering_stripped_dreamwood
+PASS 8D2 an iron axe strips dreamwood_stairs to stripped_dreamwood_stairs
+PASS 8D2 an iron axe strips dreamwood_slab to stripped_dreamwood_slab
+PASS 8D2 an iron axe strips dreamwood_wall to stripped_dreamwood_wall
+PASS 8D2 an iron axe strips livingwood_log to stripped_livingwood_log
+PASS 8D2 dreamwood_log is mined with an axe and drops itself (=1)
+PASS 8D2 dreamwood_planks is mined with an axe and drops itself (=1)
+PASS 8D2 dreamwood_slab is mined with an axe and drops itself (=1)
+PASS 8D2 dreamwood_fence_gate is mined with an axe and drops itself (=1)
+PASS 8D2 glimmering_dreamwood is mined with an axe and drops itself (=1)
+PASS 8D2 stripped_dreamwood_wall is mined with an axe and drops itself (=1)
+== 8D3: elf quartz, glass, shimmer families, materials; the Managlass infusion and the quartz deconstruction
+PASS 8D3 craft dragonstone_block -> 1 x botania:dragonstone_block (=1)
+PASS 8D3 craft conversions/dragonstone_block_deconstruct -> 9 x botania:dragonstone (=9)
+PASS 8D3 craft elementium_block -> 1 x botania:elementium_block (=1)
+PASS 8D3 craft conversions/elementium_from_nuggets -> 1 x botania:elementium_ingot (=1)
+PASS 8D3 craft conversions/elementium_to_nuggets -> 9 x botania:elementium_nugget (=9)
+PASS 8D3 craft conversions/elementium_block_deconstruct -> 9 x botania:elementium_ingot (=9)
+PASS 8D3 craft elf_quartz -> 1 x botania:elf_quartz (=1)
+PASS 8D3 craft chiseled_elf_quartz -> 1 x botania:chiseled_elf_quartz (=1)
+PASS 8D3 craft elf_quartz_pillar -> 2 x botania:elf_quartz_pillar (=2)
+PASS 8D3 craft elf_quartz_slab -> 6 x botania:elf_quartz_slab (=6)
+PASS 8D3 craft elf_quartz_stairs -> 4 x botania:elf_quartz_stairs (=4)
+PASS 8D3 craft slab_recombine/elf_quartz -> 1 x botania:elf_quartz (=1)
+PASS 8D3 craft mana_glass_pane -> 16 x botania:mana_glass_pane (=16)
+PASS 8D3 craft elf_glass_pane -> 16 x botania:elf_glass_pane (=16)
+PASS 8D3 craft bifrost_pane -> 16 x botania:bifrost_pane (=16)
+PASS 8D3 craft shimmerrock -> 1 x botania:shimmerrock (=1)
+PASS 8D3 craft shimmerrock_slab -> 6 x botania:shimmerrock_slab (=6)
+PASS 8D3 craft shimmerrock_stairs -> 4 x botania:shimmerrock_stairs (=4)
+PASS 8D3 craft shimmerwood_planks -> 1 x botania:shimmerwood_planks (=1)
+PASS 8D3 craft shimmerwood_planks_slab -> 6 x botania:shimmerwood_planks_slab (=6)
+PASS 8D3 craft shimmerwood_planks_stairs -> 4 x botania:shimmerwood_planks_stairs (=4)
+PASS 8D3 craft slab_recombine/shimmerrock -> 1 x botania:shimmerrock (=1)
+PASS 8D3 craft slab_recombine/shimmerwood_planks -> 1 x botania:shimmerwood_planks (=1)
+PASS 8D3 stonecutting elf_quartz_to_chiseled_elf_quartz is known (=yes)
+PASS 8D3 stonecutting elf_quartz_to_elf_quartz_pillar is known (=yes)
+PASS 8D3 stonecutting elf_quartz_to_elf_quartz_slab is known (=yes)
+PASS 8D3 stonecutting elf_quartz_to_elf_quartz_stairs is known (=yes)
+PASS 8D3 glass over dirt becomes 1 x mana_glass (=1)
+PASS 8D3 glass over dirt costs 150 (=150, want 150..150)
+PASS 8D3 elf_quartz over alchemy_catalyst becomes 4 x quartz_elven (=4)
+PASS 8D3 elf_quartz over alchemy_catalyst costs 25 (=25, want 25..25)
+PASS 8D3 elf_quartz is mined with a pickaxe and drops itself (=1)
+PASS 8D3 chiseled_elf_quartz is mined with a pickaxe and drops itself (=1)
+PASS 8D3 elf_quartz_pillar is mined with a pickaxe and drops itself (=1)
+PASS 8D3 elf_quartz_slab is mined with a pickaxe and drops itself (=1)
+PASS 8D3 elf_quartz_stairs is mined with a pickaxe and drops itself (=1)
+PASS 8D3 shimmerrock is mined with a pickaxe and drops itself (=1)
+PASS 8D3 shimmerrock_slab is mined with a pickaxe and drops itself (=1)
+PASS 8D3 shimmerrock_stairs is mined with a pickaxe and drops itself (=1)
+PASS 8D3 dragonstone_block is mined with a pickaxe and drops itself (=1)
+PASS 8D3 elementium_block is mined with a pickaxe and drops itself (=1)
+  screenshot: tests/results/s8-glass.png
+SKIP 8D3 visual: Managlass, Alfglass and the permanent bifrost block render translucent, with no suffocation and no mob spawns (tests/results/s8-glass.png)
+== 8W1: the Wand of the Elven Forest crafts from dreamwood twigs and works as the wand
+PASS 8W1 craft a wand from a white and a red petal + 3 dreamwood twigs -> 1 x botania:dreamwood_wand (=1)
+PASS 8W1 the crafted wand's color1 is the first petal's (white = 0) (=0)
+PASS 8W1 the crafted wand's color2 is the second petal's (red = 14) (=14)
+PASS 8W1 the Wand of the Forest recipe still makes the plain wand, one recipe each (=1/1)
+PASS 8W1 the wand is RARE (its default rarity), as the Wand of the Forest is (=1/1)
+PASS 8W1 control: a dreamwood twig is not (=0)
+PASS 8W1 a sneak-click with the elven wand makes the pool output, as the plain wand does (=true)
+== 8S1: the Elven Mana Spreader fires 240 and holds 1000
+PASS 8S1 the readout shows the elven variant (=elven)
+PASS 8S1 and a capacity of 1000 (=1000)
+PASS 8S1 240 mana fire as one burst of 240 (the spreader is empty) (=0)
+PASS 8S1 which lands in the pool (=240)
+PASS 8S1 control: the plain spreader's burst is 160, so 80 stay behind (=80/160)
+PASS 8S1 the burst flies at 0.25 blocks a tick: motion 1.25 times the plain 0.2 (=0.2500, want 0.24..0.26)
+  screenshot: tests/results/s8-elven-burst.png
+PASS 8S1 landing near tick 90 it has paid 4 a tick after tick 80 (=200, want 196..204)
+  screenshot: tests/results/s8-elven-spreader.png
+SKIP 8S1 visual: the elven core model and the burst colour 0xFF45C4 (tests/results/s8-elven-spreader.png, s8-elven-burst.png)
+PASS 8S1 /give botania:elven_spreader names it Elven Mana Spreader
+PASS 8S1 craft elven_spreader -> 1 x botania:elven_spreader (=1)
+== 8Y1: the Natura Pylon: 15 enchanting power, lit only by an open gateway
+PASS 8Y1 control: one Mana Pylon (8 power) offers level 16..20 (=16, want 16..20)
+PASS 8Y1 one Natura Pylon (15 power) already reaches level 30 (=30)
+PASS 8Y1 a lone Natura Pylon is not activated and has no centre (=false/none)
+PASS 8Y1 below tick 50 the pylons are dark (=false/false)
+PASS 8Y1 past tick 50 both pylons are lit (=true/true)
+PASS 8Y1 and point at the core (=20,100,20)
+  screenshot: tests/results/s8-natura-pylon-lit.png
+PASS 8Y1 a broken frame darkens the pylons again (=false/false)
+  screenshot: tests/results/s8-natura-pylon-dark.png
+PASS 8Y1 a lit pylon throws cyan wisps, a dark one none (2157 px against 0)
+SKIP 8Y1 visual: orbiting wisps, the Natura colour and pylon_natura.png (tests/results/s8-natura-pylon-lit.png, s8-natura-pylon-dark.png)
+PASS 8Y1 craft natura_pylon -> 1 x botania:natura_pylon (=1)
+== 8G1: the core opens on a valid frame, along either axis and with mixed logs; not on an invalid one
+PASS 8G1 craft alfheim_portal -> 1 x botania:alfheim_portal (=1)
+PASS 8G1 a frame along x: the core starts off (=off)
+PASS 8G1 wanded, the frame along x opens as on_z (=on_z)
+PASS 8G1 wanded, the frame along z opens as on_x (=on_x)
+PASS 8G1 mixed log axes and stripped and glimmering woods open it too (=on_z)
+PASS 8G1 the Wand of the Elven Forest opens it as well (=on_z)
+PASS 8G1 a plain log where a glimmering one belongs: stays off (=off)
+PASS 8G1 a missing frame log: stays off (=off)
+PASS 8G1 a block inside the 3 x 3: stays off (=off)
+PASS 8G1 only the wand opens it: a stick does nothing (=off)
+== 8G2: opening costs 200 000 split over the pools of at least two Natura pylons, at tick 50
+PASS 8G2 before tick 50 nothing is paid (pool 1) (=0, want 0..0)
+PASS 8G2 before tick 50 nothing is paid (pool 2) (=0, want 0..0)
+PASS 8G2 after tick 50 the core is still open (=on_z)
+PASS 8G2 two pylons pay 100000 each (pool 1) (=100000, want 100000..100000)
+PASS 8G2 two pylons pay 100000 each (pool 2) (=100000, want 100000..100000)
+PASS 8G2 and only once (pool 1) (=100000, want 100000..100000)
+PASS 8G2 and only once (pool 2) (=100000, want 100000..100000)
+PASS 8G2 the core is lit while open (light 15) (=15)
+PASS 8G2 three pylons pay 66666 each (pool 1) (=66666, want 66666..66666)
+PASS 8G2 three pylons pay 66666 each (pool 2) (=66666, want 66666..66666)
+PASS 8G2 three pylons pay 66666 each (pool 3) (=66666, want 66666..66666)
+PASS 8G2 along z: the core is open (=on_x)
+PASS 8G2 along z: 100000 each too (pool 1) (=100000, want 100000..100000)
+PASS 8G2 along z: 100000 each too (pool 2) (=100000, want 100000..100000)
+PASS 8G2 a short pool: the core closes (=off)
+PASS 8G2 and nobody pays (pool 1) (=0, want 0..0)
+PASS 8G2 and nobody pays (pool 2) (=0, want 0..0)
+PASS 8G2 one pylon: the core closes (=off)
+PASS 8G2 and it pays nothing (pool 1) (=0, want 0..0)
+PASS 8G2 a pylon with no pool below does not count: the core closes and the other pool is untouched (=off/150000)
+== 8G3, 8G4, 8R1: an open core takes every unflagged item, trades after 4 quiet ticks for 500 mana, and never retakes its output
+PASS 8G3 a stick is destroyed (=0/0)
+PASS 8G3 both manasteel ingots are taken (=0/2)
+PASS 8G3 and ticksSinceLastItem restarts (=0)
+PASS 8G3 3 quiet ticks later the trade has not run (=2/0)
+PASS 8G3 on the 4th the trade resolves: one elementium ingot (=0/1)
+PASS 8G3 a trade costs 500, 250 from each pool (after the 100000 opening share) (pool 1) (=100250, want 100250..100250)
+PASS 8G3 a trade costs 500, 250 from each pool (after the 100000 opening share) (pool 2) (=100250, want 100250..100250)
+PASS 8G4 the output appears over the core (x) (=20.5, want 20.4..20.6)
+PASS 8G4 and (z) (=20.5, want 20.4..20.6)
+PASS 8G4 at the core + 1.0 .. 1.5 (y) (=101.5, want 101.0..101.5)
+PASS 8G4 40 ticks later the output is still there and was never taken back (=1/0)
+PASS 8G4 and nothing more was paid (pool 1) (=100250, want 100250..100250)
+PASS 8G4 and nothing more was paid (pool 2) (=100250, want 100250..100250)
+PASS 8R1 dreamwood: botania:livingwood becomes 1 x dreamwood (=1/0)
+PASS 8R1 dreamwood_log: botania:livingwood_log becomes 1 x dreamwood_log (=1/0)
+PASS 8R1 elementium: botania:manasteel_ingot botania:manasteel_ingot becomes 1 x elementium_ingot (=1/0)
+PASS 8R1 elementium_block: botania:manasteel_block botania:manasteel_block becomes 1 x elementium_block (=1/0)
+PASS 8R1 pixie_dust: botania:mana_pearl becomes 1 x pixie_dust (=1/0)
+PASS 8R1 dragonstone: botania:mana_diamond becomes 1 x dragonstone (=1/0)
+PASS 8R1 dragonstone_block: botania:mana_diamond_block becomes 1 x dragonstone_block (=1/0)
+PASS 8R1 elf_quartz: minecraft:quartz becomes 1 x quartz_elven (=1/0)
+PASS 8R1 elf_glass: botania:mana_glass becomes 1 x elf_glass (=1/0)
+PASS 8R1 diamond_return: minecraft:diamond becomes 1 x diamond (=1/0)
+PASS 8R1 diamond_block_return: minecraft:diamond_block becomes 1 x diamond_block (=1/0)
+PASS 8R1 iron_return: minecraft:iron_ingot becomes 1 x iron_ingot (=1/0)
+PASS 8R1 iron_block_return: minecraft:iron_block becomes 1 x iron_block (=1/0)
+PASS 8R1 ender_pearl_return: minecraft:ender_pearl becomes 1 x ender_pearl (=1/0)
+PASS 8R1 one manasteel ingot alone is held, not traded (=1/0)
+PASS 8R1 the second completes the match (=0/1)
+PASS 8R1 an ingot and a quartz: one trade per call (the quartz), the lone ingot is held (=1/1)
+PASS 8R1 and the held ingot trades with the next one (=1/0)
+PASS 8R1 a Lexica comes back with the elven unlock (=1)
+PASS 8R1 a Lexica that already has it is destroyed, not traded (=0/0)
+PASS 8R1 the 19 trades cost 500 each: 4750 from each pool after the opening share (pool 1) (=104750, want 104750..104750)
+PASS 8R1 the 19 trades cost 500 each: 4750 from each pool after the opening share (pool 2) (=104750, want 104750..104750)
+== 8G5: bread makes the core explode
+PASS 8G5 control: a stick leaves the dirt beside the core standing (=1/1)
+PASS 8G5 bread is destroyed (=0)
+PASS 8G5 and the explosion (power 3) takes the dirt beside the core (=0/0)
+== 8G6: breaking a frame log closes the core
+PASS 8G6 open and lit: light 15 (=on_z/15)
+PASS 8G6 the next ticks return the core to off (=off)
+PASS 8G6 with light 0 (=0)
+PASS 8G6 and the pylons go dark (=false/false)
+PASS 8G6 ticksOpen is back to 0 (=0)
+== 8G8: the swirl renders, fading in over 60 ticks
+  screenshot: tests/results/s8-portal-closed.png
+  screenshot: tests/results/s8-portal-early.png
+  screenshot: tests/results/s8-portal-open.png
+PASS 8G8 the open core draws a swirl where the closed one shows sky (25644 px against 0)
+PASS 8G8 the swirl is not there yet in the first ticks: it fades in (25644 px against 0)
+  screenshot: tests/results/s8-portal-open-later.png
+  screenshot: tests/results/s8-portal-open-later.png
+FAIL 8G8 the swirl is animated: 44100 px of the opening and 4026 px of the ground change, want over 20000 and under 4000
+SKIP 8G8 visual: translucent animated swirl, pulse and alpha (tests/results/s8-portal-closed.png, s8-portal-early.png, s8-portal-open.png, s8-portal-open-later.png)
+== 8P1, 8P2, 8P4, 8X1, 8X2: the pixie handler and the pixie
+PASS 8P2 the shipped elementium_helmet data declares 0.11 in head (=0.11@head)
+PASS 8P2 the shipped elementium_chestplate data declares 0.17 in chest (=0.17@chest)
+PASS 8P2 the shipped elementium_leggings data declares 0.15 in legs (=0.15@legs)
+PASS 8P2 the shipped elementium_boots data declares 0.09 in feet (=0.09@feet)
+PASS 8P2 the shipped elementium_sword data declares 0.05 in mainhand (=0.05@mainhand)
+PASS 8X2 the pixie modifiers carry no 1.20.1 UUID (=0)
+PASS 8X2 the modifier ids are botania:pixie_spawn_chance/<slot>
+PASS 8P2 with nothing worn 10 hits spawn no pixie (=0)
+PASS 8P2 elementium_helmet alone, its chance x100: of 4 hits, 4 spawn a pixie (=4)
+PASS 8P2 elementium_chestplate alone, its chance x100: of 4 hits, 4 spawn a pixie (=4)
+PASS 8P2 elementium_leggings alone, its chance x100: of 4 hits, 4 spawn a pixie (=4)
+PASS 8P2 elementium_boots alone, its chance x100: of 4 hits, 4 spawn a pixie (=4)
+PASS 8P2 elementium_sword alone, its chance x100: of 4 hits, 4 spawn a pixie (=4)
+PASS 8P2 manasteel_helmet alone, its chance x100: of 4 hits, 0 spawn a pixie (=0)
+PASS 8P2 the full set (0.52) spawns a pixie on about half of 60 hits (=33, want 17..45)
+PASS 8X1 the queued hit has spawned its pixie a tick later (=1)
+PASS 8P2 a chance of 1 spawns one pixie (=1)
+PASS 8P1 one tick moves it by (target - pos) / distance^2 x 0.45, as upstream does (error in blocks) (=0.0000, want 0..0.002)
+PASS 8P1 on contact the pixie is gone (=0)
+PASS 8P1 it dealt its 4 damage (cow health 10 -> 6) (=1)
+PASS 8P2 the full set added one of its four effects (=1)
+PASS 8P2 with the sword the pixie deals 4 + 2 (cow health 10 -> 4) (=1)
+PASS 8P2 and a partial set adds no effect (=0)
+PASS 8P1 a pixie is on its way (=1)
+PASS 8P1 a pixie whose target is gone vanishes (=0)
+PASS 8P1 a wall stops the pixie: it collides, it does not pass through (z) (=29.5, want 29.4..30.0)
+PASS 8P1 and the target behind it is unhurt (=1)
+PASS 8P1 a pixie sent after a far target is alive at first (=1)
+PASS 8P1 and still alive at about tick 160 (=1)
+PASS 8P1 gone after 200 ticks (=0)
+PASS 8P1 without ever reaching the target (cow health 10) (=1)
+PASS 8P4 a hit from its summoner does nothing (=1)
+PASS 8P4 2 health: one point of damage leaves it alive (=1)
+PASS 8P4 the second point kills it and it just vanishes (=0)
+  screenshot: tests/results/s8-pixie-empty.png
+  screenshot: tests/results/s8-pixie.png
+PASS 8P3 a pixie in flight is drawn in its pink (8271 px against 0)
+  screenshot: tests/results/s8-pixie-model.png
+SKIP 8P3 visual: the PixieModel with its wings and the sparkles in flight (tests/results/s8-pixie.png, s8-pixie-model.png)
+== 8P5: the bottle's Pixie Friend
+PASS 8P5 a pixie with no target exists right after it is summoned (=1)
+PASS 8P5 and vanishes on its first tick, as the bottle's does (=0)
+PASS 8P5 index 12 (Pixie Friend) uses the swig (=5)
+PASS 8P5 and leaves no pixie behind (it lives one tick) (=0)
+PASS 8P5 no panic while drinking
+PASS 8P4 the engine gap behind the mod-owned pixie health is written up
+== 8T1: elementium tool stats and mana
+PASS 8T1 elementium_pickaxe has 720 uses (=1)
+PASS 8T1 elementium_pickaxe has enchantability 20 (=1)
+PASS 8T1 elementium_shovel has 720 uses (=1)
+PASS 8T1 elementium_shovel has enchantability 20 (=1)
+PASS 8T1 elementium_axe has 720 uses (=1)
+PASS 8T1 elementium_axe has enchantability 20 (=1)
+PASS 8T1 elementium_hoe has 720 uses (=1)
+PASS 8T1 elementium_hoe has enchantability 20 (=1)
+PASS 8T1 elementium_sword has 720 uses (=1)
+PASS 8T1 elementium_sword has enchantability 20 (=1)
+PASS 8T1 elementium_shears has 238 uses (=1)
+PASS 8T1 the pick repairs with elementium ingots (repairable) (=1)
+PASS 8T1 craft elementium_pickaxe -> 1 x botania:elementium_pickaxe (=1)
+PASS 8T1 craft elementium_shovel -> 1 x botania:elementium_shovel (=1)
+PASS 8T1 craft elementium_axe -> 1 x botania:elementium_axe (=1)
+PASS 8T1 craft elementium_hoe -> 1 x botania:elementium_hoe (=1)
+PASS 8T1 craft elementium_sword -> 1 x botania:elementium_sword (=1)
+PASS 8T1 craft elementium_shears -> 1 x botania:elementium_shears (=1)
+PASS 8T1 elementium_pickaxe repairs its damaged point (=0)
+PASS 8T1 elementium_pickaxe repairs a point for 120 (=120, want 120..120)
+PASS 8T1 elementium_shovel repairs its damaged point (=0)
+PASS 8T1 elementium_shovel repairs a point for 120 (=120, want 120..120)
+PASS 8T1 elementium_axe repairs its damaged point (=0)
+PASS 8T1 elementium_axe repairs a point for 120 (=120, want 120..120)
+PASS 8T1 elementium_hoe repairs its damaged point (=0)
+PASS 8T1 elementium_hoe repairs a point for 120 (=120, want 120..120)
+PASS 8T1 elementium_sword repairs its damaged point (=0)
+PASS 8T1 elementium_sword repairs a point for 120 (=120, want 120..120)
+PASS 8T1 elementium_shears repairs its damaged point (=0)
+PASS 8T1 elementium_shears repairs a point for 60 (=60, want 60..60)
+PASS 8T1 elementium_pickaxe breaking stone takes no damage with mana (=0)
+PASS 8T1 elementium_pickaxe breaking stone costs 60 (=60, want 60..60)
+PASS 8T1 elementium_pickaxe breaking stone with no mana takes 1 damage (=1)
+PASS 8T1 elementium_shovel breaking dirt takes no damage with mana (=0)
+PASS 8T1 elementium_shovel breaking dirt costs 60 (=60, want 60..60)
+PASS 8T1 elementium_shovel breaking dirt with no mana takes 1 damage (=1)
+PASS 8T1 elementium_axe breaking oak_log takes no damage with mana (=0)
+PASS 8T1 elementium_axe breaking oak_log costs 60 (=60, want 60..60)
+PASS 8T1 elementium_axe breaking oak_log with no mana takes 1 damage (=1)
+PASS 8T1 elementium_shears breaking oak_leaves[persistent=true] takes no damage with mana (=0)
+PASS 8T1 elementium_shears breaking oak_leaves[persistent=true] costs 30 (=30, want 30..30)
+PASS 8T1 elementium_shears breaking oak_leaves[persistent=true] with no mana takes 1 damage (=1)
+PASS 8T1 the elementium pickaxe is diamond level: it takes obsidian (=1)
+PASS 8T1 control: an iron pickaxe does not (=0)
+PASS 8T1 stone falls faster to the elementium pick (8 ticks, speed 6.2) than to the Vitreous Pickaxe (15, 4.8)
+PASS 8T1 elementium_sword hits a cow for 6 damage (=1)
+PASS 8T1 elementium_pickaxe hits a cow for 4 damage (=1)
+PASS 8T1 elementium_axe hits a cow for 9 damage (=1)
+PASS 8T1 the pick keeps the manasteel torch placement
+PASS 8T1 the axe keeps the manasteel sapling placement
+== 8T2: the pick deletes disposable drops, semi-disposable ones unless sneaking
+PASS 8T2 mining dirt leaves no drop (=0)
+PASS 8T2 mining gravel leaves no drop (=0)
+PASS 8T2 mining cobblestone leaves no drop (=0)
+PASS 8T2 mining sand leaves no drop (=0)
+PASS 8T2 mining netherrack leaves no drop (=0)
+PASS 8T2 mining end_stone leaves no drop (=0)
+PASS 8T2 sneaking does not keep a disposable drop (=0)
+PASS 8T2 control: the manasteel pickaxe drops the dirt (=1)
+PASS 8T2 mining andesite (semi-disposable) leaves nothing (=0)
+PASS 8T2 mining diorite (semi-disposable) leaves nothing (=0)
+PASS 8T2 mining granite (semi-disposable) leaves nothing (=0)
+PASS 8T2 mining tuff (semi-disposable) leaves nothing (=0)
+PASS 8T2 mining basalt (semi-disposable) leaves nothing (=0)
+PASS 8T2 mining deepslate (semi-disposable) leaves nothing (=0)
+PASS 8T2 sneaking keeps a semi-disposable drop (=1)
+PASS 8T2 an ore's drop is not touched (=1)
+== 8T3: the shovel breaks the falling-block column, the hoe leaves moist farmland
+PASS 8T3 control: ten gravel stand (=10)
+PASS 8T3 an iron shovel takes one block of the column and the rest settles (9 left) (=9)
+PASS 8T3 the elementium shovel takes the whole column in one break (=0)
+PASS 8T3 the elementium hoe tills dirt to farmland
+PASS 8T3 and the farmland is fully moist
+PASS 8T3 control: the manasteel hoe leaves it dry
+== 8T4: the elementium axe beheads, with looting
+PASS 8T4 100 zombies killed with a Looting III elementium axe drop about 31 heads (0.0769 + 3 x 0.0769) (=29, want 12..52)
+PASS 8T4 and all 100 died (=0)
+PASS 8T4 control: an iron axe takes no heads from 100 dead zombies (=0/0)
+PASS 8T4 control: neither does the manasteel axe (=0/0)
+PASS 8T4 40 skeleton kills with Looting III drop at least 1 skeleton_skull (=12, want 1..40)
+PASS 8T4 and every skeleton died (=0)
+PASS 8T4 40 creeper kills with Looting III drop at least 1 creeper_head (=10, want 1..40)
+PASS 8T4 and every creeper died (=0)
+PASS 8T4 40 piglin kills with Looting III drop at least 1 piglin_head (=12, want 1..40)
+PASS 8T4 and every piglin died (=0)
+PASS 8T4 100 wither_skeleton kills with Looting III drop at least 14 wither_skeleton_skull (=26, want 14..100)
+PASS 8T4 and every wither_skeleton died (=0)
+SKIP 8T4 the player pool is not sampled: it needs a second player to kill
+== 8T5: the shears shear on click like manasteel shears; the held-use area shearing is engine-blocked
+PASS 8T5 the sheep is sheared on click (=1)
+PASS 8T5 and drops 1 to 3 wool (=2, want 1..3)
+PASS 8T5 shearing costs 30 (=30, want 30..30)
+PASS 8T5 holding the shears does not area-shear the sheep nearby (no entity-shear call, G2) (=0)
+PASS 8T5 the engine gap is written up
+PASS 8T5 the shears take the leaves block itself (=1)
+== 8A1: elementium armour stats, mana, set and render
+PASS 8A1 elementium_helmet has 198 uses (=1)
+PASS 8A1 elementium_helmet has enchantability 18 (=1)
+PASS 8A1 elementium_helmet gives 2 armour points (=2)
+PASS 8A1 and no toughness (=0)
+PASS 8A1 elementium_chestplate has 288 uses (=1)
+PASS 8A1 elementium_chestplate has enchantability 18 (=1)
+PASS 8A1 elementium_chestplate gives 6 armour points (=6)
+PASS 8A1 and no toughness (=0)
+PASS 8A1 elementium_leggings has 270 uses (=1)
+PASS 8A1 elementium_leggings has enchantability 18 (=1)
+PASS 8A1 elementium_leggings gives 5 armour points (=5)
+PASS 8A1 and no toughness (=0)
+PASS 8A1 elementium_boots has 234 uses (=1)
+PASS 8A1 elementium_boots has enchantability 18 (=1)
+PASS 8A1 elementium_boots gives 2 armour points (=2)
+PASS 8A1 and no toughness (=0)
+PASS 8A1 the full set gives 15 (=15)
+PASS 8A1 elementium armour repairs with elementium ingots (=1)
+PASS 8A1 craft elementium_helmet -> 1 x botania:elementium_helmet (=1)
+PASS 8A1 craft elementium_chestplate -> 1 x botania:elementium_chestplate (=1)
+PASS 8A1 craft elementium_leggings -> 1 x botania:elementium_leggings (=1)
+PASS 8A1 craft elementium_boots -> 1 x botania:elementium_boots (=1)
+PASS 8A1 the worn elementium_chestplate repairs its 5 damaged points (=0)
+PASS 8A1 and pays 140 a point (=700, want 700..700)
+PASS 8A1 a hit costs the elementium_chestplate no durability with mana (=0)
+PASS 8A1 and 70 mana a point (=70, want 70..70)
+PASS 8A1 with no mana the elementium_chestplate takes 1 damage (=1)
+PASS 8A1 right-clicking the helmet on plays botania:equip_elementium (the client heard botania:equip_elementium) (=1, want 1..1)
+PASS 8A1 the full elementium set pays 10% less for a tool repair (120 -> 107..108) (=108, want 107..108)
+  screenshot: tests/results/s8-armor-elementium.png
+  screenshot: tests/results/s8-armor-manasteel.png
+PASS 8A1 the elementium set draws in its magenta, the manasteel set does not (31464 px against 0)
+PASS 8A1 no missing texture for the armour at load
+SKIP 8A1 visual: the ElementiumArmorModel and armor_elementium.png (tests/results/s8-armor-elementium.png); the set tooltip needs a hovered slot, which sunrise-ctl cannot do directly
+== 8B1, 8X5: the rod builds a temporary 3 x 3 bridge for 750 mana, and each block vanishes after 600 ticks
+PASS 8B1 before use there is no bifrost (=0)
+PASS 8B1 the rod builds a bridge (123 bifrost blocks in the arena)
+PASS 8B1 the bridge is 3 wide and 1 thick (3 blocks in one cross-section) (=3)
+PASS 8B1 the rod costs 750 mana (=750, want 750..750)
+PASS 8B1 the cooldown (600 ticks) refuses a second use at once (=99250)
+PASS 8X5 the blocks are still there after 500 ticks (123)
+PASS 8X5 after 600 ticks every bifrost block has vanished (=0)
+PASS 8B1 the cooldown is over: the rod builds again (123)
+PASS 8B1 for another 750 (=1500, want 1500..1500)
+  screenshot: tests/results/s8-bifrost-bridge.png
+SKIP 8B1 visual: the rainbow bridge and its sparkles (tests/results/s8-bifrost-bridge.png)
+PASS 8B1 a block with 3 ticks left stands through 3 ticks (=1)
+PASS 8B1 and goes on the 4th, as upstream's serverTick does (=1)
+PASS 8B1 craft rainbow_rod -> 1 x botania:rainbow_rod (=1)
+== 8B2: permanent bifrost is glass, and crafting it returns the rod
+PASS 8B2 craft bifrost_perm from the rod and alfglass -> 1 x botania:bifrost_perm (=1)
+PASS 8B2 the rod comes back from the recipe (=1)
+PASS 8B2 a permanent bifrost block drops itself (jar loot table) (=1)
+SKIP 8B2 visual: rainbow sparkles and the beacon colour cycle (hue (gameTime x 5) % 360), and pick-block giving the rod, are not observable through sunrise-ctl
+== 8D4: the runic altar makes a player head from a named name tag or a written book
+PASS 8D4 an unnamed name tag matches nothing: the altar asks for no mana (=0)
+PASS 8D4 a named name tag fills the altar's five slots (=5)
+PASS 8D4 and the head recipe asks for 22500 mana (=22500)
+PASS 8D4 the wand crafts one player head (=1)
+PASS 8D4 that carries the name tag's name as its profile
+PASS 8D4 the altar's slots are cleared and its mana used (=0/0)
+PASS 8D4 a written book with no texture on its pages matches nothing (=0)
+PASS 8D4 a book whose page is a texture hash fills the five slots for 22500 mana (=5/22500)
+PASS 8D4 the wand crafts one player head from the book (=1)
+PASS 8D4 named after the book's title
+PASS 8D4 and wearing the skin its page names
+== 8L1: the Lexica has the slice-8 entries, the elven trade and lore pages and the elven model
+PASS 8L1 the book ships the alfhomancy category
+PASS 8L1 the book ships the misc category
+PASS 8L1 the book ships alfhomancy/intro
+PASS 8L1 the book ships alfhomancy/elf_resources
+PASS 8L1 the book ships alfhomancy/elven_lore
+PASS 8L1 the book ships alfhomancy/elf_message
+PASS 8L1 the book ships mana/dreamwood_spreader
+PASS 8L1 the book ships tools/elf_gear
+PASS 8L1 the book ships tools/rainbow_rod
+PASS 8L1 the book ships misc/head_creating
+PASS 8L1 the book ships misc/decorative_blocks
+PASS 8L1 the book ships generating_flowers/kekimurus
+PASS 8L1 the book ships mana/spark_upgrades
+PASS 8L1 the book ships mana/spark_changer
+PASS 8L1 the book ships devices/mana_conjuration
+PASS 8L1 the pool entry has the managlass page (pool11)
+PASS 8L1 the elven trade page kind is in the alfhomancy entries
+PASS 8L1 no book file was skipped at load
+PASS 8X3 the portal multiblock page is text, not a drawn layout (a .port line in the intro)
+  screenshot: tests/results/s8-book-alfhomancy-intro-list.png
+  screenshot: tests/results/s8-book-alfhomancy-intro-0.png
+PASS 8L1 alfhomancy/intro opens from the book
+  screenshot: tests/results/s8-book-alfhomancy-intro-1.png
+  screenshot: tests/results/s8-book-alfhomancy-intro-2.png
+  screenshot: tests/results/s8-book-alfhomancy-intro-3.png
+  screenshot: tests/results/s8-book-alfhomancy-elf_resources-list.png
+  screenshot: tests/results/s8-book-alfhomancy-elf_resources-0.png
+PASS 8L1 alfhomancy/elf_resources opens from the book
+  screenshot: tests/results/s8-book-alfhomancy-elf_resources-1.png
+  screenshot: tests/results/s8-book-alfhomancy-elf_resources-2.png
+  screenshot: tests/results/s8-book-alfhomancy-elf_resources-3.png
+  screenshot: tests/results/s8-book-alfhomancy-elven_lore-list.png
+  screenshot: tests/results/s8-book-alfhomancy-elven_lore-0.png
+PASS 8L1 alfhomancy/elven_lore opens from the book
+  screenshot: tests/results/s8-book-alfhomancy-elven_lore-1.png
+  screenshot: tests/results/s8-book-alfhomancy-elven_lore-2.png
+  screenshot: tests/results/s8-book-alfhomancy-elven_lore-3.png
+  screenshot: tests/results/s8-book-alfhomancy-elf_message-list.png
+  screenshot: tests/results/s8-book-alfhomancy-elf_message-0.png
+PASS 8L1 alfhomancy/elf_message opens from the book
+  screenshot: tests/results/s8-book-alfhomancy-elf_message-1.png
+  screenshot: tests/results/s8-book-alfhomancy-elf_message-2.png
+  screenshot: tests/results/s8-book-alfhomancy-elf_message-3.png
+  screenshot: tests/results/s8-book-mana-dreamwood_spreader-list.png
+  screenshot: tests/results/s8-book-mana-dreamwood_spreader-0.png
+PASS 8L1 mana/dreamwood_spreader opens from the book
+  screenshot: tests/results/s8-book-mana-dreamwood_spreader-1.png
+  screenshot: tests/results/s8-book-mana-dreamwood_spreader-2.png
+  screenshot: tests/results/s8-book-mana-dreamwood_spreader-3.png
+  screenshot: tests/results/s8-book-tools-elf_gear-list.png
+  screenshot: tests/results/s8-book-tools-elf_gear-0.png
+PASS 8L1 tools/elf_gear opens from the book
+  screenshot: tests/results/s8-book-tools-elf_gear-1.png
+  screenshot: tests/results/s8-book-tools-elf_gear-2.png
+  screenshot: tests/results/s8-book-tools-elf_gear-3.png
+  screenshot: tests/results/s8-book-tools-rainbow_rod-list.png
+  screenshot: tests/results/s8-book-tools-rainbow_rod-0.png
+PASS 8L1 tools/rainbow_rod opens from the book
+  screenshot: tests/results/s8-book-tools-rainbow_rod-1.png
+  screenshot: tests/results/s8-book-tools-rainbow_rod-2.png
+  screenshot: tests/results/s8-book-tools-rainbow_rod-3.png
+  screenshot: tests/results/s8-book-misc-head_creating-list.png
+  screenshot: tests/results/s8-book-misc-head_creating-0.png
+PASS 8L1 misc/head_creating opens from the book
+  screenshot: tests/results/s8-book-misc-head_creating-1.png
+  screenshot: tests/results/s8-book-misc-head_creating-2.png
+  screenshot: tests/results/s8-book-misc-head_creating-3.png
+  screenshot: tests/results/s8-book-misc-decorative_blocks-list.png
+  screenshot: tests/results/s8-book-misc-decorative_blocks-0.png
+PASS 8L1 misc/decorative_blocks opens from the book
+  screenshot: tests/results/s8-book-misc-decorative_blocks-1.png
+  screenshot: tests/results/s8-book-misc-decorative_blocks-2.png
+  screenshot: tests/results/s8-book-misc-decorative_blocks-3.png
+  screenshot: tests/results/s8-book-generating_flowers-kekimurus-list.png
+  screenshot: tests/results/s8-book-generating_flowers-kekimurus-0.png
+PASS 8L1 generating_flowers/kekimurus opens from the book
+  screenshot: tests/results/s8-book-generating_flowers-kekimurus-1.png
+  screenshot: tests/results/s8-book-generating_flowers-kekimurus-2.png
+  screenshot: tests/results/s8-book-generating_flowers-kekimurus-3.png
+  screenshot: tests/results/s8-book-mana-spark_upgrades-list.png
+  screenshot: tests/results/s8-book-mana-spark_upgrades-0.png
+PASS 8L1 mana/spark_upgrades opens from the book
+  screenshot: tests/results/s8-book-mana-spark_upgrades-1.png
+  screenshot: tests/results/s8-book-mana-spark_upgrades-2.png
+  screenshot: tests/results/s8-book-mana-spark_upgrades-3.png
+  screenshot: tests/results/s8-book-mana-spark_changer-list.png
+  screenshot: tests/results/s8-book-mana-spark_changer-0.png
+PASS 8L1 mana/spark_changer opens from the book
+  screenshot: tests/results/s8-book-mana-spark_changer-1.png
+  screenshot: tests/results/s8-book-mana-spark_changer-2.png
+  screenshot: tests/results/s8-book-mana-spark_changer-3.png
+  screenshot: tests/results/s8-book-devices-mana_conjuration-list.png
+  screenshot: tests/results/s8-book-devices-mana_conjuration-0.png
+PASS 8L1 devices/mana_conjuration opens from the book
+  screenshot: tests/results/s8-book-devices-mana_conjuration-1.png
+  screenshot: tests/results/s8-book-devices-mana_conjuration-2.png
+  screenshot: tests/results/s8-book-devices-mana_conjuration-3.png
+  screenshot: tests/results/s8-book-mana-pool-list.png
+  screenshot: tests/results/s8-book-mana-pool-0.png
+PASS 8L1 mana/pool opens from the book
+  screenshot: tests/results/s8-book-mana-pool-1.png
+  screenshot: tests/results/s8-book-mana-pool-2.png
+  screenshot: tests/results/s8-book-mana-pool-3.png
+  screenshot: tests/results/s8-lexicon-plain.png
+  screenshot: tests/results/s8-lexicon-elven.png
+PASS 8L1 a Lexica with the elven unlock draws the gold elven model in the hotbar (153 px against 0)
+SKIP 8L1 visual: jar text, elven trade overlay and lore pages (tests/results/s8-book-*.png)
+== 8X4: the Great Fairy Ring is not in this slice
+PASS 8X4 no botania:pixie_ring recipe (=no)
+PASS 8X4 botania:pixie_ring is not an item yet
+== left for phase 2
+PASS 8G7 before the restart the core is open and holds one ingot (=on_z/1)
+== phase 2: the same world relaunched
+PASS 8G7 the open state survives the restart (=on_z)
+PASS 8G7 and the held stack (=1)
+PASS 8G7 ticksOpen kept counting from where it was (68 -> 129)
+PASS 8G7 the pylons are still lit (=true/true)
+PASS 8G7 a second ingot completes the trade begun before the restart (=1/0)
+PASS 8D1 no missing botania texture over the whole run
+== rows
+ROW 8D1  ok       pass=158 fail=0 skip=0
+ROW 8G1  ok       pass=10 fail=0 skip=0
+ROW 8G2  ok       pass=20 fail=0 skip=0
+ROW 8G3  ok       pass=7 fail=0 skip=0
+ROW 8G4  ok       pass=6 fail=0 skip=0
+ROW 8G5  ok       pass=3 fail=0 skip=0
+ROW 8G6  ok       pass=5 fail=0 skip=0
+ROW 8G7  ok       pass=6 fail=0 skip=0
+ROW 8G8  FAIL     pass=2 fail=1 skip=1
+ROW 8R1  ok       pass=22 fail=0 skip=0
+ROW 8Y1  ok       pass=9 fail=0 skip=1
+ROW 8S1  ok       pass=9 fail=0 skip=1
+ROW 8W1  ok       pass=7 fail=0 skip=0
+ROW 8P1  ok       pass=11 fail=0 skip=0
+ROW 8P2  ok       pass=17 fail=0 skip=0
+ROW 8P3  ok       pass=1 fail=0 skip=1
+ROW 8P4  ok       pass=4 fail=0 skip=0
+ROW 8P5  ok       pass=5 fail=0 skip=0
+ROW 8T1  ok       pass=50 fail=0 skip=0
+ROW 8T2  ok       pass=16 fail=0 skip=0
+ROW 8T3  ok       pass=6 fail=0 skip=0
+ROW 8T4  ok       pass=12 fail=0 skip=1
+ROW 8T5  ok       pass=6 fail=0 skip=0
+ROW 8A1  ok       pass=31 fail=0 skip=1
+ROW 8B1  ok       pass=10 fail=0 skip=1
+ROW 8B2  ok       pass=3 fail=0 skip=1
+ROW 8D2  ok       pass=70 fail=0 skip=0
+ROW 8D3  ok       pass=41 fail=0 skip=1
+ROW 8D4  ok       pass=11 fail=0 skip=0
+ROW 8L1  ok       pass=33 fail=0 skip=1
+ROW 8X1  ok       pass=1 fail=0 skip=0
+ROW 8X2  ok       pass=2 fail=0 skip=0
+ROW 8X3  ok       pass=1 fail=0 skip=0
+ROW 8X4  ok       pass=2 fail=0 skip=0
+ROW 8X5  ok       pass=2 fail=0 skip=0
+RESULT pass=599 fail=1 skip=10

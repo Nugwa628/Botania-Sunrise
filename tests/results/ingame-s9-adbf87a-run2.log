@@ -1,0 +1,1020 @@
+== Botania in game: slice 9, commit adbf87a, 2026-12-09T02:49Z, world BotaniaIngameS9 in ~/code/botania-port/run/game-s9
+== 9D1: the slice-9 content registers with jar names, textures, tags, loot and recipes
+PASS 9D1 no missing botania texture at load
+PASS 9D1 every botania standalone model loaded
+PASS 9D1 every botania tag binds with all its members
+PASS 9D1 143 slice-9 items are named (the 87 pots and fake_air have no item) (=143)
+PASS 9D1 /give botania:entropinnyum names it Entropinnyum
+PASS 9D1 /give botania:narslimmus names it Narslimmus
+PASS 9D1 /give botania:spectrolus names it Spectrolus
+PASS 9D1 /give botania:dandelifeon names it Dandelifeon
+PASS 9D1 /give botania:rafflowsia names it Rafflowsia
+PASS 9D1 /give botania:shulk_me_not names it Shulk Me Not
+PASS 9D1 /give botania:bergamute names it Bergamute
+PASS 9D1 /give botania:bubbell names it Bubbell
+PASS 9D1 /give botania:dreadthorn names it Dreadthorne
+PASS 9D1 /give botania:exoflame names it Exoflame
+PASS 9D1 /give botania:fallen_kanade names it Fallen Kanade
+PASS 9D1 /give botania:heisei_dream names it Heisei Dream
+PASS 9D1 /give botania:hyacidus names it Hyacidus
+PASS 9D1 /give botania:jiyuulia names it Jiyuulia
+PASS 9D1 /give botania:labellia names it Labellia
+PASS 9D1 /give botania:loonium names it Loonium
+PASS 9D1 /give botania:marimorphosis names it Marimorphosis
+PASS 9D1 /give botania:medumone names it Medumone
+PASS 9D1 /give botania:orechid names it Orechid
+PASS 9D1 /give botania:orechid_ignem names it Orechid Ignem
+PASS 9D1 /give botania:pollidisiac names it Pollidisiac
+PASS 9D1 /give botania:rannuncarpus names it Rannuncarpus
+PASS 9D1 /give botania:solegnolia names it Solegnolia
+PASS 9D1 /give botania:spectranthemum names it Spectranthemum
+PASS 9D1 /give botania:tangleberrie names it Tangleberrie
+PASS 9D1 /give botania:tigerseye names it Tigerseye
+PASS 9D1 /give botania:vinculotus names it Vinculotus
+PASS 9D1 /give botania:manastar names it Manastar
+PASS 9D1 /give botania:agricarnation_chibi names it Agricarnation Petite
+PASS 9D1 /give botania:bellethorn_chibi names it Bellethorne Petite
+PASS 9D1 /give botania:clayconia_chibi names it Clayconia Petite
+PASS 9D1 /give botania:hopperhock_chibi names it Hopperhock Petite
+PASS 9D1 /give botania:bubbell_chibi names it Bubbell Petite
+PASS 9D1 /give botania:jiyuulia_chibi names it Jiyuulia Petite
+PASS 9D1 /give botania:marimorphosis_chibi names it Marimorphosis Petite
+PASS 9D1 /give botania:rannuncarpus_chibi names it Rannuncarpus Petite
+PASS 9D1 /give botania:solegnolia_chibi names it Solegnolia Petite
+PASS 9D1 /give botania:tangleberrie_chibi names it Tangleberrie Petite
+PASS 9D1 /give botania:black_floating_flower names it Floating Black Flower
+PASS 9D1 /give botania:blue_floating_flower names it Floating Blue Flower
+PASS 9D1 /give botania:brown_floating_flower names it Floating Brown Flower
+PASS 9D1 /give botania:cyan_floating_flower names it Floating Cyan Flower
+PASS 9D1 /give botania:gray_floating_flower names it Floating Gray Flower
+PASS 9D1 /give botania:green_floating_flower names it Floating Green Flower
+PASS 9D1 /give botania:light_blue_floating_flower names it Floating Light Blue Flower
+PASS 9D1 /give botania:light_gray_floating_flower names it Floating Light Gray Flower
+PASS 9D1 /give botania:lime_floating_flower names it Floating Lime Flower
+PASS 9D1 /give botania:magenta_floating_flower names it Floating Magenta Flower
+PASS 9D1 /give botania:orange_floating_flower names it Floating Orange Flower
+PASS 9D1 /give botania:pink_floating_flower names it Floating Pink Flower
+PASS 9D1 /give botania:purple_floating_flower names it Floating Purple Flower
+PASS 9D1 /give botania:red_floating_flower names it Floating Red Flower
+PASS 9D1 /give botania:white_floating_flower names it Floating White Flower
+PASS 9D1 /give botania:yellow_floating_flower names it Floating Yellow Flower
+PASS 9D1 /give botania:floating_agricarnation names it Floating Agricarnation
+PASS 9D1 /give botania:floating_agricarnation_chibi names it Floating Agricarnation Petite
+PASS 9D1 /give botania:floating_bellethorn names it Floating Bellethorne
+PASS 9D1 /give botania:floating_bellethorn_chibi names it Floating Bellethorne Petite
+PASS 9D1 /give botania:floating_bergamute names it Floating Bergamute
+PASS 9D1 /give botania:floating_bubbell names it Floating Bubbell
+PASS 9D1 /give botania:floating_bubbell_chibi names it Floating Bubbell Petite
+PASS 9D1 /give botania:floating_clayconia names it Floating Clayconia
+PASS 9D1 /give botania:floating_clayconia_chibi names it Floating Clayconia Petite
+PASS 9D1 /give botania:floating_daffomill names it Floating Daffomill
+PASS 9D1 /give botania:floating_dandelifeon names it Floating Dandelifeon
+PASS 9D1 /give botania:floating_dreadthorn names it Floating Dreadthorne
+PASS 9D1 /give botania:floating_endoflame names it Floating Endoflame
+PASS 9D1 /give botania:floating_entropinnyum names it Floating Entropinnyum
+PASS 9D1 /give botania:floating_exoflame names it Floating Exoflame
+PASS 9D1 /give botania:floating_fallen_kanade names it Floating Fallen Kanade
+PASS 9D1 /give botania:floating_gourmaryllis names it Floating Gourmaryllis
+PASS 9D1 /give botania:floating_heisei_dream names it Floating Heisei Dream
+PASS 9D1 /give botania:floating_hopperhock names it Floating Hopperhock
+PASS 9D1 /give botania:floating_hopperhock_chibi names it Floating Hopperhock Petite
+PASS 9D1 /give botania:floating_hyacidus names it Floating Hyacidus
+PASS 9D1 /give botania:floating_hydroangeas names it Floating Hydroangeas
+PASS 9D1 /give botania:floating_jaded_amaranthus names it Floating Jaded Amaranthus
+PASS 9D1 /give botania:floating_jiyuulia names it Floating Jiyuulia
+PASS 9D1 /give botania:floating_jiyuulia_chibi names it Floating Jiyuulia Petite
+PASS 9D1 /give botania:floating_kekimurus names it Floating Kekimurus
+PASS 9D1 /give botania:floating_labellia names it Floating Labellia
+PASS 9D1 /give botania:floating_loonium names it Floating Loonium
+PASS 9D1 /give botania:floating_manastar names it Floating Manastar
+PASS 9D1 /give botania:floating_marimorphosis names it Floating Marimorphosis
+PASS 9D1 /give botania:floating_marimorphosis_chibi names it Floating Marimorphosis Petite
+PASS 9D1 /give botania:floating_medumone names it Floating Medumone
+PASS 9D1 /give botania:floating_munchdew names it Floating Munchdew
+PASS 9D1 /give botania:floating_narslimmus names it Floating Narslimmus
+PASS 9D1 /give botania:floating_orechid names it Floating Orechid
+PASS 9D1 /give botania:floating_orechid_ignem names it Floating Orechid Ignem
+PASS 9D1 /give botania:floating_pollidisiac names it Floating Pollidisiac
+PASS 9D1 /give botania:floating_pure_daisy names it Floating Pure Daisy
+PASS 9D1 /give botania:floating_rafflowsia names it Floating Rafflowsia
+PASS 9D1 /give botania:floating_rannuncarpus names it Floating Rannuncarpus
+PASS 9D1 /give botania:floating_rannuncarpus_chibi names it Floating Rannuncarpus Petite
+PASS 9D1 /give botania:floating_rosa_arcana names it Floating Rosa Arcana
+PASS 9D1 /give botania:floating_shulk_me_not names it Floating Shulk Me Not
+PASS 9D1 /give botania:floating_solegnolia names it Floating Solegnolia
+PASS 9D1 /give botania:floating_solegnolia_chibi names it Floating Solegnolia Petite
+PASS 9D1 /give botania:floating_spectranthemum names it Floating Spectranthemum
+PASS 9D1 /give botania:floating_spectrolus names it Floating Spectrolus
+PASS 9D1 /give botania:floating_tangleberrie names it Floating Tangleberrie
+PASS 9D1 /give botania:floating_tangleberrie_chibi names it Floating Tangleberrie Petite
+PASS 9D1 /give botania:floating_thermalily names it Floating Thermalily
+PASS 9D1 /give botania:floating_tigerseye names it Floating Tigerseye
+PASS 9D1 /give botania:floating_vinculotus names it Floating Vinculotus
+PASS 9D1 /give botania:white_shiny_flower names it Glimmering White Flower
+PASS 9D1 /give botania:orange_shiny_flower names it Glimmering Orange Flower
+PASS 9D1 /give botania:magenta_shiny_flower names it Glimmering Magenta Flower
+PASS 9D1 /give botania:light_blue_shiny_flower names it Glimmering Light Blue Flower
+PASS 9D1 /give botania:yellow_shiny_flower names it Glimmering Yellow Flower
+PASS 9D1 /give botania:lime_shiny_flower names it Glimmering Lime Flower
+PASS 9D1 /give botania:pink_shiny_flower names it Glimmering Pink Flower
+PASS 9D1 /give botania:gray_shiny_flower names it Glimmering Gray Flower
+PASS 9D1 /give botania:light_gray_shiny_flower names it Glimmering Light Gray Flower
+PASS 9D1 /give botania:cyan_shiny_flower names it Glimmering Cyan Flower
+PASS 9D1 /give botania:purple_shiny_flower names it Glimmering Purple Flower
+PASS 9D1 /give botania:blue_shiny_flower names it Glimmering Blue Flower
+PASS 9D1 /give botania:brown_shiny_flower names it Glimmering Brown Flower
+PASS 9D1 /give botania:green_shiny_flower names it Glimmering Green Flower
+PASS 9D1 /give botania:red_shiny_flower names it Glimmering Red Flower
+PASS 9D1 /give botania:black_shiny_flower names it Glimmering Black Flower
+PASS 9D1 /give botania:grass_seeds names it Pasture Seeds
+PASS 9D1 /give botania:hydroangeas_motif names it Hydroangeas Motif
+PASS 9D1 /give botania:daybloom_motif names it Daybloom Motif
+PASS 9D1 /give botania:nightshade_motif names it Nightshade Motif
+PASS 9D1 /give botania:cell_block names it Cellular Block
+PASS 9D1 /give botania:metamorphic_desert_stone names it Solite
+PASS 9D1 /give botania:metamorphic_desert_cobblestone names it Cobbled Solite
+PASS 9D1 /give botania:metamorphic_forest_stone names it Fuchsite
+PASS 9D1 /give botania:metamorphic_forest_cobblestone names it Cobbled Fuchsite
+PASS 9D1 /give botania:metamorphic_fungal_stone names it Mycelite
+PASS 9D1 /give botania:metamorphic_fungal_cobblestone names it Cobbled Mycelite
+PASS 9D1 /give botania:metamorphic_mesa_stone names it Rosy Talc
+PASS 9D1 /give botania:metamorphic_mesa_cobblestone names it Cobbled Rosy Talc
+PASS 9D1 /give botania:metamorphic_mountain_stone names it Gneiss
+PASS 9D1 /give botania:metamorphic_mountain_cobblestone names it Cobbled Gneiss
+PASS 9D1 /give botania:metamorphic_plains_stone names it Talc
+PASS 9D1 /give botania:metamorphic_plains_cobblestone names it Cobbled Talc
+PASS 9D1 /give botania:metamorphic_swamp_stone names it Cataclasite
+PASS 9D1 /give botania:metamorphic_swamp_cobblestone names it Cobbled Cataclasite
+PASS 9D1 /give botania:metamorphic_taiga_stone names it Lunite
+PASS 9D1 /give botania:metamorphic_taiga_cobblestone names it Cobbled Lunite
+PASS 9D1 42 special flowers have a floating form and 10 petites exist (=42/10)
+PASS 9D1 87 potted flowers (=87)
+PASS 9D1 botania:potted_white_mystical_flower places
+PASS 9D1 botania:potted_white_shiny_flower places
+PASS 9D1 botania:potted_orange_mystical_flower places
+PASS 9D1 botania:potted_orange_shiny_flower places
+PASS 9D1 botania:potted_magenta_mystical_flower places
+PASS 9D1 botania:potted_magenta_shiny_flower places
+PASS 9D1 botania:potted_light_blue_mystical_flower places
+PASS 9D1 botania:potted_light_blue_shiny_flower places
+PASS 9D1 botania:potted_yellow_mystical_flower places
+PASS 9D1 botania:potted_yellow_shiny_flower places
+PASS 9D1 botania:potted_lime_mystical_flower places
+PASS 9D1 botania:potted_lime_shiny_flower places
+PASS 9D1 botania:potted_pink_mystical_flower places
+PASS 9D1 botania:potted_pink_shiny_flower places
+PASS 9D1 botania:potted_gray_mystical_flower places
+PASS 9D1 botania:potted_gray_shiny_flower places
+PASS 9D1 botania:potted_light_gray_mystical_flower places
+PASS 9D1 botania:potted_light_gray_shiny_flower places
+PASS 9D1 botania:potted_cyan_mystical_flower places
+PASS 9D1 botania:potted_cyan_shiny_flower places
+PASS 9D1 botania:potted_purple_mystical_flower places
+PASS 9D1 botania:potted_purple_shiny_flower places
+PASS 9D1 botania:potted_blue_mystical_flower places
+PASS 9D1 botania:potted_blue_shiny_flower places
+PASS 9D1 botania:potted_brown_mystical_flower places
+PASS 9D1 botania:potted_brown_shiny_flower places
+PASS 9D1 botania:potted_green_mystical_flower places
+PASS 9D1 botania:potted_green_shiny_flower places
+PASS 9D1 botania:potted_red_mystical_flower places
+PASS 9D1 botania:potted_red_shiny_flower places
+PASS 9D1 botania:potted_black_mystical_flower places
+PASS 9D1 botania:potted_black_shiny_flower places
+PASS 9D1 botania:potted_hydroangeas_motif places
+PASS 9D1 botania:potted_daybloom_motif places
+PASS 9D1 botania:potted_nightshade_motif places
+PASS 9D1 botania:potted_agricarnation places
+PASS 9D1 botania:potted_bellethorn places
+PASS 9D1 botania:potted_bergamute places
+PASS 9D1 botania:potted_bubbell places
+PASS 9D1 botania:potted_clayconia places
+PASS 9D1 botania:potted_daffomill places
+PASS 9D1 botania:potted_dandelifeon places
+PASS 9D1 botania:potted_dreadthorn places
+PASS 9D1 botania:potted_endoflame places
+PASS 9D1 botania:potted_entropinnyum places
+PASS 9D1 botania:potted_exoflame places
+PASS 9D1 botania:potted_fallen_kanade places
+PASS 9D1 botania:potted_gourmaryllis places
+PASS 9D1 botania:potted_heisei_dream places
+PASS 9D1 botania:potted_hopperhock places
+PASS 9D1 botania:potted_hyacidus places
+PASS 9D1 botania:potted_hydroangeas places
+PASS 9D1 botania:potted_jaded_amaranthus places
+PASS 9D1 botania:potted_jiyuulia places
+PASS 9D1 botania:potted_kekimurus places
+PASS 9D1 botania:potted_labellia places
+PASS 9D1 botania:potted_loonium places
+PASS 9D1 botania:potted_manastar places
+PASS 9D1 botania:potted_marimorphosis places
+PASS 9D1 botania:potted_medumone places
+PASS 9D1 botania:potted_munchdew places
+PASS 9D1 botania:potted_narslimmus places
+PASS 9D1 botania:potted_orechid places
+PASS 9D1 botania:potted_orechid_ignem places
+PASS 9D1 botania:potted_pollidisiac places
+PASS 9D1 botania:potted_pure_daisy places
+PASS 9D1 botania:potted_rafflowsia places
+PASS 9D1 botania:potted_rannuncarpus places
+PASS 9D1 botania:potted_rosa_arcana places
+PASS 9D1 botania:potted_shulk_me_not places
+PASS 9D1 botania:potted_solegnolia places
+PASS 9D1 botania:potted_spectranthemum places
+PASS 9D1 botania:potted_spectrolus places
+PASS 9D1 botania:potted_tangleberrie places
+PASS 9D1 botania:potted_thermalily places
+PASS 9D1 botania:potted_tigerseye places
+PASS 9D1 botania:potted_vinculotus places
+PASS 9D1 botania:potted_agricarnation_chibi places
+PASS 9D1 botania:potted_bellethorn_chibi places
+PASS 9D1 botania:potted_clayconia_chibi places
+PASS 9D1 botania:potted_hopperhock_chibi places
+PASS 9D1 botania:potted_bubbell_chibi places
+PASS 9D1 botania:potted_jiyuulia_chibi places
+PASS 9D1 botania:potted_marimorphosis_chibi places
+PASS 9D1 botania:potted_rannuncarpus_chibi places
+PASS 9D1 botania:potted_solegnolia_chibi places
+PASS 9D1 botania:potted_tangleberrie_chibi places
+PASS 9D1 botania:fake_air places
+PASS 9D1 160 slice-9 recipes ship (27 of them orechid, orechid_ignem and marimorphosis) (=160)
+PASS 9D1 the 27 ore recipes are 16 orechid, 3 orechid_ignem and 8 marimorphosis (=16/3/8)
+PASS 9D1 the recipe manager has botania:cell_block (=yes)
+PASS 9D1 the recipe manager has botania:white_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:white_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:orange_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:orange_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:magenta_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:magenta_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:light_blue_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:light_blue_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:yellow_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:yellow_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:lime_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:lime_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:pink_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:pink_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:gray_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:gray_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:light_gray_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:light_gray_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:cyan_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:cyan_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:purple_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:purple_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:blue_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:blue_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:brown_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:brown_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:green_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:green_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:red_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:red_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:black_floating_flower (=yes)
+PASS 9D1 the recipe manager has botania:black_shiny_flower (=yes)
+PASS 9D1 the recipe manager has botania:floating_agricarnation (=yes)
+PASS 9D1 the recipe manager has botania:floating_bellethorn (=yes)
+PASS 9D1 the recipe manager has botania:floating_bergamute (=yes)
+PASS 9D1 the recipe manager has botania:floating_bubbell (=yes)
+PASS 9D1 the recipe manager has botania:floating_clayconia (=yes)
+PASS 9D1 the recipe manager has botania:floating_daffomill (=yes)
+PASS 9D1 the recipe manager has botania:floating_dandelifeon (=yes)
+PASS 9D1 the recipe manager has botania:floating_dreadthorn (=yes)
+PASS 9D1 the recipe manager has botania:floating_endoflame (=yes)
+PASS 9D1 the recipe manager has botania:floating_entropinnyum (=yes)
+PASS 9D1 the recipe manager has botania:floating_exoflame (=yes)
+PASS 9D1 the recipe manager has botania:floating_fallen_kanade (=yes)
+PASS 9D1 the recipe manager has botania:floating_gourmaryllis (=yes)
+PASS 9D1 the recipe manager has botania:floating_heisei_dream (=yes)
+PASS 9D1 the recipe manager has botania:floating_hopperhock (=yes)
+PASS 9D1 the recipe manager has botania:floating_hyacidus (=yes)
+PASS 9D1 the recipe manager has botania:floating_hydroangeas (=yes)
+PASS 9D1 the recipe manager has botania:floating_jaded_amaranthus (=yes)
+PASS 9D1 the recipe manager has botania:floating_jiyuulia (=yes)
+PASS 9D1 the recipe manager has botania:floating_kekimurus (=yes)
+PASS 9D1 the recipe manager has botania:floating_labellia (=yes)
+PASS 9D1 the recipe manager has botania:floating_loonium (=yes)
+PASS 9D1 the recipe manager has botania:floating_manastar (=yes)
+PASS 9D1 the recipe manager has botania:floating_marimorphosis (=yes)
+PASS 9D1 the recipe manager has botania:floating_medumone (=yes)
+PASS 9D1 the recipe manager has botania:floating_munchdew (=yes)
+PASS 9D1 the recipe manager has botania:floating_narslimmus (=yes)
+PASS 9D1 the recipe manager has botania:floating_orechid (=yes)
+PASS 9D1 the recipe manager has botania:floating_orechid_ignem (=yes)
+PASS 9D1 the recipe manager has botania:floating_pollidisiac (=yes)
+PASS 9D1 the recipe manager has botania:floating_pure_daisy (=yes)
+PASS 9D1 the recipe manager has botania:floating_rafflowsia (=yes)
+PASS 9D1 the recipe manager has botania:floating_rannuncarpus (=yes)
+PASS 9D1 the recipe manager has botania:floating_rosa_arcana (=yes)
+PASS 9D1 the recipe manager has botania:floating_shulk_me_not (=yes)
+PASS 9D1 the recipe manager has botania:floating_solegnolia (=yes)
+PASS 9D1 the recipe manager has botania:floating_spectranthemum (=yes)
+PASS 9D1 the recipe manager has botania:floating_spectrolus (=yes)
+PASS 9D1 the recipe manager has botania:floating_tangleberrie (=yes)
+PASS 9D1 the recipe manager has botania:floating_thermalily (=yes)
+PASS 9D1 the recipe manager has botania:floating_tigerseye (=yes)
+PASS 9D1 the recipe manager has botania:floating_vinculotus (=yes)
+PASS 9D1 the recipe manager has botania:floating_agricarnation_chibi (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/agricarnation_chibi (=yes)
+PASS 9D1 the recipe manager has botania:floating_bellethorn_chibi (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/bellethorn_chibi (=yes)
+PASS 9D1 the recipe manager has botania:floating_clayconia_chibi (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/clayconia_chibi (=yes)
+PASS 9D1 the recipe manager has botania:floating_hopperhock_chibi (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/hopperhock_chibi (=yes)
+PASS 9D1 the recipe manager has botania:floating_bubbell_chibi (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/bubbell_chibi (=yes)
+PASS 9D1 the recipe manager has botania:floating_jiyuulia_chibi (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/jiyuulia_chibi (=yes)
+PASS 9D1 the recipe manager has botania:floating_marimorphosis_chibi (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/marimorphosis_chibi (=yes)
+PASS 9D1 the recipe manager has botania:floating_rannuncarpus_chibi (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/rannuncarpus_chibi (=yes)
+PASS 9D1 the recipe manager has botania:floating_solegnolia_chibi (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/solegnolia_chibi (=yes)
+PASS 9D1 the recipe manager has botania:floating_tangleberrie_chibi (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/tangleberrie_chibi (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/hydroangeas_motif (=yes)
+PASS 9D1 the recipe manager has botania:mana_infusion/grass_seeds (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/manastar (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/daybloom_motif (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/nightshade_motif (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/entropinnyum (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/narslimmus (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/spectrolus (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/rafflowsia (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/bergamute (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/bubbell (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/dreadthorn (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/exoflame (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/fallen_kanade (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/heisei_dream (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/hyacidus (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/jiyuulia (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/labellia (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/loonium (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/marimorphosis (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/medumone (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/orechid (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/orechid_ignem (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/pollidisiac (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/rannuncarpus (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/solegnolia (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/spectranthemum (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/tangleberrie (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/tigerseye (=yes)
+PASS 9D1 the recipe manager has botania:petal_apothecary/vinculotus (=yes)
+PASS 9D1 the recipe manager has botania:smelting/metamorphic_desert_stone (=yes)
+PASS 9D1 the recipe manager has botania:smelting/metamorphic_forest_stone (=yes)
+PASS 9D1 the recipe manager has botania:smelting/metamorphic_fungal_stone (=yes)
+PASS 9D1 the recipe manager has botania:smelting/metamorphic_mesa_stone (=yes)
+PASS 9D1 the recipe manager has botania:smelting/metamorphic_mountain_stone (=yes)
+PASS 9D1 the recipe manager has botania:smelting/metamorphic_plains_stone (=yes)
+PASS 9D1 the recipe manager has botania:smelting/metamorphic_swamp_stone (=yes)
+PASS 9D1 the recipe manager has botania:smelting/metamorphic_taiga_stone (=yes)
+PASS 9D1 the recipe manager has botania:marimorphosis/metamorphic_desert_stone (=yes)
+PASS 9D1 the recipe manager has botania:marimorphosis/metamorphic_forest_stone (=yes)
+PASS 9D1 the recipe manager has botania:marimorphosis/metamorphic_fungal_stone (=yes)
+PASS 9D1 the recipe manager has botania:marimorphosis/metamorphic_mesa_stone (=yes)
+PASS 9D1 the recipe manager has botania:marimorphosis/metamorphic_mountain_stone (=yes)
+PASS 9D1 the recipe manager has botania:marimorphosis/metamorphic_plains_stone (=yes)
+PASS 9D1 the recipe manager has botania:marimorphosis/metamorphic_swamp_stone (=yes)
+PASS 9D1 the recipe manager has botania:marimorphosis/metamorphic_taiga_stone (=yes)
+PASS 9D1 the recipe manager has botania:orechid/coal_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/copper_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/deepslate_coal_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/deepslate_copper_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/deepslate_diamond_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/deepslate_emerald_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/deepslate_gold_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/deepslate_iron_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/deepslate_lapis_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/deepslate_redstone_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/diamond_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/emerald_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/gold_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid_ignem/ancient_debris (=yes)
+PASS 9D1 the recipe manager has botania:orechid_ignem/nether_gold_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid_ignem/nether_quartz_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/iron_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/lapis_ore (=yes)
+PASS 9D1 the recipe manager has botania:orechid/redstone_ore (=yes)
+PASS 9D1 entropinnyum is in #botania:generating_special_flowers (=1)
+PASS 9D1 bubbell is in #botania:functional_special_flowers (=1)
+PASS 9D1 manastar is in #botania:misc_special_flowers (=1)
+PASS 9D1 orechid is in #botania:special_flowers (=1)
+PASS 9D1 bubbell_chibi is in #botania:mini_flowers (=1)
+PASS 9D1 floating_endoflame is in #botania:floating_flowers (=1)
+PASS 9D1 floating_endoflame is in #botania:special_floating_flowers (=1)
+PASS 9D1 floating_entropinnyum is in #botania:generating_floating_flowers (=1)
+PASS 9D1 floating_bubbell is in #botania:functional_floating_flowers (=1)
+PASS 9D1 floating_bergamute is in #botania:misc_floating_flowers (=1)
+PASS 9D1 floating_manastar is in #botania:misc_floating_flowers (=1)
+PASS 9D1 white_floating_flower is in #botania:mundane_floating_flowers (=1)
+PASS 9D1 white_shiny_flower is in #botania:shiny_flowers (=1)
+PASS 9D1 granite is in #botania:marimorphosis_convertable (=1)
+PASS 9D1 tuff is in #botania:marimorphosis_convertable (=1)
+PASS 9D1 potted_hydroangeas is in #minecraft:flower_pots (=1)
+PASS 9D1 entropinnyum is broken with iron_pickaxe and drops botania:entropinnyum (=1)
+PASS 9D1 bubbell_chibi is broken with iron_pickaxe and drops botania:bubbell_chibi (=1)
+PASS 9D1 floating_hydroangeas is broken with iron_pickaxe and drops botania:floating_hydroangeas (=1)
+PASS 9D1 white_floating_flower is broken with iron_pickaxe and drops botania:white_floating_flower (=1)
+PASS 9D1 white_shiny_flower is broken with iron_pickaxe and drops botania:white_shiny_flower (=1)
+PASS 9D1 hydroangeas_motif is broken with iron_pickaxe and drops botania:hydroangeas_motif (=1)
+PASS 9D1 metamorphic_forest_stone is broken with iron_pickaxe and drops botania:metamorphic_forest_cobblestone (=1)
+PASS 9D1 metamorphic_forest_cobblestone is broken with iron_pickaxe and drops botania:metamorphic_forest_cobblestone (=1)
+PASS 9D1 potted_hydroangeas is broken with iron_pickaxe and drops botania:hydroangeas (=1)
+PASS 9D1 and a potted flower drops its pot too (=1)
+PASS 9D1 cell_block drops nothing without silk touch (=0)
+PASS 9D1 and itself with silk touch (=1)
+PASS 9D1 craft cell_block -> 3 x botania:cell_block (=3)
+PASS 9D1 craft white_shiny_flower -> 1 x botania:white_shiny_flower (=1)
+PASS 9D1 craft white_floating_flower -> 1 x botania:white_floating_flower (=1)
+PASS 9D1 craft floating_endoflame -> 1 x botania:floating_endoflame (=1)
+PASS 9D1 hydroangeas over alchemy_catalyst becomes 1 x hydroangeas_motif (=1)
+PASS 9D1 hydroangeas over alchemy_catalyst costs 2500 (=2500, want 2500..2500)
+PASS 9D1 short_grass over dirt becomes 1 x grass_seeds (=1)
+PASS 9D1 short_grass over dirt costs 2500 (=2500, want 2500..2500)
+== 9E1, 9X2: Entropinnyum eats a fuse-1 primed TNT for 6 500 and ignores TNT while full; a piston duper's TNT is not recognised (engine-blocked)
+PASS 9E1 the readout shows capacity 6500 and range 12 (=6500/12)
+PASS 9E1 the TNT is gone and the flower holds 6500, its maximum (=0/6500)
+PASS 9E1 with no explosion: the dirt beside the TNT stands (=1)
+PASS 9E1 the happy sound (the client heard botania:entropinnyum_happy) (=1, want 1..1)
+PASS 9E1 a full flower ignores a TNT in range: it explodes and takes the dirt (=0/6500)
+PASS 9E1 TNT 14 blocks away is outside the range: it explodes and the flower stays empty (=0/0)
+PASS SETUP the piston is moving the TNT block away from the summon point (=1)
+PASS 9X2 the moving block is unreadable to mods, so a duper's TNT pays 6500, not 3 (=6500)
+PASS 9X2 and gets the happy sound (the client heard botania:entropinnyum_happy) (=1, want 1..1)
+PASS 9X2 not the angry one (=0)
+== 9E2: Narslimmus eats naturally spawned slimes for 1 200 * 2^min(size, 4); summoned slimes are ignored
+PASS 9E2 the readout shows capacity 19200 and range 2 (=19200/2)
+PASS 9E2 a summoned slime is ignored: it stays and nothing is paid (=1/0)
+PASS 9E2 a marked size-1 slime is eaten for 2400 (=0/2400)
+PASS 9E2 the small slurp (the client heard botania:narslimmus_eat_small) (=1, want 1..1)
+PASS 9E2 a marked size-2 slime gives 4800 (=4800)
+PASS 9E2 the big slurp (the client heard botania:narslimmus_eat_big) (=1, want 1..1)
+PASS 9E2 size 3 gives 9600 (=9600)
+PASS 9E2 size 4 gives 19200, the maximum (=19200)
+PASS 9E2 size 5 still gives 19200 (the exponent stops at 4) (=19200)
+PASS 9E2 a marked slime outside the box (range 2) is left alone (=1/0)
+SKIP 9E2 no slime spawned naturally in slime chunk 0 -2 in 2400 ticks (the mob spawner is probabilistic)
+== 9E3: Spectrolus takes sheep (+5 000, a baby +1) and wool (+1 200) of its next colour only, and the colour cycles
+PASS 9E3 it starts on white (nextColor 0) with capacity 16000 and range 1 (=0/16000/1)
+PASS 9E3 a white baby gives 1 and the colour moves on to orange (=1/1)
+PASS 9E3 a white adult gives 5000 and the next colour is orange (1) (=5000/1)
+PASS 9E3 the sheep dies and drops nothing (=0/0)
+PASS 9E3 a second white sheep is not the next colour: it dies and pays nothing (=0/5000/1)
+PASS 9E3 a sheared orange sheep gives nothing (=5000)
+PASS 9E3 an orange sheep gives 5000 more and the colour moves to magenta (2) (=10000/2)
+PASS 9E3 after black the colour wraps to white (0) (=0)
+PASS 9E3 white wool is not the next colour: it is destroyed and pays nothing (=0/0)
+PASS 9E3 one orange wool is consumed for 1200 (=0/1200)
+== 9E4: Dandelifeon steps Conway's Life every 10 ticks while powered and eats cells that reach its centre
+PASS 9E4 the readout shows capacity 50000 and radius 12 (=50000/12)
+PASS 9E4 unpowered, the blinker does not move in 40 ticks (=H)
+  blinker after each 10 ticks: V H V H
+  screenshot: tests/results/s9-dandelifeon.png
+PASS 9E4 powered, the blinker flips between a row and a column once every 10 ticks
+PASS 9E4 a cell reaching the centre is eaten for 60 x its generation (1440 mana)
+PASS 9E4 the whole field dies after a meal (wipe) (=0)
+== 9E5: Rafflowsia eats a special flower every 40 ticks; the streak table and the repeat penalty
+PASS 9E5 the readout shows capacity 638554 and range 5 (=638554/5)
+PASS 9E5 flower 1 (endoflame) is eaten: total 2000, streak 0 (=0/2000/0)
+PASS 9E5 flower 2 (hydroangeas) is eaten: total 4100, streak 1 (=0/4100/1)
+PASS 9E5 flower 3 (gourmaryllis) is eaten: total 6300, streak 2 (=0/6300/2)
+PASS 9E5 flower 4 (thermalily) is eaten: total 8600, streak 3 (=0/8600/3)
+PASS 9E5 the saved data lists what it ate
+PASS 9E5 the first flower gives 2000 (=2000)
+PASS 9E5 the same flower again halves: 2000 / 2 more, and the streak stays 0 (=3000/0)
+PASS 9E5 with under 2100 room left it eats nothing (=1)
+== 9E6: Shulk Me Not takes a shulker's levitated enemy target for 75 000
+PASS 9E6 the readout shows capacity 75000 and range 8 (=75000/8)
+PASS 9E6 the levitated zombie and the shulker are gone (=0/0)
+PASS 9E6 and the flower holds 75000 (=75000)
+PASS 9E6 control: a target with no levitation is left alone (=1/0)
+== 9F1: Bubbell grows a water-free sphere of fake air (range 12) for 4 mana a tick, and the water returns when it runs dry
+PASS 9F1 the readout shows capacity 2000 (=2000)
+PASS 9F1 after 130 ticks the range has grown to 12 (=12)
+PASS 9F1 water 3 blocks from the flower is fake air and water 13 away is still water (=1/1)
+PASS 9F1 the sphere holds 3779 fake air blocks
+PASS 9F1 it has paid about 4 mana a tick (2000 -> ~1480) (=1468, want 1440..1520)
+  screenshot: tests/results/s9-bubbell.png
+PASS 9F1 the fake air stays while the flower has mana: water does not flow back in (=1)
+PASS 9F1 with no mana the fake air returns to water (3779 -> 0 fake air, 10205 water)
+== 9F2: Exoflame keeps a furnace lit (+200 burn for 300) and adds half again to its cook speed
+PASS 9F2 the readout shows capacity 300 (=300)
+PASS 9F2 with no mana the furnace stays unlit (=0)
+PASS 9F2 299 mana is not enough (the cost is 300): still unlit (=0)
+PASS 9F2 with 300 mana it lights the furnace (=1)
+PASS 9F2 and one 200-tick burn costs 300 (=300)
+PASS 9F2 it cooks faster: one ingot within 150 ticks here, none in the coal-fired furnace out of range (=1/0)
+PASS 9F2 and the control furnace has its first ingot only after 200 ticks (=1)
+PASS 9F2 a blast furnace is lit too (=1)
+PASS 9F2 and a smoker with food (=1)
+== 9F3: Fallen Kanade regenerates players and tamed pets, Hyacidus poisons, Medumone slows
+PASS 9F3 the readout shows capacity 900 (=900)
+PASS 9F3 the player and the tamed wolf regenerate (=1/1)
+PASS 9F3 the wild wolf and the cow do not (=0/0)
+PASS 9F3 two targets cost 120 each (=240, want 240..240)
+PASS 9F3 Hyacidus: capacity 180 (=180)
+PASS 9F3 Hyacidus poisons the cow and the pig, not the player (=1/1/0)
+PASS 9F3 Hyacidus: 20 mana each (=40, want 40..40)
+PASS 9F3 Medumone: capacity 4000 (=4000)
+PASS 9F3 Medumone gives the cow and the pig slowness 100 (=1/1)
+PASS 9F3 Medumone: 1 mana per entity a tick (=8, want 2..12)
+== 9F4: Labellia renames mobs and items around a named name tag for 500 mana
+PASS 9F4 the readout shows capacity 6000 (=6000)
+PASS 9F4 an unnamed name tag renames nothing and is not taken (=1/6000)
+PASS 9F4 the cow is named Botanist
+PASS 9F4 and so is the stick on the ground
+PASS 9F4 the name tag is consumed (=0)
+PASS 9F4 and the rename cost 500 (once, or per entity: two here) (=500, want 500..1000)
+== 9F5: Pollidisiac feeds animals by mode (adults, babies, all)
+PASS 9F5 the readout shows capacity 120 (=120)
+PASS SETUP the wand is in function mode (=0)
+  round 1, mode [feed_adults]: adult in love 1119, baby age -23876
+  round 2, mode [feed_babies]: adult in love 0, baby age -19358
+  round 3, mode [feed_all]: adult in love 1119, baby age -21498
+PASS 9F5 three modes by the wand: adults only, babies only, both (= 01 10 11 )
+PASS 9F5 and the readout names three different modes (=3)
+PASS 9F5 a brown mooshroom fed a small flower has a stew effect
+== 9F6: Rannuncarpus places block items on ground that matches the block under it
+PASS 9F6 the readout shows capacity 20, stateSensitive off (=20/false)
+PASS 9F6 with mana the range is 8: the dirt 7 away gets the block on top (=1/1)
+PASS 9F6 with no mana the range is 6: nothing is placed and the item is kept (=0/1)
+PASS 9F6 only ground that is the same block takes one (dirt does; coarse dirt and air do not) (=1/0/0)
+PASS SETUP the wand is in function mode (=0)
+PASS 9F6 the wand toggles stateSensitive on (=true)
+PASS 9F6 and off again (=false)
+== 9F7: Spectranthemum teleports items to its bind for 2 * count * sqrt(distance)
+PASS 9F7 the readout shows capacity 5000 (=5000)
+PASS 9F7 the wand bound it to the block 9 away
+PASS 9F7 the stick lands on the bind (x) (=29.5, want 29.2..29.8)
+PASS 9F7 and (y) (=101.0, want 101.0..102.2)
+PASS 9F7 it cost 2 * count * distance = 18 (=18, want 17..19)
+PASS 9F7 with too little mana the item stays (=1)
+PASS 9F7 and stays where it was (x) (=20.5, want 20.2..20.8)
+== 9F8: Tangleberrie pulls living non-players in, Jiyuulia pushes them away
+PASS 9F8 Tangleberrie: capacity 20, range 7 (=20/7)
+PASS 9F8 a cow 6.4 away is pulled in to the max distance 6 (distance) (=5.82, want 4.5..6.15)
+PASS 9F8 a cow inside the max distance is left alone (distance) (=3.00, want 2.9..3.1)
+PASS 9F8 about 1 mana per 4 ticks while it moves things (=11, want 9..12)
+PASS 9F8 Jiyuulia: range 8 (=8)
+PASS 9F8 a cow 3 away is pushed away (distance) (=6.50, want 4.5..40)
+PASS 9F8 a cow outside the range 8 is not (distance) (=11.00, want 10.9..11.1)
+PASS 9F8 the player is exempt (x) (=18.5, want 18.3..18.7)
+== 9F9: Dreadthorn hurts adult animals for 30 mana a hit, as the Bellethorn hurts monsters
+PASS 9F9 the adult cow is hurt (health 6.0)
+PASS 9F9 the baby cow and the zombie are not (=10.0/20.0)
+PASS 9F9 each hit cost 30 mana (=30)
+== 9F10, 9X7: Bergamute mutes sounds near it on the client; redstone disables it; vibrations are not occluded (engine-blocked)
+PASS 9F10 the readout answers
+  heard near the Bergamute: 1, 8 blocks beyond its range: 1
+SKIP 9F10 muting is not observable through the heard-sound count (near 1, far 1): the volume is scaled, not cancelled
+PASS 9X7 a vibration still reaches a sensor beside the Bergamute (no occlusion, G2)
+  screenshot: tests/results/s9-bergamute.png
+SKIP 9F10 the muted volume and the short sparkle are not observable here: traced by tests/results/probe-s9-bergamute-*.log
+== 9F11: Manastar reads rising and falling neighbour pool mana
+PASS 9F11 pool mana unchanged for 60+ ticks: state 0 (none) (=0)
+PASS 9F11 pool mana up: increasing
+  screenshot: tests/results/s9-manastar-up.png
+PASS 9F11 pool mana down: decreasing
+  screenshot: tests/results/s9-manastar-down.png
+SKIP 9F11 visual: red and blue wisps (tests/results/s9-manastar-up.png, s9-manastar-down.png)
+== 9F12: Solegnolia registers and answers the magnet query (no reader until Slice 13)
+PASS 9F12 the readout shows capacity 1 and range 5 (=1/5)
+PASS 9F12 a powered Solegnolia reads redstone 15 (=15)
+== 9M1, 9X3: Heisei Dream turns monsters on each other for 100 mana each
+PASS 9M1 control: with no flower two zombies two blocks apart leave each other alone (=2)
+PASS 9M1 with the flower they fight each other (a zombie is hurt or dead)
+PASS 9M1 it spent 100 per mob at least once (=400, want 100..1000)
+SKIP 9X3 the hurt-by-target ignore list is not edited (D3): not observable
+== 9M2, 9X6: Tigerseye pacifies creepers (avoid, no player target) for 70 mana; it cannot reset a swell
+PASS 9M2 control: with no flower a creeper reaches the player and blows up (=0)
+PASS 9M2 control: and the blast hurts them (health) (=10.33889, want 0..19.5)
+PASS 9M2 the readout shows capacity 1000 and range 10 (=1000/10)
+PASS 9M2 with no mana the flower still clears its target: no blast, and no mark (=1/20.0/0)
+PASS 9M2 a creeper in the box is marked botania:pacified and costs 70 (=1/70)
+PASS 9M2 it never reaches the player: it is still there and the player is unhurt (=1/20.0)
+PASS 9X6 a lit fuse is not reset (G1): the creeper still explodes and takes the dirt beside it (=0/0)
+== 9M3, 9X8: Vinculotus redirects an enderman's teleport to a flower for 50 mana, charged on its next tick
+PASS 9M3 the readout shows capacity 500 and range 64 (=500/64)
+PASS 9M3 the enderman lands within about 2 blocks of the flower (=1.71, want 0..2.6)
+PASS 9X8 the 50 mana a teleport is charged by the flower's next tick (50 in all)
+PASS 9M3 a flower with 50 mana (not over 50) is ignored (=50)
+== 9O1: Orechid turns stone and deepslate into ores with the jar weights, every 100 ticks for 17 500
+PASS 9O1 the readout shows capacity 17500 and range 5 (=17500/5)
+PASS 9O1 powered by redstone: no ore in 220 ticks (=0)
+PASS 9O1 one ore every 100 ticks: about 30 in 3000 (=30, want 28..31)
+  of 30 ores: 18 stone ores, 14 of them coal, 12 deepslate ores
+PASS 9O1 both stone and deepslate ores appear, each from its own block
+PASS 9O1 coal is the commonest stone ore (14 of 18; weight 67415 of 117288)
+PASS 9O1 each ore cost 17500 (30 ores = 525000, the flower holds one buffer) (=542500, want 490000..560000)
+PASS 9O1 the ores play botania:orechid (=27, want 1..40)
+== 9O2: Orechid Ignem works only in an ultrawarm dimension, from netherrack to nether ores
+PASS 9O2 the readout shows capacity 20000 (=20000)
+PASS 9O2 in the Overworld nothing happens in 320 ticks, and no mana is spent (=0/1000000)
+PASS 9O2 in the Nether one ore every 100 ticks: about 12 in 1200 (=12, want 11..13)
+PASS 9O2 nether quartz is the commonest (weight 19600 of 23383): 12 of 12
+== 9O3: Marimorphosis makes metamorphic stone, 11 times likelier for the flower's own biome
+PASS 9O3 the readout shows capacity 1000 and range 8 (=1000/8)
+PASS 9O3 about one stone every 2 ticks became metamorphic (83 in 150 ticks)
+PASS 9O3 in a forest the forest stone is about 11/18 of them (49 of 83)
+PASS 9O3 in plains it is the plains stone instead (61 of 81, forest 6)
+== 9N1: Loonium loads its configs and, away from any structure, spawns from botania:default (the structure case is phase 3)
+PASS 9N1 30 loonium configs ship (=30)
+PASS 9N1 every loonium config loads
+PASS 9N1 the readout shows capacity 35000 (=35000)
+PASS 9N1 in peace it spawns nothing and keeps its mana (=0/35000)
+PASS 9N1 with no structure under it detects none and rolls the default table (=none/botania:loonium/default)
+PASS 9N1 away from any structure it spawns one mob from botania:default (=1/0)
+== 9V1: the ten Petites work with their smaller ranges, and their shrinking recipes
+PASS 9V1 agricarnation_chibi has range 2 (=2)
+PASS 9V1 bellethorn_chibi has range 1 (=1)
+PASS 9V1 clayconia_chibi has range 2 (=2)
+PASS 9V1 hopperhock_chibi has range 1 (=1)
+PASS 9V1 jiyuulia_chibi has range 3 (=3)
+PASS 9V1 marimorphosis_chibi has range 2 (=2)
+PASS 9V1 rannuncarpus_chibi has range 2 (=2)
+PASS 9V1 solegnolia_chibi has range 1 (=1)
+PASS 9V1 tangleberrie_chibi has range 3 (=3)
+PASS 9V1 agricarnation over alchemy_catalyst becomes 1 x agricarnation_chibi (=1)
+PASS 9V1 agricarnation over alchemy_catalyst costs 2500 (=2500, want 2500..2500)
+PASS 9V1 bellethorn over alchemy_catalyst becomes 1 x bellethorn_chibi (=1)
+PASS 9V1 bellethorn over alchemy_catalyst costs 2500 (=2500, want 2500..2500)
+PASS 9V1 clayconia over alchemy_catalyst becomes 1 x clayconia_chibi (=1)
+PASS 9V1 clayconia over alchemy_catalyst costs 2500 (=2500, want 2500..2500)
+PASS 9V1 hopperhock over alchemy_catalyst becomes 1 x hopperhock_chibi (=1)
+PASS 9V1 hopperhock over alchemy_catalyst costs 2500 (=2500, want 2500..2500)
+PASS 9V1 bubbell over alchemy_catalyst becomes 1 x bubbell_chibi (=1)
+PASS 9V1 bubbell over alchemy_catalyst costs 2500 (=2500, want 2500..2500)
+PASS 9V1 jiyuulia over alchemy_catalyst becomes 1 x jiyuulia_chibi (=1)
+PASS 9V1 jiyuulia over alchemy_catalyst costs 2500 (=2500, want 2500..2500)
+PASS 9V1 marimorphosis over alchemy_catalyst becomes 1 x marimorphosis_chibi (=1)
+PASS 9V1 marimorphosis over alchemy_catalyst costs 2500 (=2500, want 2500..2500)
+PASS 9V1 rannuncarpus over alchemy_catalyst becomes 1 x rannuncarpus_chibi (=1)
+PASS 9V1 rannuncarpus over alchemy_catalyst costs 2500 (=2500, want 2500..2500)
+PASS 9V1 solegnolia over alchemy_catalyst becomes 1 x solegnolia_chibi (=1)
+PASS 9V1 solegnolia over alchemy_catalyst costs 2500 (=2500, want 2500..2500)
+PASS 9V1 tangleberrie over alchemy_catalyst becomes 1 x tangleberrie_chibi (=1)
+PASS 9V1 tangleberrie over alchemy_catalyst costs 2500 (=2500, want 2500..2500)
+PASS 9V1 bubbell_chibi grows to range 6 only (=6)
+PASS 9V1 water 3 away is fake air, water 8 away is still water (=1/1)
+PASS 9V1 hopperhock_chibi with no mana: range 1 takes the item 1 away and not the one 3 away (=1/0)
+PASS 9V1 with mana its range is 2: the item 2 away is taken, 4 away is not (=1/0)
+PASS 9V1 tangleberrie_chibi (range 3, max distance 2) pulls a cow 2.4 away in to 2 (distance) (=1.85, want 1.2..2.15)
+PASS 9V1 and leaves a cow 3.4 away alone (distance) (=3.40, want 3.3..3.5)
+PASS 9V1 jiyuulia_chibi (range 3) pushes a cow 2 away off (distance) (=3.33, want 3.2..40)
+PASS 9V1 and leaves a cow 5 away alone (distance) (=5.00, want 4.9..5.1)
+PASS 9V1 bellethorn_chibi (range 1) hurts the zombie beside it and not the one 3 away (=0/20.0)
+== 9V2: floating flowers work as the ground ones, render a bobbing island, and snow changes the island
+PASS 9V2 a floating Endoflame burns the coal like the ground one: the same mana in the same time (=69)
+PASS 9V2 and it made mana (81)
+PASS 9V2 a floating flower can be waterlogged
+PASS 9V2 a new floating flower saves no island, which reads as grass
+PASS 9V2 right-clicking it with a snowball gives it a snow island
+PASS 9V2 and dirt changes nothing
+  screenshot: tests/results/s9-floating-empty.png
+  screenshot: tests/results/s9-floating-a.png
+  screenshot: tests/results/s9-floating-b.png
+PASS 9V2 a floating flower draws where the empty cell shows only the ground (2805 px differ)
+PASS 9V2 and the island bobs and turns between two frames (2826 px differ)
+PASS 9V2 68 floating flowers (=68)
+PASS 9V2 floating grid 1 of 2 is placed (=34)
+  screenshot: tests/results/s9-floating-all-1.png
+PASS 9V2 floating grid 2 of 2 is placed (=34)
+  screenshot: tests/results/s9-floating-all-2.png
+PASS 9V2 the tenth island is saved as snow (="snow")
+  screenshot: tests/results/s9-floating-islands.png
+SKIP 9V2 visual: islands, bobbing and flower size (tests/results/s9-floating-*.png)
+== 9V3, 9X9: flowers pot and unpot (87 pots)
+PASS 9V3 right-clicking an empty pot with white_mystical_flower potted it
+PASS 9V3 and survival used one of three (=2)
+PASS 9V3 an empty hand takes it out again, leaving the empty pot
+PASS 9V3 and the flower is back (held or on the ground) (=3)
+PASS 9V3 in creative it potted and used none (=3/1)
+PASS 9V3 right-clicking an empty pot with white_shiny_flower potted it
+PASS 9V3 and survival used one of three (=2)
+PASS 9V3 an empty hand takes it out again, leaving the empty pot
+PASS 9V3 and the flower is back (held or on the ground) (=3)
+PASS 9V3 in creative it potted and used none (=3/1)
+PASS 9V3 right-clicking an empty pot with daybloom_motif potted it
+PASS 9V3 and survival used one of three (=2)
+PASS 9V3 an empty hand takes it out again, leaving the empty pot
+PASS 9V3 and the flower is back (held or on the ground) (=3)
+PASS 9V3 in creative it potted and used none (=3/1)
+PASS 9V3 right-clicking an empty pot with hydroangeas potted it
+PASS 9V3 and survival used one of three (=2)
+PASS 9V3 an empty hand takes it out again, leaving the empty pot
+PASS 9V3 and the flower is back (held or on the ground) (=3)
+PASS 9V3 in creative it potted and used none (=3/1)
+PASS 9V3 right-clicking an empty pot with entropinnyum potted it
+PASS 9V3 and survival used one of three (=2)
+PASS 9V3 an empty hand takes it out again, leaving the empty pot
+PASS 9V3 and the flower is back (held or on the ground) (=3)
+PASS 9V3 in creative it potted and used none (=3/1)
+PASS 9V3 right-clicking an empty pot with bubbell_chibi potted it
+PASS 9V3 and survival used one of three (=2)
+PASS 9V3 an empty hand takes it out again, leaving the empty pot
+PASS 9V3 and the flower is back (held or on the ground) (=3)
+PASS 9V3 in creative it potted and used none (=3/1)
+PASS 9X9 control: a vanilla poppy still pots as minecraft:potted_poppy
+PASS 9V3 pick-block on a potted Hydroangeas gives the Hydroangeas (="botania:hydroangeas")
+PASS 9V3 potted grid 1 of 2 is placed (=44)
+  screenshot: tests/results/s9-potted-all-1.png
+PASS 9V3 potted grid 2 of 2 is placed (=43)
+  screenshot: tests/results/s9-potted-all-2.png
+== 9X10: seeds do not change islands or plant grass yet
+PASS 9X10 a right-click with Pasture Seeds leaves dirt as dirt
+== 9X1: Dandelifeon and Shulk Me Not have no recipe until life_essence (Slice 10)
+PASS 9X1 no apothecary recipe for the Dandelifeon or Shulk Me Not (=no/no)
+PASS 9X1 and no shipped recipe makes either (=0/0)
+SKIP 9X4 Loonium applies its config nbt after finalizeSpawn (D4): not observable
+== 9L1: the Lexica has the slice-9 entries
+PASS 9L1 30 slice-9 entries (=30)
+PASS 9L1 the book ships generating_flowers/entropinnyum
+PASS 9L1 the book ships generating_flowers/narslimmus
+PASS 9L1 the book ships generating_flowers/spectrolus
+PASS 9L1 the book ships generating_flowers/dandelifeon
+PASS 9L1 the book ships generating_flowers/rafflowsia
+PASS 9L1 the book ships generating_flowers/shulk_me_not
+PASS 9L1 the book ships functional_flowers/bergamute
+PASS 9L1 the book ships functional_flowers/bubbell
+PASS 9L1 the book ships functional_flowers/dreadthorne
+PASS 9L1 the book ships functional_flowers/exoflame
+PASS 9L1 the book ships functional_flowers/fallen_kanade
+PASS 9L1 the book ships functional_flowers/heisei_dream
+PASS 9L1 the book ships functional_flowers/hyacidus
+PASS 9L1 the book ships functional_flowers/jiyuulia
+PASS 9L1 the book ships functional_flowers/labellia
+PASS 9L1 the book ships functional_flowers/loonium
+PASS 9L1 the book ships functional_flowers/marimorphosis
+PASS 9L1 the book ships functional_flowers/medumone
+PASS 9L1 the book ships functional_flowers/orechid
+PASS 9L1 the book ships functional_flowers/orechid_ignem
+PASS 9L1 the book ships functional_flowers/pollidisiac
+PASS 9L1 the book ships functional_flowers/rannuncarpus
+PASS 9L1 the book ships functional_flowers/solegnolia
+PASS 9L1 the book ships functional_flowers/spectranthemum
+PASS 9L1 the book ships functional_flowers/tangleberrie
+PASS 9L1 the book ships functional_flowers/tigerseye
+PASS 9L1 the book ships functional_flowers/vinculotus
+PASS 9L1 the book ships functional_flowers/flower_shrinking
+PASS 9L1 the book ships mana/manastar
+PASS 9L1 the book ships misc/shiny_flowers
+PASS 9L1 the book leaves out functional_flowers/orechid_gog (no Garden of Glass, no flower speed yet)
+PASS 9L1 the book leaves out misc/flower_speed (no Garden of Glass, no flower speed yet)
+PASS 9L1 the book leaves out generating_flowers/orechid_gog (no Garden of Glass, no flower speed yet)
+PASS 9L1 the dandelifeon page has no apothecary recipe until life_essence (9X1)
+PASS 9L1 the shulk_me_not page has no apothecary recipe until life_essence (9X1)
+PASS 9L1 no book file was skipped at load
+  screenshot: tests/results/s9-book-generating_flowers-entropinnyum-list.png
+  screenshot: tests/results/s9-book-generating_flowers-entropinnyum-0.png
+PASS 9L1 generating_flowers/entropinnyum opens from the book
+  screenshot: tests/results/s9-book-generating_flowers-entropinnyum-1.png
+  screenshot: tests/results/s9-book-generating_flowers-entropinnyum-2.png
+  screenshot: tests/results/s9-book-generating_flowers-entropinnyum-3.png
+  screenshot: tests/results/s9-book-generating_flowers-narslimmus-list.png
+  screenshot: tests/results/s9-book-generating_flowers-narslimmus-0.png
+PASS 9L1 generating_flowers/narslimmus opens from the book
+  screenshot: tests/results/s9-book-generating_flowers-narslimmus-1.png
+  screenshot: tests/results/s9-book-generating_flowers-narslimmus-2.png
+  screenshot: tests/results/s9-book-generating_flowers-narslimmus-3.png
+  screenshot: tests/results/s9-book-generating_flowers-spectrolus-list.png
+  screenshot: tests/results/s9-book-generating_flowers-spectrolus-0.png
+PASS 9L1 generating_flowers/spectrolus opens from the book
+  screenshot: tests/results/s9-book-generating_flowers-spectrolus-1.png
+  screenshot: tests/results/s9-book-generating_flowers-spectrolus-2.png
+  screenshot: tests/results/s9-book-generating_flowers-spectrolus-3.png
+  screenshot: tests/results/s9-book-generating_flowers-dandelifeon-list.png
+  screenshot: tests/results/s9-book-generating_flowers-dandelifeon-0.png
+PASS 9L1 generating_flowers/dandelifeon opens from the book
+  screenshot: tests/results/s9-book-generating_flowers-dandelifeon-1.png
+  screenshot: tests/results/s9-book-generating_flowers-dandelifeon-2.png
+  screenshot: tests/results/s9-book-generating_flowers-dandelifeon-3.png
+  screenshot: tests/results/s9-book-generating_flowers-rafflowsia-list.png
+  screenshot: tests/results/s9-book-generating_flowers-rafflowsia-0.png
+PASS 9L1 generating_flowers/rafflowsia opens from the book
+  screenshot: tests/results/s9-book-generating_flowers-rafflowsia-1.png
+  screenshot: tests/results/s9-book-generating_flowers-rafflowsia-2.png
+  screenshot: tests/results/s9-book-generating_flowers-rafflowsia-3.png
+  screenshot: tests/results/s9-book-generating_flowers-shulk_me_not-list.png
+  screenshot: tests/results/s9-book-generating_flowers-shulk_me_not-0.png
+PASS 9L1 generating_flowers/shulk_me_not opens from the book
+  screenshot: tests/results/s9-book-generating_flowers-shulk_me_not-1.png
+  screenshot: tests/results/s9-book-generating_flowers-shulk_me_not-2.png
+  screenshot: tests/results/s9-book-generating_flowers-shulk_me_not-3.png
+  screenshot: tests/results/s9-book-functional_flowers-bergamute-list.png
+  screenshot: tests/results/s9-book-functional_flowers-bergamute-0.png
+PASS 9L1 functional_flowers/bergamute opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-bergamute-1.png
+  screenshot: tests/results/s9-book-functional_flowers-bergamute-2.png
+  screenshot: tests/results/s9-book-functional_flowers-bergamute-3.png
+  screenshot: tests/results/s9-book-functional_flowers-bubbell-list.png
+  screenshot: tests/results/s9-book-functional_flowers-bubbell-0.png
+PASS 9L1 functional_flowers/bubbell opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-bubbell-1.png
+  screenshot: tests/results/s9-book-functional_flowers-bubbell-2.png
+  screenshot: tests/results/s9-book-functional_flowers-bubbell-3.png
+  screenshot: tests/results/s9-book-functional_flowers-dreadthorne-list.png
+  screenshot: tests/results/s9-book-functional_flowers-dreadthorne-0.png
+PASS 9L1 functional_flowers/dreadthorne opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-dreadthorne-1.png
+  screenshot: tests/results/s9-book-functional_flowers-dreadthorne-2.png
+  screenshot: tests/results/s9-book-functional_flowers-dreadthorne-3.png
+  screenshot: tests/results/s9-book-functional_flowers-exoflame-list.png
+  screenshot: tests/results/s9-book-functional_flowers-exoflame-0.png
+PASS 9L1 functional_flowers/exoflame opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-exoflame-1.png
+  screenshot: tests/results/s9-book-functional_flowers-exoflame-2.png
+  screenshot: tests/results/s9-book-functional_flowers-exoflame-3.png
+  screenshot: tests/results/s9-book-functional_flowers-fallen_kanade-list.png
+  screenshot: tests/results/s9-book-functional_flowers-fallen_kanade-0.png
+PASS 9L1 functional_flowers/fallen_kanade opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-fallen_kanade-1.png
+  screenshot: tests/results/s9-book-functional_flowers-fallen_kanade-2.png
+  screenshot: tests/results/s9-book-functional_flowers-fallen_kanade-3.png
+  screenshot: tests/results/s9-book-functional_flowers-heisei_dream-list.png
+  screenshot: tests/results/s9-book-functional_flowers-heisei_dream-0.png
+PASS 9L1 functional_flowers/heisei_dream opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-heisei_dream-1.png
+  screenshot: tests/results/s9-book-functional_flowers-heisei_dream-2.png
+  screenshot: tests/results/s9-book-functional_flowers-heisei_dream-3.png
+  screenshot: tests/results/s9-book-functional_flowers-hyacidus-list.png
+  screenshot: tests/results/s9-book-functional_flowers-hyacidus-0.png
+PASS 9L1 functional_flowers/hyacidus opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-hyacidus-1.png
+  screenshot: tests/results/s9-book-functional_flowers-hyacidus-2.png
+  screenshot: tests/results/s9-book-functional_flowers-hyacidus-3.png
+  screenshot: tests/results/s9-book-functional_flowers-jiyuulia-list.png
+  screenshot: tests/results/s9-book-functional_flowers-jiyuulia-0.png
+PASS 9L1 functional_flowers/jiyuulia opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-jiyuulia-1.png
+  screenshot: tests/results/s9-book-functional_flowers-jiyuulia-2.png
+  screenshot: tests/results/s9-book-functional_flowers-jiyuulia-3.png
+  screenshot: tests/results/s9-book-functional_flowers-labellia-list.png
+  screenshot: tests/results/s9-book-functional_flowers-labellia-0.png
+PASS 9L1 functional_flowers/labellia opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-labellia-1.png
+  screenshot: tests/results/s9-book-functional_flowers-labellia-2.png
+  screenshot: tests/results/s9-book-functional_flowers-labellia-3.png
+  screenshot: tests/results/s9-book-functional_flowers-loonium-list.png
+  screenshot: tests/results/s9-book-functional_flowers-loonium-0.png
+PASS 9L1 functional_flowers/loonium opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-loonium-1.png
+  screenshot: tests/results/s9-book-functional_flowers-loonium-2.png
+  screenshot: tests/results/s9-book-functional_flowers-loonium-3.png
+  screenshot: tests/results/s9-book-functional_flowers-marimorphosis-list.png
+  screenshot: tests/results/s9-book-functional_flowers-marimorphosis-0.png
+PASS 9L1 functional_flowers/marimorphosis opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-marimorphosis-1.png
+  screenshot: tests/results/s9-book-functional_flowers-marimorphosis-2.png
+  screenshot: tests/results/s9-book-functional_flowers-marimorphosis-3.png
+  screenshot: tests/results/s9-book-functional_flowers-medumone-list.png
+  screenshot: tests/results/s9-book-functional_flowers-medumone-0.png
+PASS 9L1 functional_flowers/medumone opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-medumone-1.png
+  screenshot: tests/results/s9-book-functional_flowers-medumone-2.png
+  screenshot: tests/results/s9-book-functional_flowers-medumone-3.png
+  screenshot: tests/results/s9-book-functional_flowers-orechid-list.png
+  screenshot: tests/results/s9-book-functional_flowers-orechid-0.png
+PASS 9L1 functional_flowers/orechid opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-orechid-1.png
+  screenshot: tests/results/s9-book-functional_flowers-orechid-2.png
+  screenshot: tests/results/s9-book-functional_flowers-orechid-3.png
+  screenshot: tests/results/s9-book-functional_flowers-orechid_ignem-list.png
+  screenshot: tests/results/s9-book-functional_flowers-orechid_ignem-0.png
+PASS 9L1 functional_flowers/orechid_ignem opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-orechid_ignem-1.png
+  screenshot: tests/results/s9-book-functional_flowers-orechid_ignem-2.png
+  screenshot: tests/results/s9-book-functional_flowers-orechid_ignem-3.png
+  screenshot: tests/results/s9-book-functional_flowers-pollidisiac-list.png
+  screenshot: tests/results/s9-book-functional_flowers-pollidisiac-0.png
+PASS 9L1 functional_flowers/pollidisiac opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-pollidisiac-1.png
+  screenshot: tests/results/s9-book-functional_flowers-pollidisiac-2.png
+  screenshot: tests/results/s9-book-functional_flowers-pollidisiac-3.png
+  screenshot: tests/results/s9-book-functional_flowers-rannuncarpus-list.png
+  screenshot: tests/results/s9-book-functional_flowers-rannuncarpus-0.png
+PASS 9L1 functional_flowers/rannuncarpus opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-rannuncarpus-1.png
+  screenshot: tests/results/s9-book-functional_flowers-rannuncarpus-2.png
+  screenshot: tests/results/s9-book-functional_flowers-rannuncarpus-3.png
+  screenshot: tests/results/s9-book-functional_flowers-solegnolia-list.png
+  screenshot: tests/results/s9-book-functional_flowers-solegnolia-0.png
+PASS 9L1 functional_flowers/solegnolia opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-solegnolia-1.png
+  screenshot: tests/results/s9-book-functional_flowers-solegnolia-2.png
+  screenshot: tests/results/s9-book-functional_flowers-solegnolia-3.png
+  screenshot: tests/results/s9-book-functional_flowers-spectranthemum-list.png
+  screenshot: tests/results/s9-book-functional_flowers-spectranthemum-0.png
+PASS 9L1 functional_flowers/spectranthemum opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-spectranthemum-1.png
+  screenshot: tests/results/s9-book-functional_flowers-spectranthemum-2.png
+  screenshot: tests/results/s9-book-functional_flowers-spectranthemum-3.png
+  screenshot: tests/results/s9-book-functional_flowers-tangleberrie-list.png
+  screenshot: tests/results/s9-book-functional_flowers-tangleberrie-0.png
+PASS 9L1 functional_flowers/tangleberrie opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-tangleberrie-1.png
+  screenshot: tests/results/s9-book-functional_flowers-tangleberrie-2.png
+  screenshot: tests/results/s9-book-functional_flowers-tangleberrie-3.png
+  screenshot: tests/results/s9-book-functional_flowers-tigerseye-list.png
+  screenshot: tests/results/s9-book-functional_flowers-tigerseye-0.png
+PASS 9L1 functional_flowers/tigerseye opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-tigerseye-1.png
+  screenshot: tests/results/s9-book-functional_flowers-tigerseye-2.png
+  screenshot: tests/results/s9-book-functional_flowers-tigerseye-3.png
+  screenshot: tests/results/s9-book-functional_flowers-vinculotus-list.png
+  screenshot: tests/results/s9-book-functional_flowers-vinculotus-0.png
+PASS 9L1 functional_flowers/vinculotus opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-vinculotus-1.png
+  screenshot: tests/results/s9-book-functional_flowers-vinculotus-2.png
+  screenshot: tests/results/s9-book-functional_flowers-vinculotus-3.png
+  screenshot: tests/results/s9-book-functional_flowers-flower_shrinking-list.png
+  screenshot: tests/results/s9-book-functional_flowers-flower_shrinking-0.png
+PASS 9L1 functional_flowers/flower_shrinking opens from the book
+  screenshot: tests/results/s9-book-functional_flowers-flower_shrinking-1.png
+  screenshot: tests/results/s9-book-functional_flowers-flower_shrinking-2.png
+  screenshot: tests/results/s9-book-functional_flowers-flower_shrinking-3.png
+  screenshot: tests/results/s9-book-mana-manastar-list.png
+  screenshot: tests/results/s9-book-mana-manastar-0.png
+PASS 9L1 mana/manastar opens from the book
+  screenshot: tests/results/s9-book-mana-manastar-1.png
+  screenshot: tests/results/s9-book-mana-manastar-2.png
+  screenshot: tests/results/s9-book-mana-manastar-3.png
+  screenshot: tests/results/s9-book-misc-shiny_flowers-list.png
+  screenshot: tests/results/s9-book-misc-shiny_flowers-0.png
+PASS 9L1 misc/shiny_flowers opens from the book
+  screenshot: tests/results/s9-book-misc-shiny_flowers-1.png
+  screenshot: tests/results/s9-book-misc-shiny_flowers-2.png
+  screenshot: tests/results/s9-book-misc-shiny_flowers-3.png
+SKIP 9L1 visual: jar text, flower pages and the shiny flower entry (tests/results/s9-book-*.png)
+== left for phase 2
+PASS 9M2 before the restart the creeper is pacified (=1)
+  before the restart: Rafflowsia mana 4100, streak 1
+== phase 2: the same world relaunched
+PASS 9E3 the Spectrolus keeps its next colour over a restart (=5)
+PASS 9E5 the Rafflowsia keeps its mana and streak (=4100/1)
+PASS 9E5 and the flowers it ate
+PASS 9V2 a floating flower keeps its snow island
+PASS 9V3 a potted flower stays potted (=1)
+PASS 9M2 the pacified creeper keeps its mark with the flower gone (=1)
+PASS 9M2 and still keeps away from the player after the reload (=1/20.0)
+PASS 9D1 no missing botania texture over the whole run
+== phase 3: 9N1, 9N2, 9X5 in a generated desert pyramid (a fresh default overworld)
+  desert pyramid at 272 9552, floor y 70
+PASS 9N1 inside a desert pyramid it detects it (=minecraft:desert_pyramid)
+PASS 9N1 and rolls its loot table (=botania:loonium/minecraft/desert_pyramid)
+PASS 9N1 after 100 ticks one mob has spawned with the drop mark (=1)
+PASS 9X5 the mob is on a team (=1)
+PASS 9X5 and the team is Loonium Monsters
+PASS 9N2 and marked for the slow despawn (=1)
+PASS 9N1 it has fire resistance and, unless undead, regeneration from the config (=11)
+PASS 9N1 the max health is the base plus 200% of it (multiply_base 2.0) (=3.0, want 2.99..3.01)
+PASS 9N2 killed, it drops exactly the one loot stack and nothing of its own (=1)
+PASS 9N1 the 35000 mana was spent once (=0)
+PASS 9N1 after 1800 more ticks the nearby mobs stop at maxNearbyMobs 10 (=10)
+PASS 9N1 and only those ten were paid for (the flower holds the next 35000) (=615000/35000)
+== rows
+ROW 9D1  ok       pass=436 fail=0 skip=0
+ROW 9E1  ok       pass=6 fail=0 skip=0
+ROW 9E2  ok       pass=10 fail=0 skip=1
+ROW 9E3  ok       pass=11 fail=0 skip=0
+ROW 9E4  ok       pass=5 fail=0 skip=0
+ROW 9E5  ok       pass=11 fail=0 skip=0
+ROW 9E6  ok       pass=4 fail=0 skip=0
+ROW 9F1  ok       pass=7 fail=0 skip=0
+ROW 9F2  ok       pass=9 fail=0 skip=0
+ROW 9F3  ok       pass=10 fail=0 skip=0
+ROW 9F4  ok       pass=6 fail=0 skip=0
+ROW 9F5  ok       pass=4 fail=0 skip=0
+ROW 9F6  ok       pass=6 fail=0 skip=0
+ROW 9F7  ok       pass=7 fail=0 skip=0
+ROW 9F8  ok       pass=8 fail=0 skip=0
+ROW 9F9  ok       pass=3 fail=0 skip=0
+ROW 9F10 ok       pass=1 fail=0 skip=2
+ROW 9F11 ok       pass=3 fail=0 skip=1
+ROW 9F12 ok       pass=2 fail=0 skip=0
+ROW 9M1  ok       pass=3 fail=0 skip=0
+ROW 9M2  ok       pass=9 fail=0 skip=0
+ROW 9M3  ok       pass=3 fail=0 skip=0
+ROW 9O1  ok       pass=7 fail=0 skip=0
+ROW 9O2  ok       pass=4 fail=0 skip=0
+ROW 9O3  ok       pass=4 fail=0 skip=0
+ROW 9N1  ok       pass=14 fail=0 skip=0
+ROW 9N2  ok       pass=2 fail=0 skip=0
+ROW 9V1  ok       pass=38 fail=0 skip=0
+ROW 9V2  ok       pass=13 fail=0 skip=1
+ROW 9V3  ok       pass=34 fail=0 skip=0
+ROW 9L1  ok       pass=67 fail=0 skip=1
+ROW 9X1  ok       pass=2 fail=0 skip=0
+ROW 9X2  ok       pass=3 fail=0 skip=0
+ROW 9X3  skipped  pass=0 fail=0 skip=1
+ROW 9X4  skipped  pass=0 fail=0 skip=1
+ROW 9X5  ok       pass=2 fail=0 skip=0
+ROW 9X6  ok       pass=1 fail=0 skip=0
+ROW 9X7  ok       pass=1 fail=0 skip=0
+ROW 9X8  ok       pass=1 fail=0 skip=0
+ROW 9X9  ok       pass=1 fail=0 skip=0
+ROW 9X10 ok       pass=1 fail=0 skip=0
+RESULT pass=762 fail=0 skip=8

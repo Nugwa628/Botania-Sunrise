@@ -1,0 +1,10 @@
+== Bergamute volume trace, build adbf87a with temporary eprintln lines in bergamute.rs play_sound (not committed)
+== orb pickup sounds (volume 1) played 12 times at 1 block, then 12 at 8 blocks; then redstone beside the flower and 12 at 1 block
+starting sounds, by distance and answer:
+     12   at 1 block: gain=0.5
+  asked at 1 block (starting): 24, of them with the flower powered: 12
+  asked at 8 blocks (starting): 12, muted: 0
+live refreshes of muted sounds, by gain kept:
+    240   gain=0.5
+muted while powered: 0
+== before the fix (build 784a51b, same trace): 12 starts muted to gain=0.5, 240 live refreshes halved again to gain=0.25
