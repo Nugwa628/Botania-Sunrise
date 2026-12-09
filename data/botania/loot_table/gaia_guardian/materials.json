@@ -9,6 +9,7 @@
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
+              "type": "minecraft:uniform",
               "min": 16,
               "max": 27
             }
@@ -29,6 +30,7 @@
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
+              "type": "minecraft:uniform",
               "min": 8,
               "max": 13
             }
@@ -49,6 +51,7 @@
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
+              "type": "minecraft:uniform",
               "min": 4,
               "max": 6
             }

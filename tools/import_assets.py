@@ -286,6 +286,13 @@ def components_from_nbt(snbt: str, where: str) -> dict:
     return out
 
 
+def respell_number(value):
+    """A 1.20 number provider: an untyped {min, max} is a uniform one in 26.3."""
+    if isinstance(value, dict) and "type" not in value and value.keys() == {"min", "max"}:
+        return {"type": "minecraft:uniform", **value}
+    return value
+
+
 def respell_function(fn: dict, where: str) -> dict:
     """A 1.20 loot function ({"function": id, ...}) as a 26.3 modifier ({"type": id, ...})."""
     rest = dict(fn)
@@ -297,6 +304,8 @@ def respell_function(fn: dict, where: str) -> dict:
         rest["components"] = components_from_nbt(rest.pop("tag"), where)
     elif kind == "minecraft:enchant_randomly":
         rest["options"] = "#minecraft:on_random_loot"
+    elif kind == "minecraft:set_count":
+        rest["count"] = respell_number(rest["count"])
     return {"type": kind, **respell_conditions(rest, where)}
 
 
@@ -336,6 +345,9 @@ def respell_loot(table: dict, name: str, sequence: str | None) -> dict:
         if pool.keys() - {"bonus_rolls", "rolls", "entries", "conditions", "functions", "name"}:
             raise ManifestError(f"{where}: pool fields {sorted(pool)} are not re-spelled yet")
         pool = respell_conditions({k: v for k, v in pool.items() if k != "name"}, where)
+        for key in ("rolls", "bonus_rolls"):
+            if key in pool:
+                pool[key] = respell_number(pool[key])
         pool["entries"] = [respell_entry(e, where) for e in pool["entries"]]
         pools.append(pool)
     out["pools"] = pools
