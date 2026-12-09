@@ -1,1 +1,92 @@
 # s10-gaia-data: Gaia Guardian entity, materials, records, songs, sounds, lang, tags and damage types (docs/slices/s10.md §6).
+description = "s10-gaia-data: Gaia Guardian entity, Gaia Spirit, Gaia ingot, Scathed discs, jukebox songs, sounds, lang, tags, damage types"
+
+item_models = ["life_essence", "gaia_ingot", "record_gaia_1", "record_gaia_2"]
+items = ["life_essence", "gaia_ingot", "record_gaia_1", "record_gaia_2"]
+textures = ["item/life_essence", "item/gaia_ingot", "item/record_gaia_1", "item/record_gaia_2"]
+recipes = ["gaia_ingot"]
+sounds = [
+  "babylon_attack", "babylon_spawn", "dice_of_fate", "equip_terrasteel", "flugel_eye_bind", "flugel_eye_teleport",
+  "gaia_death", "gaia_summon", "gaia_teleport", "gaia_trap", "missile", "music.gaia1", "music.gaia2",
+  "terra_pick_mode", "terrablade",
+]
+lang = [
+  "entity.botania.doppleganger", "entity.botania.magic_landmine", "entity.botania.magic_missile",
+  "entity.botania.babylon_weapon",
+  "item.botania.life_essence", "item.botania.gaia_ingot", "item.botania.record_gaia_1", "item.botania.record_gaia_2",
+  "item.botania.record_gaia_1.desc", "item.botania.record_gaia_2.desc",
+  "death.attack.botania.relic", "death.attack.botania.key_explosion",
+  "botania.subtitle.babylonAttack", "botania.subtitle.babylonSpawn", "botania.subtitle.diceOfFate",
+  "botania.subtitle.equipTerrasteel", "botania.subtitle.flugelEyeBind", "botania.subtitle.flugelEyeTeleport",
+  "botania.subtitle.gaiaDeath", "botania.subtitle.gaiaSummon", "botania.subtitle.gaiaTeleport",
+  "botania.subtitle.gaiaTrap", "botania.subtitle.missile", "botania.subtitle.terraPickMode",
+  "botania.subtitle.terraBlade",
+]
+
+# The jar's damage types are already in 26.3's spelling.
+[[files]]
+from = "data/botania/damage_type/relic_damage.json"
+to = "data/botania/damage_type/relic_damage.json"
+
+[[files]]
+from = "data/botania/damage_type/key_explosion.json"
+to = "data/botania/damage_type/key_explosion.json"
+
+[[tags]]
+registry = "block"
+tag = "botania:gaia_break_blacklist"
+values = "*"
+
+# The jar's tag lists four items; the two rings are s7's, the helmet and the spark are added here.
+[[tags]]
+registry = "item"
+tag = "botania:terra_pick_blacklist"
+values = ["botania:terrasteel_helmet", "botania:spark"]
+
+# The jar's tag, with the optional fire tag as 26.3 spells an optional entry.
+[authored."data/botania/tags/damage_type/ring_of_odin_immune.json"]
+values = [
+  "minecraft:drown", "minecraft:fall", "minecraft:in_wall", "minecraft:starve", "minecraft:fly_into_wall",
+  { id = "#minecraft:is_fire", required = false },
+]
+
+# GaiaGuardianEntity: a zombie body with 320 health, 0.4 speed, no melee and no reinforcements (§2.1).
+[authored."data/botania/sunrise/entity_type/doppleganger.json"]
+template = "minecraft:zombie"
+allowed_in_peaceful = false
+attributes = { "minecraft:max_health" = 320.0, "minecraft:movement_speed" = 0.4, "minecraft:attack_damage" = 0.0, "minecraft:spawn_reinforcements" = 0.0 }
+
+# BotaniaItems: life_essence is uncommon, gaia_ingot rare.
+[authored."data/botania/sunrise/item/life_essence.json"]
+template = "minecraft:paper"
+rarity = "uncommon"
+
+[authored."data/botania/sunrise/item/gaia_ingot.json"]
+template = "minecraft:paper"
+rarity = "rare"
+
+# BotaniaRecordItem: unstackable, rare, comparator 1; 26.3 discs are the component plus a jukebox_song.
+[authored."data/botania/sunrise/item/record_gaia_1.json"]
+template = "minecraft:music_disc_13"
+max_stack_size = 1
+rarity = "rare"
+components = { "minecraft:jukebox_playable" = "botania:gaia_1" }
+
+[authored."data/botania/sunrise/item/record_gaia_2.json"]
+template = "minecraft:music_disc_13"
+max_stack_size = 1
+rarity = "rare"
+components = { "minecraft:jukebox_playable" = "botania:gaia_2" }
+
+# Lengths are the jar's own (202 and 227 s; the files run 202.0 and 226.25 s).
+[authored."data/botania/jukebox_song/gaia_1.json"]
+sound_event = "botania:music.gaia1"
+description = { translate = "item.botania.record_gaia_1.desc" }
+length_in_seconds = 202.0
+comparator_output = 1
+
+[authored."data/botania/jukebox_song/gaia_2.json"]
+sound_event = "botania:music.gaia2"
+description = { translate = "item.botania.record_gaia_2.desc" }
+length_in_seconds = 227.0
+comparator_output = 1
