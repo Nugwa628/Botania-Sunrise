@@ -1,4 +1,4 @@
-//! The Mana and Natura Pylons: enchanting power, activation by the enchanter or the gateway, and particles (s6.md §4, s8.md §3.1).
+//! The Mana, Natura and Gaia Pylons: enchanting power, activation by the enchanter or the gateway, and particles (s6.md §4, s8.md §3.1, s10.md §4.2).
 use mod_api::{
     self, BlockEntityPart, BlockEntityTickEvent, BlockPart, Compound, EnchantPowerBonusEvent, Host,
     HostBlockStates, LegacyRandomSource, LevelRef, RandomSource, Registrar, RegistrationContext,
@@ -405,7 +405,7 @@ fn send(host: &mut dyn ServerHost, level: LevelRef, fx: &[Fx]) {
     }
 }
 
-/// The activated test of `PylonBlockEntity.commonTick`: a Natura pylon also needs an open gateway and a pool under it.
+/// The activated test of `PylonBlockEntity.commonTick`: a Natura pylon also needs an open gateway and a pool under it; a Gaia pylon needs only the gateway block.
 #[must_use]
 pub fn stays_lit(
     variant: PylonVariant,
@@ -884,5 +884,44 @@ mod tests {
             panic!("a sparkle");
         };
         assert_eq!((data.r, data.g, data.b, data.m), (0.5, 1.0, 0.5, 2));
+    }
+
+    #[test]
+    fn a_gaia_pylon_lights_beside_any_portal_core_with_no_gateway_or_pool_test() {
+        let gateway = Some(portal::ID);
+        assert!(stays_lit(PylonVariant::Gaia, gateway, false, false));
+        assert!(stays_lit(PylonVariant::Gaia, gateway, true, true));
+        assert!(!stays_lit(
+            PylonVariant::Gaia,
+            Some(ENCHANTER_ID),
+            true,
+            true
+        ));
+        assert!(!stays_lit(PylonVariant::Gaia, None, true, true));
+    }
+
+    #[test]
+    fn the_idle_sparkle_of_a_gaia_pylon_is_pink() {
+        let Fx::Sparkle { data, .. } = idle_fx(PylonVariant::Gaia, [0, 0, 0], sequence(&[0.5]))
+        else {
+            panic!("a sparkle");
+        };
+        assert_eq!((data.r, data.g, data.b, data.m), (1.0, 0.5, 1.0, 2));
+    }
+
+    #[test]
+    fn the_gaia_readout_names_its_variant() {
+        let active = Pylon {
+            activated: false,
+            center: None,
+        };
+        let text = readout_for(PylonVariant::Gaia, &active, [0, 70, 3]);
+        assert!(text.starts_with("Gaia Pylon at [0, 70, 3]"), "{text}");
+    }
+
+    #[test]
+    fn the_gaia_pylon_is_its_own_block_id() {
+        assert_eq!(PylonVariant::Gaia.block_id(), GAIA_ID);
+        assert_eq!(PylonVariant::from_block_id("botania:gaia_pylons"), None);
     }
 }

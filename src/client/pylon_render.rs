@@ -183,6 +183,11 @@ mod tests {
                 "assets/botania/textures/block/pylon_natura.png",
                 include_str!("../../content/s8-pylon.toml"),
             ),
+            (
+                PylonVariant::Gaia,
+                "assets/botania/textures/block/pylon_gaia.png",
+                include_str!("../../content/s10-pylon.toml"),
+            ),
         ] {
             assert!(manifest.contains(texture), "{texture}");
             for model in model_ids(variant) {
