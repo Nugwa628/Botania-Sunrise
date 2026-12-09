@@ -1,0 +1,225 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "modifier": {
+            "count": 10,
+            "type": "minecraft:set_count"
+          },
+          "name": "botania:life_essence",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "name": "botania:ancient_will_ahrim",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:ancient_will_dharok",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:ancient_will_guthan",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:ancient_will_torag",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:ancient_will_verac",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:ancient_will_karil",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "chance": 0.9,
+        "type": "minecraft:random_chance"
+      },
+      "entries": [
+        {
+          "modifier": {
+            "count": {
+              "max": 27,
+              "min": 16,
+              "type": "minecraft:uniform"
+            },
+            "type": "minecraft:set_count"
+          },
+          "name": "botania:manasteel_ingot",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "chance": 0.7,
+        "type": "minecraft:random_chance"
+      },
+      "entries": [
+        {
+          "modifier": {
+            "count": {
+              "max": 13,
+              "min": 8,
+              "type": "minecraft:uniform"
+            },
+            "type": "minecraft:set_count"
+          },
+          "name": "botania:mana_pearl",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "chance": 0.5,
+        "type": "minecraft:random_chance"
+      },
+      "entries": [
+        {
+          "modifier": {
+            "count": {
+              "max": 6,
+              "min": 4,
+              "type": "minecraft:uniform"
+            },
+            "type": "minecraft:set_count"
+          },
+          "name": "botania:mana_diamond",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "name": "botania:rune_water",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_fire",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_earth",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_air",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_spring",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_summer",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_autumn",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_winter",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_mana",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_lust",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_gluttony",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_greed",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_sloth",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_wrath",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_envy",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "botania:rune_pride",
+          "type": "minecraft:item"
+        }
+      ],
+      "modifier": {
+        "count": {
+          "max": 4,
+          "min": 2,
+          "type": "minecraft:uniform"
+        },
+        "type": "minecraft:set_count"
+      },
+      "rolls": {
+        "max": 6,
+        "min": 1,
+        "type": "minecraft:uniform"
+      }
+    },
+    {
+      "condition": {
+        "chance": 0.44,
+        "type": "minecraft:random_chance"
+      },
+      "entries": [
+        {
+          "name": "botania:record_gaia_2",
+          "type": "minecraft:item",
+          "weight": 14
+        },
+        {
+          "name": "minecraft:music_disc_13",
+          "type": "minecraft:item",
+          "weight": 15
+        },
+        {
+          "name": "minecraft:music_disc_wait",
+          "type": "minecraft:item",
+          "weight": 15
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "name": "botania:dice",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "botania:gaia_guardian_2",
+  "type": "minecraft:entity"
+}

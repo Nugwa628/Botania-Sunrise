@@ -1009,6 +1009,20 @@ if [ -d data/botania/recipe ]; then
         ok "$row manifest orechid $rel covered by slice-9 9D1"
         CRAFTED_RECIPES["$rel"]=1
         ;;
+      OTHER)
+        case $rel in
+          terrasteel_helmet|terrasteel_chestplate|terrasteel_leggings|terrasteel_boots)
+            ok "$row manifest armor_upgrade $rel covered by slice-10 10A1"
+            CRAFTED_RECIPES["$rel"]=1 ;;
+          dynamic/terra_pick_tipping)
+            ok "$row manifest terra_pick_tipping $rel covered by slice-10 10T3"
+            CRAFTED_RECIPES["$rel"]=1 ;;
+          dynamic/ancient_will_attach)
+            ok "$row manifest ancient_will_attach $rel covered by slice-10 10A3"
+            CRAFTED_RECIPES["$rel"]=1 ;;
+          *) no "$row manifest recipe $rel" "unhandled recipe type: $parsed" ;;
+        esac
+        ;;
       *)
         no "$row manifest recipe $rel" "unhandled recipe type: $parsed"
         ;;

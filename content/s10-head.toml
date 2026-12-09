@@ -1,0 +1,35 @@
+# s10-head: Gaia head floor/wall blocks, item and loot (docs/slices/s10.md §4.3).
+description = "s10-head: botania:gaia_head and botania:gaia_wall_head, the skull item definition and loot (docs/slices/s10.md §4.3)"
+
+blockstates = ["gaia_head", "gaia_wall_head"]
+item_models = ["gaia_head"]
+loot_blocks = ["gaia_head", "gaia_wall_head"]
+lang = ["block.botania.gaia_head"]
+
+# Parent vanilla skull model (particle texture only) rather than copying the 67-byte jar JSON verbatim.
+[authored."assets/botania/models/block/gaia_head.json"]
+parent = "minecraft:block/skull"
+
+[authored."assets/botania/models/block/gaia_wall_head.json"]
+parent = "minecraft:block/skull"
+
+# BotaniaBlocks: strength(1.0F), push reaction DESTROY (26.3 spells it POPPED); the wall block copies them. The item is a StandingAndWallBlockItem, UNCOMMON.
+[authored."data/botania/sunrise/block/gaia_head.json"]
+template = "minecraft:player_head"
+properties = { explosion_resistance = 1.0, hardness = 1.0, push_reaction = "POPPED" }
+components = { "minecraft:equippable" = { slot = "head" }, "minecraft:rarity" = "uncommon" }
+
+[authored."data/botania/sunrise/block/gaia_wall_head.json"]
+template = "minecraft:player_wall_head"
+properties = { explosion_resistance = 1.0, hardness = 1.0, push_reaction = "POPPED" }
+item = false
+block_item = "botania:gaia_head"
+
+# The head draws as a mod skull of kind `botania:gaia` (src/content/gaia/head.rs registers it).
+[authored."assets/botania/items/gaia_head.json".model]
+type = "minecraft:special"
+base = "botania:item/gaia_head"
+
+[authored."assets/botania/items/gaia_head.json".model.model]
+type = "minecraft:head"
+kind = "botania:gaia"

@@ -1,0 +1,11 @@
+{
+  "category": "alfhomancy",
+  "icon": "botania:thor_ring",
+  "name": "botania.entry.thorRing",
+  "pages": [
+    {
+      "text": "botania.page.thorRing0.port",
+      "type": "text"
+    }
+  ]
+}

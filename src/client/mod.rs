@@ -2,11 +2,15 @@
 pub mod altar_hud;
 pub mod apothecary_render;
 pub mod armor_render;
+pub mod babylon_render;
 pub mod burst_fx;
 pub mod enchanter_render;
 pub mod floating_render;
 pub mod fx;
+pub mod gaia_fx;
+pub mod guardian_render;
 pub mod hud;
+pub mod loki_render;
 pub mod mana_item_render;
 pub mod pixie_render;
 pub mod pool_render;
@@ -35,4 +39,8 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &pixie_render::PixieRenderModule,
     &portal_render::PortalRenderModule,
     &floating_render::FloatingRenderModule,
+    &guardian_render::GuardianRenderModule,
+    &gaia_fx::GaiaFxModule,
+    &loki_render::LokiRenderModule,
+    &babylon_render::BabylonRenderModule,
 ];

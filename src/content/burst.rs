@@ -5,12 +5,13 @@ use mod_api::{
     AttachmentCodec, AttachmentDescriptor, AttachmentError, AttachmentKey, BlockFace, BlockKey,
     ClipBlock, ClipError, ClipFluid, ClipOutcome, CodecContext, CollisionContext, Compound,
     EntityPart, EntityRef, EntitySpawn, EntityTypeKey, GeneralEntityCategory,
-    GeneralEntityTickEvent, GeneralSavePolicy, Holder, Host, LevelRef, Registrar,
+    GeneralEntityTickEvent, GeneralSavePolicy, Holder, Host, ItemStack, LevelRef, Registrar,
     RegistrationContext, ServerHost, SpawnBody, Tag, TagKey,
 };
 
 use crate::content::lens::{self, BurstProps, LensKind};
-use crate::content::{particles, spreader};
+use crate::content::relics::relic;
+use crate::content::{particles, spreader, terra_tools};
 use crate::mana;
 use crate::module::BotaniaModule;
 use crate::runtime::{self, BlockClip, BurstStep, BurstWorld, Target};
@@ -34,6 +35,53 @@ pub const KEY_GRAVITY: &str = "gravity";
 pub const KEY_LENS_STACK: &str = "lensStack";
 /// The burst's velocity as three doubles (vanilla's `Motion`); absent in a slice-2 save.
 pub const KEY_MOTION: &str = "motion";
+/// Optional player-fired burst metadata keys (`botania:burst_meta`).
+pub const KEY_THROWER: &str = "thrower";
+
+/// Saved metadata for entity-fired bursts (such as the Terra Blade's `lensStack` and `thrower` UUID).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct BurstMeta {
+    pub lens_item: Option<String>,
+    pub thrower: Option<u128>,
+}
+
+impl BurstMeta {
+    #[must_use]
+    pub fn fields(&self) -> Compound {
+        let mut nbt = Compound::new();
+        if let Some(ref id) = self.lens_item {
+            nbt.insert(
+                key(KEY_LENS_STACK),
+                Tag::Compound(state::compound(vec![
+                    ("id", Tag::String(id.as_str().into())),
+                    ("count", Tag::Int(1)),
+                ])),
+            );
+        }
+        if let Some(uuid) = self.thrower {
+            let formatted = relic::format_uuid(uuid);
+            nbt.insert(key(KEY_THROWER), Tag::String(formatted.as_str().into()));
+        }
+        nbt
+    }
+
+    #[must_use]
+    pub fn read(nbt: &Compound) -> Self {
+        let lens_item = match nbt.get(&key(KEY_LENS_STACK)) {
+            Some(Tag::Compound(stack)) => match stack.get(&key("id")) {
+                Some(Tag::String(id)) => Some(id.to_string_lossy()),
+                _ => None,
+            },
+            Some(Tag::String(id)) => Some(id.to_string_lossy()),
+            _ => None,
+        };
+        let thrower = match nbt.get(&key(KEY_THROWER)) {
+            Some(Tag::String(raw)) => relic::parse_uuid(&raw.to_string_lossy()),
+            _ => None,
+        };
+        Self { lens_item, thrower }
+    }
+}
 
 /// The burst's own state (`botania:burst_state`); position and velocity are the entity's.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -151,6 +199,8 @@ fn read_lens(nbt: &Compound) -> Option<LensKind> {
 
 /// `botania:burst_state`, once registered.
 static STATE: OnceLock<AttachmentKey<BurstState>> = OnceLock::new();
+/// `botania:burst_meta`, once registered.
+static META: OnceLock<AttachmentKey<BurstMeta>> = OnceLock::new();
 
 static TYPE: OnceLock<EntityTypeKey> = OnceLock::new();
 static LEAVES: OnceLock<TagKey> = OnceLock::new();
@@ -199,6 +249,69 @@ pub fn spawn_with_props(
     Some((entity, uuid))
 }
 
+/// Spawn a player/entity-fired burst (s10.md §1.2 seam 3), saving `lensStack` and `thrower` UUID.
+pub fn spawn_from_entity(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    origin: [f64; 3],
+    velocity: [f64; 3],
+    props: BurstProps,
+    lens_stack: Option<ItemStack>,
+    thrower: EntityRef,
+) -> Option<(EntityRef, u128)> {
+    let key = STATE.get()?;
+    let lens_item = lens_stack
+        .as_ref()
+        .and_then(|stack| stack.item().id(&*host).map(str::to_owned));
+    let lens = lens_item.as_deref().and_then(lens::from_item);
+    let state = BurstState {
+        mana: props.mana,
+        starting_mana: props.mana,
+        min_mana_loss: props.pre_loss,
+        loss_per_tick: props.loss,
+        accumulated_loss: 0.0,
+        ticks_existed: 0,
+        color: props.color,
+        source: [0, -1, 0],
+        left_source: true,
+        last_collision: None,
+        gravity: props.gravity,
+        lens,
+        velocity,
+    };
+    let mut spawn = EntitySpawn::new(SpawnBody::General);
+    spawn.velocity = velocity;
+    let entity = level.spawn_entity(host, KIND, origin, &spawn)?;
+    let holder = Holder::Entity(entity.id());
+    let uuid = key
+        .set(host, holder, state)
+        .ok()
+        .and_then(|()| entity.uuid(host));
+    let Some(uuid) = uuid else {
+        entity.discard(host);
+        return None;
+    };
+    if let Some(meta_key) = META.get() {
+        let meta = BurstMeta {
+            lens_item,
+            thrower: thrower.uuid(host),
+        };
+        let _ = meta_key.set(host, holder, meta);
+    }
+    Some((entity, uuid))
+}
+
+/// Read the thrower UUID saved on a player-fired burst, if any.
+#[must_use]
+pub fn thrower_of(host: &mut dyn Host, burst: EntityRef) -> Option<u128> {
+    META.get()?
+        .get_existing(host, Holder::Entity(burst.id()), |meta| {
+            meta.and_then(|m| m.thrower)
+        })
+        .ok()
+        .flatten()
+}
+
 /// Whether `entity` is a mana burst.
 #[must_use]
 pub fn is_burst(host: &dyn Host, entity: EntityRef) -> bool {
@@ -211,6 +324,14 @@ fn encode(state: &BurstState, _: &CodecContext) -> Result<Option<Compound>, Atta
 
 fn decode(nbt: &Compound, _: &CodecContext) -> Result<BurstState, AttachmentError> {
     Ok(BurstState::read(nbt))
+}
+
+fn encode_meta(meta: &BurstMeta, _: &CodecContext) -> Result<Option<Compound>, AttachmentError> {
+    Ok(Some(meta.fields()))
+}
+
+fn decode_meta(nbt: &Compound, _: &CodecContext) -> Result<BurstMeta, AttachmentError> {
+    Ok(BurstMeta::read(nbt))
 }
 
 pub struct BurstModule;
@@ -241,6 +362,11 @@ impl BotaniaModule for BurstModule {
                 .serialize(AttachmentCodec::new(encode, decode));
         if let Ok(state) = r.register_attachment_type(descriptor) {
             let _ = STATE.set(state);
+        }
+        let meta_descriptor = AttachmentDescriptor::new("botania:burst_meta", BurstMeta::default)
+            .serialize(AttachmentCodec::new(encode_meta, decode_meta));
+        if let Ok(meta) = r.register_attachment_type(meta_descriptor) {
+            let _ = META.set(meta);
         }
         let _ = LEAVES.set(r.tag_key("minecraft:leaves"));
         r.entity_part(KIND, BurstPart);
@@ -357,6 +483,20 @@ impl EntityPart for BurstPart {
         // Fluids neither slow nor push a burst (`Burst:215`, `:220`): it flies on the velocity it carries.
         if state.velocity == [0.0; 3] {
             state.velocity = runtime::burst_velocity(runtime::aim_away_from(yaw, pitch));
+        }
+        let is_terra_sword = META
+            .get()
+            .and_then(|meta_key| {
+                meta_key
+                    .get_existing(host, holder, |meta| {
+                        meta.and_then(|m| m.lens_item.as_deref()) == Some(terra_tools::sword::ID)
+                    })
+                    .ok()
+            })
+            .unwrap_or(false);
+        if is_terra_sword && terra_tools::sword::update_burst(host, level, entity, &mut state) {
+            entity.discard(host);
+            return;
         }
         let (previous, velocity) = (pos, state.velocity);
         let step = runtime::burst_step(

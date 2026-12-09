@@ -1,0 +1,14 @@
+{
+  "model": {
+    "on_false": {
+      "model": "botania:item/terra_axe",
+      "type": "minecraft:model"
+    },
+    "on_true": {
+      "model": "botania:item/terra_axe_active",
+      "type": "minecraft:model"
+    },
+    "property": "botania:active",
+    "type": "minecraft:condition"
+  }
+}

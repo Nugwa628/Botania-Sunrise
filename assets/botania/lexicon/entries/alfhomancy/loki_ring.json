@@ -1,0 +1,23 @@
+{
+  "category": "alfhomancy",
+  "icon": "botania:loki_ring",
+  "name": "botania.entry.lokiRing",
+  "pages": [
+    {
+      "text": "botania.page.lokiRing0.port",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.lokiRing1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.lokiRing2",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.lokiRing3",
+      "type": "text"
+    }
+  ]
+}

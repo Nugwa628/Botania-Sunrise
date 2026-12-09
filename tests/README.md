@@ -13,6 +13,7 @@ and every suite sources the shared harness `tests/lib/ingame-common.sh`:
 | `tests/ingame-s7.sh` | 7, mana items and manasteel gear | `## Slice 7:` | `tests/results/ingame-s7-<commit>.log` |
 | `tests/ingame-s8.sh` | 8, Alfheim: gateway, pylon, pixie, elementium, bifrost | `## Slice 8:` | `tests/results/ingame-s8-<commit>.log` |
 | `tests/ingame-s9.sh` | 9, the remaining flowers | `## Slice 9:` | `tests/results/ingame-s9-<commit>.log` |
+| `tests/ingame-s10.sh` | 10, the Gaia Guardian, relics and terrasteel gear | `## Slice 10:` | `tests/results/ingame-s10-<commit>.log` |
 
 ```
 cargo sunrise-mod build            # a suite launches the game with `cargo sunrise-mod run`
@@ -66,7 +67,7 @@ Sourcing it `cd`s to the repo root and sets `set -u`, `Y=100` (the level the blo
 | Group | Function | What it does |
 |---|---|---|
 | run | `ingame_init N` | sets `SLICE`, `CTL`, `SOCK`, `GAME_DIR`, `RESOURCES`, `WORLD`, `COMMIT`, `LOG`, `GAMELOG`; opens the `~`-filtered log; prints the header; exits on a busy socket; deletes the world; traps `shutdown` on exit |
-| | `launch fresh\|again` | starts the game and waits until it is ready; `fresh` also sets day, no daylight cycle, clear weather, peaceful, tile drops |
+| | `launch fresh\|again` | starts the game and waits until it is ready; `fresh` also sets day, no daylight cycle, clear weather, peaceful, tile drops; `LAUNCH_DIR=DIR` builds and runs another checkout (slice 10's old-save phase) |
 | | `shutdown` | quits the game this suite started (by its socket only) |
 | | `save_and_relaunch` | `save`, `shutdown`, prints `== phase 2`, `launch again` |
 | | `ingame_platform X0 Z0 X1 Z1 PX PZ` | forceloads the area, parks the player, lays dirt at `Y-1`, clears air to `Y+8`, kills dropped items |
@@ -104,6 +105,9 @@ Sourcing it `cd`s to the repo root and sets `set -u`, `Y=100` (the level the blo
 | | `with_mana ITEM N`, `default_is ITEM COMPONENT VALUE`, `wear SET`, `bottle_seed INDEX`, `drink SWIGS SEED`, `gametime` | slice-7 helpers, moved here in slice 8 |
 | | `frozen`, `thaw`, `count_blocks REGEX X1 Y1 Z1 X2 Y2 Z2`, `block_light X Y Z` | `tick freeze` / `unfreeze`; blocks of a kind in a box; the stored block light of a cell (`sunrise-ctl light`) |
 | frames | `px_near SHOT HEX TOL [box]`, `hotbar_px SHOT SLOT HEX`, `box_diff SHOT REF DX0 DY0 DX1 DY1`, `pictures_differ A B` | pixel counts and differences in a saved frame; boxes are in GUI pixels from the centre, with the game's automatic GUI scale |
+| slice 10+ | `kv KEY TEXT`, `self_info` | a `KEY value` field of a readout (a `[bracketed]` value whole); `/botania info` with no position: the held relic, Terra Shatterer or helmet, else the Guardian within 32 blocks |
+| | `uuid_of SELECTOR`, `bar_num ID WHAT`, `bar_count NAME` | an entity's hyphenated UUID; `bossbar get` as a number; how many custom boss bars carry a display name |
+| | `drawn_diff LABEL SHOT REF "BOX" MIN` | over MIN pixels of a box (fractions of the frame) differ between two saved frames (moved here from `ingame-s9.sh`) |
 | book | `book_point CATEGORY [ENTRY]`, `book_entry ROW PREFIX CATEGORY ENTRY` | open the Lexica and shoot an entry's first four spreads as `tests/results/PREFIX-book-CATEGORY-ENTRY-*.png` |
 
 New readout keys go into `parse` (the one function that knows the format); a helper only one slice needs stays in
@@ -461,3 +465,51 @@ the pixels that differ inside a box of the frame).
 
 Not covered: the Dandelifeon's, Orechid's and Loonium's particle effects, the Bubbell's bubble rendering, the Spectrolus's coloured sparkles, the Rafflowsia's spit particles, the Tangleberrie and Jiyuulia particle rings,
 and the Lexica page layout beyond its first four spreads.
+
+## `ingame-s10.sh` — slice 10 in game
+
+Covers `PARITY.md`'s `## Slice 10:` rows (`docs/slices/s10.md` §10): the 32 new ids and 14 recipes, the Gaia ritual, the Guardian I
+and II fights, the landmine and missile, the Gaia spreader, pylon and head, the six relics and the Dice of Fate, the terrasteel
+tools, armour and Ancient Wills, and the Lexica entries. It reads `data/botania/recipe`, `data/botania/loot_table` and
+`assets/botania/lexicon`, so it needs the imported assets of the build under test. Single player only (scope D2); there is no
+second client.
+
+- **Phase 0 and 1 (row 10D4, old-save continuity, §10.4).** The suite checks out the `v0.9.0-alpha.1` tag (`S10_OLD_TAG`) as a
+  temporary worktree under `$S10_SCRATCH` (default `$TMPDIR/botania-s10-old`), builds it into its own `target/`
+  (`LAUNCH_DIR`, `CARGO_TARGET_DIR`), places the fixtures (Mana, Redstone and Elven spreaders with mana, rotation and a lens;
+  Mana and Natura pylons; manasteel and elementium gear and a tablet in a chest; a pixie) on `BotaniaIngameS10Old`, saves and
+  quits. It then deletes the worktree **and its `target/`** (the log says how much was freed, and an `EXIT` trap does the same
+  after a failure) and launches this build on that world. Each fixture line must read the same, spreaders must hold at most
+  1 000, and no Gaia boss bar may exist. `S10_SKIP_OLD=1` skips the phase (one SKIP). Nothing but the script is committed. The old
+  build needs the repo's `.sunrise` SDK link; the suite symlinks it from the working checkout when present.
+- **The arena.** A beacon at 24 100 24 on 3 x 3 iron, four Gaia pylons at (±4, +1, ±4), radius 12 clear, Normal difficulty; the
+  crafting and enchanting tables stand outside the wiped box (x 44 and up). The player is made tough (2 000 health) so that mines,
+  pixies and teleports are read as health lost, and natural regeneration is off.
+- **The Guardian is read through `/botania info`** with nothing held (`gx KEY`: `invul`, `aggro`, `tpDelay`, `mobSpawnTicks`,
+  `hardMode`, `playerCount`, `source`), through `data get` (health, `IsBaby`, `Fire`) and through `attribute` (armour, maximum
+  health). Its fights run under `tick freeze` and `step N`. A relic or the Shatterer is read with the item in the main hand
+  (`rank`, `enabled`, `tipped`; a relic's bound UUID). A key that does not match reads empty and its check FAILs.
+- **Boss bar.** `bossbar list` shows names only, so the bar is found by `Guardian of Gaia` and read by id
+  `botania:gaia_<hyphenated entity uuid>` for value, maximum and players. Phase 2 adds a stray `botania:gaia_0000…` bar called
+  `Orphan`, saves, reloads, and expects the Guardian and its own bar back and the orphan swept.
+- **Statistics.** 10G9 summons 200 one-health Guardians in four batches for an elementium axe (and 50 for an iron axe as the
+  control) and accepts 4 to 28 heads (7.69 % is 15). 10G2's 20 teleports accept a path crossing of exactly 6 damage and want at
+  least one; the target is random, so a rerun settles a flake.
+- **Crafted results** are taken to be in the last hotbar slot after a shift-click and moved to slot 1 by `to_slot0`.
+- **Known soft spots, to settle in `s10-gamerun`:** the critical-hit case (10A3) falls onto a zombie and clicks repeatedly, up to 4
+  tries; the Terra Shatterer area is read on the clicked layer only, facing up; the Eye's cost window and the Key's 3 000 mana
+  rest on §5.4 and §5.5; the Loki cases drive sneaking clicks with the cursor model of §5.3; the Gaia pylon is expected to
+  light beside a bare `alfheim_portal` block after 70 ticks. A wrong expectation FAILs with the value it read.
+- Engine gaps and differences are SKIPped or asserted, not hidden: 10X2 (no core shader), 10X7 (the attack record), and the
+  red refusal messages and the boss bar's colour, which the control surface cannot read. 10X1 asserts what the zombie template
+  does give (no zombie tag, no baby, no gear, no daylight burning).
+- The s9 suite flips with this slice: 9X1 now expects both apothecary recipes (and exactly one shipped recipe each), and 9L1 expects
+  the two Lexica pages to carry the recipe page.
+
+Visual rows record `SKIP` after saving frames to `tests/results/`: `s10-guardian.png` and `s10-arena-empty.png` (10G10, with a
+`drawn_diff` over the centre box), `s10-gaia-pylon.png` (10B2), `s10-gaia-head.png` (10B3), and `s10-book-<category>-<entry>-0.png`
+to `-3.png` (10L1).
+
+Not covered: the Guardian's skin model and the Gaia music, the arena's wisp ring, the landmine and missile particles, the Babylon
+weapon models, the Loki wireframes, Dharok's damage multiplier, the 10-blocks-per-tick pace of the Truncator, the Shatterer's
+rarity and models, the 1 023-cursor limit and the relic tooltips.

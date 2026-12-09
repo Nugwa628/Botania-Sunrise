@@ -1,0 +1,206 @@
+# Slice 10, lane s10-lexicon (docs/slices/s10.md §9): as s4-lexicon.toml, a `.port` key is the port's own account of the text.
+description = "s10-lexicon: book pages for the Ritual of Gaia, the relics, the Terra tools and Terrasteel armour"
+
+lang = [
+  "botania.entry.gaiaRitual", "botania.page.gaiaRitual0", "botania.page.gaiaRitual1", "botania.page.gaiaRitual2",
+  "botania.page.gaiaRitual3", "botania.page.gaiaRitual4", "botania.page.gaiaRitual5",
+  "botania.entry.gaiaRitualHardmode", "botania.page.gaiaRitualHardmode0", "botania.page.gaiaRitualHardmode1",
+  "botania.page.gaiaRitualHardmode2",
+  "botania.entry.relics", "botania.page.relics0",
+  "botania.entry.relicInfo", "botania.page.relicInfo0",
+  "botania.entry.thorRing", "botania.entry.odinRing",
+  "botania.entry.lokiRing", "botania.page.lokiRing1", "botania.page.lokiRing2", "botania.page.lokiRing3",
+  "botania.entry.kingKey", "botania.page.kingKey0",
+  "botania.entry.flugelEye",
+  "botania.entry.infiniteFruit", "botania.page.infiniteFruit0",
+  "botania.entry.terraSword", "botania.page.terraSword0", "botania.page.terraSword1",
+  "botania.entry.terraPick", "botania.page.terraPick0", "botania.page.terraPick1", "botania.page.terraPick2",
+  "botania.page.terraPick3", "botania.page.terraPick4", "botania.page.terraPick5",
+  "botania.entry.terraAxe", "botania.page.terraAxe1",
+  "botania.entry.terrasteelArmor", "botania.page.terrasteelArmor0", "botania.page.terrasteelArmor1",
+  "botania.page.terrasteelArmor2", "botania.page.terrasteelArmor3", "botania.page.terrasteelArmor4",
+]
+
+[lang_authored]
+"botania.page.gaiaRitual2.port" = "Set a $(item)Beacon$(0) down with a $(item)Gaia Pylon$(0) one block above it and four blocks to either side along both horizontal axes, so the four pylons stand at the corners of a square nine blocks wide around the beacon.$(p)The beacon need not be lit. Around it, the arena is a disc twelve blocks in radius, with solid ground two blocks down and nothing solid in the five blocks above the beacon's level (the pylons' own columns excepted), so the $(thing)Guardian$(0) has room to fight."
+"botania.page.relicInfo1.port" = "The legends say that the same Relic may not be awarded to the same person twice-- so keeping an earned Relic safe is high-priority."
+"botania.page.thorRing0.port" = "One of the three mythical rings of the $(thing)Aesir$(0), the $(item)Ring of Thor$(0) bestows upon its owner the might of the Thunder God. When carried, it dramatically increases a $(l:tools/terra_pick)$(item)Terra Shatterer$(0)$(/l)'s area of effect.$(p)There is no $(thing)Trinket$(0) slot to wear it in: it works from your inventory or off hand."
+"botania.page.odinRing0.port" = "One of the three mythical rings of the $(thing)Aesir$(0), the $(item)Ring of Odin$(0) grants its owner the vitality and resistance of the Father God. It provides ten extra hearts of health and indefinite protection from various kinds of elemental damage, including drowning, suffocation, fire, and starvation.$(p)There is no $(thing)Trinket$(0) slot to wear it in: it works from your inventory or off hand."
+"botania.page.lokiRing0.port" = "One of the three mythical rings of the $(thing)Aesir$(0), the $(item)Ring of Loki$(0) allows for its owner to call upon the Trickster God's ability to effectively be in multiple places at once.$(p)There is no $(thing)Trinket$(0) slot to wear it in: it works from your inventory or off hand.$(p)To use it, begin by sneak-right clicking a block with an empty hand."
+"botania.page.flugelEye0.port" = "The $(item)Eye of the Flügel$(0) contains primordial $(thing)Flügel$(0) magic. Magic strong enough, in fact, to harness the $(thing)Flügels$(0)' ability to recall themselves to a previously-visited location.$(p)Sneak-right clicking this eye somewhere will bind it to that position. Holding right-click with a bound Eye will then use $(thing)Mana$(0) to warp its owner back to its bound location."
+"botania.page.flugelEye1.port" = "Unfortunately, the Eye is still but a fragment of the $(thing)Flügels$(0)' true potential, so it can't warp its user across dimensions.$(p)The $(item)Flügel Tiara$(0) cannot be made yet, so for now the Eye has nothing to pair with."
+"botania.page.terraAxe0.port" = "The $(item)Terra Truncator$(0) is a greataxe of a premium quality achievable only with $(l:basics/terrasteel)$(item)Terrasteel$(0)$(/l). It can fell an entire tree at once, using $(thing)Mana$(0) to break all its logs and leaves in one fell swoop.$(p)It won't do so while its user is sneaking."
+
+[authored."assets/botania/lexicon/entries/alfhomancy/gaia_ritual.json"]
+name = "botania.entry.gaiaRitual"
+category = "alfhomancy"
+icon = "botania:life_essence"
+pages = [
+  { type = "text", text = "botania.page.gaiaRitual0" },
+  { type = "crafting", text = "botania.page.gaiaRitual1", recipes = ["botania:gaia_pylon"] },
+  { type = "text", title = "botania.page.gaiaRitual2", text = "botania.page.gaiaRitual2.port" },
+  { type = "text", text = "botania.page.gaiaRitual3" },
+  { type = "text", text = "botania.page.gaiaRitual4" },
+  { type = "text", text = "botania.page.gaiaRitual5" },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/gaia_ritual_hardmode.json"]
+name = "botania.entry.gaiaRitualHardmode"
+category = "alfhomancy"
+icon = "botania:gaia_ingot"
+pages = [
+  { type = "text", text = "botania.page.gaiaRitualHardmode0" },
+  { type = "text", text = "botania.page.gaiaRitualHardmode1" },
+  { type = "crafting", text = "botania.page.gaiaRitualHardmode2", recipes = ["botania:gaia_ingot"] },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/relics.json"]
+name = "botania.entry.relics"
+category = "alfhomancy"
+icon = "botania:dice"
+pages = [
+  { type = "text", text = "botania.page.relics0" },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/relic_info.json"]
+name = "botania.entry.relicInfo"
+category = "alfhomancy"
+icon = "botania:dice"
+pages = [
+  { type = "text", text = "botania.page.relicInfo0" },
+  { type = "text", text = "botania.page.relicInfo1.port" },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/thor_ring.json"]
+name = "botania.entry.thorRing"
+category = "alfhomancy"
+icon = "botania:thor_ring"
+pages = [
+  { type = "text", text = "botania.page.thorRing0.port" },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/odin_ring.json"]
+name = "botania.entry.odinRing"
+category = "alfhomancy"
+icon = "botania:odin_ring"
+pages = [
+  { type = "text", text = "botania.page.odinRing0.port" },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/loki_ring.json"]
+name = "botania.entry.lokiRing"
+category = "alfhomancy"
+icon = "botania:loki_ring"
+pages = [
+  { type = "text", text = "botania.page.lokiRing0.port" },
+  { type = "text", text = "botania.page.lokiRing1" },
+  { type = "text", text = "botania.page.lokiRing2" },
+  { type = "text", text = "botania.page.lokiRing3" },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/king_key.json"]
+name = "botania.entry.kingKey"
+category = "alfhomancy"
+icon = "botania:king_key"
+pages = [
+  { type = "text", text = "botania.page.kingKey0" },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/flugel_eye.json"]
+name = "botania.entry.flugelEye"
+category = "alfhomancy"
+icon = "botania:flugel_eye"
+pages = [
+  { type = "text", text = "botania.page.flugelEye0.port" },
+  { type = "text", text = "botania.page.flugelEye1.port" },
+]
+
+[authored."assets/botania/lexicon/entries/alfhomancy/infinite_fruit.json"]
+name = "botania.entry.infiniteFruit"
+category = "alfhomancy"
+icon = "botania:infinite_fruit"
+pages = [
+  { type = "text", text = "botania.page.infiniteFruit0" },
+]
+
+[authored."assets/botania/lexicon/entries/tools/terra_sword.json"]
+name = "botania.entry.terraSword"
+category = "tools"
+icon = "botania:terra_sword"
+pages = [
+  { type = "text", text = "botania.page.terraSword0" },
+  { type = "crafting", text = "botania.page.terraSword1", recipes = ["botania:terra_sword"] },
+]
+
+[authored."assets/botania/lexicon/entries/tools/terra_pick.json"]
+name = "botania.entry.terraPick"
+category = "tools"
+icon = "botania:terra_pick"
+pages = [
+  { type = "text", text = "botania.page.terraPick0" },
+  { type = "text", text = "botania.page.terraPick1" },
+  { type = "text", text = "botania.page.terraPick2" },
+  { type = "text", text = "botania.page.terraPick3" },
+  { type = "text", text = "botania.page.terraPick4" },
+  { type = "crafting", text = "botania.page.terraPick5", recipes = ["botania:terra_pick"] },
+]
+
+[authored."assets/botania/lexicon/entries/tools/terra_axe.json"]
+name = "botania.entry.terraAxe"
+category = "tools"
+icon = "botania:terra_axe"
+pages = [
+  { type = "text", text = "botania.page.terraAxe0.port" },
+  { type = "crafting", text = "botania.page.terraAxe1", recipes = ["botania:terra_axe"] },
+]
+
+[authored."assets/botania/lexicon/entries/tools/terrasteel_armor.json"]
+name = "botania.entry.terrasteelArmor"
+category = "tools"
+icon = "botania:terrasteel_helmet"
+priority = true
+pages = [
+  { type = "text", text = "botania.page.terrasteelArmor0" },
+  { type = "crafting", text = "botania.page.terrasteelArmor1", recipes = ["botania:terrasteel_helmet"] },
+  { type = "crafting", text = "botania.page.terrasteelArmor2", recipes = ["botania:terrasteel_chestplate"] },
+  { type = "crafting", text = "botania.page.terrasteelArmor3", recipes = ["botania:terrasteel_leggings"] },
+  { type = "crafting", text = "botania.page.terrasteelArmor4", recipes = ["botania:terrasteel_boots"] },
+]
+
+# The book's recipe copies (s4.md §4.3).
+
+[[files]]
+from = "data/botania/recipes/gaia_pylon.json"
+to = "assets/botania/lexicon/recipes/gaia_pylon.json"
+
+[[files]]
+from = "data/botania/recipes/gaia_ingot.json"
+to = "assets/botania/lexicon/recipes/gaia_ingot.json"
+
+[[files]]
+from = "data/botania/recipes/terra_sword.json"
+to = "assets/botania/lexicon/recipes/terra_sword.json"
+
+[[files]]
+from = "data/botania/recipes/terra_pick.json"
+to = "assets/botania/lexicon/recipes/terra_pick.json"
+
+[[files]]
+from = "data/botania/recipes/terra_axe.json"
+to = "assets/botania/lexicon/recipes/terra_axe.json"
+
+[[files]]
+from = "data/botania/recipes/terrasteel_helmet.json"
+to = "assets/botania/lexicon/recipes/terrasteel_helmet.json"
+
+[[files]]
+from = "data/botania/recipes/terrasteel_chestplate.json"
+to = "assets/botania/lexicon/recipes/terrasteel_chestplate.json"
+
+[[files]]
+from = "data/botania/recipes/terrasteel_leggings.json"
+to = "assets/botania/lexicon/recipes/terrasteel_leggings.json"
+
+[[files]]
+from = "data/botania/recipes/terrasteel_boots.json"
+to = "assets/botania/lexicon/recipes/terrasteel_boots.json"

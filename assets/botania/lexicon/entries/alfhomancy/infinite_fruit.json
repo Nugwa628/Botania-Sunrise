@@ -1,0 +1,11 @@
+{
+  "category": "alfhomancy",
+  "icon": "botania:infinite_fruit",
+  "name": "botania.entry.infiniteFruit",
+  "pages": [
+    {
+      "text": "botania.page.infiniteFruit0",
+      "type": "text"
+    }
+  ]
+}

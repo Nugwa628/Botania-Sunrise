@@ -19,6 +19,7 @@ pub const BAND_ID: &str = "botania:mana_ring";
 pub const GREATER_BAND_ID: &str = "botania:mana_ring_greater";
 pub const AURA_ID: &str = "botania:aura_ring";
 pub const GREATER_AURA_ID: &str = "botania:aura_ring_greater";
+pub const TERRA_PICK_ID: &str = "botania:terra_pick";
 
 pub const TABLET_MAX_MANA: i32 = 500_000;
 pub const CREATIVE_TABLET_MAX_MANA: i32 = 501_000;
@@ -45,9 +46,10 @@ static GREATER_BAND: Band = Band {
     id: GREATER_BAND_ID,
     max: GREATER_BAND_MAX_MANA,
 };
+static TERRA_PICK: TerraPickMana = TerraPickMana;
 
 /// Every mana item; [`crate::mana_item::mana_item`] looks ids up here.
-pub const ALL: &[&dyn ManaItem] = &[&TABLET, &MIRROR, &BAND, &GREATER_BAND];
+pub const ALL: &[&dyn ManaItem] = &[&TABLET, &MIRROR, &BAND, &GREATER_BAND, &TERRA_PICK];
 
 /// The tooltip image of a mana item (upstream's `ManaBarTooltip`), drawn by the client's factory.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -183,6 +185,47 @@ impl ManaItem for Mirror {
 struct Band {
     id: &'static str,
     max: i32,
+}
+
+/// Terra Shatterer mana storage: capacity `i32::MAX`, accepts mana from pools, never exports (s10.md §7.3).
+struct TerraPickMana;
+
+impl ManaItem for TerraPickMana {
+    fn id(&self) -> &'static str {
+        TERRA_PICK_ID
+    }
+
+    fn mana(&self, d: &ManaData, _: i32) -> i32 {
+        d.mana
+    }
+
+    fn max_mana(&self, _: &ManaData, _: i32) -> i32 {
+        i32::MAX
+    }
+
+    fn add_mana(&self, d: &mut ManaData, _: i32, n: i32) {
+        d.mana = d.mana.saturating_add(n).max(0);
+    }
+
+    fn can_receive_from_pool(&self, _: &ManaData) -> bool {
+        true
+    }
+
+    fn can_receive_from(&self, _: &ManaData, source: Source<'_>) -> bool {
+        matches!(source, Source::Pool)
+    }
+
+    fn can_export_to_pool(&self, _: &ManaData) -> bool {
+        false
+    }
+
+    fn can_export_to_item(&self, _: &ManaData) -> bool {
+        false
+    }
+
+    fn bar_visible(&self, _: &ManaData) -> bool {
+        false
+    }
 }
 
 impl ManaItem for Band {
@@ -469,7 +512,16 @@ mod tests {
     #[test]
     fn the_registry_holds_the_four_mana_items_and_no_aura_band() {
         let ids: Vec<_> = ALL.iter().map(|item| item.id()).collect();
-        assert_eq!(ids, [TABLET_ID, MIRROR_ID, BAND_ID, GREATER_BAND_ID]);
+        assert_eq!(
+            ids,
+            [
+                TABLET_ID,
+                MIRROR_ID,
+                BAND_ID,
+                GREATER_BAND_ID,
+                TERRA_PICK_ID
+            ]
+        );
         assert!(mana_item(AURA_ID).is_none());
         assert!(mana_item(GREATER_AURA_ID).is_none());
     }

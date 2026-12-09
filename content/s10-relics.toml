@@ -1,0 +1,138 @@
+# s10-relic-data: Relics, Dice of Fate, dice loot tables, damage types and Odin tag (docs/slices/s10.md §5, §6.4). Format: docs/assets.md.
+description = "s10-relics-data: the six relics and the Dice of Fate, their models, sounds, lang, dice loot tables, damage types and the Odin immunity tag"
+
+item_models = ["dice", "thor_ring", "odin_ring", "loki_ring", "king_key", "flugel_eye", { name = "infinite_fruit", transform = "drop_overrides" }]
+items = ["dice", "thor_ring", "odin_ring", "loki_ring", "king_key", "flugel_eye", "infinite_fruit"]
+textures = [
+  "item/dice", "item/thor_ring", "item/odin_ring", "item/loki_ring", "item/king_key", "item/flugel_eye", "item/infinite_fruit",
+  "misc/babylon",
+  "item/gate_weapon_0", "item/gate_weapon_1", "item/gate_weapon_2", "item/gate_weapon_3", "item/gate_weapon_4", "item/gate_weapon_5", "item/gate_weapon_6", "item/gate_weapon_7", "item/gate_weapon_8", "item/gate_weapon_9", "item/gate_weapon_10", "item/gate_weapon_11",
+]
+sounds = ["babylon_attack", "babylon_spawn", "dice_of_fate", "flugel_eye_bind", "flugel_eye_teleport"]
+lang = [
+  "item.botania.dice", "item.botania.thor_ring", "item.botania.odin_ring", "item.botania.loki_ring",
+  "item.botania.king_key", "item.botania.flugel_eye", "item.botania.infinite_fruit",
+  "item.botania.dice.poem0", "item.botania.dice.poem1", "item.botania.dice.poem2", "item.botania.dice.poem3",
+  "botaniamisc.relicUnbound", "botaniamisc.relicSoulbound", "botaniamisc.notYourSagittarius", "botaniamisc.diceRoll", "botaniamisc.dudDiceRoll",
+  "botaniamisc.flugelBound", "botaniamisc.flugelUnbound", "botaniamisc.lokiRingLimitReached",
+  "death.attack.botania.relic", "death.attack.botania.key_explosion", "entity.botania.babylon_weapon",
+  "botania.subtitle.babylonAttack", "botania.subtitle.babylonSpawn", "botania.subtitle.diceOfFate",
+  "botania.subtitle.flugelEyeBind", "botania.subtitle.flugelEyeTeleport",
+]
+
+# The Babylon weapon's rune sprite is stitched from textures/entity/ (src/client/babylon_render.rs).
+[[files]]
+from = "assets/botania/textures/misc/babylon.png"
+to = "assets/botania/textures/entity/babylon.png"
+
+# Only these four relics are in the jar's tag.
+[[tags]]
+registry = "item"
+tag = "botania:mana_using_items"
+values = ["botania:flugel_eye", "botania:infinite_fruit", "botania:king_key", "botania:loki_ring"]
+
+# BotaniaItems: every relic and the dice are EPIC and, being soulbound, unstackable.
+[authored."data/botania/sunrise/item/dice.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "epic"
+
+[authored."data/botania/sunrise/item/thor_ring.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "epic"
+
+[authored."data/botania/sunrise/item/odin_ring.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "epic"
+
+[authored."data/botania/sunrise/item/loki_ring.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "epic"
+
+[authored."data/botania/sunrise/item/king_key.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "epic"
+
+[authored."data/botania/sunrise/item/flugel_eye.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "epic"
+
+[authored."data/botania/sunrise/item/infinite_fruit.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "epic"
+
+# The jar's damage types, verbatim.
+[authored."data/botania/damage_type/relic_damage.json"]
+effects = "freezing"
+exhaustion = 1.0
+message_id = "botania.relic"
+scaling = "never"
+
+[authored."data/botania/damage_type/key_explosion.json"]
+exhaustion = 0.1
+message_id = "botania.key_explosion"
+scaling = "always"
+
+[authored."data/botania/tags/damage_type/ring_of_odin_immune.json"]
+replace = false
+values = [
+  "minecraft:drown", "minecraft:fall", "minecraft:in_wall", "minecraft:starve", "minecraft:fly_into_wall",
+  { id = "#minecraft:is_fire", required = false },
+]
+
+# The jar's dice/roll_N tables in 26.3 spelling (the importer does not re-spell named pools); roll_2 and roll_6 omit their
+# overgrowth-seed and black-lotus pools until Slice 13 (O3-A). They name gaia_guardian/materials and /runes.
+
+[authored."data/botania/loot_table/dice/roll_1.json"]
+type = "minecraft:gift"
+random_sequence = "botania:dice/roll_1"
+pools = [
+  { bonus_rolls = 0.0, rolls = 1.0, entries = [{ type = "minecraft:item", name = "botania:life_essence", modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 2.0, max = 16.0 } } }] },
+]
+
+[authored."data/botania/loot_table/dice/roll_2.json"]
+type = "minecraft:gift"
+random_sequence = "botania:dice/roll_2"
+pools = [
+  { bonus_rolls = 0.0, rolls = 1.0, entries = [{ type = "minecraft:item", name = "botania:life_essence", modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 2.0, max = 4.0 } } }] },
+]
+
+[authored."data/botania/loot_table/dice/roll_3.json"]
+type = "minecraft:gift"
+random_sequence = "botania:dice/roll_3"
+pools = [
+  { bonus_rolls = 0.0, rolls = 1.0, entries = [{ type = "minecraft:item", name = "botania:life_essence", modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 4.0, max = 6.0 } } }] },
+  { bonus_rolls = 0.0, rolls = { type = "minecraft:uniform", min = 2.0, max = 4.0 }, entries = [{ type = "minecraft:loot_table", value = "botania:gaia_guardian/runes" }], modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 1.0, max = 3.0 } } },
+]
+
+[authored."data/botania/loot_table/dice/roll_4.json"]
+type = "minecraft:gift"
+random_sequence = "botania:dice/roll_4"
+pools = [
+  { bonus_rolls = 0.0, rolls = 1.0, entries = [{ type = "minecraft:item", name = "botania:life_essence", modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 4.0, max = 8.0 } } }] },
+  { bonus_rolls = 0.0, rolls = 1.0, entries = [{ type = "minecraft:loot_table", value = "botania:gaia_guardian/materials" }], modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 2.0, max = 10.0 } } },
+]
+
+[authored."data/botania/loot_table/dice/roll_5.json"]
+type = "minecraft:gift"
+random_sequence = "botania:dice/roll_5"
+pools = [
+  { bonus_rolls = 0.0, rolls = 1.0, entries = [{ type = "minecraft:item", name = "botania:life_essence", modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 6.0, max = 10.0 } } }] },
+  { bonus_rolls = 0.0, rolls = 1.0, entries = [{ type = "minecraft:loot_table", value = "botania:gaia_guardian/materials" }], modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 4.0, max = 8.0 } } },
+  { bonus_rolls = 0.0, rolls = { type = "minecraft:uniform", min = 0.0, max = 3.0 }, entries = [{ type = "minecraft:loot_table", value = "botania:gaia_guardian/runes" }], modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 1.0, max = 3.0 } } },
+]
+
+[authored."data/botania/loot_table/dice/roll_6.json"]
+type = "minecraft:gift"
+random_sequence = "botania:dice/roll_6"
+pools = [
+  { bonus_rolls = 0.0, rolls = 1.0, entries = [{ type = "minecraft:item", name = "botania:life_essence", modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 8.0, max = 12.0 } } }] },
+  { bonus_rolls = 0.0, rolls = 1.0, entries = [{ type = "minecraft:loot_table", value = "botania:gaia_guardian/materials" }], modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 5.0, max = 10.0 } } },
+  { bonus_rolls = 0.0, rolls = { type = "minecraft:uniform", min = 1.0, max = 3.0 }, entries = [{ type = "minecraft:loot_table", value = "botania:gaia_guardian/runes" }], modifier = { type = "minecraft:set_count", add = false, count = { type = "minecraft:uniform", min = 1.0, max = 3.0 } } },
+]

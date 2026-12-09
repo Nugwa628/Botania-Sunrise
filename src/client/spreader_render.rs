@@ -19,10 +19,14 @@ pub const CORE_MODEL: &str = "botania:block/mana_spreader_core";
 pub const REDSTONE_CORE_MODEL: &str = "botania:block/redstone_spreader_core";
 /// `MiscellaneousModels.elvenSpreaderCore`.
 pub const ELVEN_CORE_MODEL: &str = "botania:block/elven_spreader_core";
+/// `MiscellaneousModels.gaiaSpreaderCore`.
+pub const GAIA_CORE_MODEL: &str = "botania:block/gaia_spreader_core";
 /// `MiscellaneousModels.manaSpreaderScaffolding`; the pulse spreader draws it too (`getScaffoldingModel`).
 pub const SCAFFOLDING_MODEL: &str = "botania:block/mana_spreader_scaffolding";
 /// `MiscellaneousModels.elvenSpreaderScaffolding`.
 pub const ELVEN_SCAFFOLDING_MODEL: &str = "botania:block/elven_spreader_scaffolding";
+/// `MiscellaneousModels.gaiaSpreaderScaffolding`.
+pub const GAIA_SCAFFOLDING_MODEL: &str = "botania:block/gaia_spreader_scaffolding";
 
 /// The block state property upstream's `BotaniaStateProperties.HAS_SCAFFOLDING` is.
 pub const SCAFFOLDING_PROPERTY: &str = "has_scaffolding";
@@ -79,9 +83,9 @@ pub const PADDING_TURNS: [([f32; 3], f32); 2] = [(EAST, -90.0), (UP, 180.0)];
 /// The models the renderer draws, resolved for the current resources; a slot is `None` until `client_setup` or when it failed to bake.
 #[derive(Clone, Copy, Default)]
 struct Models {
-    cores: [Option<ModelRef>; 3],
+    cores: [Option<ModelRef>; 4],
     paddings: [Option<ModelRef>; 16],
-    scaffolding: [Option<ModelRef>; 2],
+    scaffolding: [Option<ModelRef>; 3],
 }
 
 static MODELS: RwLock<Option<Models>> = RwLock::new(None);
@@ -101,6 +105,7 @@ pub const fn core_model_id(variant: SpreaderVariant) -> &'static str {
         SpreaderVariant::Mana => CORE_MODEL,
         SpreaderVariant::Redstone => REDSTONE_CORE_MODEL,
         SpreaderVariant::Elven => ELVEN_CORE_MODEL,
+        SpreaderVariant::Gaia => GAIA_CORE_MODEL,
     }
 }
 
@@ -109,6 +114,7 @@ const fn variant_slot(variant: SpreaderVariant) -> usize {
         SpreaderVariant::Mana => 0,
         SpreaderVariant::Redstone => 1,
         SpreaderVariant::Elven => 2,
+        SpreaderVariant::Gaia => 3,
     }
 }
 
@@ -118,6 +124,7 @@ pub const fn scaffolding_model_id(variant: SpreaderVariant) -> &'static str {
     match variant {
         SpreaderVariant::Mana | SpreaderVariant::Redstone => SCAFFOLDING_MODEL,
         SpreaderVariant::Elven => ELVEN_SCAFFOLDING_MODEL,
+        SpreaderVariant::Gaia => GAIA_SCAFFOLDING_MODEL,
     }
 }
 
@@ -125,6 +132,7 @@ const fn scaffolding_slot(variant: SpreaderVariant) -> usize {
     match variant {
         SpreaderVariant::Mana | SpreaderVariant::Redstone => 0,
         SpreaderVariant::Elven => 1,
+        SpreaderVariant::Gaia => 2,
     }
 }
 
@@ -186,6 +194,7 @@ fn resolve_models(host: &dyn ClientReloadHost) {
         SpreaderVariant::Mana,
         SpreaderVariant::Redstone,
         SpreaderVariant::Elven,
+        SpreaderVariant::Gaia,
     ] {
         models.cores[variant_slot(variant)] = resolve(core_model_id(variant));
         models.scaffolding[scaffolding_slot(variant)] = resolve(scaffolding_model_id(variant));
@@ -218,8 +227,10 @@ impl BotaniaModule for SpreaderRenderModule {
         event.register_model(CORE_MODEL);
         event.register_model(REDSTONE_CORE_MODEL);
         event.register_model(ELVEN_CORE_MODEL);
+        event.register_model(GAIA_CORE_MODEL);
         event.register_model(SCAFFOLDING_MODEL);
         event.register_model(ELVEN_SCAFFOLDING_MODEL);
+        event.register_model(GAIA_SCAFFOLDING_MODEL);
         for dye in 0..DYE_NAMES.len() {
             if let Some(id) = padding_model_id(dye as i32) {
                 event.register_model(&id);
@@ -468,5 +479,29 @@ mod tests {
     #[test]
     fn padding_turns_down_then_about_up() {
         assert_eq!(PADDING_TURNS, [(EAST, -90.0), (UP, 180.0)]);
+    }
+
+    #[test]
+    fn the_gaia_spreader_draws_the_gaia_core_and_scaffolding() {
+        assert_eq!(
+            core_model_id(SpreaderVariant::Gaia),
+            "botania:block/gaia_spreader_core"
+        );
+        assert_eq!(
+            scaffolding_model_id(SpreaderVariant::Gaia),
+            "botania:block/gaia_spreader_scaffolding"
+        );
+        assert_eq!(variant_slot(SpreaderVariant::Gaia), 3);
+        assert_eq!(scaffolding_slot(SpreaderVariant::Gaia), 2);
+        assert!(variant_slot(SpreaderVariant::Gaia) < Models::default().cores.len());
+        assert!(scaffolding_slot(SpreaderVariant::Gaia) < Models::default().scaffolding.len());
+    }
+
+    #[test]
+    fn the_gaia_block_id_is_a_spreader_variant() {
+        assert_eq!(
+            SpreaderVariant::from_block_id(spreader::GAIA_ID),
+            Some(SpreaderVariant::Gaia)
+        );
     }
 }

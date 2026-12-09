@@ -18,22 +18,24 @@ pub mod runtime;
 pub mod state;
 
 use mod_api::{
-    self, AddClientReloadListenersEvent, BlockDropsEvent, BreakBlockEvent, ClientHost,
-    ClientReloadHost, ClientReloadListenerContext, ClientResourcesReloadedEvent,
-    ClientSetupContext, ClientSetupEvent, ClientTickPostEvent, ComponentTypesEvent,
+    self, AddClientReloadListenersEvent, AttackEntityEvent, BlockDropsEvent, BreakBlockEvent,
+    CanPlayerSleepEvent, ClientHost, ClientReloadHost, ClientReloadListenerContext,
+    ClientResourcesReloadedEvent, ClientSetupContext, ClientSetupEvent, ClientTickPostEvent,
+    ComponentTypesEvent, CreateSkullModelsEvent, CriticalHitEvent, CustomizeBossEventProgressEvent,
     DataLoadContext, EnderEntityTeleportEvent, EntityInteractEvent, EntityJoinLevelEvent,
-    FinalizeSpawnEvent, Flow, HitHost, Hooks, Host, HostSide, InteractionResult,
-    ItemModelPropertyEvent, LevelHost, LevelTickPostEvent, LivingDamagePostEvent, LivingDropsEvent,
-    LivingEntityUseItemFinishEvent, LoopContext, LootDropsEvent, LootTableLoadEvent,
-    MobDespawnEvent, PlaySoundEvent, RegisterBlockTintSourcesEvent,
-    RegisterClientItemExtensionsEvent, RegisterClientTooltipComponentFactoriesEvent,
-    RegisterCommandsEvent, RegisterEntityLayersEvent, RegisterEntityRenderersEvent,
-    RegisterGuiLayersEvent, RegisterItemTintSourcesEvent, RegisterParticleProvidersEvent,
-    RegisterRangeSelectItemModelPropertyEvent, Registrar, RegistrationContext, ReloadContext,
-    RenderGuiPostEvent, RightClickBlockEvent, ScreenClosingEvent, ScreenInitPostEvent,
-    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
-    ScreenRenderPostEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
-    VanillaGameEventEvent,
+    EntityTickPostEvent, FinalizeSpawnEvent, Flow, HitHost, Hooks, Host, HostSide,
+    InteractionResult, ItemModelPropertyEvent, LeftClickEmptyEvent, LevelHost, LevelTickPostEvent,
+    LivingDamagePostEvent, LivingDeathEvent, LivingDropsEvent, LivingEntityUseItemFinishEvent,
+    LivingHealEvent, LivingIncomingDamageEvent, LoopContext, LootDropsEvent, LootTableLoadEvent,
+    MobDespawnEvent, MusicEvent, PlaySoundEvent, PlayerStartTrackingEvent, PlayerStopTrackingEvent,
+    PlayerToggleFlightEvent, RegisterBlockTintSourcesEvent, RegisterClientItemExtensionsEvent,
+    RegisterClientTooltipComponentFactoriesEvent, RegisterCommandsEvent, RegisterEntityLayersEvent,
+    RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
+    RegisterParticleProvidersEvent, RegisterRangeSelectItemModelPropertyEvent, Registrar,
+    RegistrationContext, ReloadContext, RenderGuiPostEvent, RightClickBlockEvent,
+    ScreenClosingEvent, ScreenInitPostEvent, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
+    ServerHost, StandaloneModelsEvent, TagsUpdatedEvent, VanillaGameEventEvent,
 };
 use module::BotaniaModule;
 
@@ -274,6 +276,24 @@ impl Hooks for Botania {
         }
     }
 
+    fn living_heal(&self, context: &dyn LoopContext, event: &mut LivingHealEvent<'_>) -> Flow {
+        let mut flow = Flow::Continue;
+        for module in modules() {
+            if matches!(module.living_heal(context, event), Flow::Cancel) {
+                flow = Flow::Cancel;
+            }
+        }
+        flow
+    }
+
+    fn create_skull_models(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut CreateSkullModelsEvent<'_>,
+    ) {
+        modules().for_each(|module| module.create_skull_models(cx, event));
+    }
+
     fn living_damage_post(&self, level: &mut dyn HitHost, event: &mut LivingDamagePostEvent<'_>) {
         modules().for_each(|module| module.living_damage_post(level, event));
     }
@@ -360,5 +380,101 @@ impl Hooks for Botania {
 
     fn play_sound(&self, host: &mut dyn ClientHost, event: &mut PlaySoundEvent<'_>) {
         modules().for_each(|module| module.play_sound(host, event));
+    }
+
+    fn attack_entity(&self, host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow {
+        let mut flow = Flow::Continue;
+        for module in modules() {
+            if matches!(module.attack_entity(host, event), Flow::Cancel) {
+                flow = Flow::Cancel;
+            }
+        }
+        flow
+    }
+
+    fn critical_hit(&self, mut host: HostSide<'_>, event: &mut CriticalHitEvent<'_>) {
+        for module in modules() {
+            module.critical_hit(reborrow(&mut host), event);
+        }
+    }
+
+    fn living_incoming_damage(
+        &self,
+        level: &mut dyn HitHost,
+        event: &mut LivingIncomingDamageEvent<'_>,
+    ) -> Flow {
+        let mut flow = Flow::Continue;
+        for module in modules() {
+            if matches!(module.living_incoming_damage(level, event), Flow::Cancel) {
+                flow = Flow::Cancel;
+            }
+        }
+        flow
+    }
+
+    fn entity_tick_post(&self, mut host: HostSide<'_>, event: &mut EntityTickPostEvent<'_>) {
+        for module in modules() {
+            module.entity_tick_post(reborrow(&mut host), event);
+        }
+    }
+
+    fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
+        let mut flow = Flow::Continue;
+        for module in modules() {
+            if matches!(module.living_death(host, event), Flow::Cancel) {
+                flow = Flow::Cancel;
+            }
+        }
+        flow
+    }
+
+    fn can_player_sleep(&self, host: &mut dyn ServerHost, event: &mut CanPlayerSleepEvent<'_>) {
+        modules().for_each(|module| module.can_player_sleep(host, event));
+    }
+
+    fn player_toggle_flight(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerToggleFlightEvent<'_>,
+    ) -> Flow {
+        let mut flow = Flow::Continue;
+        for module in modules() {
+            if matches!(module.player_toggle_flight(host, event), Flow::Cancel) {
+                flow = Flow::Cancel;
+            }
+        }
+        flow
+    }
+
+    fn player_start_tracking(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerStartTrackingEvent<'_>,
+    ) {
+        modules().for_each(|module| module.player_start_tracking(host, event));
+    }
+
+    fn player_stop_tracking(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerStopTrackingEvent<'_>,
+    ) {
+        modules().for_each(|module| module.player_stop_tracking(host, event));
+    }
+
+    fn left_click_empty(&self, host: &mut dyn ClientHost, event: &mut LeftClickEmptyEvent) {
+        modules().for_each(|module| module.left_click_empty(host, event));
+    }
+
+    fn music(&self, host: &dyn ClientHost, event: &mut MusicEvent<'_>) {
+        modules().for_each(|module| module.music(host, event));
+    }
+
+    fn customize_boss_event_progress(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut CustomizeBossEventProgressEvent<'_>,
+    ) -> Flow {
+        first_cancel(|module| module.customize_boss_event_progress(host, event))
     }
 }

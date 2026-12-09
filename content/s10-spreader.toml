@@ -1,0 +1,30 @@
+# s10-spreader: Gaia Mana Spreader block, item, models and recipe (docs/slices/s10.md §4.1). The block entity type stays botania:mana_spreader.
+# Needs #botania:dragonstone_gems (s8-decor) and botania:life_essence (Gaia Spirit) from their lanes' manifests.
+description = "s10-spreader: Gaia Mana Spreader block, models, textures and recipe (docs/slices/s10.md §4.1)."
+
+blockstates = ["gaia_spreader"]
+block_models = ["gaia_spreader", "gaia_spreader_core", "gaia_spreader_scaffolding"]
+item_models = ["gaia_spreader"]
+items = ["gaia_spreader"]
+textures = [
+  "block/gaia_spreader_back", "block/gaia_spreader_core", "block/gaia_spreader_inside",
+  "block/gaia_spreader_outside", "block/gaia_spreader_side",
+  "block/gaia_spreader_scaffolding_bottom", "block/gaia_spreader_scaffolding_side", "block/gaia_spreader_scaffolding_top",
+]
+loot_blocks = ["gaia_spreader"]
+recipes = ["gaia_spreader"]
+lang = ["block.botania.gaia_spreader"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/axe"
+values = ["botania:gaia_spreader"]
+
+# Upstream's `BotaniaBlocks.gaiaSpreader` has the mana spreader's properties.
+[authored."data/botania/sunrise/block/gaia_spreader.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 2.0, hardness = 2.0, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:oak_planks" }
+state_properties = { has_scaffolding = { type = "boolean" } }
+default_state = { has_scaffolding = "false" }
+shapes = { default = [[0.125, 0.125, 0.125, 0.875, 0.875, 0.875]] }
+collision_shapes = { default = [[0.125, 0.125, 0.125, 0.875, 0.875, 0.875]] }

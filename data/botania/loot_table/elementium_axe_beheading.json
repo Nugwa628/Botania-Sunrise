@@ -305,6 +305,48 @@
         }
       ],
       "rolls": 1
+    },
+    {
+      "condition": {
+        "terms": [
+          {
+            "entity": "attacking_player",
+            "predicate": {
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": "botania:elementium_axe"
+                }
+              }
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "entity": "this",
+            "predicate": {
+              "minecraft:entity_type": "botania:doppleganger"
+            },
+            "type": "minecraft:entity_properties"
+          },
+          {
+            "enchanted_chance": {
+              "base": 0.1538,
+              "per_level_above_first": 0.0769,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.0769
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "name": "botania:gaia_head",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
     }
   ],
   "type": "minecraft:entity"

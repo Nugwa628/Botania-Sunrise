@@ -1,0 +1,575 @@
+== Botania in game: slice 10, commit 88b9d50, 2026-12-09T12:04Z, world BotaniaIngameS10Old in ~/code/botania-port/run/game-s10
+== phase 0: v0.9.0-alpha.1 builds in /tmp/botania-s10-old and saves the fixtures of §10.4
+  before: spreader10 mana cap 1000 rotation 180.0,0.0 lens botania:lens_speed
+  before: spreader14 redstone cap 1000 rotation 0.0,90.0 lens none
+  before: spreader18 elven cap 1000 rotation 90.0,0.0 lens none
+  before: pylon10 activated false
+  before: pylon14 activated false
+  before: chest fbd8abb6aba1 tablet 123456
+  before: pixies 0
+  before: bars 0
+  removed /tmp/botania-s10-old (target/ freed 419M)
+== phase 1: this build loads the old world
+  after:  spreader10 mana cap 1000 rotation 180.0,0.0 lens botania:lens_speed
+  after:  spreader14 redstone cap 1000 rotation 0.0,90.0 lens none
+  after:  spreader18 elven cap 1000 rotation 90.0,0.0 lens none
+  after:  pylon10 activated false
+  after:  pylon14 activated false
+  after:  chest fbd8abb6aba1 tablet 123456
+  after:  pixies 0
+  after:  bars 0
+PASS 10D4 spreader10 keeps its state (=spreader10 mana cap 1000 rotation 180.0,0.0 lens botania:lens_speed)
+PASS 10D4 spreader14 keeps its state (=spreader14 redstone cap 1000 rotation 0.0,90.0 lens none)
+PASS 10D4 spreader18 keeps its state (=spreader18 elven cap 1000 rotation 90.0,0.0 lens none)
+PASS 10D4 pylon10 keeps its state (=pylon10 activated false)
+PASS 10D4 pylon14 keeps its state (=pylon14 activated false)
+PASS 10D4 chest keeps its state (=chest fbd8abb6aba1 tablet 123456)
+PASS 10D4 pixies keeps its state (=pixies 0)
+PASS 10D4 bars keeps its state (=bars 0)
+PASS 10D4 spreader 10 holds at most 1000 (=60, want 0..1000)
+PASS 10D4 spreader 14 holds at most 1000 (=940, want 0..1000)
+PASS 10D4 spreader 18 holds at most 1000 (=1000, want 0..1000)
+PASS 10D4 and its capacity is still 1000, read from the block (=1000)
+PASS 10D4 the mana tablet keeps its 123456 (=123456)
+PASS 10D4 no botania:gaia boss bar exists after the start-up sweep (=0)
+SKIP 10D4 pixie type 0 and ArmorSet tests: the pixie's type and the set bonus are not readable on the old save; the unchanged chest hash covers the stacks
+== 10D1: the slice-10 content registers with jar names, textures, tags, loot and recipes
+PASS 10D1 no missing botania texture at load
+PASS 10D1 every botania standalone model loaded
+PASS 10D1 every botania tag binds with all its members
+PASS 10D1 27 slice-10 items are named (the wall head is a block with no item) (=27)
+PASS 10D1 /give botania:life_essence names it Gaia Spirit
+PASS 10D1 /give botania:gaia_ingot names it Gaia Spirit Ingot
+PASS 10D1 /give botania:gaia_pylon names it Gaia Pylon
+PASS 10D1 /give botania:gaia_spreader names it Gaia Mana Spreader
+PASS 10D1 /give botania:gaia_head names it Gaia Guardian's Head
+PASS 10D1 /give botania:record_gaia_1 names it Scathed Music Disc
+PASS 10D1 /give botania:record_gaia_2 names it Scathed Music Disc
+PASS 10D1 /give botania:thor_ring names it Ring of Thor
+PASS 10D1 /give botania:odin_ring names it Ring of Odin
+PASS 10D1 /give botania:loki_ring names it Ring of Loki
+PASS 10D1 /give botania:king_key names it Key of the King's Law
+PASS 10D1 /give botania:flugel_eye names it Eye of the Flügel
+PASS 10D1 /give botania:infinite_fruit names it The Fruit of Grisaia
+PASS 10D1 /give botania:dice names it Dice of Fate
+PASS 10D1 /give botania:terra_sword names it Terra Blade
+PASS 10D1 /give botania:terra_axe names it Terra Truncator
+PASS 10D1 /give botania:terra_pick names it Terra Shatterer
+PASS 10D1 /give botania:terrasteel_helmet names it Terrasteel Helmet
+PASS 10D1 /give botania:terrasteel_chestplate names it Terrasteel Chestplate
+PASS 10D1 /give botania:terrasteel_leggings names it Terrasteel Leggings
+PASS 10D1 /give botania:terrasteel_boots names it Terrasteel Boots
+PASS 10D1 /give botania:ancient_will_ahrim names it Will of Ahrim
+PASS 10D1 /give botania:ancient_will_dharok names it Will of Dharok
+PASS 10D1 /give botania:ancient_will_guthan names it Will of Guthan
+PASS 10D1 /give botania:ancient_will_karil names it Will of Karil
+PASS 10D1 /give botania:ancient_will_torag names it Will of Torag
+PASS 10D1 /give botania:ancient_will_verac names it Will of Verac
+PASS 10D1 botania:gaia_wall_head places
+PASS 10D1 the magic_landmine entity type spawns
+PASS 10D1 the magic_missile entity type spawns
+PASS 10D1 the babylon_weapon entity type spawns
+PASS 10D1 the Guardian type spawns
+PASS 10D1 the entity type names are the jar's (=4)
+PASS 10D1 14 slice-10 recipes ship (12 plain, the attach and tipping recipes dynamic) (=14)
+PASS 10D1 the recipe manager has botania:gaia_ingot (=yes)
+PASS 10D1 the recipe manager has botania:gaia_pylon (=yes)
+PASS 10D1 the recipe manager has botania:gaia_spreader (=yes)
+PASS 10D1 the recipe manager has botania:terra_sword (=yes)
+PASS 10D1 the recipe manager has botania:terra_axe (=yes)
+PASS 10D1 the recipe manager has botania:terra_pick (=yes)
+PASS 10D1 the recipe manager has botania:terrasteel_helmet (=yes)
+PASS 10D1 the recipe manager has botania:terrasteel_chestplate (=yes)
+PASS 10D1 the recipe manager has botania:terrasteel_leggings (=yes)
+PASS 10D1 the recipe manager has botania:terrasteel_boots (=yes)
+PASS 10D1 the recipe manager has botania:petal_apothecary/dandelifeon (=yes)
+PASS 10D1 the recipe manager has botania:petal_apothecary/shulk_me_not (=yes)
+PASS 10D1 beacon is in #botania:gaia_break_blacklist (=1)
+PASS 10D1 mana_pylon is in #botania:gaia_break_blacklist (=1)
+PASS 10D1 natura_pylon is in #botania:gaia_break_blacklist (=1)
+PASS 10D1 gaia_pylon is in #botania:gaia_break_blacklist (=1)
+PASS 10D1 botania:gaia_pylon is broken and drops itself (=1)
+PASS 10D1 botania:gaia_spreader is broken and drops itself (=1)
+PASS 10D1 botania:gaia_head is broken and drops itself (=1)
+== 10D2: the new recipes
+PASS 10D2 craft gaia_ingot -> 1 x botania:gaia_ingot (=1)
+PASS 10D2 craft gaia_pylon -> 1 x botania:gaia_pylon (=1)
+PASS 10D2 craft gaia_spreader -> 1 x botania:gaia_spreader (=1)
+PASS 10D2 craft terra_sword -> 1 x botania:terra_sword (=1)
+PASS 10D2 craft terra_axe -> 1 x botania:terra_axe (=1)
+PASS 10D2 the dandelifeon recipe uses life_essence
+PASS 10D2 exactly one recipe makes botania:dandelifeon (=1)
+PASS 10D2 the shulk_me_not recipe uses life_essence
+PASS 10D2 exactly one recipe makes botania:shulk_me_not (=1)
+== 10D3: the two Gaia discs play in a jukebox with their descriptions
+PASS 10D3 record_gaia_1 goes into the jukebox
+PASS 10D3 and it plays (ticks since the song started) (=44, want 1..100000)
+PASS 10D3 record_gaia_2 goes into the jukebox
+PASS 10D3 and it plays (ticks since the song started) (=44, want 1..100000)
+PASS 10D3 gaia_1 reads Kain Vinosec - Endure Emptiness
+PASS 10D3 gaia_2 reads Kain Vinosec - Fight For Quiescence
+PASS 10D3 the songs name botania:music.gaia1 and gaia2
+PASS 10D3 and gaia2
+== 10R1: refused with a stone block, on Peaceful, with three pylons, with a dirt block in the arena; nothing is spent
+PASS 10R1 a stone block, not a beacon: the ingot is kept (=2)
+PASS 10R1 a stone block, not a beacon: no Guardian (=0)
+PASS 10R1 Peaceful: the ingot is kept (=2)
+PASS 10R1 Peaceful: no Guardian (=0)
+PASS 10R1 Peaceful: the jar's message
+PASS 10R1 three pylons: the ingot is kept (=2)
+PASS 10R1 three pylons: no Guardian (=0)
+PASS 10R1 three pylons: the jar's message
+PASS 10R1 a dirt block in the arena: the ingot is kept (=2)
+PASS 10R1 a dirt block in the arena: no Guardian (=0)
+PASS 10R1 a dirt block in the arena: the jar's message
+PASS 10R1 a two-block hole in the floor: the ingot is kept (=2)
+PASS 10R1 a two-block hole in the floor: no Guardian (=0)
+PASS 10R1 a two-block hole in the floor: the jar's message
+SKIP 10R1 the three refusal messages are red (the chat colour is not read)
+== 10G6 control: with no Guardian a bed in the arena works
+PASS 10G6 control: the player sleeps (lies on the bed's head) with no Guardian about (=22.5, want 22.0..22.99)
+== 10R2: the ritual spends the ingot and a Guardian rises over 160 ticks
+PASS 10R2 one ingot is spent (=1)
+PASS 10R2 one Guardian of Gaia stands (=1)
+PASS 10R2 it appears at beacon + (0.5, 3, 0.5): x (=24.5, want 24.3..24.7)
+PASS 10R2 y (=103.0, want 102.8..103.3)
+PASS 10R2 z (=24.5, want 24.3..24.7)
+PASS 10R2 its health rose from 1 at about 2 a tick (=23, want 1..40)
+PASS 10R2 and it is invulnerable for about 160 ticks (=149, want 140..160)
+PASS 10R2 one player is counted and the arena is Guardian I (=1/false)
+PASS 10R2 its source is the beacon
+PASS 10R2 the boss bar "Guardian of Gaia" is shown (=1)
+PASS 10R2 while invulnerable a hit does nothing (it only gains health) (=35, want 26..37)
+PASS 10R2 it has gained health 80 ticks on (=194, want 135..320)
+PASS 10R2 and reaches 320 after 160 ticks (=320, want 318..320)
+PASS 10R2 invul is 0 again (=0)
+PASS 10R2 the bar's maximum is 100 x its health (=32000)
+PASS 10R2 and its value follows the health (=32000, want 31800..32000)
+== 10G1: a zombie's blow is refused; a 50-point player hit lands as 32; knockback; a teleport 4 ticks later
+PASS 10G1 a zombie's blow does nothing (=320)
+PASS 10G1 the player's hit lands as 32 (=32)
+PASS 10G1 it is knocked up (=0.5, want 0.1..0.6)
+PASS 10G1 and back (horizontal speed) (=0.7404345184378347, want 0.2..0.8)
+PASS 10G1 its teleport delay is set to 4 (=4)
+PASS 10G1 a second hit inside the 20 invulnerable ticks changes nothing (=32)
+PASS 10G1 four ticks later it has teleported
+PASS 10G1 and stands within 12 of the beacon (=5.75, want 0..12.6)
+== 10G3: the first teleport lays no landmines (it sets the flag); later ones 6; per-player Gaia pixies
+PASS 10G3 the first teleport lays no landmine (=0)
+PASS 10G3 and 0 to 2 Gaia pixies for the one player (=0, want 0..2)
+== 10G2: 20 teleports stay within 12 of the beacon; a player on the path takes 6; blocks along it are smashed
+  teleport 1: the player in the Guardian's way lost 0 health, 0 pixies, 6 mines
+  teleport 2: the player in the Guardian's way lost 8 health, 0 pixies, 6 mines
+  teleport 3: the player in the Guardian's way lost 8 health, 0 pixies, 6 mines
+  teleport 4: the player in the Guardian's way lost 0 health, 1 pixies, 6 mines
+  teleport 5: the player in the Guardian's way lost 8 health, 0 pixies, 6 mines
+  teleport 6: the player in the Guardian's way lost 8 health, 0 pixies, 6 mines
+  teleport 7: the player in the Guardian's way lost 0 health, 1 pixies, 6 mines
+  teleport 8: the player in the Guardian's way lost 8 health, 0 pixies, 6 mines
+  teleport 9: the player in the Guardian's way lost 8 health, 0 pixies, 6 mines
+  teleport 10: the player in the Guardian's way lost 0 health, 0 pixies, 6 mines
+  teleport 11: the player in the Guardian's way lost 8 health, 0 pixies, 6 mines
+  teleport 12: the player in the Guardian's way lost 8 health, 0 pixies, 6 mines
+  teleport 13: the player in the Guardian's way lost 0 health, 1 pixies, 6 mines
+  teleport 14: the player in the Guardian's way lost 6 health, 0 pixies, 6 mines
+  teleport 15: the player in the Guardian's way lost 8 health, 0 pixies, 6 mines
+  teleport 16: the player in the Guardian's way lost 0 health, 0 pixies, 6 mines
+  teleport 17: the player in the Guardian's way lost 6 health, 0 pixies, 6 mines
+  teleport 18: the player in the Guardian's way lost 8 health, 0 pixies, 6 mines
+  teleport 19: the player in the Guardian's way lost 0 health, 1 pixies, 6 mines
+  teleport 20: the player in the Guardian's way lost 6 health, 0 pixies, 6 mines
+PASS 10G2 20 teleports were taken (=20)
+PASS 10G2 the Guardian stood within 12 of the beacon after every one (=0)
+PASS 10G2 a path through the player cost about 6 (4 to 9), nothing else (=0)
+PASS 10G2 and most of the 20 crossings landed (the destination is random: about 7 in 10) (=13, want 9..20)
+PASS 10G3 across the 20 teleports 120 landmines were laid (=120, want 100..130)
+PASS 10G3 and at most 4 Gaia pixies came per teleport (the ceiling of the path test keeps most from spawning) (=4, want 0..80)
+PASS 10G2 a stone beside its path is smashed (=0)
+== 10G6: pulled back at 12, beacon buffs removed, no sleeping, it vanishes with no players
+PASS 10G6 13 blocks out the player is pulled back inside 12 of the beacon (=10.37, want 0..12.5)
+PASS 10G6 a 10 second Jump Boost (not a beacon buff) is kept (=1)
+PASS 10G6 survival: flight is off
+SKIP 10G6 starting flight in survival is cancelled: no command grants flight in survival
+PASS 10G6 a creative player keeps flight (=1)
+PASS 10G6 sleeping in a bed inside the live arena fails (the player stays where it stood) (=24.5, want 23.2..25.8)
+== 10G8: the boss bar during the fight
+PASS 10G8 the bar is listed during the fight (=1)
+PASS 10G8 its value is health x 100 (=18800, want 18500..19100)
+PASS 10G8 and one player sees it (=1)
+SKIP 10G8 the bar's colour is pink (bossbar get has no colour query)
+== 10G4: below 20 % it rises, is invulnerable and 900 ticks of mob waves follow
+PASS 10G4 it has risen (y gained) (=4.000000000000057, want 2..6)
+PASS 10G4 and a hit changes nothing while the waves run (=60)
+PASS 10G4 a wave brought at least 3 mobs (the largest count seen) (=8, want 3..80)
+PASS 10G4 every wave zombie had Fire Resistance (=0)
+== 10G7: the waves end; the kill drops Spirit for the killer, clears Wither, mines and pixies
+PASS 10G7 the wave counter has run out (=0)
+PASS 10G7 the killer's Spirit is 8 (6 + 2) (=8)
+PASS 10G7 Wither is cleared from the player (=0)
+PASS 10G7 the Guardian, its mines and pixies are gone (=0/0/0)
+PASS 10G8 the boss bar is gone after the death (=0)
+  Endure Emptiness discs dropped (a 20 % chance, not asserted): 1
+== 10G7: /kill during the waves drops nothing
+PASS 10G7 a Guardian killed during the waves drops nothing (=0)
+== 10G6: with no player near, the Guardian vanishes
+PASS 10G6 left alone it is discarded (=0)
+PASS 10G8 and its bar is gone (=0)
+== 10R3: a Gaia Spirit Ingot summons Guardian II; 10X1: the body is not a zombie's
+PASS 10R3 one Guardian (=1)
+PASS 10R3 hard mode, armour 15 and 320 maximum health for one player (=true/15/320)
+PASS 10X1 it is not in #minecraft:zombies (=0)
+PASS 10X1 not a baby (=0)
+PASS 10X1 and holds and wears nothing
+PASS 10X1 and daylight does not set it alight (=0, want -1..0)
+PASS 10X3 the boss bar is a vanilla custom bar (=1)
+== 10G5: Guardian II fires missiles on 4 of every 15 ticks
+PASS 10G5 at least one missile was in flight over 64 ticks (=8, want 1..40)
+PASS 10G5 and an evil missile hit the player for 12 (one tick's health drop of 11 to 13) (=3, want 1..40)
+== 10G7: Guardian II drops 16 Spirit, a will, runes, a bound dice; 10X4: no Slice 13 drops
+PASS 10G7 Guardian II's wave counter has run out (=0)
+PASS 10G7 the killer's Spirit is 16 (10 + 6) (=16)
+PASS 10G7 one Ancient Will (=1)
+PASS 10G7 runes (1 to 6 rolls of 2 to 4) (=3, want 2..24)
+PASS 10G7 and one Dice of Fate (=1)
+PASS 10G7 bound to the player who killed it (="a43407d7-c02e-3fba-8f23-02498608c75a")
+PASS 10X4 botania:black_lotus does not exist yet
+PASS 10X4 botania:blacker_lotus does not exist yet
+PASS 10X4 botania:overgrowth_seed does not exist yet
+PASS 10X4 botania:pinkinator does not exist yet
+== 10G10: the Guardian draws as a player; the arena ring
+  screenshot: tests/results/s10-guardian.png
+  screenshot: tests/results/s10-arena-empty.png
+PASS 10G10 the Guardian and its arena draw over the empty ground (132710 px differ)
+SKIP 10G10 visual: a player-shaped model with the viewer's skin, the pixie's Gaia look, the Gaia music (tests/results/s10-guardian.png)
+== 10G9: an elementium axe kill drops a Gaia head at about 7.69 %
+PASS 10G9 control: an iron axe takes no Gaia head from 50 Guardians (=0)
+PASS 10G9 the elementium axe took 4 to 28 heads from 200 Guardians (7.69 % = 15) (=15, want 4..28)
+== 10E1: a landmine strikes after 55 ticks: 10 damage, Blindness, Wither III
+PASS 10E1 after 50 ticks the mine waits and the player is unhurt (=1/1000)
+PASS 10E1 it dealt 10 magic damage (and a Wither tick) (=12, want 10..12)
+PASS 10E1 Blindness and Wither amplifier 2 are on the player (=1/1)
+PASS 10E1 and the mine is gone (=0)
+== 10E2: a good missile hits a mob for 7 (the evil one's 12 on a player is read in 10G5: a summoned missile has no evil flag)
+PASS 10E2 a good missile hurt the zombie by 7 (=13)
+== 10B1: the Gaia spreader holds 6 400 and fires a 640 burst
+PASS 10B1 the readout shows the gaia variant and a capacity of 6400 (=gaia/6400)
+PASS 10B1 640 mana fire as one burst of 640 (the spreader is empty) (=0)
+PASS 10B1 which lands in the pool (=640)
+PASS 10B1 7000 is clamped to the 6400 capacity (=6400)
+  screenshot: tests/results/s10-gaia-spreader.png
+SKIP 10B1 colour 0x20FF20, loss 120 / 20.0 and motion 2.0 are not read in game; the model is in tests/results/s10-gaia-spreader.png
+== 10B2: the Gaia pylon: enchanting power 15, lit beside a portal core
+PASS 10B2 one Gaia Pylon (15 power) reaches level 30 (=30)
+PASS 10B2 control: a lone pylon is dark (=false)
+PASS 10B2 beside a portal core it stays dark: only the portal's Natura scan lights a pylon, a Gaia pylon is never lit (=false)
+PASS 10B2 and its readout names the Gaia variant
+  screenshot: tests/results/s10-gaia-pylon.png
+SKIP 10B2 visual: the pink particles and the model (tests/results/s10-gaia-pylon.png)
+== 10B3: the Gaia head places on a floor and a wall and can be worn
+PASS 10B3 on a floor it places as gaia_head
+PASS 10X10 on a wall the item places vanilla's wall head (no wall form pairing for a mod skull)
+PASS 10B3 and it is worn on the head (=botania:gaia_head)
+  screenshot: tests/results/s10-gaia-head.png
+SKIP 10B3 visual: the head with the viewer's skin (tests/results/s10-gaia-head.png)
+== 10K1: relics bind to their first holder; the wrong player takes 2 relic damage every 10 ticks
+PASS 10K1 an unbound relic binds to the player holding it (="a43407d7-c02e-3fba-8f23-02498608c75a")
+PASS 10K1 the readout names the owner
+PASS 10K1 another player's relic costs 8 health over 40 ticks (2 every 10) (=10, want 6..10)
+PASS 10K1 a creative holder takes none (=0)
+SKIP 10K1 tooltip lines (unbound, soulbound to NAME, not yours) are drawn client side
+== 10K2: the Ring of Odin: +20 health, no fire, immune to fall and drowning (carried in the main inventory, 10X6)
+PASS 10K2 control: 1000 maximum health (=1000)
+PASS 10K2 control: fall damage hurts (=5)
+PASS 10K2 control: lava sets the player alight (=300, want 1..100000)
+PASS 10K2 the ring (slot 20, not in the hand) adds 20 health (=1020)
+PASS 10K2 fall and drowning damage are cancelled (=0)
+PASS 10X6 and the fire is put out (=-20, want -100..0)
+PASS 10K2 without the ring the 20 health go again (=1000)
+PASS 10K2 another player's ring gives nothing (=1000)
+== 10K4: the Ring of Loki: cursors, placing on every cursor for mana, breaking on every cursor
+  screenshot: tests/results/s10-loki-cursors.png
+PASS 10K4 a sneaking click with a block places it at every cursor offset (=1/1)
+PASS 10K4 the blocks come from the stack (2 placed, one per cursor) (=2)
+PASS 10K4 and cost mana from the tablet (=2, want 1..400000)
+PASS 10K4 a sneaking Terra Shatterer breaks on every cursor (=0/0/0)
+SKIP 10K4 the 1023-cursor limit message and the wireframe are not driven
+== 10K5: the Key of the King's Law: 20 weapons for 150 mana each, fired at the look target for 20 damage
+PASS 10K5 20 weapons cost 3000 mana (=3000)
+PASS 10K5 the zombie fell to the weapons (20 damage: dead or gone) (=down)
+PASS 10K5 and the power-3 explosion left the ground whole (ExplosionInteraction None) (=1)
+  screenshot: tests/results/s10-babylon-weapons.png
+PASS 10K5 the charging weapons are drawn (gold weapon and rune pixels in the frame: 16633)
+== 10K6: the Eye of the Flügel binds a block and teleports for distance x 10 mana
+PASS 10K6 sneaking on a block saves a target
+PASS 10K6 it teleports onto the bound block (x) (=24.5, want 24.0..24.9)
+PASS 10K6 and on top of it (y: arrived 0.5 above, then settled) (=101.0, want 101.0..101.6)
+PASS 10K6 for about 10 mana per block of the 20 away (=208, want 150..260)
+== 10K7: the Fruit of Grisaia feeds a hungry player for 500 mana per tick
+PASS 10K7 a hungry player's food rose (was 0) (=14, want 1..20)
+PASS 10K7 it cost whole multiples of 500 mana (=0)
+PASS 10K7 and some mana (=18000, want 500..100000)
+PASS 10K7 a full player pays nothing (=0)
+== 10K8: the Dice of Fate becomes a missing relic, bound; with all six a gift roll
+PASS 10K8 the dice is used up (=0)
+PASS 10K8 and became exactly one relic (=1)
+PASS 10K8 and the chat says what it rolled
+PASS 10K8 with all six held the dice is still used up (=0)
+PASS 10K8 and a dice/roll gift arrived (distinct stacks held) (=9, want 7..40)
+PASS 10K8 another player's dice does nothing (=2)
+== 10T1: the Terra Blade's full-charge swing fires a burst that deals 8 to the first mob
+PASS 10T1 the first zombie lost 8 health (=12)
+PASS 10T1 the burst stopped at it: the zombie behind is unhurt (=20)
+PASS 10T1 the swing cost 1 durability (=1)
+PASS 10T1 the swing sound (the client heard botania:terrablade) (=1, want 1..1)
+== 10T2, 10K3: the Terra Shatterer: ranks by mana, the toggle, the area by rank and with a Ring of Thor
+PASS 10T2 mana 0 is rank D (=D)
+PASS 10T2 mana 10000 is rank C (=C)
+PASS 10T2 mana 1500000 is rank B (=B)
+PASS 10T2 mana 15000000 is rank A (=A)
+PASS 10T2 mana 150000000 is rank S (=S)
+PASS 10T2 mana 1500000000 is rank SS (=SS)
+PASS 10T2 a rank D pick cannot be enabled (=false)
+PASS 10T2 a rank B pick toggles on with sneak and use (=true)
+PASS 10T2 and off again (=false)
+PASS 10T2 rank C breaks 1 block (range 0) (=1)
+PASS 10T2 rank B breaks 3 x 3 (=9)
+PASS 10T2 rank A breaks 5 x 5 (=25)
+PASS 10T2 rank S breaks 7 x 7 (=49)
+PASS 10K3 rank B with a Ring of Thor counts as A: 5 x 5 (=25)
+  layers below the clicked one after the last break (informational): 144/169
+PASS 10T2 an enabled rank B pick drains its level in mana per tick (about 40 over 20 ticks) (=48, want 30..60)
+  (rank B drain is read with the pick enabled; the toggle sound botania:terra_pick_mode is not asserted)
+PASS 10T2 SETUP the pool outputs (=true)
+PASS 10T2 a pool charges a dropped pick (=44000, want 1..100000)
+SKIP 10T2 rarity (UNCOMMON, RARE, EPIC by rank) and the four models: visual
+== 10T3: the mana-upgrade recipe keeps the tablet's mana; tipping makes it delete disposable drops
+PASS 10T3 the mana upgrade -> 1 x botania:terra_pick (=1)
+PASS 10T3 the Shatterer carries the tablet's 500000 mana (=500000)
+PASS 10T3 control: an untipped pick's stone drops cobblestone (=1)
+PASS 10T3 tipping -> 1 x botania:terra_pick (=1)
+PASS 10T3 the readout says tipped
+PASS 10T3 a tipped pick deletes the cobblestone (=0)
+== 10T4: the Terra Truncator fells a tree and a 40-log row stops 32 out
+PASS 10T4 a whole tree stood (logs and leaves counted) (=79, want 40..200)
+PASS 10T4 and every log and leaf of it fell (=0)
+PASS 10T4 of a 40-log row 30 to 34 fell (start range 32) (=32, want 30..34)
+SKIP 10T4 the pace of 10 blocks per tick is not observable without freezing the client's break
+== 10T5: tier stats and mana repair
+PASS 10T5 the Terra Blade's attack damage (3 + 4 + 1) (=8, want 7..9)
+PASS 10T5 an inventory tablet repairs a damaged Truncator (=0, want 0..99)
+PASS 10T5 at 200 mana per point (twice the wear cost) (=20000)
+== 10A1: terrasteel armour: stats and the four upgrade recipes keep enchantments and damage
+PASS 10A1 the full set gives armour 20 (=20)
+PASS 10A1 toughness 12 (3 a piece) (=12)
+PASS 10A1 and knockback resistance 1.0 (defence / 20 a piece) (=1, want 0.99..1.01)
+PASS 10A1 terrasteel_helmet from the manasteel piece -> 1 x botania:terrasteel_helmet (=1)
+PASS 10A1 the helmet keeps Protection III
+PASS 10A1 and its 11 damage (=11)
+PASS 10A1 terrasteel_chestplate from the manasteel piece -> 1 x botania:terrasteel_chestplate (=1)
+PASS 10A1 the chestplate keeps Protection III
+PASS 10A1 and its 11 damage (=11)
+PASS 10A1 terrasteel_leggings from the manasteel piece -> 1 x botania:terrasteel_leggings (=1)
+PASS 10A1 the leggings keeps Protection III
+PASS 10A1 and its 11 damage (=11)
+PASS 10A1 terrasteel_boots from the manasteel piece -> 1 x botania:terrasteel_boots (=1)
+PASS 10A1 the boots keeps Protection III
+PASS 10A1 and its 11 damage (=11)
+PASS 10A1 a worn piece repairs from the inventory tablet (damage left of 100) (=0, want 0..99)
+  screenshot: tests/results/s10-terrasteel.png
+SKIP 10A1 visual: TerrasteelArmorModel on an armour stand (tests/results/s10-terrasteel.png)
+== 10A2: the set bonus: 20 % discount, regeneration, 10 mana every 10 ticks to mana items
+PASS 10A2 control: the fruit costs whole 500s (=0)
+PASS 10A2 with the set it costs whole 400s (20 % off), within the set's own gain of 50 (net 15950, remainder 0) (=0, want -25..25)
+PASS 10A2 and it ran (=15950, want 300..100000)
+PASS 10A2 a tablet in the inventory gains 10 mana every 10 ticks (about 100 in 100) (=100, want 70..130)
+PASS 10A2 control: no set, no healing (=950)
+SKIP 10A2 regeneration: food could not be set between 1 and 17 (read 20)
+SKIP 10A2 the set tooltip (Will of the Ancients) is drawn client side
+== 10A3: wills attach to the helmet, one of each, and act on a critical hit
+PASS 10A3 the helmet lists Dharok
+PASS 10A3 and Karil
+PASS 10A3 a second Dharok is not added (one of each) (=1)
+PASS 10A3 control: a standing blow gives no Wither (not a critical hit) (=0)
+PASS 10A3 a critical hit with Karil gives the zombie Wither (up to 4 falls tried) (=1)
+SKIP 10X7 will effects ride the attack record: the critical-hit event's own attacker is not observable
+== 10L1: the slice-10 Lexica entries, the Gaia spreader pages and the two apothecary pages
+PASS 10L1 14 slice-10 entries (=14)
+PASS 10L1 the book ships alfhomancy/gaia_ritual
+PASS 10L1 the book ships alfhomancy/gaia_ritual_hardmode
+PASS 10L1 the book ships alfhomancy/relics
+PASS 10L1 the book ships alfhomancy/relic_info
+PASS 10L1 the book ships alfhomancy/thor_ring
+PASS 10L1 the book ships alfhomancy/odin_ring
+PASS 10L1 the book ships alfhomancy/loki_ring
+PASS 10L1 the book ships alfhomancy/king_key
+PASS 10L1 the book ships alfhomancy/flugel_eye
+PASS 10L1 the book ships alfhomancy/infinite_fruit
+PASS 10L1 the book ships tools/terra_sword
+PASS 10L1 the book ships tools/terra_pick
+PASS 10L1 the book ships tools/terra_axe
+PASS 10L1 the book ships tools/terrasteel_armor
+PASS 10L1 the dreamwood spreader entry has the Gaia spreader pages
+PASS 10L1 the dandelifeon entry has its apothecary recipe page
+PASS 10L1 the shulk_me_not entry has its apothecary recipe page
+PASS 10L1 no book file was skipped at load
+  screenshot: tests/results/s10-book-alfhomancy-gaia_ritual-list.png
+  screenshot: tests/results/s10-book-alfhomancy-gaia_ritual-0.png
+PASS 10L1 alfhomancy/gaia_ritual opens from the book
+  screenshot: tests/results/s10-book-alfhomancy-gaia_ritual-1.png
+  screenshot: tests/results/s10-book-alfhomancy-gaia_ritual-2.png
+  screenshot: tests/results/s10-book-alfhomancy-gaia_ritual-3.png
+  screenshot: tests/results/s10-book-alfhomancy-gaia_ritual_hardmode-list.png
+  screenshot: tests/results/s10-book-alfhomancy-gaia_ritual_hardmode-0.png
+PASS 10L1 alfhomancy/gaia_ritual_hardmode opens from the book
+  screenshot: tests/results/s10-book-alfhomancy-gaia_ritual_hardmode-1.png
+  screenshot: tests/results/s10-book-alfhomancy-gaia_ritual_hardmode-2.png
+  screenshot: tests/results/s10-book-alfhomancy-gaia_ritual_hardmode-3.png
+  screenshot: tests/results/s10-book-alfhomancy-relics-list.png
+  screenshot: tests/results/s10-book-alfhomancy-relics-0.png
+PASS 10L1 alfhomancy/relics opens from the book
+  screenshot: tests/results/s10-book-alfhomancy-relics-1.png
+  screenshot: tests/results/s10-book-alfhomancy-relics-2.png
+  screenshot: tests/results/s10-book-alfhomancy-relics-3.png
+  screenshot: tests/results/s10-book-alfhomancy-relic_info-list.png
+  screenshot: tests/results/s10-book-alfhomancy-relic_info-0.png
+PASS 10L1 alfhomancy/relic_info opens from the book
+  screenshot: tests/results/s10-book-alfhomancy-relic_info-1.png
+  screenshot: tests/results/s10-book-alfhomancy-relic_info-2.png
+  screenshot: tests/results/s10-book-alfhomancy-relic_info-3.png
+  screenshot: tests/results/s10-book-alfhomancy-thor_ring-list.png
+  screenshot: tests/results/s10-book-alfhomancy-thor_ring-0.png
+PASS 10L1 alfhomancy/thor_ring opens from the book
+  screenshot: tests/results/s10-book-alfhomancy-thor_ring-1.png
+  screenshot: tests/results/s10-book-alfhomancy-thor_ring-2.png
+  screenshot: tests/results/s10-book-alfhomancy-thor_ring-3.png
+  screenshot: tests/results/s10-book-alfhomancy-odin_ring-list.png
+  screenshot: tests/results/s10-book-alfhomancy-odin_ring-0.png
+PASS 10L1 alfhomancy/odin_ring opens from the book
+  screenshot: tests/results/s10-book-alfhomancy-odin_ring-1.png
+  screenshot: tests/results/s10-book-alfhomancy-odin_ring-2.png
+  screenshot: tests/results/s10-book-alfhomancy-odin_ring-3.png
+  screenshot: tests/results/s10-book-alfhomancy-loki_ring-list.png
+  screenshot: tests/results/s10-book-alfhomancy-loki_ring-0.png
+PASS 10L1 alfhomancy/loki_ring opens from the book
+  screenshot: tests/results/s10-book-alfhomancy-loki_ring-1.png
+  screenshot: tests/results/s10-book-alfhomancy-loki_ring-2.png
+  screenshot: tests/results/s10-book-alfhomancy-loki_ring-3.png
+  screenshot: tests/results/s10-book-alfhomancy-king_key-list.png
+  screenshot: tests/results/s10-book-alfhomancy-king_key-0.png
+PASS 10L1 alfhomancy/king_key opens from the book
+  screenshot: tests/results/s10-book-alfhomancy-king_key-1.png
+  screenshot: tests/results/s10-book-alfhomancy-king_key-2.png
+  screenshot: tests/results/s10-book-alfhomancy-king_key-3.png
+  screenshot: tests/results/s10-book-alfhomancy-flugel_eye-list.png
+  screenshot: tests/results/s10-book-alfhomancy-flugel_eye-0.png
+PASS 10L1 alfhomancy/flugel_eye opens from the book
+  screenshot: tests/results/s10-book-alfhomancy-flugel_eye-1.png
+  screenshot: tests/results/s10-book-alfhomancy-flugel_eye-2.png
+  screenshot: tests/results/s10-book-alfhomancy-flugel_eye-3.png
+  screenshot: tests/results/s10-book-alfhomancy-infinite_fruit-list.png
+  screenshot: tests/results/s10-book-alfhomancy-infinite_fruit-0.png
+PASS 10L1 alfhomancy/infinite_fruit opens from the book
+  screenshot: tests/results/s10-book-alfhomancy-infinite_fruit-1.png
+  screenshot: tests/results/s10-book-alfhomancy-infinite_fruit-2.png
+  screenshot: tests/results/s10-book-alfhomancy-infinite_fruit-3.png
+  screenshot: tests/results/s10-book-tools-terra_sword-list.png
+  screenshot: tests/results/s10-book-tools-terra_sword-0.png
+PASS 10L1 tools/terra_sword opens from the book
+  screenshot: tests/results/s10-book-tools-terra_sword-1.png
+  screenshot: tests/results/s10-book-tools-terra_sword-2.png
+  screenshot: tests/results/s10-book-tools-terra_sword-3.png
+  screenshot: tests/results/s10-book-tools-terra_pick-list.png
+  screenshot: tests/results/s10-book-tools-terra_pick-0.png
+PASS 10L1 tools/terra_pick opens from the book
+  screenshot: tests/results/s10-book-tools-terra_pick-1.png
+  screenshot: tests/results/s10-book-tools-terra_pick-2.png
+  screenshot: tests/results/s10-book-tools-terra_pick-3.png
+  screenshot: tests/results/s10-book-tools-terra_axe-list.png
+  screenshot: tests/results/s10-book-tools-terra_axe-0.png
+PASS 10L1 tools/terra_axe opens from the book
+  screenshot: tests/results/s10-book-tools-terra_axe-1.png
+  screenshot: tests/results/s10-book-tools-terra_axe-2.png
+  screenshot: tests/results/s10-book-tools-terra_axe-3.png
+  screenshot: tests/results/s10-book-tools-terrasteel_armor-list.png
+  screenshot: tests/results/s10-book-tools-terrasteel_armor-0.png
+PASS 10L1 tools/terrasteel_armor opens from the book
+  screenshot: tests/results/s10-book-tools-terrasteel_armor-1.png
+  screenshot: tests/results/s10-book-tools-terrasteel_armor-2.png
+  screenshot: tests/results/s10-book-tools-terrasteel_armor-3.png
+  screenshot: tests/results/s10-book-mana-dreamwood_spreader-list.png
+  screenshot: tests/results/s10-book-mana-dreamwood_spreader-0.png
+PASS 10L1 mana/dreamwood_spreader opens from the book
+  screenshot: tests/results/s10-book-mana-dreamwood_spreader-1.png
+  screenshot: tests/results/s10-book-mana-dreamwood_spreader-2.png
+  screenshot: tests/results/s10-book-mana-dreamwood_spreader-3.png
+SKIP 10L1 visual: jar text, the ritual multiblock page as text and the Gaia spreader pages (tests/results/s10-book-*.png)
+== 10X: the deliberate differences that can be observed
+PASS 10X5 no Guardian, relic or rank advancement ships (=0)
+PASS 10X8 botania:flight_tiara is not in this slice
+PASS 10X8 botania:star_sword is not in this slice
+PASS 10X8 botania:thunder_sword is not in this slice
+PASS 10X8 botania:ender_air_bottle is not in this slice
+PASS 10X9 gaia_guardian carries no custom loot condition or function
+PASS 10X9 gaia_guardian_2 carries no custom loot condition or function
+SKIP 10X2 the doppleganger core shader is not available to a mod (G4): the model draws without it
+SKIP 10X7 will effects ride the attack record, not the critical hit's own attacker: not observable
+== 10G8: the boss bar survives a save and reload mid-fight; a stray botania:gaia_ bar is swept
+  before the restart: Guardian health 300, bars: 1 Guardian, 1 orphan
+== phase 2: the same world relaunched
+PASS 10G8 the Guardian is back after the reload (=1)
+PASS 10G8 with exactly one boss bar of its own (=1)
+PASS 10G8 and the orphan bar was swept (=0)
+PASS 10G8 it kept its health (=300, want 295..340)
+PASS 10G8 and its state (mobSpawnTicks 900, Guardian I) (=900/false)
+PASS 10G8 killed, its bar is removed (=0)
+PASS 10D1 no missing botania texture over the whole run
+== rows
+ROW 10D1 ok       pass=58 fail=0 skip=0
+ROW 10D2 ok       pass=9 fail=0 skip=0
+ROW 10D3 ok       pass=8 fail=0 skip=0
+ROW 10D4 ok       pass=14 fail=0 skip=1
+ROW 10R1 ok       pass=14 fail=0 skip=1
+ROW 10R2 ok       pass=16 fail=0 skip=0
+ROW 10R3 ok       pass=2 fail=0 skip=0
+ROW 10G1 ok       pass=8 fail=0 skip=0
+ROW 10G2 ok       pass=5 fail=0 skip=0
+ROW 10G3 ok       pass=4 fail=0 skip=0
+ROW 10G4 ok       pass=4 fail=0 skip=0
+ROW 10G5 ok       pass=2 fail=0 skip=0
+ROW 10G6 ok       pass=7 fail=0 skip=1
+ROW 10G7 ok       pass=11 fail=0 skip=0
+ROW 10G8 ok       pass=11 fail=0 skip=1
+ROW 10G9 ok       pass=2 fail=0 skip=0
+ROW 10G10 ok       pass=1 fail=0 skip=1
+ROW 10E1 ok       pass=4 fail=0 skip=0
+ROW 10E2 ok       pass=1 fail=0 skip=0
+ROW 10B1 ok       pass=4 fail=0 skip=1
+ROW 10B2 ok       pass=4 fail=0 skip=1
+ROW 10B3 ok       pass=2 fail=0 skip=1
+ROW 10K1 ok       pass=4 fail=0 skip=1
+ROW 10K2 ok       pass=7 fail=0 skip=0
+ROW 10K3 ok       pass=1 fail=0 skip=0
+ROW 10K4 ok       pass=4 fail=0 skip=1
+ROW 10K5 ok       pass=4 fail=0 skip=0
+ROW 10K6 ok       pass=4 fail=0 skip=0
+ROW 10K7 ok       pass=4 fail=0 skip=0
+ROW 10K8 ok       pass=6 fail=0 skip=0
+ROW 10T1 ok       pass=4 fail=0 skip=0
+ROW 10T2 ok       pass=16 fail=0 skip=1
+ROW 10T3 ok       pass=6 fail=0 skip=0
+ROW 10T4 ok       pass=3 fail=0 skip=1
+ROW 10T5 ok       pass=3 fail=0 skip=0
+ROW 10A1 ok       pass=16 fail=0 skip=1
+ROW 10A2 ok       pass=5 fail=0 skip=2
+ROW 10A3 ok       pass=5 fail=0 skip=0
+ROW 10L1 ok       pass=34 fail=0 skip=1
+ROW 10X1 ok       pass=4 fail=0 skip=0
+ROW 10X2 skipped  pass=0 fail=0 skip=1
+ROW 10X3 ok       pass=1 fail=0 skip=0
+ROW 10X4 ok       pass=4 fail=0 skip=0
+ROW 10X5 ok       pass=1 fail=0 skip=0
+ROW 10X6 ok       pass=1 fail=0 skip=0
+ROW 10X7 skipped  pass=0 fail=0 skip=2
+ROW 10X8 ok       pass=4 fail=0 skip=0
+ROW 10X9 ok       pass=2 fail=0 skip=0
+RESULT pass=335 fail=0 skip=19

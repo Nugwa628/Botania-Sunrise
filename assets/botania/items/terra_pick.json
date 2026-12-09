@@ -1,0 +1,30 @@
+{
+  "model": {
+    "on_false": {
+      "on_false": {
+        "model": "botania:item/terra_pick",
+        "type": "minecraft:model"
+      },
+      "on_true": {
+        "model": "botania:item/terra_pick_active",
+        "type": "minecraft:model"
+      },
+      "property": "botania:enabled",
+      "type": "minecraft:condition"
+    },
+    "on_true": {
+      "on_false": {
+        "model": "botania:item/terra_pick_tipped",
+        "type": "minecraft:model"
+      },
+      "on_true": {
+        "model": "botania:item/terra_pick_tipped_active",
+        "type": "minecraft:model"
+      },
+      "property": "botania:enabled",
+      "type": "minecraft:condition"
+    },
+    "property": "botania:tipped",
+    "type": "minecraft:condition"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "category": "alfhomancy",
+  "icon": "botania:gaia_ingot",
+  "name": "botania.entry.gaiaRitualHardmode",
+  "pages": [
+    {
+      "text": "botania.page.gaiaRitualHardmode0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.gaiaRitualHardmode1",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:gaia_ingot"
+      ],
+      "text": "botania.page.gaiaRitualHardmode2",
+      "type": "crafting"
+    }
+  ]
+}

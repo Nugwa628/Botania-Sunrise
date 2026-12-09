@@ -41,6 +41,13 @@
     },
     {
       "recipes": [
+        "botania:petal_apothecary/dandelifeon"
+      ],
+      "text": "botania.page.dandelifeon8",
+      "type": "petal_apothecary"
+    },
+    {
+      "recipes": [
         "botania:cell_block"
       ],
       "text": "botania.page.dandelifeon9",

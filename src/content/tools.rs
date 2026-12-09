@@ -14,6 +14,7 @@ use mod_api::{
     serde_json::{Value, json},
 };
 
+use crate::content::terra_tools::pick;
 use crate::mana_item::{self, ARMOR_SLOTS, OFFHAND_SLOT};
 use crate::module::BotaniaModule;
 
@@ -23,6 +24,8 @@ const MANASTEEL_MANA: i32 = 60;
 const SHEARS_MANA: i32 = 30;
 /// `VitreousPickaxeItem.MANA_PER_DAMAGE`.
 const GLASS_MANA: i32 = 160;
+/// `TerraShattererItem` / `TerraTruncatorItem` / `TerraBladeItem` `MANA_PER_DAMAGE`.
+const TERRA_MANA: i32 = 100;
 /// `MPick:80`: the pick's cooldown after placing a torch.
 const PLACE_COOLDOWN_TICKS: i32 = 5;
 
@@ -102,7 +105,7 @@ struct ToolSpec {
     role: Role,
 }
 
-const TOOLS: [ToolSpec; 13] = [
+const TOOLS: [ToolSpec; 16] = [
     ToolSpec {
         id: "botania:manasteel_pick",
         mana_per_damage: MANASTEEL_MANA,
@@ -168,6 +171,21 @@ const TOOLS: [ToolSpec; 13] = [
         id: "botania:elementium_shears",
         mana_per_damage: SHEARS_MANA,
         role: Role::Shears,
+    },
+    ToolSpec {
+        id: "botania:terra_pick",
+        mana_per_damage: TERRA_MANA,
+        role: Role::Torch,
+    },
+    ToolSpec {
+        id: "botania:terra_axe",
+        mana_per_damage: TERRA_MANA,
+        role: Role::Torch,
+    },
+    ToolSpec {
+        id: "botania:terra_sword",
+        mana_per_damage: TERRA_MANA,
+        role: Role::Plain,
     },
 ];
 
@@ -419,6 +437,8 @@ fn moisten(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
 struct ToolPart {
     mana_per_damage: i32,
     role: Role,
+    /// The Terra Shatterer: a sneaking use at rank C or above is the pick's own toggle, not a torch.
+    ranked_pick: bool,
 }
 
 #[mod_api::sunrise_part]
@@ -489,6 +509,12 @@ impl ItemPart for ToolPart {
         match host {
             HostSide::Client(host) => {
                 let player = host.local_player()?;
+                if self.ranked_pick
+                    && player.entity().is_shift_key_down(&*host) == Some(true)
+                    && pick::stack_rank(event.stack) > 0
+                {
+                    return None;
+                }
                 let off_hand_places =
                     LivingRef::new(player.entity()).with_hand_item(&*host, Hand::Off, |view| {
                         host.item_block(view.item()).is_some()
@@ -501,6 +527,12 @@ impl ItemPart for ToolPart {
             }
             HostSide::Server(host) => {
                 let player = host.player(event.player)?;
+                if self.ranked_pick
+                    && player.entity().is_shift_key_down(&*host) == Some(true)
+                    && pick::stack_rank(event.stack) > 0
+                {
+                    return None;
+                }
                 let off_hand_places =
                     LivingRef::new(player.entity()).with_hand_item(&*host, Hand::Off, |view| {
                         host.item_block(view.item()).is_some()
@@ -706,7 +738,7 @@ fn source_entity(host: &dyn Host, id: i32) -> Option<EntityRef> {
 }
 
 /// `LootHandler`: every entity's death also rolls the beheading table, whose conditions pick the axe and victim.
-fn behead(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) {
+pub(crate) fn behead(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) {
     if !event.recently_hit {
         return;
     }
@@ -772,6 +804,7 @@ impl BotaniaModule for ToolsModule {
                 ToolPart {
                     mana_per_damage: tool.mana_per_damage,
                     role: tool.role,
+                    ranked_pick: tool.id == pick::ID,
                 },
             );
         }
@@ -804,7 +837,10 @@ impl BotaniaModule for ToolsModule {
     }
 
     fn living_drops(&self, host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
-        behead(host, event);
+        // The Guardian's own drop pass rolls the beheading itself, after it has cleared the vanilla drops.
+        if event.kind != crate::content::gaia::guardian::ID {
+            behead(host, event);
+        }
         Flow::Continue
     }
 
@@ -843,10 +879,13 @@ mod tests {
 
     const MANIFEST: &str = include_str!("../../content/s7-tools.toml");
     const ELEMENTIUM_MANIFEST: &str = include_str!("../../content/s8-tools.toml");
+    const TERRA_MANIFEST: &str = include_str!("../../content/s10-terra.toml");
 
     fn manifest_of(id: &str) -> &'static str {
         if id.starts_with("botania:elementium_") {
             ELEMENTIUM_MANIFEST
+        } else if id.starts_with("botania:terra_") {
+            TERRA_MANIFEST
         } else {
             MANIFEST
         }
@@ -889,10 +928,13 @@ mod tests {
         assert!(roles.contains(&(ELEMENTIUM_AXE_ID, Role::Sapling)));
         assert!(roles.contains(&("botania:elementium_hoe", Role::Moisten)));
         assert!(roles.contains(&("botania:elementium_shears", Role::Shears)));
+        assert!(roles.contains(&("botania:terra_pick", Role::Torch)));
+        assert!(roles.contains(&("botania:terra_axe", Role::Torch)));
+        assert!(roles.contains(&("botania:terra_sword", Role::Plain)));
         let placing = roles
             .iter()
             .filter(|(_, role)| matches!(role, Role::Torch | Role::Sapling));
-        assert_eq!(placing.count(), 5);
+        assert_eq!(placing.count(), 7);
     }
 
     #[test]
@@ -1128,7 +1170,7 @@ mod tests {
             "data/botania/loot_table/elementium_axe_beheading.json",
         );
         let pools: Vec<_> = table.split("[[authored.").skip(1).collect();
-        assert_eq!(pools.len(), 6);
+        assert_eq!(pools.len(), 7);
         for (head, chance, per_level) in [
             ("wither_skeleton_skull", "0.1154", "0.0385"),
             ("skeleton_skull", "0.1154", "0.0385"),
@@ -1154,6 +1196,13 @@ mod tests {
                 "{head}"
             );
         }
+        let gaia = pools
+            .iter()
+            .find(|pool| pool.contains("name = \"botania:gaia_head\""))
+            .expect("gaia_head");
+        assert!(gaia.contains("\"minecraft:entity_type\" = \"botania:doppleganger\""));
+        assert!(gaia.contains("unenchanted_chance = 0.0769,"));
+        assert!(gaia.contains("per_level_above_first = 0.0769 "));
     }
 
     #[test]

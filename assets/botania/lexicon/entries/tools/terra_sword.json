@@ -1,0 +1,18 @@
+{
+  "category": "tools",
+  "icon": "botania:terra_sword",
+  "name": "botania.entry.terraSword",
+  "pages": [
+    {
+      "text": "botania.page.terraSword0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:terra_sword"
+      ],
+      "text": "botania.page.terraSword1",
+      "type": "crafting"
+    }
+  ]
+}

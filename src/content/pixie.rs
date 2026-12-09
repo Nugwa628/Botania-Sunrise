@@ -83,8 +83,14 @@ impl Default for PixieState {
 }
 
 impl PixieState {
+    #[cfg(test)]
     fn of(spawn: &PixieSpawn) -> Self {
+        Self::of_typed(spawn, 0)
+    }
+
+    fn of_typed(spawn: &PixieSpawn, pixie_type: u8) -> Self {
         Self {
+            pixie_type,
             target: spawn.target,
             summoner: spawn.summoner,
             damage: spawn.damage,
@@ -121,12 +127,26 @@ pub fn state_key() -> Option<&'static AttachmentKey<PixieState>> {
     STATE.get()
 }
 
-/// Spawn a pixie immediately in `level`; answers the entity.
+/// Spawn a normal (type 0) pixie immediately in `level`; answers the entity.
 pub fn spawn(host: &mut dyn ServerHost, level: LevelRef, spawn: PixieSpawn) -> Option<EntityRef> {
+    spawn_typed(host, level, spawn, 0)
+}
+
+/// Spawn a pixie with an explicit `pixie_type` (`0` = player/normal, `1` = Gaia Guardian).
+pub fn spawn_typed(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    spawn: PixieSpawn,
+    pixie_type: u8,
+) -> Option<EntityRef> {
     let state = STATE.get()?;
     let entity = level.spawn_entity(host, ID, spawn.at, &EntitySpawn::new(SpawnBody::General))?;
     if state
-        .set(host, Holder::Entity(entity.id()), PixieState::of(&spawn))
+        .set(
+            host,
+            Holder::Entity(entity.id()),
+            PixieState::of_typed(&spawn, pixie_type),
+        )
         .is_err()
     {
         entity.discard(host);

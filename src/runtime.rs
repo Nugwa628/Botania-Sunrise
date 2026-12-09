@@ -149,11 +149,13 @@ pub fn fuel_burn_ticks(smelting_burn_time: u32) -> u32 {
     smelting_burn_time.min(ENDOFLAME_FUEL_CAP) / 2
 }
 
-/// The `Variant.MANA` spreader's saved state.
+/// The spreader's saved state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Spreader {
-    /// Mana in the spreader (0..=`SPREADER_CAPACITY`).
+    /// Mana in the spreader (0..=`capacity`).
     pub mana: i32,
+    /// Per-variant capacity (defaults to [`SPREADER_CAPACITY`]).
+    pub capacity: i32,
     /// `canShootBurst`: false while a burst of this spreader's is in flight.
     pub can_shoot: bool,
     /// Flight ticks left for the burst in flight.
@@ -168,6 +170,7 @@ impl Default for Spreader {
     fn default() -> Self {
         Self {
             mana: 0,
+            capacity: SPREADER_CAPACITY,
             can_shoot: true,
             ticks_left: 0,
             payload: 0,
@@ -186,13 +189,13 @@ impl Spreader {
     /// The mana the spreader can still take.
     #[must_use]
     pub fn room(&self) -> i32 {
-        SPREADER_CAPACITY.saturating_sub(self.mana).max(0)
+        self.capacity.saturating_sub(self.mana).max(0)
     }
 
     /// `ManaSpreaderBlockEntity.receiveMana`.
     pub fn receive(&mut self, mana: i32) -> i32 {
         let before = self.mana;
-        self.mana = self.mana.saturating_add(mana).clamp(0, SPREADER_CAPACITY);
+        self.mana = self.mana.saturating_add(mana).clamp(0, self.capacity);
         self.mana - before
     }
 }

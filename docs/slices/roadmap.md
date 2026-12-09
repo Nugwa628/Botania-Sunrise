@@ -70,14 +70,16 @@ structure detection and loot table rolls (Loonium). Rough size **≈ 4 500**.
 
 ## Slice 10: Gaia Guardian and relics
 
-The Gaia ritual (beacon, four Gaia Pylons, a Gaia Spirit sacrifice), the Gaia Guardian I and II
-(`GaiaGuardianEntity`) with its arena rules, pink withers, magic landmines and missiles, gaia spirit and gaia ingot,
-the Gaia Mana Spreader (slice-5 `GAIA` variant: 640 burst mana, 6 400 capacity), the relics (Ring of Thor, Odin, Loki, Key of the King's
-Law with `BabylonWeaponEntity`, Eye of the Flugel, Fruit of Grisaia, Dice of Fate), the ancient wills and the terrasteel
-armour set bonus, Terra Blade/Truncator/Shatterer, the two Gaia records and the gaia head: about 40 ids. **Engine
-checks:** a custom living mob with AI and attributes (not a general entity), a boss bar (`vocab/src/hooks/boss_bar.rs`
-exists; check the host side), damage source rules and invulnerability frames, player teleport inside a radius,
-relic soulbinding (an owner on a stack), custom music discs. Rough size **≈ 4 000**.
+The Gaia ritual (a beacon, four Gaia Pylons and a clear arena; a terrasteel ingot or, for Guardian II, a Gaia Spirit
+Ingot used on the beacon), the Gaia Guardian I and II (`GaiaGuardianEntity`) with its arena rules, mob waves, magic
+landmines and Guardian II's magic missiles (`MagicMissileEntity`, reused by Slice 13's Rod of the Unstable
+Reservoir), gaia spirit and gaia ingot, the Gaia Mana Spreader (the spreader's fourth variant: 640 burst mana, 6 400
+capacity), the relics (Ring of Thor, Odin, Loki, Key of the King's Law with `BabylonWeaponEntity`, Eye of the Flugel,
+Fruit of Grisaia, Dice of Fate), the ancient wills and the terrasteel armour set bonus, Terra Blade/Truncator/Shatterer,
+the two Gaia records and the gaia head: 32 ids (`s10.md` §11.1). There are no pink withers in the fight (the Pink Wither
+is the Pinkinator's, Slice 13). **Engine checks:** a custom living mob with AI and attributes (not a general entity), a
+boss bar (`vocab/src/hooks/boss_bar.rs` exists; check the host side), damage source rules and invulnerability frames,
+player teleport inside a radius, relic soulbinding (an owner on a stack), custom music discs. Rough size **≈ 4 000**.
 
 ## Slice 11: corporea
 
@@ -104,7 +106,8 @@ Distributor, Hovering Hourglass, Animated Torch, Force Relay, Cocoon, Tiny Potat
 Avatar, Cacophonium, Ender Overseer, Fel Pumpkin, platforms, the remaining baubles (about 45 of the jar's 87 bauble
 and cosmetic names, many cosmetic only) and the decorative families. About 200 ids, mostly data and small block
 entities. **Engine checks:** projectiles other than the burst (Rod of the Skies' tornado, Rod of the Unstable
-Reservoir's missiles, `MagicMissileEntity`), player flight (the Flügel Tiara, whose recipe needs gaia spirit, so it may move to slice 10), block placement from
+Reservoir's missiles, `MagicMissileEntity`), player flight (the Flügel Tiara, which stays here: its recipe needs `ender_air_bottle` and its variants the
+`nbt_output_wrapper` recipe type; the Star and Thunder Swords also wait for `ender_air_bottle`), block placement from
 an item at range. Rough size **≈ 5 000**, fanned into many narrow lanes.
 
 ## Slice 14: multiplayer and server testing

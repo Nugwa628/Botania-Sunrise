@@ -1,0 +1,18 @@
+{
+  "category": "tools",
+  "icon": "botania:terra_axe",
+  "name": "botania.entry.terraAxe",
+  "pages": [
+    {
+      "text": "botania.page.terraAxe0.port",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:terra_axe"
+      ],
+      "text": "botania.page.terraAxe1",
+      "type": "crafting"
+    }
+  ]
+}

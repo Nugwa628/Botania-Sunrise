@@ -13,6 +13,17 @@
       ],
       "text": "botania.page.dreamwoodSpreader1",
       "type": "crafting"
+    },
+    {
+      "text": "botania.page.dreamwoodSpreader2",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:gaia_spreader"
+      ],
+      "text": "botania.page.dreamwoodSpreader3",
+      "type": "crafting"
     }
   ]
 }
