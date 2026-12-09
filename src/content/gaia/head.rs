@@ -70,7 +70,7 @@ mod tests {
 
     #[test]
     fn both_blocks_have_a_blockstate_model_and_loot_table() {
-        for list in ["blockstates", "block_models", "loot_blocks"] {
+        for list in ["blockstates", "loot_blocks"] {
             let line = MANIFEST
                 .lines()
                 .find(|line| line.starts_with(&format!("{list} = ")))
@@ -79,6 +79,11 @@ mod tests {
                 let stem = id.strip_prefix("botania:").unwrap();
                 assert!(line.contains(&format!("\"{stem}\"")), "{list} {stem}");
             }
+        }
+        for id in [ID, WALL_ID] {
+            let stem = id.strip_prefix("botania:").unwrap();
+            let header = format!("[authored.\"assets/botania/models/block/{stem}.json\"]");
+            assert!(MANIFEST.contains(&header), "authored block model {stem}");
         }
     }
 

@@ -39,7 +39,7 @@ What is and isn't at parity: [`PARITY.md`](PARITY.md). Plan and later slices: [`
 
 ## Upgrading from 0.9
 
-Existing slice-9 worlds load cleanly (`tests/results/ingame-s10-88b9d50-run1.log` / `-run2.log`, phase 0–1 old-save check `10D4`): existing pools, spreaders, pylons, sparks, pixies, flora, mana items, gear and saved mana keep working without interruption.
+Existing slice-9 worlds load cleanly (`tests/results/ingame-s10-88b9d50-run1.log` / `-run2.log`, phase 0–1 old-save check `10D4`): existing spreaders, pylons, tools, armour, pixies, Mana Tablets and saved mana keep working without interruption, and any orphaned Gaia boss bars are swept on load.
 
 ## Upgrading from 0.8
 
