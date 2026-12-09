@@ -19,7 +19,7 @@ recipes = [
 
 # Slice 9's recipes are in `content/s9-deferred.toml`, with what remains deferred from them.
 
-# Slice 10, Gaia: gaia_{ingot,pylon,spreader}, terra_{axe,pick,sword}, terrasteel_{boots,chestplate,helmet,leggings}, star_sword, thunder_sword, petal_apothecary/{dandelifeon,shulk_me_not}, dynamic/{ancient_will_attach,terra_pick_tipping}
+# Slice 10's recipes are in `content/s10-deferred.toml`, with what remains deferred from them.
 
 # Slice 11, corporea: corporea_*, stonecutting/corporea_*, slab_recombine/corporea*
 
@@ -28,6 +28,8 @@ recipes = [
 # Slice 13, lenses: lens_{damage,explosive,fire,firework,flare,influence,light,light_alt,magnet,messenger,mine,paint,phantom,piston,redirect,tripwire,warp,weight}, dynamic/{composite_lens,lens_dye,split_lens,mana_gun_add_clip,mana_gun_add_lens,mana_gun_remove_lens}, mana_gun, clip
 
 # Slice 13, rods and tools: {cobble,dirt,divining,exchange,fire,gravity,missile,skydirt,smelt,terraform,tornado,water}_rod, thorn_chakram, flare_chakram, crystal_bow, livingwood_bow, ender_dagger, ender_hand, slingshot, obedience_stick, sextant, astrolabe, vine_ball, virus_{necrodermal,nullodermal}, world_seed, spawner_{claw,mover}, laputa_shard, dynamic/laputa_shard_upgrade
+
+# Slice 13, Flügel Tiara and swords (O4-A, O5-A): ender_air_bottle, star_sword, thunder_sword.
 
 # Slice 13, baubles: pixie_ring, {dodge,magnet,mining,reach,swap,water}_ring, magnet_ring_greater, {balance,holy,invisibility,unholy}_cloak, {cloud,ice,lava}_pendant, super_{cloud,lava}_pendant, {knockback,speed_up,travel,super_travel}_belt, {diva,goddess}_charm, black_hole_talisman, dynamic/black_hole_talisman_extract, flighttiara_*, cosmetic_*, dynamic/cosmetic_{attach,remove}, bauble_box, flower_bag, monocle, third_eye, tiny_planet, forest_eye, itemfinder, temperance_stone, crafting_halo, auto_crafting_halo
 
