@@ -828,7 +828,7 @@ set_at minecraft:sculk_sensor $((AX + 3)) $AZ
 cmd "summon minecraft:snowball $((AX + 5)).5 $((Y + 3)) $AZ.5"; w 8
 check "9X7 a vibration still reaches a sensor beside the Bergamute (no occlusion, G2)" "$(block_state $((AX + 3)) $Y $AZ)" "sculk_sensor_phase=\(active\|cooldown\)"
 shot s9-bergamute.png
-skip "9F10 visual: the note particles of a muted sound (tests/results/s9-bergamute.png)"
+skip "9F10 the muted volume and the short sparkle are not observable here: traced by tests/results/probe-s9-bergamute-*.log"
 
 echo "== 9F11: Manastar reads rising and falling neighbour pool mana"
 wipe; creative

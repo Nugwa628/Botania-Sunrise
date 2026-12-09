@@ -914,46 +914,8 @@ done
 check "5B1 the rune altar entry has runic altar pages" "$(grep -E '"type": *"(botania:)?runic_altar"' assets/botania/lexicon/entries/basics/rune_altar.json 2>/dev/null)" "runic_altar"
 check "5B1 a pool page shows the diluted pool recipe" "$(grep -s 'botania:diluted_pool' assets/botania/lexicon/entries/mana/diluted_pool.json)" "botania:diluted_pool"
 nocheck "5B1 no book file was skipped at load" "$(grep -F '[botania] lexicon:' "$GAMELOG")" "skipped"
-book_point(){ # CATEGORY [ENTRY]: "x y" GUI pixels of its row, laid out as src/content/lexicon.rs does
-  python3 - "$(c ui)" "$@" <<'PY' 2>/dev/null
-import json, sys
-from pathlib import Path
-
-width, height = json.loads(sys.argv[1])["gui_size"]
-root = Path("assets/botania/lexicon")
-lang = json.loads(Path("assets/botania/lang/en_us.json").read_text())
-load = lambda kind: {p.relative_to(root / kind).with_suffix("").as_posix(): json.loads(p.read_text()) for p in (root / kind).rglob("*.json")}
-categories = load("categories")
-if len(sys.argv) == 3:
-    row = sorted(categories, key=lambda i: (categories[i].get("sortnum", 0), i)).index(sys.argv[2])
-else:
-    entries = {i: e for i, e in load("entries").items() if e["category"].split(":")[-1] == sys.argv[2]}
-    key = lambda i: (not entries[i].get("priority", False), entries[i].get("sortnum", 0), lang.get(entries[i]["name"], entries[i]["name"]))
-    row = sorted(entries, key=key).index(f"{sys.argv[2]}/{sys.argv[3]}")
-mid, top = int(width // 2), int((height - 192) // 2)
-print(mid + 16 + 20, top + 14 + row * 11 + 5)
-PY
-}
-pictures_differ(){ python3 -c 'import sys; from PIL import Image, ImageChops; a, b = (Image.open(p).convert("RGB") for p in sys.argv[1:3]); sys.exit(0 if ImageChops.difference(a, b).getbbox() else 1)' "$1" "$2" 2>/dev/null; }
-book_entry(){ # CATEGORY ENTRY: open the book, click through to the entry and shoot its first four spreads
-  local pt x y name="s5-book-$1-$2" k
-  c close >/dev/null 2>&1; w 4
-  hold botania:lexicon; home; c look 0 0 >/dev/null; w 2
-  c use-item >/dev/null; w 10
-  pt=$(book_point "$1")
-  if [ -z "$pt" ]; then no "5B1 open $1/$2" "no category row for $1"; return; fi
-  read -r x y <<< "$pt"; c click-at "$x" "$y" >/dev/null; w 6
-  shot "$name-list.png"
-  pt=$(book_point "$1" "$2")
-  if [ -z "$pt" ]; then no "5B1 open $1/$2" "no entry row"; return; fi
-  read -r x y <<< "$pt"; c click-at "$x" "$y" >/dev/null; w 6
-  shot "$name-0.png"
-  if pictures_differ "tests/results/$name-list.png" "tests/results/$name-0.png"; then ok "5B1 $1/$2 opens from the book"
-  else no "5B1 $1/$2 opens from the book" "the click changed nothing"; fi
-  for k in 1 2 3; do c key right tap >/dev/null; w 5; shot "$name-$k.png"; done
-}
 for e in "${BOOK_ENTRIES[@]}"; do
-  [ -f "assets/botania/lexicon/entries/$e.json" ] && book_entry "${e%/*}" "${e#*/}"
+  [ -f "assets/botania/lexicon/entries/$e.json" ] && book_entry 5B1 s5 "${e%/*}" "${e#*/}"
 done
 c close >/dev/null 2>&1; w 6
 skip "5B1 visual: jar text and recipe pages, the runic altar page above all (tests/results/s5-book-*.png)"

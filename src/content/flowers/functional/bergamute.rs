@@ -153,6 +153,10 @@ impl BotaniaModule for BergamuteModule {
         if !attenuates(sound.source) || sound.volume <= 0.0 {
             return;
         }
+        // A live refresh already carries the edit made at the start: halving again would quarter it.
+        if !event.starting && event.original.effects.gain < 1.0 {
+            return;
+        }
         let at = sound.position;
         let found = {
             let mut flowers = heard();

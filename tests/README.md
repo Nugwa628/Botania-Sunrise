@@ -453,7 +453,7 @@ so it needs the imported assets of the build under test, and it uses the same wi
 Visual rows record `SKIP` after saving frames to `tests/results/` (the pixel checks catch only gross failures; `drawn_diff` counts
 the pixels that differ inside a box of the frame).
 
-- `s9-bergamute.png` (note particles, 9F10); `s9-manastar-up.png`, `s9-manastar-down.png` (9F11)
+- `s9-bergamute.png` (the flower beside the sensor, 9X7; its muted volume is traced by `probe-s9-bergamute-<commit>.log`); `s9-manastar-up.png`, `s9-manastar-down.png` (9F11)
 - `s9-floating-empty.png`, `s9-floating-a.png`, `s9-floating-b.png` (the island's bobbing, 9V2); `s9-floating-all-1.png`,
   `-2.png` (all 68); `s9-floating-islands.png` (the ten island types)
 - `s9-potted-all-1.png`, `-2.png` (all 87 pots, 9V3); `s9-dandelifeon.png` (cells, 9E4); `s9-bubbell.png` (the dry sphere, 9F1)
