@@ -1,4 +1,4 @@
-//! Exoflame (`ExoflameBlockEntity`): keeps the furnaces around it lit and cooking twice as fast (s9.md §3.4; lane s9-items).
+//! Exoflame (`ExoflameBlockEntity`): keeps the furnaces around it lit and cooking 1.5× faster (one extra cook tick every second tick; s9.md §3.4; lane s9-items).
 use std::sync::OnceLock;
 
 use mod_api::{
