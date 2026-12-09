@@ -33,7 +33,6 @@ values = "*"
 [authored."data/botania/sunrise/entity_type/doppleganger.json"]
 template = "minecraft:zombie"
 allowed_in_peaceful = false
-attributes = { "minecraft:max_health" = 320.0, "minecraft:movement_speed" = 0.4, "minecraft:attack_damage" = 0.0, "minecraft:spawn_reinforcements" = 0.0 }
 
 # BotaniaItems: life_essence is uncommon, gaia_ingot rare.
 [authored."data/botania/sunrise/item/life_essence.json"]

@@ -462,7 +462,11 @@ struct AreaGuard;
 
 impl AreaGuard {
     fn enter() -> Option<Self> {
-        (!BREAKING_AREA.replace(true)).then_some(Self)
+        if BREAKING_AREA.replace(true) {
+            None
+        } else {
+            Some(Self)
+        }
     }
 }
 

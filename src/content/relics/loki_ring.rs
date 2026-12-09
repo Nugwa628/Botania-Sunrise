@@ -483,7 +483,11 @@ struct BreakGuard;
 
 impl BreakGuard {
     fn enter() -> Option<Self> {
-        (!BREAKING.replace(true)).then_some(Self)
+        if BREAKING.replace(true) {
+            None
+        } else {
+            Some(Self)
+        }
     }
 }
 

@@ -301,6 +301,14 @@ fn remove_bar(host: &mut dyn ServerHost, uuid: u128) {
     }
 }
 
+/// Take a Guardian's bar down as it is discarded, rather than leave it to the sweep.
+pub(crate) fn drop_bar(host: &mut dyn ServerHost, guardian: EntityRef) {
+    if let Some(uuid) = guardian.uuid(host) {
+        remove_bar(host, uuid);
+        runtime().stamps().remove(&uuid);
+    }
+}
+
 /// Apply what the damage hooks queued: the attackers for the drops, the knockback and the teleport schedule.
 fn flush(host: &mut dyn ServerHost) {
     let hits = std::mem::take(&mut runtime().pending);
@@ -533,7 +541,9 @@ fn on_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow
             let _ = level.spawn_item(host, at[0], at[1], at[2], stack, DROP_DELAY);
         }
     }
-    Flow::Cancel
+    event.drops.clear();
+    crate::content::tools::behead(host, event);
+    Flow::Continue
 }
 
 /// Sync the invulnerability mirror the damage hooks read, and the bar, once per Guardian tick.
@@ -542,6 +552,9 @@ fn on_tick(host: &mut dyn ServerHost, entity: u32) {
     let Some(guardian) = entity_by_id(&*host, entity) else {
         return;
     };
+    if guardian.is_alive(&*host) != Some(true) {
+        return;
+    }
     let Some(state) = guardian::state(host, guardian) else {
         return;
     };

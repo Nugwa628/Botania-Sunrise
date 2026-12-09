@@ -742,6 +742,7 @@ fn tick(host: &mut dyn ServerHost, guardian: EntityRef) {
     };
     let living = LivingRef::new(guardian);
     if level.difficulty(&*host) == Some("peaceful") {
+        super::combat::drop_bar(host, guardian);
         guardian.discard(host);
         return;
     }
@@ -758,6 +759,7 @@ fn tick(host: &mut dyn ServerHost, guardian: EntityRef) {
             ControlFlow::Break(())
         });
         if anyone {
+            super::combat::drop_bar(host, guardian);
             guardian.discard(host);
         }
         return;

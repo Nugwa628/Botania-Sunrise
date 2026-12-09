@@ -364,6 +364,20 @@ impl BotaniaModule for GuardianModule {
             let _ = STATE.set(key);
         }
         r.entity_part(ID, GuardianPart);
+        // Declared here, not in the content file, so the set can carry armour: the hard mode's 15 needs the attribute to exist.
+        let _ = r.declare_entity_attributes(
+            "doppleganger",
+            "minecraft:zombie",
+            [
+                ("minecraft:max_health", 320.0),
+                ("minecraft:movement_speed", 0.4),
+                ("minecraft:attack_damage", 0.0),
+                ("minecraft:spawn_reinforcements", 0.0),
+                ("minecraft:armor", 0.0),
+            ]
+            .map(|(name, base)| (name.to_owned(), base))
+            .to_vec(),
+        );
     }
 
     /// The join fix-ups run on every join, a load included: fire immunity is not saved, and the zombie template spawns babies and geared.

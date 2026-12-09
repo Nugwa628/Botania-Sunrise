@@ -4,9 +4,9 @@ use std::sync::OnceLock;
 
 use mod_api::{
     Component, Compound, Hand, Host, HostSide, HostTransaction, InteractionResult, ItemKey,
-    ItemPart, ItemPlace, ItemStackView, LivingRef, OnUseTickEvent, PlayerRef, Registrar,
-    RegistrationContext, ReleaseUsingEvent, ServerHost, Tag, UseAnimation, UseAnimationEvent,
-    UseDurationEvent, UseItemEvent,
+    ItemPart, ItemPlace, ItemStackView, LevelTickPostEvent, LivingRef, OnUseTickEvent, PlayerRef,
+    Registrar, RegistrationContext, ReleaseUsingEvent, ServerHost, Tag, UseAnimation,
+    UseAnimationEvent, UseDurationEvent, UseItemEvent,
 };
 
 use crate::content::relics::babylon_weapon::{self, WeaponState};
@@ -370,6 +370,10 @@ impl BotaniaModule for KingKeyModule {
         let _ = KEY_ITEM.set(item);
         r.item_part(item, KingKeyPart);
         babylon_weapon::register(r);
+    }
+
+    fn level_tick_post(&self, host: &mut dyn ServerHost, _: &mut LevelTickPostEvent) {
+        babylon_weapon::flush(host);
     }
 }
 

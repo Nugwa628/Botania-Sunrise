@@ -1,6 +1,6 @@
 //! The Babylon weapon entity spawned by the Key of the King's Law (docs/slices/s10.md §3.3; lane s10-king-key).
 use std::ops::ControlFlow;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock, PoisonError};
 
 use mod_api::{
     AttachmentCodec, AttachmentDescriptor, AttachmentError, AttachmentSyncCodec, ClipBlock,
@@ -311,22 +311,41 @@ fn victims(
     found
 }
 
-/// `explodeAndDie`: power 3, no block damage, damage type `botania:key_explosion`.
-fn explode_and_die(host: &mut dyn ServerHost, level: LevelRef, weapon: EntityRef, at: [f64; 3]) {
-    let settings = ExplosionSettings {
-        damage_type: Some(KEY_EXPLOSION.to_owned()),
-        ..ExplosionSettings::default()
-    };
-    let _ = level.explode(
-        host,
-        Some(weapon),
-        at,
-        EXPLOSION_POWER,
-        false,
-        ExplosionInteraction::None,
-        settings,
-    );
-    weapon.discard(host);
+/// Weapons to retire at the end of the tick: the engine flushes pending removals when a part explodes, which shortens the general-entity list under its own walk.
+static RETIRING: Mutex<Vec<(u32, Option<[f64; 3]>)>> = Mutex::new(Vec::new());
+
+/// `explodeAndDie` (blast at a point) or a plain discard (`None`), run by [`flush`].
+fn retire(weapon: EntityRef, blast: Option<[f64; 3]>) {
+    RETIRING
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .push((weapon.id(), blast));
+}
+
+/// Run the queued retirements: `explodeAndDie` (power 3, no block damage, damage type `botania:key_explosion`) or a discard.
+pub fn flush(host: &mut dyn ServerHost) {
+    let queue = std::mem::take(&mut *RETIRING.lock().unwrap_or_else(PoisonError::into_inner));
+    for (id, blast) in queue {
+        let Some(weapon) = host.entity(id) else {
+            continue;
+        };
+        if let (Some(at), Some(level)) = (blast, weapon.level(&*host)) {
+            let settings = ExplosionSettings {
+                damage_type: Some(KEY_EXPLOSION.to_owned()),
+                ..ExplosionSettings::default()
+            };
+            let _ = level.explode(
+                host,
+                Some(weapon),
+                at,
+                EXPLOSION_POWER,
+                false,
+                ExplosionInteraction::None,
+                settings,
+            );
+        }
+        weapon.discard(host);
+    }
 }
 
 /// `base + level.random.nextFloat() * 3`: the pitch of every weapon sound.
@@ -364,7 +383,7 @@ impl EntityPart for WeaponPart {
         };
         let holder = Holder::Entity(weapon.id());
         let Ok(mut state) = key.get(host, holder, WeaponState::clone) else {
-            weapon.discard(host);
+            retire(weapon, None);
             return;
         };
         let owner = state
@@ -372,7 +391,7 @@ impl EntityPart for WeaponPart {
             .and_then(|uuid| host.player(uuid))
             .filter(|owner| owner.entity().is_alive(&*host) == Some(true));
         let Some(owner) = owner else {
-            weapon.discard(host);
+            retire(weapon, None);
             return;
         };
         let charging_now = owner_is_charging(&*host, owner);
@@ -442,21 +461,21 @@ impl EntityPart for WeaponPart {
                     Some(owner.entity()),
                 );
                 let _ = key.set(host, holder, state);
-                explode_and_die(host, level, weapon, pos);
+                retire(weapon, Some(pos));
                 return;
             }
         }
         let next = add(pos, motion);
         if motion != [0.0; 3] && hit_ahead(&*host, level, weapon, owner, pos, next) {
             let _ = key.set(host, holder, state);
-            explode_and_die(host, level, weapon, pos);
+            retire(weapon, Some(pos));
             return;
         }
         let flying_on = state.live_ticks > state.delay;
         let expired = expired(state.live_ticks, state.delay);
         let _ = key.set(host, holder, state);
         if expired {
-            weapon.discard(host);
+            retire(weapon, None);
             return;
         }
         if motion != [0.0; 3] {

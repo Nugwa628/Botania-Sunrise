@@ -738,7 +738,7 @@ fn source_entity(host: &dyn Host, id: i32) -> Option<EntityRef> {
 }
 
 /// `LootHandler`: every entity's death also rolls the beheading table, whose conditions pick the axe and victim.
-fn behead(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) {
+pub(crate) fn behead(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) {
     if !event.recently_hit {
         return;
     }
@@ -837,7 +837,10 @@ impl BotaniaModule for ToolsModule {
     }
 
     fn living_drops(&self, host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
-        behead(host, event);
+        // The Guardian's own drop pass rolls the beheading itself, after it has cleared the vanilla drops.
+        if event.kind != crate::content::gaia::guardian::ID {
+            behead(host, event);
+        }
         Flow::Continue
     }
 
