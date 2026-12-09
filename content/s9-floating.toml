@@ -1,0 +1,1116 @@
+# Slice 9, lane s9-floating: the 68 floating flowers, their island models, tags and recipes (docs/slices/s9.md §4.2).
+description = "s9-floating: Floating flowers (16 coloured, 42 special, 10 petite): blocks, island models, loot, names, tags and recipes (docs/slices/s9.md §4.2)."
+
+# The ten islands the block entity renderer draws; the podzol, mycel and snow ones use vanilla textures.
+block_models = [
+  "islands/island_grass",
+  "islands/island_dry",
+  "islands/island_golden",
+  "islands/island_vivid",
+  "islands/island_scorched",
+  "islands/island_infused",
+  "islands/island_mutated",
+  "islands/island_podzol",
+  "islands/island_mycel",
+  "islands/island_snow",
+  "shapes/miniisland",
+]
+textures = [
+  "block/island_top",
+  "block/island_side",
+  "block/dry_grass_top",
+  "block/dry_grass_side",
+  "block/golden_grass_top",
+  "block/golden_grass_side",
+  "block/vivid_grass_top",
+  "block/vivid_grass_side",
+  "block/scorched_grass_top",
+  "block/scorched_grass_side",
+  "block/infused_grass_top",
+  "block/infused_grass_side",
+  "block/mutated_grass_top",
+  "block/mutated_grass_side",
+]
+
+items = [
+  "{colour}_floating_flower",
+  "floating_agricarnation",
+  "floating_agricarnation_chibi",
+  "floating_bellethorn",
+  "floating_bellethorn_chibi",
+  "floating_bergamute",
+  "floating_bubbell",
+  "floating_bubbell_chibi",
+  "floating_clayconia",
+  "floating_clayconia_chibi",
+  "floating_daffomill",
+  "floating_dandelifeon",
+  "floating_dreadthorn",
+  "floating_endoflame",
+  "floating_entropinnyum",
+  "floating_exoflame",
+  "floating_fallen_kanade",
+  "floating_gourmaryllis",
+  "floating_heisei_dream",
+  "floating_hopperhock",
+  "floating_hopperhock_chibi",
+  "floating_hyacidus",
+  "floating_hydroangeas",
+  "floating_jaded_amaranthus",
+  "floating_jiyuulia",
+  "floating_jiyuulia_chibi",
+  "floating_kekimurus",
+  "floating_labellia",
+  "floating_loonium",
+  "floating_manastar",
+  "floating_marimorphosis",
+  "floating_marimorphosis_chibi",
+  "floating_medumone",
+  "floating_munchdew",
+  "floating_narslimmus",
+  "floating_orechid",
+  "floating_orechid_ignem",
+  "floating_pollidisiac",
+  "floating_pure_daisy",
+  "floating_rafflowsia",
+  "floating_rannuncarpus",
+  "floating_rannuncarpus_chibi",
+  "floating_rosa_arcana",
+  "floating_shulk_me_not",
+  "floating_solegnolia",
+  "floating_solegnolia_chibi",
+  "floating_spectranthemum",
+  "floating_spectrolus",
+  "floating_tangleberrie",
+  "floating_tangleberrie_chibi",
+  "floating_thermalily",
+  "floating_tigerseye",
+  "floating_vinculotus",
+]
+
+# The six tables that copy_nbt into BlockEntityTag are authored below, as their ground flowers' are.
+loot_blocks = [
+  "{colour}_floating_flower",
+  "floating_agricarnation",
+  "floating_agricarnation_chibi",
+  "floating_bellethorn",
+  "floating_bellethorn_chibi",
+  "floating_bergamute",
+  "floating_bubbell",
+  "floating_bubbell_chibi",
+  "floating_clayconia",
+  "floating_clayconia_chibi",
+  "floating_daffomill",
+  "floating_dandelifeon",
+  "floating_dreadthorn",
+  "floating_endoflame",
+  "floating_entropinnyum",
+  "floating_exoflame",
+  "floating_fallen_kanade",
+  "floating_heisei_dream",
+  "floating_hopperhock",
+  "floating_hopperhock_chibi",
+  "floating_hyacidus",
+  "floating_jaded_amaranthus",
+  "floating_jiyuulia",
+  "floating_jiyuulia_chibi",
+  "floating_kekimurus",
+  "floating_labellia",
+  "floating_loonium",
+  "floating_manastar",
+  "floating_marimorphosis",
+  "floating_marimorphosis_chibi",
+  "floating_medumone",
+  "floating_narslimmus",
+  "floating_orechid",
+  "floating_orechid_ignem",
+  "floating_pollidisiac",
+  "floating_pure_daisy",
+  "floating_rannuncarpus",
+  "floating_rannuncarpus_chibi",
+  "floating_rosa_arcana",
+  "floating_shulk_me_not",
+  "floating_solegnolia",
+  "floating_solegnolia_chibi",
+  "floating_spectranthemum",
+  "floating_tangleberrie",
+  "floating_tangleberrie_chibi",
+  "floating_tigerseye",
+  "floating_vinculotus",
+]
+
+# Coloured: shaped F / S / D; special: shapeless floating flower plus the flower (floating_kekimurus included).
+recipes = [
+  "{colour}_floating_flower",
+  "floating_agricarnation",
+  "floating_agricarnation_chibi",
+  "floating_bellethorn",
+  "floating_bellethorn_chibi",
+  "floating_bergamute",
+  "floating_bubbell",
+  "floating_bubbell_chibi",
+  "floating_clayconia",
+  "floating_clayconia_chibi",
+  "floating_daffomill",
+  "floating_dandelifeon",
+  "floating_dreadthorn",
+  "floating_endoflame",
+  "floating_entropinnyum",
+  "floating_exoflame",
+  "floating_fallen_kanade",
+  "floating_gourmaryllis",
+  "floating_heisei_dream",
+  "floating_hopperhock",
+  "floating_hopperhock_chibi",
+  "floating_hyacidus",
+  "floating_hydroangeas",
+  "floating_jaded_amaranthus",
+  "floating_jiyuulia",
+  "floating_jiyuulia_chibi",
+  "floating_kekimurus",
+  "floating_labellia",
+  "floating_loonium",
+  "floating_manastar",
+  "floating_marimorphosis",
+  "floating_marimorphosis_chibi",
+  "floating_medumone",
+  "floating_munchdew",
+  "floating_narslimmus",
+  "floating_orechid",
+  "floating_orechid_ignem",
+  "floating_pollidisiac",
+  "floating_pure_daisy",
+  "floating_rafflowsia",
+  "floating_rannuncarpus",
+  "floating_rannuncarpus_chibi",
+  "floating_rosa_arcana",
+  "floating_shulk_me_not",
+  "floating_solegnolia",
+  "floating_solegnolia_chibi",
+  "floating_spectranthemum",
+  "floating_spectrolus",
+  "floating_tangleberrie",
+  "floating_tangleberrie_chibi",
+  "floating_thermalily",
+  "floating_tigerseye",
+  "floating_vinculotus",
+]
+
+# The importer's composed static item model (s9.md O7-A): island plus the half-size flower; `{colour}_mystical_flower` writes `item/{colour}_floating_flower`, `<flower>` writes `item/floating_<flower>`.
+floating_item_models = [
+  "{colour}_mystical_flower",
+  "agricarnation",
+  "agricarnation_chibi",
+  "bellethorn",
+  "bellethorn_chibi",
+  "bergamute",
+  "bubbell",
+  "bubbell_chibi",
+  "clayconia",
+  "clayconia_chibi",
+  "daffomill",
+  "dandelifeon",
+  "dreadthorn",
+  "endoflame",
+  "entropinnyum",
+  "exoflame",
+  "fallen_kanade",
+  "gourmaryllis",
+  "heisei_dream",
+  "hopperhock",
+  "hopperhock_chibi",
+  "hyacidus",
+  "hydroangeas",
+  "jaded_amaranthus",
+  "jiyuulia",
+  "jiyuulia_chibi",
+  "kekimurus",
+  "labellia",
+  "loonium",
+  "manastar",
+  "marimorphosis",
+  "marimorphosis_chibi",
+  "medumone",
+  "munchdew",
+  "narslimmus",
+  "orechid",
+  "orechid_ignem",
+  "pollidisiac",
+  "pure_daisy",
+  "rafflowsia",
+  "rannuncarpus",
+  "rannuncarpus_chibi",
+  "rosa_arcana",
+  "shulk_me_not",
+  "solegnolia",
+  "solegnolia_chibi",
+  "spectranthemum",
+  "spectrolus",
+  "tangleberrie",
+  "tangleberrie_chibi",
+  "thermalily",
+  "tigerseye",
+  "vinculotus",
+]
+
+lang = [
+  "block.botania.{colour}_floating_flower",
+  "block.botania.floating_agricarnation",
+  "block.botania.floating_agricarnation_chibi",
+  "block.botania.floating_bellethorn",
+  "block.botania.floating_bellethorn_chibi",
+  "block.botania.floating_bergamute",
+  "block.botania.floating_bubbell",
+  "block.botania.floating_bubbell_chibi",
+  "block.botania.floating_clayconia",
+  "block.botania.floating_clayconia_chibi",
+  "block.botania.floating_daffomill",
+  "block.botania.floating_dandelifeon",
+  "block.botania.floating_dreadthorn",
+  "block.botania.floating_endoflame",
+  "block.botania.floating_entropinnyum",
+  "block.botania.floating_exoflame",
+  "block.botania.floating_fallen_kanade",
+  "block.botania.floating_gourmaryllis",
+  "block.botania.floating_heisei_dream",
+  "block.botania.floating_hopperhock",
+  "block.botania.floating_hopperhock_chibi",
+  "block.botania.floating_hyacidus",
+  "block.botania.floating_hydroangeas",
+  "block.botania.floating_jaded_amaranthus",
+  "block.botania.floating_jiyuulia",
+  "block.botania.floating_jiyuulia_chibi",
+  "block.botania.floating_kekimurus",
+  "block.botania.floating_labellia",
+  "block.botania.floating_loonium",
+  "block.botania.floating_manastar",
+  "block.botania.floating_marimorphosis",
+  "block.botania.floating_marimorphosis_chibi",
+  "block.botania.floating_medumone",
+  "block.botania.floating_munchdew",
+  "block.botania.floating_narslimmus",
+  "block.botania.floating_orechid",
+  "block.botania.floating_orechid_ignem",
+  "block.botania.floating_pollidisiac",
+  "block.botania.floating_pure_daisy",
+  "block.botania.floating_rafflowsia",
+  "block.botania.floating_rannuncarpus",
+  "block.botania.floating_rannuncarpus_chibi",
+  "block.botania.floating_rosa_arcana",
+  "block.botania.floating_shulk_me_not",
+  "block.botania.floating_solegnolia",
+  "block.botania.floating_solegnolia_chibi",
+  "block.botania.floating_spectranthemum",
+  "block.botania.floating_spectrolus",
+  "block.botania.floating_tangleberrie",
+  "block.botania.floating_tangleberrie_chibi",
+  "block.botania.floating_thermalily",
+  "block.botania.floating_tigerseye",
+  "block.botania.floating_vinculotus",
+]
+
+[[tags]]
+registry = "block"
+tag = "botania:floating_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:floating_flowers"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:mundane_floating_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:mundane_floating_flowers"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:special_floating_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:special_floating_flowers"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:generating_floating_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:generating_floating_flowers"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:functional_floating_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_floating_flowers"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:misc_floating_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:misc_floating_flowers"
+values = "*"
+
+# The jar's enchanter_flowers also lists the shiny and potted flowers, which join with s9-decor and s9-potted; only the mundane floating ones are members here, not the special ones.
+[[tags]]
+registry = "block"
+tag = "botania:enchanter_flowers"
+values = ["#botania:mundane_floating_flowers"]
+
+# FloatingFlowerBlock is a dirt-like island: a shovel breaks it faster, with no tool required.
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/shovel"
+values = [
+  "botania:{colour}_floating_flower",
+  "botania:floating_agricarnation",
+  "botania:floating_agricarnation_chibi",
+  "botania:floating_bellethorn",
+  "botania:floating_bellethorn_chibi",
+  "botania:floating_bergamute",
+  "botania:floating_bubbell",
+  "botania:floating_bubbell_chibi",
+  "botania:floating_clayconia",
+  "botania:floating_clayconia_chibi",
+  "botania:floating_daffomill",
+  "botania:floating_dandelifeon",
+  "botania:floating_dreadthorn",
+  "botania:floating_endoflame",
+  "botania:floating_entropinnyum",
+  "botania:floating_exoflame",
+  "botania:floating_fallen_kanade",
+  "botania:floating_gourmaryllis",
+  "botania:floating_heisei_dream",
+  "botania:floating_hopperhock",
+  "botania:floating_hopperhock_chibi",
+  "botania:floating_hyacidus",
+  "botania:floating_hydroangeas",
+  "botania:floating_jaded_amaranthus",
+  "botania:floating_jiyuulia",
+  "botania:floating_jiyuulia_chibi",
+  "botania:floating_kekimurus",
+  "botania:floating_labellia",
+  "botania:floating_loonium",
+  "botania:floating_manastar",
+  "botania:floating_marimorphosis",
+  "botania:floating_marimorphosis_chibi",
+  "botania:floating_medumone",
+  "botania:floating_munchdew",
+  "botania:floating_narslimmus",
+  "botania:floating_orechid",
+  "botania:floating_orechid_ignem",
+  "botania:floating_pollidisiac",
+  "botania:floating_pure_daisy",
+  "botania:floating_rafflowsia",
+  "botania:floating_rannuncarpus",
+  "botania:floating_rannuncarpus_chibi",
+  "botania:floating_rosa_arcana",
+  "botania:floating_shulk_me_not",
+  "botania:floating_solegnolia",
+  "botania:floating_solegnolia_chibi",
+  "botania:floating_spectranthemum",
+  "botania:floating_spectrolus",
+  "botania:floating_tangleberrie",
+  "botania:floating_tangleberrie_chibi",
+  "botania:floating_thermalily",
+  "botania:floating_tigerseye",
+  "botania:floating_vinculotus",
+]
+
+# FloatingFlowerBlock / FloatingSpecialFlowerBlock: Properties.of().mapColor(PLANT).strength(0.5).sound(GRAVEL).lightLevel(15), waterloggable, 1.6..14.4 px, drawn by its BER.
+[authored."data/botania/sunrise/block/{colour}_floating_flower.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_agricarnation.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_agricarnation_chibi.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_bellethorn.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_bellethorn_chibi.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_bergamute.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_bubbell.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_bubbell_chibi.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_clayconia.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_clayconia_chibi.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_daffomill.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_dandelifeon.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_dreadthorn.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_endoflame.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_entropinnyum.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_exoflame.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_fallen_kanade.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_gourmaryllis.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_heisei_dream.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_hopperhock.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_hopperhock_chibi.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_hyacidus.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_hydroangeas.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_jaded_amaranthus.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_jiyuulia.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_jiyuulia_chibi.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_kekimurus.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_labellia.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_loonium.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_manastar.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_marimorphosis.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_marimorphosis_chibi.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_medumone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_munchdew.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_narslimmus.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_orechid.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_orechid_ignem.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_pollidisiac.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_pure_daisy.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_rafflowsia.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_rannuncarpus.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_rannuncarpus_chibi.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_rosa_arcana.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_shulk_me_not.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_solegnolia.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_solegnolia_chibi.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_spectranthemum.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_spectrolus.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_tangleberrie.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_tangleberrie_chibi.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_thermalily.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_tigerseye.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+[authored."data/botania/sunrise/block/floating_vinculotus.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 0.5, hardness = 0.5, light = 15, map_color = 7, occludes = false, render_shape = "ENTITYBLOCK_ANIMATED", requires_tool = false, sounds = "minecraft:gravel" }
+state_properties = { waterlogged = { type = "boolean" } }
+default_state = { waterlogged = "false" }
+shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+collision_shapes = { default = [[0.1, 0.1, 0.1, 0.9, 0.9, 0.9]] }
+
+# Hydroangeas and thermalily drop plain, as their ground flowers do (the jar's cooldown copy is regenerated).
+[authored."data/botania/loot_table/blocks/floating_gourmaryllis.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/floating_gourmaryllis"
+
+[[authored."data/botania/loot_table/blocks/floating_gourmaryllis.json".pools]]
+rolls = 1.0
+bonus_rolls = 0.0
+condition = { type = "minecraft:survives_explosion" }
+entries = [{ type = "minecraft:item", name = "botania:floating_gourmaryllis" }]
+
+[authored."data/botania/loot_table/blocks/floating_gourmaryllis.json".pools.modifier]
+type = "minecraft:copy_custom_data"
+source = "block_entity"
+ops = [
+  { op = "replace", source = "lastFoods", target = "lastFoods" },
+  { op = "replace", source = "lastFoodCount", target = "lastFoodCount" },
+  { op = "replace", source = "streakLength", target = "streakLength" },
+]
+
+[authored."data/botania/loot_table/blocks/floating_hydroangeas.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/floating_hydroangeas"
+
+[[authored."data/botania/loot_table/blocks/floating_hydroangeas.json".pools]]
+rolls = 1.0
+bonus_rolls = 0.0
+condition = { type = "minecraft:survives_explosion" }
+entries = [{ type = "minecraft:item", name = "botania:floating_hydroangeas" }]
+
+[authored."data/botania/loot_table/blocks/floating_munchdew.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/floating_munchdew"
+
+[[authored."data/botania/loot_table/blocks/floating_munchdew.json".pools]]
+rolls = 1.0
+bonus_rolls = 0.0
+condition = { type = "minecraft:survives_explosion" }
+entries = [{ type = "minecraft:item", name = "botania:floating_munchdew" }]
+
+[authored."data/botania/loot_table/blocks/floating_munchdew.json".pools.modifier]
+type = "minecraft:copy_custom_data"
+source = "block_entity"
+ops = [
+  { op = "replace", source = "cooldown", target = "cooldown" },
+]
+
+[authored."data/botania/loot_table/blocks/floating_rafflowsia.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/floating_rafflowsia"
+
+[[authored."data/botania/loot_table/blocks/floating_rafflowsia.json".pools]]
+rolls = 1.0
+bonus_rolls = 0.0
+condition = { type = "minecraft:survives_explosion" }
+entries = [{ type = "minecraft:item", name = "botania:floating_rafflowsia" }]
+
+[authored."data/botania/loot_table/blocks/floating_rafflowsia.json".pools.modifier]
+type = "minecraft:copy_custom_data"
+source = "block_entity"
+ops = [
+  { op = "replace", source = "lastFlowers", target = "lastFlowers" },
+  { op = "replace", source = "lastFlowerTimes", target = "lastFlowerTimes" },
+]
+
+[authored."data/botania/loot_table/blocks/floating_spectrolus.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/floating_spectrolus"
+
+[[authored."data/botania/loot_table/blocks/floating_spectrolus.json".pools]]
+rolls = 1.0
+bonus_rolls = 0.0
+condition = { type = "minecraft:survives_explosion" }
+entries = [{ type = "minecraft:item", name = "botania:floating_spectrolus" }]
+
+[authored."data/botania/loot_table/blocks/floating_spectrolus.json".pools.modifier]
+type = "minecraft:copy_custom_data"
+source = "block_entity"
+ops = [
+  { op = "replace", source = "nextColor", target = "nextColor" },
+]
+
+[authored."data/botania/loot_table/blocks/floating_thermalily.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/floating_thermalily"
+
+[[authored."data/botania/loot_table/blocks/floating_thermalily.json".pools]]
+rolls = 1.0
+bonus_rolls = 0.0
+condition = { type = "minecraft:survives_explosion" }
+entries = [{ type = "minecraft:item", name = "botania:floating_thermalily" }]
+
+# The block model is particle-only: the island and flower are drawn by the block entity renderer, the item by its composed model.
+[authored."assets/botania/models/block/floating_flower.json"]
+textures = { particle = "botania:block/island_side" }
+
+[authored."assets/botania/blockstates/{colour}_floating_flower.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_agricarnation.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_agricarnation_chibi.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_bellethorn.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_bellethorn_chibi.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_bergamute.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_bubbell.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_bubbell_chibi.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_clayconia.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_clayconia_chibi.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_daffomill.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_dandelifeon.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_dreadthorn.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_endoflame.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_entropinnyum.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_exoflame.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_fallen_kanade.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_gourmaryllis.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_heisei_dream.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_hopperhock.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_hopperhock_chibi.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_hyacidus.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_hydroangeas.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_jaded_amaranthus.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_jiyuulia.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_jiyuulia_chibi.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_kekimurus.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_labellia.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_loonium.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_manastar.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_marimorphosis.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_marimorphosis_chibi.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_medumone.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_munchdew.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_narslimmus.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_orechid.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_orechid_ignem.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_pollidisiac.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_pure_daisy.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_rafflowsia.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_rannuncarpus.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_rannuncarpus_chibi.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_rosa_arcana.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_shulk_me_not.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_solegnolia.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_solegnolia_chibi.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_spectranthemum.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_spectrolus.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_tangleberrie.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_tangleberrie_chibi.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_thermalily.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_tigerseye.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }
+
+[authored."assets/botania/blockstates/floating_vinculotus.json"]
+variants = { "" = { model = "botania:block/floating_flower" } }

@@ -157,20 +157,23 @@ for r in spark_upgrade_dispersive spark_upgrade_dominant spark_upgrade_recessive
 done
 creative
 
-echo "== 6C1, 6C2, 6X2: 106 catalyst recipes ship, 16 are deferred, short_grass is respelled" # slice 7 added mana_quartz_deconstruct and four plain infusions, slice 8 elf_quartz_deconstruct and mana_glass
+echo "== 6C1, 6C2, 6X2: 117 catalyst recipes ship, 5 are deferred, short_grass is respelled" # slice 7 added mana_quartz_deconstruct and four plain infusions, slice 8 elf_quartz_deconstruct and mana_glass, slice 9 the 10 petites, hydroangeas_motif (catalyst) and grass_seeds (plain)
 same "6C1 shipped infusion recipes with and without a catalyst" "$(python3 -c '
 import json
 from pathlib import Path
 docs = [json.loads(p.read_text()) for p in Path("data/botania/recipe/mana_infusion").glob("*.json")]
 n = sum("catalyst" in d for d in docs)
-print(n, len(docs) - n)')" "106 12"
+print(n, len(docs) - n)')" "117 13"
 deferred=0
-for r in agricarnation_chibi bellethorn_chibi bubbell_chibi clayconia_chibi hopperhock_chibi jiyuulia_chibi marimorphosis_chibi \
-         rannuncarpus_chibi solegnolia_chibi tangleberrie_chibi hydroangeas_motif blaze_quartz_deconstruct dark_quartz_deconstruct \
-         lavender_quartz_deconstruct red_quartz_deconstruct sunny_quartz_deconstruct; do
+for r in blaze_quartz_deconstruct dark_quartz_deconstruct lavender_quartz_deconstruct red_quartz_deconstruct sunny_quartz_deconstruct; do
   [ -e "data/botania/recipe/mana_infusion/$r.json" ] && deferred=$((deferred + 1))
+  same "6X2 the deferred recipe botania:mana_infusion/$r stays out" "$(recipe_known "botania:mana_infusion/$r")" no
 done
-same "6X2 none of the 16 deferred recipes ships" "$deferred" 0
+same "6X2 none of the 5 deferred recipes ships" "$deferred" 0
+for r in agricarnation_chibi bellethorn_chibi bubbell_chibi clayconia_chibi hopperhock_chibi jiyuulia_chibi marimorphosis_chibi \
+         rannuncarpus_chibi solegnolia_chibi tangleberrie_chibi hydroangeas_motif grass_seeds; do
+  same "6X2 the recipe manager has botania:mana_infusion/$r (slice 9)" "$(recipe_known "botania:mana_infusion/$r")" yes
+done
 same "6X2 elf_quartz_deconstruct ships (slice 8)" "$(recipe_known botania:mana_infusion/elf_quartz_deconstruct)" yes
 for r in grass grass_to_fern dead_bush_to_grass; do
   file=data/botania/recipe/mana_infusion/$r.json
@@ -199,7 +202,7 @@ infuse 6C1 $CON  minecraft:oak_log     none
 infuse 6C1 $BARE minecraft:oak_log     none
 infuse 6C2 $ALC  minecraft:short_grass minecraft:fern 1 500
 infuse 6C2 $CON  minecraft:short_grass minecraft:short_grass 2 800
-infuse 6C2 $BARE minecraft:short_grass none
+infuse 6C2 $BARE minecraft:short_grass botania:grass_seeds 1 2500 # slice 9's plain grass_seeds recipe: no catalyst needed
 infuse 6C2 $ALC  minecraft:dead_bush   minecraft:short_grass 1 500
 infuse 6C2 $CON  minecraft:dead_bush   none
 infuse 6C2 $BARE minecraft:dead_bush   none

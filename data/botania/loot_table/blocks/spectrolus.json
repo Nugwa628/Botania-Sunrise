@@ -1,0 +1,30 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "name": "botania:spectrolus",
+          "type": "minecraft:item"
+        }
+      ],
+      "modifier": {
+        "ops": [
+          {
+            "op": "replace",
+            "source": "nextColor",
+            "target": "nextColor"
+          }
+        ],
+        "source": "block_entity",
+        "type": "minecraft:copy_custom_data"
+      },
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "botania:blocks/spectrolus",
+  "type": "minecraft:block"
+}

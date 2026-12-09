@@ -5,6 +5,7 @@ pub mod daisy;
 pub mod elven_trade;
 pub mod infusion;
 pub mod mana_upgrade;
+pub mod orechid;
 pub mod runic;
 pub mod terra_plate;
 pub mod twig_wand;

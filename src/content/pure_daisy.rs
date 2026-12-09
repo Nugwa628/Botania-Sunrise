@@ -14,6 +14,7 @@ use crate::state::{self, key};
 
 /// `BotaniaFlowerBlocks.PURE_DAISY`.
 pub const ID: &str = "botania:pure_daisy";
+const FLOATING_ID: &str = "botania:floating_pure_daisy";
 const TYPE: &str = "pure_daisy";
 const NAME: &str = "Pure Daisy";
 
@@ -51,6 +52,7 @@ pub const IDLE: i32 = -1;
 const BLOCK_CHANGE: &str = "minecraft:block_change";
 
 static BLOCK: OnceLock<BlockKey> = OnceLock::new();
+static FLOATING_BLOCK: OnceLock<BlockKey> = OnceLock::new();
 
 /// A Pure Daisy's saved state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -156,12 +158,14 @@ pub struct PureDaisyModule;
 impl BotaniaModule for PureDaisyModule {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let _ = BLOCK.set(r.block_key(ID));
-        let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        let _ = FLOATING_BLOCK.set(r.block_key(FLOATING_ID));
+        let ty = r.block_entity_type(TYPE).blocks(&[ID, FLOATING_ID]).build();
         let _ = r.block_entity_part(&ty, PureDaisyPart);
     }
 
     fn readout(&self, host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<String> {
-        if level.block(host, pos)? != *BLOCK.get()? {
+        let found = level.block(host, pos)?;
+        if Some(&found) != BLOCK.get() && Some(&found) != FLOATING_BLOCK.get() {
             return None;
         }
         let nbt = host.block_entity(level, pos)?.data(host)?;
@@ -202,6 +206,16 @@ impl BlockEntityPart for PureDaisyPart {
         }
         sparkle_pending(host, level, pos, &daisy);
         state::write_back(event, fields(&daisy));
+    }
+
+    fn block_entity_update_tag(
+        &self,
+        event: &mut mod_api::BlockEntityUpdateTagEvent<'_>,
+    ) -> Option<mod_api::Compound> {
+        Some(crate::content::flowers::floating::with_floating(
+            event.entity.nbt(),
+            mod_api::Compound::new(),
+        ))
     }
 }
 

@@ -1,0 +1,39 @@
+# Slice 9, lane s9-effects: Fallen Kanade, Hyacidus and Medumone (docs/slices/s9.md §3.5, §3.7, §3.11).
+description = "s9-effects: Fallen Kanade, Hyacidus and Medumone, ground blocks, recipes and tags"
+
+blockstates = ["fallen_kanade", "hyacidus", "medumone"]
+block_models = ["fallen_kanade", "hyacidus", "medumone"]
+item_models = ["fallen_kanade", "hyacidus", "medumone"]
+items = ["fallen_kanade", "hyacidus", "medumone"]
+textures = ["block/fallen_kanade", "block/hyacidus", "block/medumone"]
+loot_blocks = ["fallen_kanade", "hyacidus", "medumone"]
+recipes = [
+  { name = "petal_apothecary/fallen_kanade", transform = "copy" },
+  { name = "petal_apothecary/hyacidus", transform = "copy" },
+  { name = "petal_apothecary/medumone", transform = "copy" },
+]
+lang = ["block.botania.fallen_kanade", "block.botania.hyacidus", "block.botania.medumone"]
+
+# The floating and potted forms' data and tags are s9-floating's and s9-potted's.
+[[tags]]
+registry = "block"
+tag = "botania:functional_special_flowers"
+values = ["botania:fallen_kanade", "botania:hyacidus", "botania:medumone"]
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_special_flowers"
+values = ["botania:fallen_kanade", "botania:hyacidus", "botania:medumone"]
+
+# Upstream is Properties.copy(Blocks.POPPY), as the endoflame's.
+[authored."data/botania/sunrise/block/fallen_kanade.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/hyacidus.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/medumone.json"]
+template = "minecraft:poppy"
+properties = {}

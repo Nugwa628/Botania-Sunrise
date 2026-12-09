@@ -1,0 +1,10 @@
+{
+  "type": "botania:mana_infusion",
+  "input": {
+    "item": "minecraft:short_grass"
+  },
+  "mana": 2500,
+  "output": {
+    "item": "botania:grass_seeds"
+  }
+}

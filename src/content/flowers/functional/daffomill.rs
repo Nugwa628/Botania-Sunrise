@@ -14,6 +14,7 @@ use crate::state::{self, compound, key, read_bool, read_int};
 
 /// `BotaniaFlowerBlocks.DAFFOMILL`.
 pub const ID: &str = "botania:daffomill";
+const FLOATING_ID: &str = "botania:floating_daffomill";
 const TYPE: &str = "daffomill";
 const NAME: &str = "Daffomill";
 
@@ -36,7 +37,12 @@ pub const KEY_WIND_TICKS: &str = "windTicks";
 pub const KEY_POWERED: &str = "powered";
 
 pub static BLOCK: FlowerBlock = FlowerBlock::new(ID);
+static FLOATING_BLOCK: FlowerBlock = FlowerBlock::new(FLOATING_ID);
 static ITEM: std::sync::OnceLock<ItemKey> = std::sync::OnceLock::new();
+
+fn is_at_any(host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
+    BLOCK.is_at(host, level, pos) || FLOATING_BLOCK.is_at(host, level, pos)
+}
 
 /// A saved Daffomill: the base, the way it blows, the wind left and the last redstone state seen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -237,7 +243,7 @@ impl BotaniaModule for DaffomillModule {
     }
 
     fn readout(&self, host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<String> {
-        if !BLOCK.is_at(host, level, pos) {
+        if !is_at_any(host, level, pos) {
             return None;
         }
         let nbt = host.block_entity(level, pos)?.data(host)?;
@@ -250,12 +256,15 @@ impl BotaniaModule for DaffomillModule {
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         BLOCK.register(r);
+        FLOATING_BLOCK.register(r);
         shared::register_shared(r);
         let item = r.item_key(ID);
         let _ = ITEM.set(item);
-        let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        let floating_item = r.item_key(FLOATING_ID);
+        let ty = r.block_entity_type(TYPE).blocks(&[ID, FLOATING_ID]).build();
         let _ = r.block_entity_part(&ty, DaffomillPart);
         r.item_part(item, DaffomillPlacementPart);
+        r.item_part(floating_item, DaffomillPlacementPart);
     }
 }
 
@@ -264,7 +273,7 @@ struct DaffomillWand;
 
 impl BindableBlock for DaffomillWand {
     fn is_at(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
-        BLOCK.is_at(host, level, pos)
+        is_at_any(host, level, pos)
     }
 
     /// `Bindable:140`: always.
@@ -285,7 +294,7 @@ impl BindableBlock for DaffomillWand {
 
 impl WandableBlock for DaffomillWand {
     fn is_at(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
-        BLOCK.is_at(host, level, pos)
+        is_at_any(host, level, pos)
     }
 
     /// `onUsedByWand` (`Daffo:213–224`): a sneaking player turns it a quarter clockwise and syncs; no player or any other click fails.
@@ -378,7 +387,10 @@ impl BlockEntityPart for DaffomillPart {
         out.push((KEY_ORIENTATION, Tag::Int(to_3d_data(saved.orientation))));
         out.push((KEY_WIND_TICKS, Tag::Int(saved.wind_ticks)));
         out.push((KEY_POWERED, Tag::Byte(i8::from(saved.powered))));
-        Some(compound(out))
+        Some(crate::content::flowers::floating::with_floating(
+            event.entity.nbt(),
+            compound(out),
+        ))
     }
 }
 
@@ -388,7 +400,7 @@ struct DaffomillPlacementPart;
 #[mod_api::sunrise_part]
 impl ItemPart for DaffomillPlacementPart {
     fn on_block_placed_by(&self, host: &mut dyn ServerHost, event: &mut OnBlockPlacedByEvent<'_>) {
-        if !BLOCK.is_at(&*host, event.level, event.pos) {
+        if !is_at_any(&*host, event.level, event.pos) {
             return;
         }
         let Some(placer) = event.placer else {

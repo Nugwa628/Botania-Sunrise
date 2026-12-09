@@ -1,0 +1,18 @@
+{
+  "category": "generating_flowers",
+  "icon": "botania:narslimmus",
+  "name": "botania.entry.narslimmus",
+  "pages": [
+    {
+      "text": "botania.page.narslimmus0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/narslimmus"
+      ],
+      "text": "botania.page.narslimmus1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

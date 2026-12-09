@@ -1,0 +1,22 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:loonium",
+  "name": "botania.entry.loonium",
+  "pages": [
+    {
+      "text": "botania.page.loonium0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.looniumStructures",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/loonium"
+      ],
+      "text": "botania.page.loonium1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

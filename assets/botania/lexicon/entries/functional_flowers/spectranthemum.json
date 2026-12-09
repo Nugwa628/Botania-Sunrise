@@ -1,0 +1,26 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:spectranthemum",
+  "name": "botania.entry.spectranthemum",
+  "pages": [
+    {
+      "text": "botania.page.spectranthemum0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.spectranthemum1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.spectranthemum2",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/spectranthemum"
+      ],
+      "text": "botania.page.spectranthemum3",
+      "type": "petal_apothecary"
+    }
+  ]
+}

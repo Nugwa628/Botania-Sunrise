@@ -1,0 +1,39 @@
+# Slice 9, lane s9-placer: Rannuncarpus and Solegnolia (docs/slices/s9.md §3.13–3.14). Format: docs/assets.md.
+description = "s9-placer: Rannuncarpus and Solegnolia flowers, their apothecary recipes and the Rannuncarpus labels"
+
+blockstates = ["rannuncarpus", "solegnolia"]
+block_models = ["rannuncarpus", "solegnolia", "shapes/cross"]
+item_models = ["rannuncarpus", "solegnolia"]
+items = ["rannuncarpus", "solegnolia"]
+textures = ["block/rannuncarpus", "block/solegnolia"]
+loot_blocks = ["rannuncarpus", "solegnolia"]
+
+recipes = [
+  { name = "petal_apothecary/rannuncarpus", transform = "copy" },
+  { name = "petal_apothecary/solegnolia", transform = "copy" },
+]
+
+lang = [
+  "block.botania.rannuncarpus", "block.botania.solegnolia",
+  "botaniamisc.rannuncarpus.state_sensitive", "botaniamisc.rannuncarpus.state_insensitive",
+]
+
+# The petite and floating members are s9-chibi-data's and s9-floating's.
+[[tags]]
+registry = "block"
+tag = "botania:functional_special_flowers"
+values = ["botania:rannuncarpus", "botania:solegnolia"]
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_special_flowers"
+values = ["botania:rannuncarpus", "botania:solegnolia"]
+
+# Upstream is Properties.copy(Blocks.POPPY), as the endoflame's.
+[authored."data/botania/sunrise/block/rannuncarpus.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/solegnolia.json"]
+template = "minecraft:poppy"
+properties = {}

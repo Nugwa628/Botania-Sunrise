@@ -59,14 +59,14 @@ Rough size **≈ 2 600** (much of it data).
 
 Generating: Entropinnyum, Narslimmus, Spectrolus, Dandelifeon (a Game-of-Life cell grid), Rafflowsia, Shulk Me Not (6
 flowers). Functional: Bergamute, Bubbell, Dreadthorn, Exoflame, Fallen Kanade, Heisei Dream, Hyacidus, Jiyuulia,
-Labellia, Loonium, Marimorphosis (16 `marimorphosis` recipes), Medumone, Orechid and Orechid Ignem (16 `orechid`
+Labellia, Loonium, Marimorphosis (8 `marimorphosis` recipes), Medumone, Orechid and Orechid Ignem (16 `orechid`
 recipes plus the ignem set), Pollidisiac, Rannuncarpus, Solegnolia, Spectranthemum, Tangleberrie, Tigerseye,
-Vinculotus (21 flowers), the Petite (chibi) variants of slice 5's and these flowers, floating flowers (cut in slice 3)
-and potted flowers. About 140 ids, most of them variants. Mechanics are per flower, each small, so this slice fans out
-widest: one lane per two or three flowers, as slice 5. **Engine checks:** mob spawning with a cause (Loonium,
-Narslimmus), mob AI goals (Tigerseye's creeper avoid goal, Bergamute's sound muting, Heisei Dream's mob retargeting),
-explosion events (Entropinnyum), ender-pearl teleport events (Vinculotus), loot table rolls (Loonium). Rough size
-**≈ 4 500**.
+Vinculotus (21 flowers), the Manastar, the Petite (chibi) variants of slice 5's and these flowers, floating flowers
+(cut in slice 3) and potted flowers. About 231 ids, most of them variants (`s9.md` §11.1). Mechanics are per flower,
+each small, so this slice fans out widest: one lane per two or three flowers, as slice 5. **Engine checks:** mob
+spawning with a cause (Loonium, Narslimmus), mob AI goals (Tigerseye's creeper avoid goal, Bergamute's sound muting,
+Heisei Dream's mob retargeting), primed-TNT fuse reads (Entropinnyum), Enderman teleport events (Vinculotus),
+structure detection and loot table rolls (Loonium). Rough size **≈ 4 500**.
 
 ## Slice 10: Gaia Guardian and relics
 

@@ -13,11 +13,11 @@ lang = [
   "botania.subtitle.enchanterForm", "botania.subtitle.enchanterFade", "botania.subtitle.enchanterEnchant",
 ]
 
-# The jar's tag also lists the shiny, floating and potted flowers, which join with their slices.
+# The jar's tag lists mystical, shiny, mundane floating and potted mystical/shiny flowers.
 [[tags]]
 registry = "block"
 tag = "botania:enchanter_flowers"
-values = ["#botania:mystical_flowers"]
+values = ["#botania:mystical_flowers", "#botania:potted_mystical_flowers", "#botania:potted_shiny_flowers"]
 
 # BotaniaBlocks.enchanter: lapis map colour, strength 3 / 5, light 15, stone sound; the formed state follows the pattern's axis.
 [authored."data/botania/sunrise/block/enchanter.json"]

@@ -1,0 +1,46 @@
+# Slice 9, lane s9-mob: Heisei Dream, Tigerseye and Vinculotus (docs/slices/s9.md §3.6, §3.17, §3.18). Format: docs/assets.md.
+description = "s9-mob: Heisei Dream, Tigerseye and Vinculotus flowers, their apothecary recipes and the Tigerseye sound"
+
+blockstates = ["heisei_dream", "tigerseye", "vinculotus"]
+block_models = ["heisei_dream", "tigerseye", "vinculotus", "shapes/cross"]
+item_models = ["heisei_dream", "tigerseye", "vinculotus"]
+items = ["heisei_dream", "tigerseye", "vinculotus"]
+textures = ["block/heisei_dream", "block/tigerseye", "block/vinculotus"]
+loot_blocks = ["heisei_dream", "tigerseye", "vinculotus"]
+sounds = ["tigerseye_pacify"]
+
+# Botania's own type: recipe-core reads the jar's spelling. The runes ship in s5-altar.
+recipes = [
+  { name = "petal_apothecary/heisei_dream", transform = "copy" },
+  { name = "petal_apothecary/tigerseye", transform = "copy" },
+  { name = "petal_apothecary/vinculotus", transform = "copy" },
+]
+
+lang = [
+  "block.botania.heisei_dream", "block.botania.tigerseye", "block.botania.vinculotus",
+  "botania.subtitle.tigerseyePacify",
+]
+
+# The jar's tags also list the floating and potted variants, which s9-floating and s9-potted own.
+[[tags]]
+registry = "block"
+tag = "botania:functional_special_flowers"
+values = ["botania:heisei_dream", "botania:tigerseye", "botania:vinculotus"]
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_special_flowers"
+values = ["botania:heisei_dream", "botania:tigerseye", "botania:vinculotus"]
+
+# Upstream is Properties.copy(Blocks.POPPY), as the endoflame's.
+[authored."data/botania/sunrise/block/heisei_dream.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/tigerseye.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/vinculotus.json"]
+template = "minecraft:poppy"
+properties = {}

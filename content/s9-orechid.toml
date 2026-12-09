@@ -1,0 +1,118 @@
+# Slice 9, lane s9-orechid: Orechid, Orechid Ignem and Marimorphosis (docs/slices/s9.md §3.10). Format: docs/assets.md.
+description = "s9-orechid: Orechid, Orechid Ignem and Marimorphosis, their apothecary recipes, the 27 conversion recipes and their tags."
+
+blockstates = ["orechid", "orechid_ignem", "marimorphosis"]
+block_models = ["orechid", "orechid_ignem", "marimorphosis", "shapes/cross"]
+item_models = ["orechid", "orechid_ignem", "marimorphosis"]
+items = ["orechid", "orechid_ignem", "marimorphosis"]
+textures = ["block/orechid", "block/orechid_ignem", "block/marimorphosis"]
+loot_blocks = ["orechid", "orechid_ignem", "marimorphosis"]
+sounds = ["orechid"]
+
+# Botania's own types keep the jar's spelling. The metamorphic stones the Marimorphosis recipes make are s9-decor's.
+recipes = [
+  { name = "petal_apothecary/orechid_ignem", transform = "copy" },
+  { name = "petal_apothecary/marimorphosis", transform = "copy" },
+  { name = "orechid/coal_ore", transform = "copy" },
+  { name = "orechid/copper_ore", transform = "copy" },
+  { name = "orechid/diamond_ore", transform = "copy" },
+  { name = "orechid/emerald_ore", transform = "copy" },
+  { name = "orechid/gold_ore", transform = "copy" },
+  { name = "orechid/iron_ore", transform = "copy" },
+  { name = "orechid/lapis_ore", transform = "copy" },
+  { name = "orechid/redstone_ore", transform = "copy" },
+  { name = "orechid/deepslate_coal_ore", transform = "copy" },
+  { name = "orechid/deepslate_copper_ore", transform = "copy" },
+  { name = "orechid/deepslate_diamond_ore", transform = "copy" },
+  { name = "orechid/deepslate_emerald_ore", transform = "copy" },
+  { name = "orechid/deepslate_gold_ore", transform = "copy" },
+  { name = "orechid/deepslate_iron_ore", transform = "copy" },
+  { name = "orechid/deepslate_lapis_ore", transform = "copy" },
+  { name = "orechid/deepslate_redstone_ore", transform = "copy" },
+  { name = "orechid_ignem/ancient_debris", transform = "copy" },
+  { name = "orechid_ignem/nether_gold_ore", transform = "copy" },
+  { name = "orechid_ignem/nether_quartz_ore", transform = "copy" },
+  { name = "marimorphosis/metamorphic_desert_stone", transform = "copy" },
+  { name = "marimorphosis/metamorphic_forest_stone", transform = "copy" },
+  { name = "marimorphosis/metamorphic_fungal_stone", transform = "copy" },
+  { name = "marimorphosis/metamorphic_mesa_stone", transform = "copy" },
+  { name = "marimorphosis/metamorphic_mountain_stone", transform = "copy" },
+  { name = "marimorphosis/metamorphic_plains_stone", transform = "copy" },
+  { name = "marimorphosis/metamorphic_swamp_stone", transform = "copy" },
+  { name = "marimorphosis/metamorphic_taiga_stone", transform = "copy" },
+]
+
+lang = [
+  "block.botania.orechid", "block.botania.orechid_ignem", "block.botania.marimorphosis",
+  "botania.subtitle.orechid",
+]
+
+[[tags]]
+registry = "block"
+tag = "botania:functional_special_flowers"
+values = ["botania:orechid", "botania:orechid_ignem", "botania:marimorphosis"]
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_special_flowers"
+values = ["botania:orechid", "botania:orechid_ignem", "botania:marimorphosis"]
+
+[[tags]]
+registry = "block"
+tag = "botania:marimorphosis_convertable"
+values = "*"
+
+# The jar's petal_apothecary/orechid is a gog_alternation, and `gog_base` re-spells vanilla types only: its `base`.
+[authored."data/botania/recipe/petal_apothecary/orechid.json"]
+type = "botania:petal_apothecary"
+ingredients = [
+  { tag = "botania:petals/gray" },
+  { tag = "botania:petals/gray" },
+  { tag = "botania:petals/yellow" },
+  { tag = "botania:petals/green" },
+  { tag = "botania:petals/red" },
+  { item = "botania:rune_pride" },
+  { item = "botania:rune_greed" },
+  { item = "botania:redstone_root" },
+  { item = "botania:pixie_dust" },
+]
+output = { item = "botania:orechid" }
+reagent = { tag = "botania:seed_apothecary_reagent" }
+
+# The jar's biome tags with each `#forge:` entry as the 26.3 `#c:` convention tag.
+[authored."data/botania/tags/worldgen/biome/marimorphosis_desert_bonus.json"]
+values = ["#c:is_desert", "#minecraft:is_savanna"]
+
+[authored."data/botania/tags/worldgen/biome/marimorphosis_forest_bonus.json"]
+values = ["#minecraft:is_forest"]
+
+[authored."data/botania/tags/worldgen/biome/marimorphosis_fungal_bonus.json"]
+values = ["#c:is_mushroom", "#c:is_underground"]
+
+[authored."data/botania/tags/worldgen/biome/marimorphosis_mesa_bonus.json"]
+values = ["#minecraft:is_badlands", "#minecraft:is_savanna"]
+
+[authored."data/botania/tags/worldgen/biome/marimorphosis_mountain_bonus.json"]
+values = ["#minecraft:is_mountain"]
+
+[authored."data/botania/tags/worldgen/biome/marimorphosis_plains_bonus.json"]
+values = ["#c:is_plains", "#minecraft:is_beach"]
+
+[authored."data/botania/tags/worldgen/biome/marimorphosis_swamp_bonus.json"]
+values = ["#c:is_swamp", "#minecraft:is_jungle"]
+
+[authored."data/botania/tags/worldgen/biome/marimorphosis_taiga_bonus.json"]
+values = ["#c:is_tree/coniferous", "#c:is_cold", "#c:is_snowy"]
+
+# Upstream is Properties.copy(Blocks.POPPY), as the endoflame's.
+[authored."data/botania/sunrise/block/orechid.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/orechid_ignem.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/marimorphosis.json"]
+template = "minecraft:poppy"
+properties = {}

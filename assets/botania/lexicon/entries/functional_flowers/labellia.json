@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:labellia",
+  "name": "botania.entry.labellia",
+  "pages": [
+    {
+      "text": "botania.page.labellia0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/labellia"
+      ],
+      "text": "botania.page.labellia1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

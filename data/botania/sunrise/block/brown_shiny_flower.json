@@ -1,0 +1,12 @@
+{
+  "properties": {
+    "light": 15
+  },
+  "suspicious_stew_effects": [
+    {
+      "duration": 80,
+      "id": "minecraft:wither"
+    }
+  ],
+  "template": "minecraft:poppy"
+}

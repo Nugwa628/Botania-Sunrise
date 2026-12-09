@@ -4,6 +4,7 @@ pub mod apothecary_render;
 pub mod armor_render;
 pub mod burst_fx;
 pub mod enchanter_render;
+pub mod floating_render;
 pub mod fx;
 pub mod hud;
 pub mod mana_item_render;
@@ -33,4 +34,5 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &mana_item_render::ManaItemRenderModule,
     &pixie_render::PixieRenderModule,
     &portal_render::PortalRenderModule,
+    &floating_render::FloatingRenderModule,
 ];

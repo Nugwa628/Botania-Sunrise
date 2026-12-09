@@ -1,0 +1,55 @@
+description = "s9-deferred: Deferred recipes shipped in slice 9 and still-deferred list (docs/slices/s9.md §9)."
+
+# Machine recipes keep the jar's spelling for `src/recipes/`; floating, orechid and decor recipes are their own lanes'.
+recipes = [
+  { name = "petal_apothecary/bergamute", transform = "copy" },
+  { name = "petal_apothecary/bubbell", transform = "copy" },
+  { name = "petal_apothecary/dreadthorn", transform = "copy" },
+  { name = "petal_apothecary/entropinnyum", transform = "copy" },
+  { name = "petal_apothecary/exoflame", transform = "copy" },
+  { name = "petal_apothecary/fallen_kanade", transform = "copy" },
+  { name = "petal_apothecary/heisei_dream", transform = "copy" },
+  { name = "petal_apothecary/hyacidus", transform = "copy" },
+  { name = "petal_apothecary/jiyuulia", transform = "copy" },
+  { name = "petal_apothecary/labellia", transform = "copy" },
+  { name = "petal_apothecary/loonium", transform = "copy" },
+  { name = "petal_apothecary/manastar", transform = "copy" },
+  { name = "petal_apothecary/marimorphosis", transform = "copy" },
+  { name = "petal_apothecary/medumone", transform = "copy" },
+  { name = "petal_apothecary/narslimmus", transform = "copy" },
+  { name = "petal_apothecary/orechid_ignem", transform = "copy" },
+  { name = "petal_apothecary/pollidisiac", transform = "copy" },
+  { name = "petal_apothecary/rafflowsia", transform = "copy" },
+  { name = "petal_apothecary/rannuncarpus", transform = "copy" },
+  { name = "petal_apothecary/solegnolia", transform = "copy" },
+  { name = "petal_apothecary/spectranthemum", transform = "copy" },
+  { name = "petal_apothecary/spectrolus", transform = "copy" },
+  { name = "petal_apothecary/tangleberrie", transform = "copy" },
+  { name = "petal_apothecary/tigerseye", transform = "copy" },
+  { name = "petal_apothecary/vinculotus", transform = "copy" },
+  { name = "petal_apothecary/daybloom_motif", transform = "copy" },
+  { name = "petal_apothecary/nightshade_motif", transform = "copy" },
+  { name = "mana_infusion/agricarnation_chibi", transform = "copy" },
+  { name = "mana_infusion/bellethorn_chibi", transform = "copy" },
+  { name = "mana_infusion/bubbell_chibi", transform = "copy" },
+  { name = "mana_infusion/clayconia_chibi", transform = "copy" },
+  { name = "mana_infusion/hopperhock_chibi", transform = "copy" },
+  { name = "mana_infusion/jiyuulia_chibi", transform = "copy" },
+  { name = "mana_infusion/marimorphosis_chibi", transform = "copy" },
+  { name = "mana_infusion/rannuncarpus_chibi", transform = "copy" },
+  { name = "mana_infusion/solegnolia_chibi", transform = "copy" },
+  { name = "mana_infusion/tangleberrie_chibi", transform = "copy" },
+  { name = "mana_infusion/hydroangeas_motif", transform = "copy" },
+]
+
+# Still deferred (§9.2), by the slice that ships the recipe (roadmap.md); `*` stays within one directory.
+
+# Slice 10, `life_essence`: petal_apothecary/{dandelifeon,shulk_me_not} (the flowers ship without a recipe, row 9X1).
+
+# Slice 13, seeds: the other seeds, mana_infusion/{mycel,podzol}_seeds, and {dry,golden,infused,mutated,scorched,vivid}_seeds.
+
+# Slice 13, decoration: the other metamorphic and mushroom recipes (§9.2).
+
+# Slice 13, quartz: mana_infusion/{blaze,dark,lavender,red,sunny}_quartz_deconstruct (the 5 left in `src/recipes/infusion.rs`'s `DEFERRED`).
+
+# No slice yet: petal_apothecary/vazkii_head (its items ship; the `botania:nbt_output_wrapper` serializer is not ported).

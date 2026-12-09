@@ -1,0 +1,49 @@
+# Slice 9, lane s9-dandelifeon: Dandelifeon and the cellular block (docs/slices/s9.md §2.4). Format: docs/assets.md.
+description = "s9-dandelifeon: Dandelifeon and cell_block (docs/slices/s9.md §2.4)."
+
+blockstates = ["dandelifeon", "cell_block"]
+block_models = ["dandelifeon", "cell_block", "shapes/cross"]
+item_models = ["dandelifeon", "cell_block"]
+items = ["dandelifeon", "cell_block"]
+# dandelifeon.png animates; its .mcmeta comes with the png.
+textures = ["block/dandelifeon", "block/cell_block"]
+# The cell block's loot is authored below: the jar's silk touch condition has no re-spelling yet.
+loot_blocks = ["dandelifeon"]
+# No Dandelifeon apothecary recipe: it needs life_essence (Slice 10, 9X1). The floating Dandelifeon is s9-floating's.
+recipes = ["cell_block"]
+lang = ["block.botania.dandelifeon", "block.botania.cell_block"]
+
+[[tags]]
+registry = "block"
+tag = "botania:generating_special_flowers"
+values = ["botania:dandelifeon"]
+
+[[tags]]
+registry = "item"
+tag = "botania:generating_special_flowers"
+values = ["botania:dandelifeon"]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/hoe"
+values = ["botania:cell_block"]
+
+# Upstream is Properties.copy(Blocks.POPPY), as the other flowers'.
+[authored."data/botania/sunrise/block/dandelifeon.json"]
+template = "minecraft:poppy"
+properties = {}
+
+# BotaniaBlocks.cellBlock: Properties.of() (instant, no resistance, no map colour), wool sounds (f_56745_); DESTROY is the block part's.
+[authored."data/botania/sunrise/block/cell_block.json"]
+template = "minecraft:white_wool"
+properties = { explosion_resistance = 0.0, hardness = 0.0, ignited_by_lava = false, instrument = "HARP", map_color = 0, sounds = "minecraft:white_wool" }
+
+# The jar's table: the block itself, only with silk touch.
+[authored."data/botania/loot_table/blocks/cell_block.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/cell_block"
+
+[[authored."data/botania/loot_table/blocks/cell_block.json".pools]]
+rolls = 1.0
+bonus_rolls = 0.0
+entries = [{ type = "minecraft:item", name = "botania:cell_block", condition = "minecraft:tool/can_silk_touch" }]

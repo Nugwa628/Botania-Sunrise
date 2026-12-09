@@ -1,0 +1,107 @@
+description = "s9-gen-b: Spectrolus, Rafflowsia and Shulk Me Not (docs/slices/s9.md §2.3, §2.5–2.6)."
+
+blockstates = ["spectrolus", "rafflowsia", "shulk_me_not"]
+block_models = ["spectrolus", "rafflowsia", "shulk_me_not"]
+item_models = ["spectrolus", "rafflowsia", "shulk_me_not"]
+items = ["spectrolus", "rafflowsia", "shulk_me_not"]
+textures = ["block/spectrolus", "block/rafflowsia", "block/shulk_me_not"]
+# Spectrolus and Rafflowsia keep saved state on the drop, so their tables are authored below.
+loot_blocks = ["shulk_me_not"]
+sounds = ["shulk_me_not"]
+lang = [
+  "block.botania.spectrolus", "block.botania.rafflowsia", "block.botania.shulk_me_not",
+  "botania.subtitle.shulkMeNot",
+]
+
+# No Shulk Me Not recipe: it needs life_essence (Slice 10, row 9X1).
+recipes = [
+  { name = "petal_apothecary/spectrolus", transform = "copy" },
+  { name = "petal_apothecary/rafflowsia", transform = "copy" },
+]
+
+# The Rafflowsia eats from `special_flowers`, so the whole jar closure is declared here.
+[[tags]]
+registry = "block"
+tag = "botania:special_flowers"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:generating_special_flowers"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:functional_special_flowers"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:misc_special_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:special_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:generating_special_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_special_flowers"
+values = "*"
+
+[[tags]]
+registry = "item"
+tag = "botania:misc_special_flowers"
+values = "*"
+
+[authored."data/botania/sunrise/block/spectrolus.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/rafflowsia.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/shulk_me_not.json"]
+template = "minecraft:poppy"
+properties = {}
+
+# The jar's copy_nbt into BlockEntityTag: 26.3 copies into custom data, which the placed flower reads back.
+[authored."data/botania/loot_table/blocks/spectrolus.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/spectrolus"
+
+[[authored."data/botania/loot_table/blocks/spectrolus.json".pools]]
+rolls = 1.0
+bonus_rolls = 0.0
+condition = { type = "minecraft:survives_explosion" }
+entries = [{ type = "minecraft:item", name = "botania:spectrolus" }]
+
+[authored."data/botania/loot_table/blocks/spectrolus.json".pools.modifier]
+type = "minecraft:copy_custom_data"
+source = "block_entity"
+ops = [{ op = "replace", source = "nextColor", target = "nextColor" }]
+
+[authored."data/botania/loot_table/blocks/rafflowsia.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/rafflowsia"
+
+[[authored."data/botania/loot_table/blocks/rafflowsia.json".pools]]
+rolls = 1.0
+bonus_rolls = 0.0
+condition = { type = "minecraft:survives_explosion" }
+entries = [{ type = "minecraft:item", name = "botania:rafflowsia" }]
+
+[authored."data/botania/loot_table/blocks/rafflowsia.json".pools.modifier]
+type = "minecraft:copy_custom_data"
+source = "block_entity"
+ops = [
+  { op = "replace", source = "lastFlowers", target = "lastFlowers" },
+  { op = "replace", source = "lastFlowerTimes", target = "lastFlowerTimes" },
+]

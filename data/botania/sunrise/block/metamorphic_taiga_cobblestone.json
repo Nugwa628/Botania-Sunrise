@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "explosion_resistance": 10.0,
+    "hardness": 1.5,
+    "instrument": "BASEDRUM",
+    "map_color": 47,
+    "requires_tool": true,
+    "sounds": "minecraft:deepslate"
+  },
+  "template": "minecraft:stone"
+}

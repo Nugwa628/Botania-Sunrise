@@ -1,0 +1,62 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "weight": 2,
+          "value": "botania:equipment/loonium/armorset/costume_evoker"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 2,
+          "value": "botania:equipment/loonium/armorset/costume_vindicator"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "botania:equipment/loonium/armorset/costume_illusioner"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 45,
+          "condition": {
+            "type": "minecraft:any_of",
+            "terms": [
+              {
+                "type": "minecraft:random_chance",
+                "chance": 0.005
+              },
+              {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:flags": {
+                    "is_baby": true
+                  }
+                }
+              }
+            ]
+          },
+          "value": "botania:equipment/loonium/armorset/costume_vex"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:totem_of_undying"
+        }
+      ],
+      "rolls": 1.0,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.05
+      }
+    }
+  ]
+}

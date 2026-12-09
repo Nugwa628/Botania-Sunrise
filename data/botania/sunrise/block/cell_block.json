@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "explosion_resistance": 0.0,
+    "hardness": 0.0,
+    "ignited_by_lava": false,
+    "instrument": "HARP",
+    "map_color": 0,
+    "sounds": "minecraft:white_wool"
+  },
+  "template": "minecraft:white_wool"
+}

@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:tangleberrie",
+  "name": "botania.entry.tangleberrie",
+  "pages": [
+    {
+      "text": "botania.page.tangleberrie0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/tangleberrie"
+      ],
+      "text": "botania.page.tangleberrie1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

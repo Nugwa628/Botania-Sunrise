@@ -1,0 +1,19 @@
+{
+  "components": {
+    "minecraft:lore": [
+      {
+        "color": "gray",
+        "italic": false,
+        "translate": "block.botania.hydroangeas_motif.description"
+      }
+    ]
+  },
+  "properties": {},
+  "suspicious_stew_effects": [
+    {
+      "duration": 200,
+      "id": "minecraft:unluck"
+    }
+  ],
+  "template": "minecraft:poppy"
+}

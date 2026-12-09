@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "weight": 7,
+          "value": "botania:equipment/loonium/armorset/rib_iron"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 3,
+          "value": "botania:equipment/loonium/armorset/rib_gold"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 2,
+          "value": "botania:equipment/loonium/armorset/rib_diamond"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

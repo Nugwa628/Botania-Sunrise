@@ -44,7 +44,9 @@ names; a name may be a table `{ name = "...", transform = "..." }` instead.
 | `textures` | `assets/botania/textures/N.png` (N is `block/x`, `item/x`, `particle/x`...) | same, plus `N.png.mcmeta` when the jar has one | copied |
 | `particles` | `assets/botania/particles/N.json` | same | copied |
 | `items` | none | `assets/botania/items/N.json` | 26.3 item definition: `{"model": {"type": "minecraft:model", "model": "botania:item/N"}}` |
+| `floating_item_models` | `assets/botania/models/block/N.json` + `mini_island.json` | `assets/botania/models/item/floating_N.json` | composed static item model combining the jar's flower + mini-island geometry |
 | `loot_blocks` | `data/botania/loot_tables/blocks/N.json` | `data/botania/loot_table/blocks/N.json` | re-spelled (below); `copy` keeps the jar's JSON |
+| `loot_tables` | `data/botania/loot_tables/N.json` | `data/botania/loot_table/N.json` | re-spelled (below); `copy` keeps the jar's JSON |
 | `recipes` | `data/botania/recipes/N.json` | `data/botania/recipe/N.json` | re-spelled (below); `gog_base` unwraps `botania:gog_alternation`'s `base` and re-spells it; `copy` keeps the jar's JSON; `copy_respell` keeps custom recipe JSON while re-spelling renamed 1.20 item ids (`minecraft:grass` → `minecraft:short_grass`) |
 | `lang` | keys of `assets/botania/lang/en_us.json` | merged into `assets/botania/lang/en_us.json` | the jar's value |
 | `[lang_authored]` | none | merged into the same file | `"key" = "value"` written here |
@@ -139,7 +141,7 @@ properties = {}
   registered in `src/` via `register_{raw,read_only,crafting}_recipe_serializer`;
 - each item id must be a 26.3 item or declared under `data/botania/sunrise/{block,item}/` (blocks with `"item": false`
   excluded);
-- each `#tag` must be a generated item tag, a 26.3 item tag, or a built-in Sunrise `c:` item convention tag.
+- each `#tag` must be a generated item or block tag (for block-state ingredients), a 26.3 tag, or a built-in Sunrise `c:` convention tag.
 
 Exit codes: `0` when every recipe resolves, `1` when any recipe type, item or tag is missing (printing each missing id
 once with the recipes that name it), and `2` when a manifest, the jar or the 26.3 resources cannot be read.

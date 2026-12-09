@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:exoflame",
+  "name": "botania.entry.exoflame",
+  "pages": [
+    {
+      "text": "botania.page.exoflame0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/exoflame"
+      ],
+      "text": "botania.page.exoflame1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

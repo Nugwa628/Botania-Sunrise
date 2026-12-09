@@ -21,17 +21,19 @@ use mod_api::{
     self, AddClientReloadListenersEvent, BlockDropsEvent, BreakBlockEvent, ClientHost,
     ClientReloadHost, ClientReloadListenerContext, ClientResourcesReloadedEvent,
     ClientSetupContext, ClientSetupEvent, ClientTickPostEvent, ComponentTypesEvent,
-    DataLoadContext, EntityInteractEvent, Flow, HitHost, Hooks, HostSide, InteractionResult,
+    DataLoadContext, EnderEntityTeleportEvent, EntityInteractEvent, EntityJoinLevelEvent,
+    FinalizeSpawnEvent, Flow, HitHost, Hooks, Host, HostSide, InteractionResult,
     ItemModelPropertyEvent, LevelHost, LevelTickPostEvent, LivingDamagePostEvent, LivingDropsEvent,
-    LivingEntityUseItemFinishEvent, LootDropsEvent, LootTableLoadEvent,
-    RegisterBlockTintSourcesEvent, RegisterClientItemExtensionsEvent,
-    RegisterClientTooltipComponentFactoriesEvent, RegisterCommandsEvent, RegisterEntityLayersEvent,
-    RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
-    RegisterParticleProvidersEvent, RegisterRangeSelectItemModelPropertyEvent, Registrar,
-    RegistrationContext, ReloadContext, RenderGuiPostEvent, RightClickBlockEvent,
-    ScreenClosingEvent, ScreenInitPostEvent, ScreenKeyPressedPreEvent,
-    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
-    ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
+    LivingEntityUseItemFinishEvent, LoopContext, LootDropsEvent, LootTableLoadEvent,
+    MobDespawnEvent, PlaySoundEvent, RegisterBlockTintSourcesEvent,
+    RegisterClientItemExtensionsEvent, RegisterClientTooltipComponentFactoriesEvent,
+    RegisterCommandsEvent, RegisterEntityLayersEvent, RegisterEntityRenderersEvent,
+    RegisterGuiLayersEvent, RegisterItemTintSourcesEvent, RegisterParticleProvidersEvent,
+    RegisterRangeSelectItemModelPropertyEvent, Registrar, RegistrationContext, ReloadContext,
+    RenderGuiPostEvent, RightClickBlockEvent, ScreenClosingEvent, ScreenInitPostEvent,
+    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
+    ScreenRenderPostEvent, ServerHost, StandaloneModelsEvent, TagsUpdatedEvent,
+    VanillaGameEventEvent,
 };
 use module::BotaniaModule;
 
@@ -304,5 +306,59 @@ impl Hooks for Botania {
             }
         }
         flow
+    }
+
+    fn finalize_spawn(&self, host: &dyn Host, event: &mut FinalizeSpawnEvent<'_>) -> Flow {
+        let mut flow = Flow::Continue;
+        for module in modules() {
+            if matches!(module.finalize_spawn(host, event), Flow::Cancel) {
+                flow = Flow::Cancel;
+            }
+        }
+        flow
+    }
+
+    fn entity_join_level(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityJoinLevelEvent<'_>,
+    ) -> Flow {
+        let mut flow = Flow::Continue;
+        for module in modules() {
+            if matches!(module.entity_join_level(host, event), Flow::Cancel) {
+                flow = Flow::Cancel;
+            }
+        }
+        flow
+    }
+
+    fn ender_entity_teleport(
+        &self,
+        context: &dyn LoopContext,
+        event: &mut EnderEntityTeleportEvent<'_>,
+    ) -> Flow {
+        let mut flow = Flow::Continue;
+        for module in modules() {
+            if matches!(module.ender_entity_teleport(context, event), Flow::Cancel) {
+                flow = Flow::Cancel;
+            }
+        }
+        flow
+    }
+
+    fn vanilla_game_event(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut VanillaGameEventEvent<'_>,
+    ) -> Flow {
+        first_cancel(|module| module.vanilla_game_event(host, event))
+    }
+
+    fn mob_despawn(&self, host: &dyn Host, event: &mut MobDespawnEvent<'_>) {
+        modules().for_each(|module| module.mob_despawn(host, event));
+    }
+
+    fn play_sound(&self, host: &mut dyn ClientHost, event: &mut PlaySoundEvent<'_>) {
+        modules().for_each(|module| module.play_sound(host, event));
     }
 }

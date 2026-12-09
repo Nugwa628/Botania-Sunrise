@@ -1,0 +1,418 @@
+description = "s9-potted: Potted flowers (docs/slices/s9.md §4.1)."
+
+blockstates = [
+  "potted_{colour}_mystical_flower", "potted_{colour}_shiny_flower", "potted_daybloom_motif",
+  "potted_nightshade_motif", "potted_hydroangeas_motif", "potted_agricarnation", "potted_bellethorn",
+  "potted_bergamute", "potted_bubbell", "potted_clayconia", "potted_daffomill", "potted_dandelifeon",
+  "potted_dreadthorn", "potted_endoflame", "potted_entropinnyum", "potted_exoflame", "potted_fallen_kanade",
+  "potted_gourmaryllis", "potted_heisei_dream", "potted_hopperhock", "potted_hyacidus", "potted_hydroangeas",
+  "potted_jaded_amaranthus", "potted_jiyuulia", "potted_kekimurus", "potted_labellia", "potted_loonium",
+  "potted_manastar", "potted_marimorphosis", "potted_medumone", "potted_munchdew", "potted_narslimmus",
+  "potted_orechid", "potted_orechid_ignem", "potted_pollidisiac", "potted_pure_daisy", "potted_rafflowsia",
+  "potted_rannuncarpus", "potted_rosa_arcana", "potted_shulk_me_not", "potted_solegnolia", "potted_spectranthemum",
+  "potted_spectrolus", "potted_tangleberrie", "potted_thermalily", "potted_tigerseye", "potted_vinculotus",
+  "potted_agricarnation_chibi", "potted_bellethorn_chibi", "potted_bubbell_chibi", "potted_clayconia_chibi",
+  "potted_hopperhock_chibi", "potted_jiyuulia_chibi", "potted_marimorphosis_chibi", "potted_rannuncarpus_chibi",
+  "potted_solegnolia_chibi", "potted_tangleberrie_chibi",
+]
+block_models = [
+  "potted_{colour}_mystical_flower", "potted_{colour}_shiny_flower", "potted_daybloom_motif",
+  "potted_nightshade_motif", "potted_hydroangeas_motif", "potted_agricarnation", "potted_bellethorn",
+  "potted_bergamute", "potted_bubbell", "potted_clayconia", "potted_daffomill", "potted_dandelifeon",
+  "potted_dreadthorn", "potted_endoflame", "potted_entropinnyum", "potted_exoflame", "potted_fallen_kanade",
+  "potted_gourmaryllis", "potted_heisei_dream", "potted_hopperhock", "potted_hyacidus", "potted_hydroangeas",
+  "potted_jaded_amaranthus", "potted_jiyuulia", "potted_kekimurus", "potted_labellia", "potted_loonium",
+  "potted_manastar", "potted_marimorphosis", "potted_medumone", "potted_munchdew", "potted_narslimmus",
+  "potted_orechid", "potted_orechid_ignem", "potted_pollidisiac", "potted_pure_daisy", "potted_rafflowsia",
+  "potted_rannuncarpus", "potted_rosa_arcana", "potted_shulk_me_not", "potted_solegnolia", "potted_spectranthemum",
+  "potted_spectrolus", "potted_tangleberrie", "potted_thermalily", "potted_tigerseye", "potted_vinculotus",
+  "potted_agricarnation_chibi", "potted_bellethorn_chibi", "potted_bubbell_chibi", "potted_clayconia_chibi",
+  "potted_hopperhock_chibi", "potted_jiyuulia_chibi", "potted_marimorphosis_chibi", "potted_rannuncarpus_chibi",
+  "potted_solegnolia_chibi", "potted_tangleberrie_chibi",
+]
+loot_blocks = [
+  "potted_{colour}_mystical_flower", "potted_{colour}_shiny_flower", "potted_daybloom_motif",
+  "potted_nightshade_motif", "potted_hydroangeas_motif", "potted_agricarnation", "potted_bellethorn",
+  "potted_bergamute", "potted_bubbell", "potted_clayconia", "potted_daffomill", "potted_dandelifeon",
+  "potted_dreadthorn", "potted_endoflame", "potted_entropinnyum", "potted_exoflame", "potted_fallen_kanade",
+  "potted_gourmaryllis", "potted_heisei_dream", "potted_hopperhock", "potted_hyacidus", "potted_hydroangeas",
+  "potted_jaded_amaranthus", "potted_jiyuulia", "potted_kekimurus", "potted_labellia", "potted_loonium",
+  "potted_manastar", "potted_marimorphosis", "potted_medumone", "potted_munchdew", "potted_narslimmus",
+  "potted_orechid", "potted_orechid_ignem", "potted_pollidisiac", "potted_pure_daisy", "potted_rafflowsia",
+  "potted_rannuncarpus", "potted_rosa_arcana", "potted_shulk_me_not", "potted_solegnolia", "potted_spectranthemum",
+  "potted_spectrolus", "potted_tangleberrie", "potted_thermalily", "potted_tigerseye", "potted_vinculotus",
+  "potted_agricarnation_chibi", "potted_bellethorn_chibi", "potted_bubbell_chibi", "potted_clayconia_chibi",
+  "potted_hopperhock_chibi", "potted_jiyuulia_chibi", "potted_marimorphosis_chibi", "potted_rannuncarpus_chibi",
+  "potted_solegnolia_chibi", "potted_tangleberrie_chibi",
+]
+textures = [
+  "block/agricarnation", "block/agricarnation_chibi", "block/bellethorn", "block/bellethorn_chibi", "block/bergamute",
+  "block/bubbell", "block/bubbell_chibi", "block/clayconia", "block/clayconia_chibi", "block/daffomill",
+  "block/dandelifeon", "block/daybloom", "block/dreadthorn", "block/endoflame", "block/entropinnyum",
+  "block/exoflame", "block/fallen_kanade", "block/gourmaryllis", "block/heisei_dream", "block/hopperhock",
+  "block/hopperhock_chibi", "block/hyacidus", "block/hydroangeas", "block/jaded_amaranthus", "block/jiyuulia",
+  "block/jiyuulia_chibi", "block/kekimurus", "block/labellia", "block/loonium", "block/manastar",
+  "block/marimorphosis", "block/marimorphosis_chibi", "block/medumone", "block/munchdew", "block/narslimmus",
+  "block/nightshade", "block/orechid", "block/orechid_ignem", "block/pollidisiac", "block/pure_daisy",
+  "block/rafflowsia", "block/rannuncarpus", "block/rannuncarpus_chibi", "block/rosa_arcana", "block/shulk_me_not",
+  "block/solegnolia", "block/solegnolia_chibi", "block/spectranthemum", "block/spectrolus", "block/tangleberrie",
+  "block/tangleberrie_chibi", "block/thermalily", "block/tigerseye", "block/vinculotus",
+  "block/{colour}_shiny_flower",
+]
+lang = [
+  "block.botania.potted_{colour}_mystical_flower", "block.botania.potted_{colour}_shiny_flower",
+  "block.botania.potted_daybloom_motif", "block.botania.potted_nightshade_motif",
+  "block.botania.potted_hydroangeas_motif", "block.botania.potted_agricarnation", "block.botania.potted_bellethorn",
+  "block.botania.potted_bergamute", "block.botania.potted_bubbell", "block.botania.potted_clayconia",
+  "block.botania.potted_daffomill", "block.botania.potted_dandelifeon", "block.botania.potted_dreadthorn",
+  "block.botania.potted_endoflame", "block.botania.potted_entropinnyum", "block.botania.potted_exoflame",
+  "block.botania.potted_fallen_kanade", "block.botania.potted_gourmaryllis", "block.botania.potted_heisei_dream",
+  "block.botania.potted_hopperhock", "block.botania.potted_hyacidus", "block.botania.potted_hydroangeas",
+  "block.botania.potted_jaded_amaranthus", "block.botania.potted_jiyuulia", "block.botania.potted_kekimurus",
+  "block.botania.potted_labellia", "block.botania.potted_loonium", "block.botania.potted_manastar",
+  "block.botania.potted_marimorphosis", "block.botania.potted_medumone", "block.botania.potted_munchdew",
+  "block.botania.potted_narslimmus", "block.botania.potted_orechid", "block.botania.potted_orechid_ignem",
+  "block.botania.potted_pollidisiac", "block.botania.potted_pure_daisy", "block.botania.potted_rafflowsia",
+  "block.botania.potted_rannuncarpus", "block.botania.potted_rosa_arcana", "block.botania.potted_shulk_me_not",
+  "block.botania.potted_solegnolia", "block.botania.potted_spectranthemum", "block.botania.potted_spectrolus",
+  "block.botania.potted_tangleberrie", "block.botania.potted_thermalily", "block.botania.potted_tigerseye",
+  "block.botania.potted_vinculotus", "block.botania.potted_agricarnation_chibi",
+  "block.botania.potted_bellethorn_chibi", "block.botania.potted_bubbell_chibi",
+  "block.botania.potted_clayconia_chibi", "block.botania.potted_hopperhock_chibi",
+  "block.botania.potted_jiyuulia_chibi", "block.botania.potted_marimorphosis_chibi",
+  "block.botania.potted_rannuncarpus_chibi", "block.botania.potted_solegnolia_chibi",
+  "block.botania.potted_tangleberrie_chibi",
+]
+
+# Each is a vanilla potted-plant block with no item; pick-block takes the flower (`FlowerPotBlock.getCloneItemStack`).
+[authored."data/botania/sunrise/block/potted_{colour}_mystical_flower.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:{colour}_mystical_flower"
+
+[authored."data/botania/sunrise/block/potted_{colour}_shiny_flower.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:{colour}_shiny_flower"
+
+[authored."data/botania/sunrise/block/potted_daybloom_motif.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:daybloom_motif"
+
+[authored."data/botania/sunrise/block/potted_nightshade_motif.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:nightshade_motif"
+
+[authored."data/botania/sunrise/block/potted_hydroangeas_motif.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:hydroangeas_motif"
+
+[authored."data/botania/sunrise/block/potted_agricarnation.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:agricarnation"
+
+[authored."data/botania/sunrise/block/potted_bellethorn.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:bellethorn"
+
+[authored."data/botania/sunrise/block/potted_bergamute.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:bergamute"
+
+[authored."data/botania/sunrise/block/potted_bubbell.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:bubbell"
+
+[authored."data/botania/sunrise/block/potted_clayconia.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:clayconia"
+
+[authored."data/botania/sunrise/block/potted_daffomill.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:daffomill"
+
+[authored."data/botania/sunrise/block/potted_dandelifeon.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:dandelifeon"
+
+[authored."data/botania/sunrise/block/potted_dreadthorn.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:dreadthorn"
+
+[authored."data/botania/sunrise/block/potted_endoflame.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:endoflame"
+
+[authored."data/botania/sunrise/block/potted_entropinnyum.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:entropinnyum"
+
+[authored."data/botania/sunrise/block/potted_exoflame.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:exoflame"
+
+[authored."data/botania/sunrise/block/potted_fallen_kanade.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:fallen_kanade"
+
+[authored."data/botania/sunrise/block/potted_gourmaryllis.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:gourmaryllis"
+
+[authored."data/botania/sunrise/block/potted_heisei_dream.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:heisei_dream"
+
+[authored."data/botania/sunrise/block/potted_hopperhock.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:hopperhock"
+
+[authored."data/botania/sunrise/block/potted_hyacidus.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:hyacidus"
+
+[authored."data/botania/sunrise/block/potted_hydroangeas.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:hydroangeas"
+
+[authored."data/botania/sunrise/block/potted_jaded_amaranthus.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:jaded_amaranthus"
+
+[authored."data/botania/sunrise/block/potted_jiyuulia.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:jiyuulia"
+
+[authored."data/botania/sunrise/block/potted_kekimurus.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:kekimurus"
+
+[authored."data/botania/sunrise/block/potted_labellia.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:labellia"
+
+[authored."data/botania/sunrise/block/potted_loonium.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:loonium"
+
+[authored."data/botania/sunrise/block/potted_manastar.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:manastar"
+
+[authored."data/botania/sunrise/block/potted_marimorphosis.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:marimorphosis"
+
+[authored."data/botania/sunrise/block/potted_medumone.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:medumone"
+
+[authored."data/botania/sunrise/block/potted_munchdew.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:munchdew"
+
+[authored."data/botania/sunrise/block/potted_narslimmus.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:narslimmus"
+
+[authored."data/botania/sunrise/block/potted_orechid.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:orechid"
+
+[authored."data/botania/sunrise/block/potted_orechid_ignem.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:orechid_ignem"
+
+[authored."data/botania/sunrise/block/potted_pollidisiac.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:pollidisiac"
+
+[authored."data/botania/sunrise/block/potted_pure_daisy.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:pure_daisy"
+
+[authored."data/botania/sunrise/block/potted_rafflowsia.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:rafflowsia"
+
+[authored."data/botania/sunrise/block/potted_rannuncarpus.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:rannuncarpus"
+
+[authored."data/botania/sunrise/block/potted_rosa_arcana.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:rosa_arcana"
+
+[authored."data/botania/sunrise/block/potted_shulk_me_not.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:shulk_me_not"
+
+[authored."data/botania/sunrise/block/potted_solegnolia.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:solegnolia"
+
+[authored."data/botania/sunrise/block/potted_spectranthemum.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:spectranthemum"
+
+[authored."data/botania/sunrise/block/potted_spectrolus.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:spectrolus"
+
+[authored."data/botania/sunrise/block/potted_tangleberrie.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:tangleberrie"
+
+[authored."data/botania/sunrise/block/potted_thermalily.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:thermalily"
+
+[authored."data/botania/sunrise/block/potted_tigerseye.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:tigerseye"
+
+[authored."data/botania/sunrise/block/potted_vinculotus.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:vinculotus"
+
+[authored."data/botania/sunrise/block/potted_agricarnation_chibi.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:agricarnation_chibi"
+
+[authored."data/botania/sunrise/block/potted_bellethorn_chibi.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:bellethorn_chibi"
+
+[authored."data/botania/sunrise/block/potted_bubbell_chibi.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:bubbell_chibi"
+
+[authored."data/botania/sunrise/block/potted_clayconia_chibi.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:clayconia_chibi"
+
+[authored."data/botania/sunrise/block/potted_hopperhock_chibi.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:hopperhock_chibi"
+
+[authored."data/botania/sunrise/block/potted_jiyuulia_chibi.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:jiyuulia_chibi"
+
+[authored."data/botania/sunrise/block/potted_marimorphosis_chibi.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:marimorphosis_chibi"
+
+[authored."data/botania/sunrise/block/potted_rannuncarpus_chibi.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:rannuncarpus_chibi"
+
+[authored."data/botania/sunrise/block/potted_solegnolia_chibi.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:solegnolia_chibi"
+
+[authored."data/botania/sunrise/block/potted_tangleberrie_chibi.json"]
+template = "minecraft:potted_poppy"
+item = false
+pick_item = "botania:tangleberrie_chibi"
+
+# The jar tags every potted flower but the three motifs.
+[[tags]]
+registry = "block"
+tag = "minecraft:flower_pots"
+values = [
+  "botania:potted_black_mystical_flower", "botania:potted_blue_mystical_flower",
+  "botania:potted_brown_mystical_flower", "botania:potted_cyan_mystical_flower",
+  "botania:potted_gray_mystical_flower", "botania:potted_green_mystical_flower",
+  "botania:potted_light_blue_mystical_flower", "botania:potted_light_gray_mystical_flower",
+  "botania:potted_lime_mystical_flower", "botania:potted_magenta_mystical_flower",
+  "botania:potted_orange_mystical_flower", "botania:potted_pink_mystical_flower",
+  "botania:potted_purple_mystical_flower", "botania:potted_red_mystical_flower",
+  "botania:potted_white_mystical_flower", "botania:potted_yellow_mystical_flower",
+  "botania:potted_black_shiny_flower", "botania:potted_blue_shiny_flower", "botania:potted_brown_shiny_flower",
+  "botania:potted_cyan_shiny_flower", "botania:potted_gray_shiny_flower", "botania:potted_green_shiny_flower",
+  "botania:potted_light_blue_shiny_flower", "botania:potted_light_gray_shiny_flower",
+  "botania:potted_lime_shiny_flower", "botania:potted_magenta_shiny_flower", "botania:potted_orange_shiny_flower",
+  "botania:potted_pink_shiny_flower", "botania:potted_purple_shiny_flower", "botania:potted_red_shiny_flower",
+  "botania:potted_white_shiny_flower", "botania:potted_yellow_shiny_flower", "botania:potted_manastar",
+  "botania:potted_pure_daisy", "botania:potted_bergamute", "botania:potted_dandelifeon", "botania:potted_endoflame",
+  "botania:potted_entropinnyum", "botania:potted_gourmaryllis", "botania:potted_hydroangeas",
+  "botania:potted_kekimurus", "botania:potted_munchdew", "botania:potted_narslimmus", "botania:potted_rafflowsia",
+  "botania:potted_rosa_arcana", "botania:potted_shulk_me_not", "botania:potted_spectrolus",
+  "botania:potted_thermalily", "botania:potted_agricarnation", "botania:potted_agricarnation_chibi",
+  "botania:potted_bellethorn", "botania:potted_bellethorn_chibi", "botania:potted_bubbell",
+  "botania:potted_bubbell_chibi", "botania:potted_clayconia", "botania:potted_clayconia_chibi",
+  "botania:potted_daffomill", "botania:potted_dreadthorn", "botania:potted_exoflame", "botania:potted_fallen_kanade",
+  "botania:potted_heisei_dream", "botania:potted_hopperhock", "botania:potted_hopperhock_chibi",
+  "botania:potted_hyacidus", "botania:potted_jaded_amaranthus", "botania:potted_jiyuulia",
+  "botania:potted_jiyuulia_chibi", "botania:potted_labellia", "botania:potted_loonium",
+  "botania:potted_marimorphosis", "botania:potted_marimorphosis_chibi", "botania:potted_medumone",
+  "botania:potted_orechid", "botania:potted_orechid_ignem", "botania:potted_pollidisiac",
+  "botania:potted_rannuncarpus", "botania:potted_rannuncarpus_chibi", "botania:potted_solegnolia",
+  "botania:potted_solegnolia_chibi", "botania:potted_spectranthemum", "botania:potted_tangleberrie",
+  "botania:potted_tangleberrie_chibi", "botania:potted_tigerseye", "botania:potted_vinculotus",
+]
+
+[[tags]]
+registry = "block"
+tag = "botania:potted_mystical_flowers"
+values = "*"
+
+[[tags]]
+registry = "block"
+tag = "botania:potted_shiny_flowers"
+values = "*"

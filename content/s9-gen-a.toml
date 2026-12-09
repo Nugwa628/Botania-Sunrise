@@ -1,0 +1,45 @@
+# Slice 9, lane s9-gen-a: Entropinnyum and Narslimmus (docs/slices/s9.md §2.1–2.2). Floating and potted data are s9-floating's and s9-potted's.
+description = "s9-gen-a: Entropinnyum and Narslimmus blocks, models, textures, loot, apothecary recipes, sounds, lang and tags"
+
+blockstates = ["entropinnyum", "narslimmus"]
+block_models = ["entropinnyum", "narslimmus", "shapes/cross"]
+item_models = ["entropinnyum", "narslimmus"]
+items = ["entropinnyum", "narslimmus"]
+textures = ["block/entropinnyum", "block/narslimmus"]
+loot_blocks = ["entropinnyum", "narslimmus"]
+sounds = ["entropinnyum_angry", "entropinnyum_happy", "narslimmus_eat_big", "narslimmus_eat_small"]
+lang = [
+  "block.botania.entropinnyum", "block.botania.narslimmus",
+  "botania.subtitle.entropinnyumAngry", "botania.subtitle.entropinnyumHappy", "botania.subtitle.narslimmusEat",
+]
+
+# The runes (wrath, fire, summer, water) are s5-altar's.
+recipes = [
+  { name = "petal_apothecary/entropinnyum", transform = "copy" },
+  { name = "petal_apothecary/narslimmus", transform = "copy" },
+]
+
+[[tags]]
+registry = "block"
+tag = "botania:generating_special_flowers"
+values = ["botania:entropinnyum", "botania:narslimmus"]
+
+[[tags]]
+registry = "item"
+tag = "botania:generating_special_flowers"
+values = ["botania:entropinnyum", "botania:narslimmus"]
+
+# The jar's only member is the optional ae2:tiny_tnt.
+[[tags]]
+registry = "block"
+tag = "botania:unethical_tnt_check"
+values = "*"
+
+# BotaniaFlowerBlocks' FLOWER_PROPS is Properties.copy(Blocks.POPPY), as the endoflame.
+[authored."data/botania/sunrise/block/entropinnyum.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/narslimmus.json"]
+template = "minecraft:poppy"
+properties = {}

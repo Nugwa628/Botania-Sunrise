@@ -17,6 +17,7 @@ use crate::module::BotaniaModule;
 use crate::state::{self, compound};
 
 pub const ID: &str = "botania:kekimurus";
+const FLOATING_ID: &str = "botania:floating_kekimurus";
 const TYPE: &str = "kekimurus";
 const NAME: &str = "Kekimurus";
 const HUD_COLOUR: u32 = 0x93_5D28;
@@ -29,7 +30,9 @@ const LAST_BITES: i32 = 6;
 const BITES: &str = "bites";
 const EAT_SOUND: &str = "minecraft:entity.generic.eat";
 
-pub static BLOCK: ManaBlock = ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt)));
+static FLOATING_BLOCK: ManaBlock = ManaBlock::new(FLOATING_ID, NAME, |nbt| Box::new(read(nbt)));
+pub static BLOCK: ManaBlock =
+    ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt))).with_sibling(&FLOATING_BLOCK);
 static WAND: FlowerWand = FlowerWand {
     block: &BLOCK,
     colour: HUD_COLOUR,
@@ -155,7 +158,7 @@ impl BotaniaModule for KekimurusModule {
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         BLOCK.register(r);
-        let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        let ty = r.block_entity_type(TYPE).blocks(&[ID, FLOATING_ID]).build();
         let _ = r.block_entity_part(&ty, KekimurusPart);
         let _ = CAKE.set(r.block_key("minecraft:cake"));
     }
@@ -176,7 +179,10 @@ impl BlockEntityPart for KekimurusPart {
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
     ) -> Option<Compound> {
-        Some(compound(read(event.entity.nbt()).flower.update_fields()))
+        Some(crate::content::flowers::floating::with_floating(
+            event.entity.nbt(),
+            compound(read(event.entity.nbt()).flower.update_fields()),
+        ))
     }
 }
 

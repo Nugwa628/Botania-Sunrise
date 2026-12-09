@@ -1,0 +1,417 @@
+# Slice 9, lane s9-decor: blocks and items pulled forward from Slice 13 (docs/slices/s9.md §5, O3=A, O4=A).
+description = "s9-decor: Pulled-forward metamorphic blocks, motifs, shiny flowers and grass seeds (docs/slices/s9.md §5)."
+
+blockstates = [
+  "metamorphic_forest_stone", "metamorphic_forest_cobblestone", "metamorphic_plains_stone", "metamorphic_plains_cobblestone",
+  "metamorphic_mountain_stone", "metamorphic_mountain_cobblestone", "metamorphic_fungal_stone", "metamorphic_fungal_cobblestone",
+  "metamorphic_swamp_stone", "metamorphic_swamp_cobblestone", "metamorphic_desert_stone", "metamorphic_desert_cobblestone",
+  "metamorphic_taiga_stone", "metamorphic_taiga_cobblestone", "metamorphic_mesa_stone", "metamorphic_mesa_cobblestone",
+  "daybloom_motif", "nightshade_motif", "hydroangeas_motif",
+  "{colour}_shiny_flower",
+]
+block_models = [
+  "metamorphic_forest_stone", "metamorphic_forest_cobblestone", "metamorphic_plains_stone", "metamorphic_plains_cobblestone",
+  "metamorphic_mountain_stone", "metamorphic_mountain_cobblestone", "metamorphic_fungal_stone", "metamorphic_fungal_cobblestone",
+  "metamorphic_swamp_stone", "metamorphic_swamp_cobblestone", "metamorphic_desert_stone", "metamorphic_desert_cobblestone",
+  "metamorphic_taiga_stone", "metamorphic_taiga_cobblestone", "metamorphic_mesa_stone", "metamorphic_mesa_cobblestone",
+  "metamorphic_forest_stone_mirrored", "metamorphic_plains_stone_mirrored", "metamorphic_mountain_stone_mirrored",
+  "metamorphic_mountain_stone_1", "metamorphic_mountain_stone_mirrored_1", "metamorphic_fungal_stone_mirrored",
+  "metamorphic_swamp_stone_mirrored", "metamorphic_desert_stone_mirrored", "metamorphic_taiga_stone_mirrored",
+  "metamorphic_taiga_stone_1", "metamorphic_taiga_stone_mirrored_1", "metamorphic_mesa_stone_mirrored",
+  "metamorphic_swamp_cobblestone_1",
+  "daybloom_motif", "nightshade_motif", "hydroangeas_motif",
+  "{colour}_shiny_flower",
+  "shapes/cross",
+]
+item_models = [
+  "metamorphic_forest_stone", "metamorphic_forest_cobblestone", "metamorphic_plains_stone", "metamorphic_plains_cobblestone",
+  "metamorphic_mountain_stone", "metamorphic_mountain_cobblestone", "metamorphic_fungal_stone", "metamorphic_fungal_cobblestone",
+  "metamorphic_swamp_stone", "metamorphic_swamp_cobblestone", "metamorphic_desert_stone", "metamorphic_desert_cobblestone",
+  "metamorphic_taiga_stone", "metamorphic_taiga_cobblestone", "metamorphic_mesa_stone", "metamorphic_mesa_cobblestone",
+  "daybloom_motif", "nightshade_motif", "hydroangeas_motif",
+  "{colour}_shiny_flower",
+  "grass_seeds",
+]
+items = [
+  "metamorphic_forest_stone", "metamorphic_forest_cobblestone", "metamorphic_plains_stone", "metamorphic_plains_cobblestone",
+  "metamorphic_mountain_stone", "metamorphic_mountain_cobblestone", "metamorphic_fungal_stone", "metamorphic_fungal_cobblestone",
+  "metamorphic_swamp_stone", "metamorphic_swamp_cobblestone", "metamorphic_desert_stone", "metamorphic_desert_cobblestone",
+  "metamorphic_taiga_stone", "metamorphic_taiga_cobblestone", "metamorphic_mesa_stone", "metamorphic_mesa_cobblestone",
+  "daybloom_motif", "nightshade_motif", "hydroangeas_motif",
+  "{colour}_shiny_flower",
+  "grass_seeds",
+]
+textures = [
+  "block/metamorphic_forest_stone", "block/metamorphic_forest_cobblestone", "block/metamorphic_plains_stone",
+  "block/metamorphic_plains_cobblestone", "block/metamorphic_mountain_stone", "block/metamorphic_mountain_cobblestone",
+  "block/metamorphic_fungal_stone", "block/metamorphic_fungal_cobblestone", "block/metamorphic_swamp_stone",
+  "block/metamorphic_swamp_cobblestone", "block/metamorphic_desert_stone", "block/metamorphic_desert_cobblestone",
+  "block/metamorphic_taiga_stone", "block/metamorphic_taiga_cobblestone", "block/metamorphic_mesa_stone",
+  "block/metamorphic_mesa_cobblestone", "block/metamorphic_mountain_stone_1", "block/metamorphic_taiga_stone_1",
+  "block/metamorphic_swamp_cobblestone_1",
+  "block/daybloom", "block/nightshade", "block/hydroangeas",
+  "block/{colour}_shiny_flower", "item/grass_seeds",
+]
+# The stones' silk-touch tables are authored below: the importer does not re-spell `match_tool`.
+loot_blocks = [
+  "metamorphic_forest_cobblestone", "metamorphic_plains_cobblestone", "metamorphic_mountain_cobblestone",
+  "metamorphic_fungal_cobblestone", "metamorphic_swamp_cobblestone", "metamorphic_desert_cobblestone",
+  "metamorphic_taiga_cobblestone", "metamorphic_mesa_cobblestone",
+  "daybloom_motif", "nightshade_motif", "hydroangeas_motif",
+  "{colour}_shiny_flower",
+]
+recipes = [
+  "{colour}_shiny_flower",
+  "smelting/metamorphic_forest_stone",
+  "smelting/metamorphic_plains_stone",
+  "smelting/metamorphic_mountain_stone",
+  "smelting/metamorphic_fungal_stone",
+  "smelting/metamorphic_swamp_stone",
+  "smelting/metamorphic_desert_stone",
+  "smelting/metamorphic_taiga_stone",
+  "smelting/metamorphic_mesa_stone",
+  { name = "petal_apothecary/daybloom_motif", transform = "copy" },
+  { name = "petal_apothecary/nightshade_motif", transform = "copy" },
+  { name = "mana_infusion/hydroangeas_motif", transform = "copy" },
+  { name = "mana_infusion/grass_seeds", transform = "copy_respell" },
+]
+
+lang = [
+  "block.botania.metamorphic_forest_stone", "block.botania.metamorphic_forest_cobblestone", "block.botania.metamorphic_plains_stone",
+  "block.botania.metamorphic_plains_cobblestone", "block.botania.metamorphic_mountain_stone", "block.botania.metamorphic_mountain_cobblestone",
+  "block.botania.metamorphic_fungal_stone", "block.botania.metamorphic_fungal_cobblestone", "block.botania.metamorphic_swamp_stone",
+  "block.botania.metamorphic_swamp_cobblestone", "block.botania.metamorphic_desert_stone", "block.botania.metamorphic_desert_cobblestone",
+  "block.botania.metamorphic_taiga_stone", "block.botania.metamorphic_taiga_cobblestone", "block.botania.metamorphic_mesa_stone",
+  "block.botania.metamorphic_mesa_cobblestone", "block.botania.daybloom_motif", "block.botania.nightshade_motif",
+  "block.botania.hydroangeas_motif",
+  "block.botania.daybloom_motif.description", "block.botania.hydroangeas_motif.description",
+  "block.botania.{colour}_shiny_flower", "item.botania.grass_seeds",
+]
+
+# BotaniaBlocks: strength 1.5/10, BASEDRUM, tool required; each biome has its own sound and map colour.
+[authored."data/botania/sunrise/block/metamorphic_forest_stone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 55, requires_tool = true, sounds = "minecraft:tuff" }
+
+[authored."data/botania/sunrise/block/metamorphic_forest_cobblestone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 55, requires_tool = true, sounds = "minecraft:tuff" }
+
+[authored."data/botania/sunrise/block/metamorphic_plains_stone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 14, requires_tool = true, sounds = "minecraft:calcite" }
+
+[authored."data/botania/sunrise/block/metamorphic_plains_cobblestone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 14, requires_tool = true, sounds = "minecraft:calcite" }
+
+[authored."data/botania/sunrise/block/metamorphic_mountain_stone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 61, requires_tool = true, sounds = "minecraft:deepslate_tiles" }
+
+[authored."data/botania/sunrise/block/metamorphic_mountain_cobblestone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 61, requires_tool = true, sounds = "minecraft:deepslate_tiles" }
+
+[authored."data/botania/sunrise/block/metamorphic_fungal_stone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 46, requires_tool = true, sounds = "minecraft:deepslate_bricks" }
+
+[authored."data/botania/sunrise/block/metamorphic_fungal_cobblestone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 46, requires_tool = true, sounds = "minecraft:deepslate_bricks" }
+
+[authored."data/botania/sunrise/block/metamorphic_swamp_stone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 44, requires_tool = true, sounds = "minecraft:deepslate_tiles" }
+
+[authored."data/botania/sunrise/block/metamorphic_swamp_cobblestone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 44, requires_tool = true, sounds = "minecraft:deepslate_tiles" }
+
+[authored."data/botania/sunrise/block/metamorphic_desert_stone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 10, requires_tool = true, sounds = "minecraft:deepslate" }
+
+[authored."data/botania/sunrise/block/metamorphic_desert_cobblestone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 10, requires_tool = true, sounds = "minecraft:deepslate" }
+
+[authored."data/botania/sunrise/block/metamorphic_taiga_stone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 47, requires_tool = true, sounds = "minecraft:deepslate" }
+
+[authored."data/botania/sunrise/block/metamorphic_taiga_cobblestone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 47, requires_tool = true, sounds = "minecraft:deepslate" }
+
+[authored."data/botania/sunrise/block/metamorphic_mesa_stone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:calcite" }
+
+[authored."data/botania/sunrise/block/metamorphic_mesa_cobblestone.json"]
+template = "minecraft:stone"
+properties = { explosion_resistance = 10.0, hardness = 1.5, instrument = "BASEDRUM", map_color = 36, requires_tool = true, sounds = "minecraft:calcite" }
+
+# FlowerMotifBlock: a poppy copy with its own stew effect and a grey tooltip (Daybloom's text serves Nightshade too).
+[authored."data/botania/sunrise/block/daybloom_motif.json"]
+template = "minecraft:poppy"
+properties = {}
+components = { "minecraft:lore" = [{ translate = "block.botania.daybloom_motif.description", color = "gray", italic = false }] }
+suspicious_stew_effects = [{ id = "minecraft:blindness", duration = 300 }]
+
+[authored."data/botania/sunrise/block/nightshade_motif.json"]
+template = "minecraft:poppy"
+properties = {}
+components = { "minecraft:lore" = [{ translate = "block.botania.daybloom_motif.description", color = "gray", italic = false }] }
+suspicious_stew_effects = [{ id = "minecraft:poison", duration = 400 }]
+
+[authored."data/botania/sunrise/block/hydroangeas_motif.json"]
+template = "minecraft:poppy"
+properties = {}
+components = { "minecraft:lore" = [{ translate = "block.botania.hydroangeas_motif.description", color = "gray", italic = false }] }
+suspicious_stew_effects = [{ id = "minecraft:unluck", duration = 200 }]
+
+# GlimmeringFlowerBlock: the mystical flower of its colour with light 15 and no bone meal.
+[authored."data/botania/sunrise/block/white_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:speed", duration = 80 }]
+
+[authored."data/botania/sunrise/block/orange_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:fire_resistance", duration = 80 }]
+
+[authored."data/botania/sunrise/block/magenta_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:mining_fatigue", duration = 80 }]
+
+[authored."data/botania/sunrise/block/light_blue_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:jump_boost", duration = 80 }]
+
+[authored."data/botania/sunrise/block/yellow_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:absorption", duration = 80 }]
+
+[authored."data/botania/sunrise/block/lime_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:poison", duration = 80 }]
+
+[authored."data/botania/sunrise/block/pink_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:regeneration", duration = 80 }]
+
+[authored."data/botania/sunrise/block/gray_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:resistance", duration = 80 }]
+
+[authored."data/botania/sunrise/block/light_gray_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:weakness", duration = 80 }]
+
+[authored."data/botania/sunrise/block/cyan_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:water_breathing", duration = 80 }]
+
+[authored."data/botania/sunrise/block/purple_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:nausea", duration = 80 }]
+
+[authored."data/botania/sunrise/block/blue_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:night_vision", duration = 80 }]
+
+[authored."data/botania/sunrise/block/brown_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:wither", duration = 80 }]
+
+[authored."data/botania/sunrise/block/green_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:hunger", duration = 80 }]
+
+[authored."data/botania/sunrise/block/red_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:strength", duration = 80 }]
+
+[authored."data/botania/sunrise/block/black_shiny_flower.json"]
+template = "minecraft:poppy"
+properties = { light = 15 }
+suspicious_stew_effects = [{ id = "minecraft:blindness", duration = 80 }]
+
+# GrassSeedsItem; planting and island changes are Slice 13.
+[authored."data/botania/sunrise/item/grass_seeds.json"]
+template = "minecraft:paper"
+
+[authored."data/botania/loot_table/blocks/metamorphic_forest_stone.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/metamorphic_forest_stone"
+
+[[authored."data/botania/loot_table/blocks/metamorphic_forest_stone.json".pools]]
+bonus_rolls = 0.0
+rolls = 1.0
+
+[[authored."data/botania/loot_table/blocks/metamorphic_forest_stone.json".pools.entries]]
+type = "minecraft:alternatives"
+children = [
+  { type = "minecraft:item", name = "botania:metamorphic_forest_stone", condition = "minecraft:tool/can_silk_touch" },
+  { type = "minecraft:item", name = "botania:metamorphic_forest_cobblestone", condition = { type = "minecraft:survives_explosion" } },
+]
+
+[authored."data/botania/loot_table/blocks/metamorphic_plains_stone.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/metamorphic_plains_stone"
+
+[[authored."data/botania/loot_table/blocks/metamorphic_plains_stone.json".pools]]
+bonus_rolls = 0.0
+rolls = 1.0
+
+[[authored."data/botania/loot_table/blocks/metamorphic_plains_stone.json".pools.entries]]
+type = "minecraft:alternatives"
+children = [
+  { type = "minecraft:item", name = "botania:metamorphic_plains_stone", condition = "minecraft:tool/can_silk_touch" },
+  { type = "minecraft:item", name = "botania:metamorphic_plains_cobblestone", condition = { type = "minecraft:survives_explosion" } },
+]
+
+[authored."data/botania/loot_table/blocks/metamorphic_mountain_stone.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/metamorphic_mountain_stone"
+
+[[authored."data/botania/loot_table/blocks/metamorphic_mountain_stone.json".pools]]
+bonus_rolls = 0.0
+rolls = 1.0
+
+[[authored."data/botania/loot_table/blocks/metamorphic_mountain_stone.json".pools.entries]]
+type = "minecraft:alternatives"
+children = [
+  { type = "minecraft:item", name = "botania:metamorphic_mountain_stone", condition = "minecraft:tool/can_silk_touch" },
+  { type = "minecraft:item", name = "botania:metamorphic_mountain_cobblestone", condition = { type = "minecraft:survives_explosion" } },
+]
+
+[authored."data/botania/loot_table/blocks/metamorphic_fungal_stone.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/metamorphic_fungal_stone"
+
+[[authored."data/botania/loot_table/blocks/metamorphic_fungal_stone.json".pools]]
+bonus_rolls = 0.0
+rolls = 1.0
+
+[[authored."data/botania/loot_table/blocks/metamorphic_fungal_stone.json".pools.entries]]
+type = "minecraft:alternatives"
+children = [
+  { type = "minecraft:item", name = "botania:metamorphic_fungal_stone", condition = "minecraft:tool/can_silk_touch" },
+  { type = "minecraft:item", name = "botania:metamorphic_fungal_cobblestone", condition = { type = "minecraft:survives_explosion" } },
+]
+
+[authored."data/botania/loot_table/blocks/metamorphic_swamp_stone.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/metamorphic_swamp_stone"
+
+[[authored."data/botania/loot_table/blocks/metamorphic_swamp_stone.json".pools]]
+bonus_rolls = 0.0
+rolls = 1.0
+
+[[authored."data/botania/loot_table/blocks/metamorphic_swamp_stone.json".pools.entries]]
+type = "minecraft:alternatives"
+children = [
+  { type = "minecraft:item", name = "botania:metamorphic_swamp_stone", condition = "minecraft:tool/can_silk_touch" },
+  { type = "minecraft:item", name = "botania:metamorphic_swamp_cobblestone", condition = { type = "minecraft:survives_explosion" } },
+]
+
+[authored."data/botania/loot_table/blocks/metamorphic_desert_stone.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/metamorphic_desert_stone"
+
+[[authored."data/botania/loot_table/blocks/metamorphic_desert_stone.json".pools]]
+bonus_rolls = 0.0
+rolls = 1.0
+
+[[authored."data/botania/loot_table/blocks/metamorphic_desert_stone.json".pools.entries]]
+type = "minecraft:alternatives"
+children = [
+  { type = "minecraft:item", name = "botania:metamorphic_desert_stone", condition = "minecraft:tool/can_silk_touch" },
+  { type = "minecraft:item", name = "botania:metamorphic_desert_cobblestone", condition = { type = "minecraft:survives_explosion" } },
+]
+
+[authored."data/botania/loot_table/blocks/metamorphic_taiga_stone.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/metamorphic_taiga_stone"
+
+[[authored."data/botania/loot_table/blocks/metamorphic_taiga_stone.json".pools]]
+bonus_rolls = 0.0
+rolls = 1.0
+
+[[authored."data/botania/loot_table/blocks/metamorphic_taiga_stone.json".pools.entries]]
+type = "minecraft:alternatives"
+children = [
+  { type = "minecraft:item", name = "botania:metamorphic_taiga_stone", condition = "minecraft:tool/can_silk_touch" },
+  { type = "minecraft:item", name = "botania:metamorphic_taiga_cobblestone", condition = { type = "minecraft:survives_explosion" } },
+]
+
+[authored."data/botania/loot_table/blocks/metamorphic_mesa_stone.json"]
+type = "minecraft:block"
+random_sequence = "botania:blocks/metamorphic_mesa_stone"
+
+[[authored."data/botania/loot_table/blocks/metamorphic_mesa_stone.json".pools]]
+bonus_rolls = 0.0
+rolls = 1.0
+
+[[authored."data/botania/loot_table/blocks/metamorphic_mesa_stone.json".pools.entries]]
+type = "minecraft:alternatives"
+children = [
+  { type = "minecraft:item", name = "botania:metamorphic_mesa_stone", condition = "minecraft:tool/can_silk_touch" },
+  { type = "minecraft:item", name = "botania:metamorphic_mesa_cobblestone", condition = { type = "minecraft:survives_explosion" } },
+]
+
+[[tags]]
+registry = "block"
+tag = "botania:shiny_flowers"
+values = "*"
+
+# The potted shiny flowers' entry belongs with the pots.
+[[tags]]
+registry = "block"
+tag = "botania:enchanter_flowers"
+values = [
+  "#botania:shiny_flowers",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:small_flowers"
+values = [
+  "botania:daybloom_motif", "botania:nightshade_motif", "botania:hydroangeas_motif",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mineable/pickaxe"
+values = [
+  "botania:metamorphic_forest_stone", "botania:metamorphic_forest_cobblestone", "botania:metamorphic_plains_stone",
+  "botania:metamorphic_plains_cobblestone", "botania:metamorphic_mountain_stone", "botania:metamorphic_mountain_cobblestone",
+  "botania:metamorphic_fungal_stone", "botania:metamorphic_fungal_cobblestone", "botania:metamorphic_swamp_stone",
+  "botania:metamorphic_swamp_cobblestone", "botania:metamorphic_desert_stone", "botania:metamorphic_desert_cobblestone",
+  "botania:metamorphic_taiga_stone", "botania:metamorphic_taiga_cobblestone", "botania:metamorphic_mesa_stone",
+  "botania:metamorphic_mesa_cobblestone",
+]
+
+[[tags]]
+registry = "block"
+tag = "minecraft:mushroom_grow_block"
+values = [
+  "botania:metamorphic_fungal_stone", "botania:metamorphic_fungal_cobblestone",
+]

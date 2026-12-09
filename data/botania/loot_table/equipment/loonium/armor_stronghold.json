@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "weight": 5,
+          "value": "botania:equipment/loonium/armorset/eye_iron"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 3,
+          "value": "botania:equipment/loonium/armorset/eye_gold"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 2,
+          "value": "botania:equipment/loonium/armorset/eye_diamond"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "botania:equipment/loonium/armorset/costume_enderman"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

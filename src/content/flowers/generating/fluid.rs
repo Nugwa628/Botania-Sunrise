@@ -19,8 +19,10 @@ use crate::state::{self, KEY_MANA, compound, key, read_int};
 
 /// `BotaniaFlowerBlocks.HYDROANGEAS`.
 pub const HYDROANGEAS_ID: &str = "botania:hydroangeas";
+const FLOATING_HYDROANGEAS_ID: &str = "botania:floating_hydroangeas";
 /// `BotaniaFlowerBlocks.THERMALILY`.
 pub const THERMALILY_ID: &str = "botania:thermalily";
+const FLOATING_THERMALILY_ID: &str = "botania:floating_thermalily";
 const HYDROANGEAS_TYPE: &str = "hydroangeas";
 const THERMALILY_TYPE: &str = "thermalily";
 
@@ -73,12 +75,22 @@ const DIRECTIONS: [[i32; 3]; 6] = [
 static WATER_TAG: OnceLock<TagKey> = OnceLock::new();
 static LAVA_TAG: OnceLock<TagKey> = OnceLock::new();
 
+static FLOATING_HYDROANGEAS: ManaBlock =
+    ManaBlock::new(FLOATING_HYDROANGEAS_ID, "Hydroangeas", |nbt| {
+        Box::new(read(Kind::Hydroangeas, nbt))
+    });
+static FLOATING_THERMALILY: ManaBlock =
+    ManaBlock::new(FLOATING_THERMALILY_ID, "Thermalily", |nbt| {
+        Box::new(read(Kind::Thermalily, nbt))
+    });
 pub static HYDROANGEAS: ManaBlock = ManaBlock::new(HYDROANGEAS_ID, "Hydroangeas", |nbt| {
     Box::new(read(Kind::Hydroangeas, nbt))
-});
+})
+.with_sibling(&FLOATING_HYDROANGEAS);
 pub static THERMALILY: ManaBlock = ManaBlock::new(THERMALILY_ID, "Thermalily", |nbt| {
     Box::new(read(Kind::Thermalily, nbt))
-});
+})
+.with_sibling(&FLOATING_THERMALILY);
 
 /// Which fluid generator a block is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -554,16 +566,21 @@ impl BotaniaModule for FluidModule {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let _ = WATER_TAG.set(r.tag_key(WATER));
         let _ = LAVA_TAG.set(r.tag_key(LAVA));
-        for (kind, ty) in [
-            (Kind::Hydroangeas, HYDROANGEAS_TYPE),
-            (Kind::Thermalily, THERMALILY_TYPE),
+        for (kind, ty, floating_id) in [
+            (Kind::Hydroangeas, HYDROANGEAS_TYPE, FLOATING_HYDROANGEAS_ID),
+            (Kind::Thermalily, THERMALILY_TYPE, FLOATING_THERMALILY_ID),
         ] {
             kind.block().register(r);
-            let ty = r.block_entity_type(ty).blocks(&[kind.id()]).build();
+            let ty = r
+                .block_entity_type(ty)
+                .blocks(&[kind.id(), floating_id])
+                .build();
             let _ = r.block_entity_part(&ty, FluidPart(kind));
         }
         let key = r.block_key(THERMALILY_ID);
         r.block_part(key, ThermalilyComparator);
+        let floating_key = r.block_key(FLOATING_THERMALILY_ID);
+        r.block_part(floating_key, ThermalilyComparator);
     }
 }
 
@@ -676,7 +693,10 @@ impl BlockEntityPart for FluidPart {
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
     ) -> Option<Compound> {
-        Some(compound(read(self.0, event.entity.nbt()).update_fields()))
+        Some(crate::content::flowers::floating::with_floating(
+            event.entity.nbt(),
+            compound(read(self.0, event.entity.nbt()).update_fields()),
+        ))
     }
 }
 

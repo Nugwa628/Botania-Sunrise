@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "weight": 5,
+          "value": "botania:equipment/loonium/armorset/sentry_chain"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 3,
+          "value": "botania:equipment/loonium/armorset/sentry_iron"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "botania:equipment/loonium/armorset/sentry_diamond"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

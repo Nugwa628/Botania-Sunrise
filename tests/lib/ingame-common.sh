@@ -100,12 +100,12 @@ ingame_platform(){ # X0 Z0 X1 Z1 PX PZ: forceload, the player at PX PZ, dirt at 
 parse(){ # KEY TEXT: mana cap burn aim flight receiver binding rotation outputting t ...; prints the value, nothing when absent
   local key=$1 text=$2 r
   case $key in
-    cooldown|strength|decay|digesting|streak|foods|wind|redstone|signal|comparator|outgoing|inbound|stageTicks|ticksOpen|ticksSinceLastItem|stacks)
+    cooldown|strength|decay|digesting|streak|foods|wind|redstone|signal|comparator|outgoing|inbound|stageTicks|ticksOpen|ticksSinceLastItem|stacks|nextColor|radius|streakLength|range|rangeY|lastFlowerCount)
               echo "$text" | grep -oE "[ ,]$key -?[0-9]+" | head -1 | grep -oE -- '-?[0-9]+$' ;;
-    ate|powered|platform|activated|invis)
+    ate|powered|platform|activated|invis|stateSensitive)
               echo "$text" | grep -oE "[ ,]$key (true|false)" | head -1 | grep -oE '(true|false)$' ;;
-    network|upgrade|augment|item|recipe|axis)
-              echo "$text" | grep -oE "[ ,]$key [a-z0-9_.:/-]+" | head -1 | sed -E "s/^.$key //" ;;
+    network|upgrade|augment|item|recipe|axis|mode|detectedStructure|lootTable)
+              echo "$text" | grep -oiE "[ ,]$key [a-z0-9_.:/-]+" | head -1 | sed -E "s/^.$key //" | tr '[:upper:]' '[:lower:]' ;;
     stage)    r=$(echo "$text" | grep -oE '[ ,]stage [A-Za-z0-9_]+' | head -1 | sed -E 's/^.stage //' | tr -d _ | tr '[:upper:]' '[:lower:]')
               case $r in 0) r=idle ;; 1) r=gatherenchants ;; 2) r=gathermana ;; 3) r=doenchant ;; 4) r=reset ;; esac
               [ -n "$r" ] && echo "$r" ;;
@@ -115,7 +115,10 @@ parse(){ # KEY TEXT: mana cap burn aim flight receiver binding rotation outputti
     filter)   echo "$text" | grep -oE '[ ,]filter [0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
     facing)   echo "$text" | grep -oiE '[ ,]facing (north|south|east|west|up|down)' | head -1 | grep -oiE '[a-z]+$' | tr '[:upper:]' '[:lower:]' ;;
     variant)  echo "$text" | grep -oE '[ ,]variant (mana|redstone|elven)' | head -1 | grep -oE '[a-z]+$' ;;
-    state)    echo "$text" | grep -oE '[ ,]state (off|on_x|on_z)' | head -1 | grep -oE '(off|on_x|on_z)$' ;;
+    state)    echo "$text" | grep -oiE '[ ,]state [a-z0-9_]+' | head -1 | sed -E 's/^.state //' | tr '[:upper:]' '[:lower:]' ;;
+    lastFlowers) echo "$text" | sed -nE 's/.*lastFlowers[ =:]+\[([^]]*)\].*/\1/p' | head -1 | sed -E 's/, */,/g; s/^ +| +$//g' ;;
+    bind)     r=$(echo "$text" | grep -oE '[ ,]bind[ =:]*(\[[^]]*\]|none)' | head -1)
+              case $r in *none) echo none ;; *\[*\]) echo "$r" | tr -cd '0-9,-' ;; esac ;;
     lens)     echo "$text" | grep -oE '[ ,]lens [a-z0-9_.:]+' | head -1 | sed -E 's/^.lens //' ;;
     mana|cap) # `N/CAP mana`, or the enchanter's `mana N/REQUIRED` (REQUIRED is -1 until it is computed)
               r=$(echo "$text" | grep -oE '[0-9]+ *\\?/ *[0-9]+ *mana|mana [0-9]+ *\\?/ *-?[0-9]+' | head -1 | sed -E 's/^mana //; s/ *mana$//')
@@ -155,7 +158,7 @@ bt(){ # SUBCOMMAND ARGS: `/botania ...` on the console path; typed as the player
 info(){ # X Z: the raw `/botania info` answer for the block at X Y Z
   local out
   out=$(bt info "$1" $Y "$2")
-  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|fluid |timers |augment |activated |stage |state (off|on_)|not' || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
+  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|fluid |timers |augment |activated |stage |state (off|on_)|not' || echo "$out" | grep -qF " at [$1, $Y, $2]" || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
   echo "$out"
 }
 spark_info(){ # X Z: the spark line `/botania info` adds under the attachable at X Y Z; nothing without a spark
@@ -365,7 +368,7 @@ if isinstance(res, list):
 if isinstance(res, str):
     res_id, res_cnt = res, int(doc.get("count", 1))
 else:
-    res_id = res.get("id") or res.get("item") or ""
+    res_id = res.get("id") or res.get("item") or res.get("block") or ""
     res_cnt = int(res.get("count", doc.get("count", 1)))
 
 if rtype in ("minecraft:crafting_shaped", "botania:mana_upgrade", "botania:twig_wand"):
@@ -432,6 +435,9 @@ elif rtype == "botania:terra_plate":
     print("TERRA_PLATE", res_id, res_cnt, int(doc.get("mana", 0)), " ".join(ings))
 elif rtype in ("botania:pure_daisy", "botania:state_copying_pure_daisy"):
     print("DAISY", res_id, res_cnt)
+elif rtype in ("botania:orechid", "botania:orechid_ignem", "botania:marimorphosis"):
+    inp = doc.get("input") or {}
+    print("ORECHID", res_id, res_cnt, rtype.split(":")[1], inp.get("type", "?"), inp.get("block") or inp.get("tag") or "?", int(doc.get("weight", 0)), int(doc.get("biome_bonus", 0)))
 elif rtype in ("botania:mana_upgrade", "botania:mana_upgrade_shapeless"):
     print("MANA_UPGRADE", res_id, res_cnt)
 else:
@@ -726,7 +732,7 @@ print(sum(1 for y in range(max(0, h // 2 + dy0), min(h, h // 2 + dy1)) for x in 
           if sum(abs(i - j) for i, j in zip(pa[x, y], pb[x, y])) > 48))
 PY
 }
-book_point(){ # CATEGORY [ENTRY]: "x y" GUI pixels of its row, laid out as src/content/lexicon.rs does
+book_point(){ # CATEGORY [ENTRY]: "x y turns": GUI pixels of its row after `turns` list pages, laid out as src/content/lexicon.rs does
   python3 - "$(c ui)" "$@" <<'PY' 2>/dev/null
 import json, sys
 from pathlib import Path
@@ -743,23 +749,36 @@ else:
     key = lambda i: (not entries[i].get("priority", False), entries[i].get("sortnum", 0), lang.get(entries[i]["name"], entries[i]["name"]))
     row = sorted(entries, key=key).index(f"{sys.argv[2]}/{sys.argv[3]}")
 mid, top = int(width // 2), int((height - 192) // 2)
-print(mid + 16 + 20, top + 14 + row * 11 + 5)
+turns, left = 0, False
+if row >= 14:  # the first spread lists 14 rows on its right page, every later one 14 on each page
+    turns, rest = divmod(row - 14, 28)
+    turns, left, row = turns + 1, rest < 14, rest % 14
+print((mid - 132 if left else mid + 16) + 20, top + 14 + row * 11 + 5, turns)
 PY
 }
+pages_differ(){ # SHOT SHOT: the two open book pages differ; the sky around the book moves on its own
+  python3 -c 'import sys; from PIL import Image, ImageChops
+a, b = (Image.open(p).convert("RGB") for p in sys.argv[1:3])
+w, h = a.size
+boxes = [(int(w * x0), int(h * .22), int(w * x1), int(h * .73)) for x0, x1 in ((.26, .47), (.53, .74))]
+sys.exit(0 if any(ImageChops.difference(a.crop(box), b.crop(box)).getbbox() for box in boxes) else 1)' "$1" "$2" 2>/dev/null
+}
 book_entry(){ # ROW PREFIX CATEGORY ENTRY: open the book, click through to the entry and shoot its first four spreads as tests/results/PREFIX-book-CATEGORY-ENTRY-*.png
-  local pt x y name="$2-book-$3-$4" k
+  local pt x y turns name="$2-book-$3-$4" k
   c close >/dev/null 2>&1; w 4
   hold botania:lexicon; home; c look 0 0 >/dev/null; w 2
   c use-item >/dev/null; w 10
   pt=$(book_point "$3")
   if [ -z "$pt" ]; then no "$1 open $3/$4" "no category row for $3"; return; fi
-  read -r x y <<< "$pt"; c click-at "$x" "$y" >/dev/null; w 6
-  shot "$name-list.png"
+  read -r x y _ <<< "$pt"; c click-at "$x" "$y" >/dev/null; w 6
   pt=$(book_point "$3" "$4")
   if [ -z "$pt" ]; then no "$1 open $3/$4" "no entry row"; return; fi
-  read -r x y <<< "$pt"; c click-at "$x" "$y" >/dev/null; w 6
+  read -r x y turns <<< "$pt"
+  for ((k = 0; k < turns; k++)); do c key right tap >/dev/null; w 5; done
+  shot "$name-list.png"
+  c click-at "$x" "$y" >/dev/null; w 6
   shot "$name-0.png"
-  if pictures_differ "tests/results/$name-list.png" "tests/results/$name-0.png"; then ok "$1 $3/$4 opens from the book"
+  if pages_differ "tests/results/$name-list.png" "tests/results/$name-0.png"; then ok "$1 $3/$4 opens from the book"
   else no "$1 $3/$4 opens from the book" "the click changed nothing"; fi
   for k in 1 2 3; do c key right tap >/dev/null; w 5; shot "$name-$k.png"; done
 }

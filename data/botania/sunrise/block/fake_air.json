@@ -1,0 +1,7 @@
+{
+  "item": false,
+  "properties": {
+    "random_ticks": true
+  },
+  "template": "minecraft:air"
+}

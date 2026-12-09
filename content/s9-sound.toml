@@ -1,0 +1,58 @@
+description = "s9-sound: Bergamute, Bubbell, fake_air and Manastar (docs/slices/s9.md §3.1–3.2, §3.19)."
+
+blockstates = ["bergamute", "bubbell", "manastar", "fake_air"]
+block_models = ["bergamute", "bubbell", "manastar", "shapes/cross"]
+item_models = ["bergamute", "bubbell", "manastar"]
+items = ["bergamute", "bubbell", "manastar"]
+textures = ["block/bergamute", "block/bubbell", "block/manastar"]
+loot_blocks = ["bergamute", "bubbell", "manastar", "fake_air"]
+
+recipes = [
+  { name = "petal_apothecary/bergamute", transform = "copy" },
+  { name = "petal_apothecary/bubbell", transform = "copy" },
+  { name = "petal_apothecary/manastar", transform = "copy" },
+]
+
+lang = ["block.botania.bergamute", "block.botania.bubbell", "block.botania.manastar"]
+
+[[tags]]
+registry = "block"
+tag = "botania:functional_special_flowers"
+values = ["botania:bubbell"]
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_special_flowers"
+values = ["botania:bubbell"]
+
+[[tags]]
+registry = "block"
+tag = "botania:misc_special_flowers"
+values = ["botania:manastar", "botania:bergamute"]
+
+[[tags]]
+registry = "item"
+tag = "botania:misc_special_flowers"
+values = ["botania:manastar", "botania:bergamute"]
+
+# The jar's model is an empty object, byte-identical to a game file the policy audit refuses.
+[authored."assets/botania/models/block/fake_air.json"]
+parent = "minecraft:block/air"
+
+[authored."data/botania/sunrise/block/bergamute.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/bubbell.json"]
+template = "minecraft:poppy"
+properties = {}
+
+[authored."data/botania/sunrise/block/manastar.json"]
+template = "minecraft:poppy"
+properties = {}
+
+# Upstream is an AirBlock with randomTicks; the air template brings replaceable, no shape and no render.
+[authored."data/botania/sunrise/block/fake_air.json"]
+template = "minecraft:air"
+item = false
+properties = { random_ticks = true }

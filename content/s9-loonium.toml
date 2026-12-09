@@ -1,0 +1,226 @@
+# Slice 9, lane s9-loonium: the Loonium flower, its apothecary recipe, tags, lang and its 30 structure configs (docs/slices/s9.md §3.9). Format: docs/assets.md.
+# The loot tables (a table per structure and `default`, and the equipment tables) are s9-importer's (content/s9-loonium-loot.toml).
+# The floating and potted blocks, their models and lang, and the lexicon entry belong to the lanes that own those kinds.
+description = "s9-loonium: Loonium flower, configs and tags (docs/slices/s9.md §3.9)."
+
+blockstates = ["loonium"]
+block_models = ["loonium", "shapes/cross"]
+item_models = ["loonium"]
+items = ["loonium"]
+textures = ["block/loonium"]
+loot_blocks = ["loonium"]
+
+# Botania's own type: recipe-core reads the jar's spelling.
+recipes = [{ name = "petal_apothecary/loonium", transform = "copy" }]
+
+lang = [
+  "block.botania.loonium",
+  "botaniamisc.loonium.not_attuned", "botaniamisc.loonium.attuned",
+  "botaniamisc.loonium.attuned_one", "botaniamisc.loonium.attuned_many",
+  "tag.botania.loonium_offhand_equipment",
+  "structure.minecraft.ancient_city",
+  "structure.minecraft.bastion_remnant",
+  "structure.minecraft.buried_treasure",
+  "structure.minecraft.desert_pyramid",
+  "structure.minecraft.end_city",
+  "structure.minecraft.fortress",
+  "structure.minecraft.jungle_pyramid",
+  "structure.minecraft.mansion",
+  "structure.minecraft.mineshaft",
+  "structure.minecraft.mineshaft_mesa",
+  "structure.minecraft.monument",
+  "structure.minecraft.ocean_ruin_cold",
+  "structure.minecraft.ocean_ruin_warm",
+  "structure.minecraft.pillager_outpost",
+  "structure.minecraft.ruined_portal",
+  "structure.minecraft.ruined_portal_desert",
+  "structure.minecraft.ruined_portal_jungle",
+  "structure.minecraft.ruined_portal_mountain",
+  "structure.minecraft.ruined_portal_nether",
+  "structure.minecraft.ruined_portal_ocean",
+  "structure.minecraft.ruined_portal_swamp",
+  "structure.minecraft.shipwreck",
+  "structure.minecraft.shipwreck_beached",
+  "structure.minecraft.stronghold",
+  "structure.minecraft.trail_ruins",
+  "structure.minecraft.village_desert",
+  "structure.minecraft.village_plains",
+  "structure.minecraft.village_savanna",
+  "structure.minecraft.village_snowy",
+  "structure.minecraft.village_taiga",
+]
+
+# The jar's tags also list the floating and mini variants, which other lanes own.
+[[tags]]
+registry = "block"
+tag = "botania:functional_special_flowers"
+values = ["botania:loonium"]
+
+[[tags]]
+registry = "item"
+tag = "botania:functional_special_flowers"
+values = ["botania:loonium"]
+
+# Item tags (not entity types): a spawn never rolls these as its loot, and the second goes to the off hand.
+[[tags]]
+registry = "item"
+tag = "botania:loonium_blacklist"
+# The jar also lists #minecraft:music_discs (gone in 26.3, so the discs are listed) and items not ported yet.
+values = ["botania:lexicon"]
+authored_values = [
+  "minecraft:music_disc_11",
+  "minecraft:music_disc_13",
+  "minecraft:music_disc_5",
+  "minecraft:music_disc_blocks",
+  "minecraft:music_disc_bounce",
+  "minecraft:music_disc_cat",
+  "minecraft:music_disc_chirp",
+  "minecraft:music_disc_creator",
+  "minecraft:music_disc_creator_music_box",
+  "minecraft:music_disc_far",
+  "minecraft:music_disc_lava_chicken",
+  "minecraft:music_disc_mall",
+  "minecraft:music_disc_mellohi",
+  "minecraft:music_disc_otherside",
+  "minecraft:music_disc_pigstep",
+  "minecraft:music_disc_precipice",
+  "minecraft:music_disc_relic",
+  "minecraft:music_disc_stal",
+  "minecraft:music_disc_strad",
+  "minecraft:music_disc_tears",
+  "minecraft:music_disc_wait",
+  "minecraft:music_disc_ward",
+]
+
+[[tags]]
+registry = "item"
+tag = "botania:loonium_offhand_equipment"
+values = "*"
+
+# Upstream is Properties.copy(Blocks.POPPY), as the endoflame's.
+[authored."data/botania/sunrise/block/loonium.json"]
+template = "minecraft:poppy"
+properties = {}
+
+# The configs are a data format of their own, read by the flower at data reload. The jar's 1.20 spellings of the
+# attribute ids and operations are accepted and re-spelled by the loader.
+
+[[files]]
+from = "data/botania/loonium_config/default.json"
+to = "data/botania/loonium_config/default.json"
+
+[[files]]
+from = "data/botania/loonium_config/ocean_ruins.json"
+to = "data/botania/loonium_config/ocean_ruins.json"
+
+[[files]]
+from = "data/botania/loonium_config/village.json"
+to = "data/botania/loonium_config/village.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/ancient_city.json"
+to = "data/botania/loonium_config/minecraft/ancient_city.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/bastion_remnant.json"
+to = "data/botania/loonium_config/minecraft/bastion_remnant.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/desert_pyramid.json"
+to = "data/botania/loonium_config/minecraft/desert_pyramid.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/end_city.json"
+to = "data/botania/loonium_config/minecraft/end_city.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/fortress.json"
+to = "data/botania/loonium_config/minecraft/fortress.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/jungle_pyramid.json"
+to = "data/botania/loonium_config/minecraft/jungle_pyramid.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/mansion.json"
+to = "data/botania/loonium_config/minecraft/mansion.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/monument.json"
+to = "data/botania/loonium_config/minecraft/monument.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/ocean_ruin_cold.json"
+to = "data/botania/loonium_config/minecraft/ocean_ruin_cold.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/ocean_ruin_warm.json"
+to = "data/botania/loonium_config/minecraft/ocean_ruin_warm.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/pillager_outpost.json"
+to = "data/botania/loonium_config/minecraft/pillager_outpost.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/ruined_portal.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/ruined_portal_desert.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_desert.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/ruined_portal_jungle.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_jungle.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/ruined_portal_mountain.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_mountain.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/ruined_portal_nether.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_nether.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/ruined_portal_ocean.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_ocean.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/ruined_portal_swamp.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_swamp.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/shipwreck.json"
+to = "data/botania/loonium_config/minecraft/shipwreck.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/shipwreck_beached.json"
+to = "data/botania/loonium_config/minecraft/shipwreck_beached.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/stronghold.json"
+to = "data/botania/loonium_config/minecraft/stronghold.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/trail_ruins.json"
+to = "data/botania/loonium_config/minecraft/trail_ruins.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/village_desert.json"
+to = "data/botania/loonium_config/minecraft/village_desert.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/village_plains.json"
+to = "data/botania/loonium_config/minecraft/village_plains.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/village_savanna.json"
+to = "data/botania/loonium_config/minecraft/village_savanna.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/village_snowy.json"
+to = "data/botania/loonium_config/minecraft/village_snowy.json"
+
+[[files]]
+from = "data/minecraft/loonium_config/village_taiga.json"
+to = "data/botania/loonium_config/minecraft/village_taiga.json"

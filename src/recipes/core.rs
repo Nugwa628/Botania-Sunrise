@@ -13,9 +13,10 @@ pub use super::apothecary::ApothecaryRecipe;
 pub use super::daisy::DaisyRecipe;
 pub use super::elven_trade::ElvenTrade;
 pub use super::infusion::InfusionRecipe;
+pub use super::orechid::OreRecipe;
 pub use super::runic::RunicRecipe;
 pub use super::terra_plate::TerraPlateRecipe;
-use super::{apothecary, daisy, elven_trade, infusion, runic, terra_plate};
+use super::{apothecary, daisy, elven_trade, infusion, orechid, runic, terra_plate};
 use crate::module::BotaniaModule;
 use crate::state::{compound, read_bool};
 
@@ -133,7 +134,7 @@ pub const INVENTORY_KEY: &str = "Items";
 pub const SLOT_KEY: &str = "Slot";
 
 /// The recipe types Botania declares (`BotaniaRecipeTypes`), the machines' own.
-pub const RECIPE_TYPES: [&str; 7] = [
+pub const RECIPE_TYPES: [&str; 10] = [
     apothecary::TYPE,
     infusion::TYPE,
     daisy::TYPE,
@@ -141,12 +142,15 @@ pub const RECIPE_TYPES: [&str; 7] = [
     terra_plate::TYPE,
     elven_trade::TYPE,
     elven_trade::LEXICON_TYPE,
+    orechid::TYPE,
+    orechid::IGNEM_TYPE,
+    orechid::MARIMORPHOSIS_TYPE,
 ];
 
 type Check = fn(&Value) -> Result<(), String>;
 
 /// Each machine serializer and the recipe type it loads into.
-const SERIALIZERS: [(&str, &str, Check); 9] = [
+const SERIALIZERS: [(&str, &str, Check); 12] = [
     (runic::TYPE, runic::TYPE, runic::check),
     (runic::HEAD_SERIALIZER, runic::TYPE, runic::check),
     (apothecary::TYPE, apothecary::TYPE, apothecary::check),
@@ -160,6 +164,17 @@ const SERIALIZERS: [(&str, &str, Check); 9] = [
         elven_trade::TYPE,
         elven_trade::check_lexicon,
     ),
+    (orechid::TYPE, orechid::TYPE, orechid::check),
+    (
+        orechid::IGNEM_TYPE,
+        orechid::IGNEM_TYPE,
+        orechid::check_ignem,
+    ),
+    (
+        orechid::MARIMORPHOSIS_TYPE,
+        orechid::MARIMORPHOSIS_TYPE,
+        orechid::check_marimorphosis,
+    ),
 ];
 
 static APOTHECARY: RwLock<Option<Arc<[ApothecaryRecipe]>>> = RwLock::new(None);
@@ -168,6 +183,7 @@ static DAISY: RwLock<Option<Arc<[DaisyRecipe]>>> = RwLock::new(None);
 static RUNIC: RwLock<Option<Arc<[RunicRecipe]>>> = RwLock::new(None);
 static TERRA_PLATE: RwLock<Option<Arc<[TerraPlateRecipe]>>> = RwLock::new(None);
 static ELVEN_TRADE: RwLock<Option<Arc<[ElvenTrade]>>> = RwLock::new(None);
+static ORECHID: RwLock<Option<Arc<[OreRecipe]>>> = RwLock::new(None);
 
 fn cached<T>(cache: &RwLock<Option<Arc<[T]>>>) -> Arc<[T]> {
     cache
@@ -215,6 +231,12 @@ pub fn terra_plate() -> Arc<[TerraPlateRecipe]> {
 #[must_use]
 pub fn elven_trade() -> Arc<[ElvenTrade]> {
     cached(&ELVEN_TRADE)
+}
+
+/// The loaded `botania:orechid`, `botania:orechid_ignem` and `botania:marimorphosis` recipes.
+#[must_use]
+pub fn orechid() -> Arc<[OreRecipe]> {
+    cached(&ORECHID)
 }
 
 /// `PetalsRecipe.matches`: each slot takes the first remaining input that `accepts` it, and none may remain.
@@ -458,6 +480,16 @@ impl BotaniaModule for RecipeCoreModule {
             &ELVEN_TRADE,
             load(cx, elven_trade::TYPE, elven_trade::decode),
         );
+        let mut ore = load(cx, orechid::TYPE, |cx, id, json| {
+            orechid::decode(cx, orechid::OreKind::Orechid, id, json)
+        });
+        ore.extend(load(cx, orechid::IGNEM_TYPE, |cx, id, json| {
+            orechid::decode(cx, orechid::OreKind::OrechidIgnem, id, json)
+        }));
+        ore.extend(load(cx, orechid::MARIMORPHOSIS_TYPE, |cx, id, json| {
+            orechid::decode(cx, orechid::OreKind::Marimorphosis, id, json)
+        }));
+        publish(&ORECHID, ore);
     }
 }
 
@@ -606,5 +638,9 @@ pub(crate) mod tests {
         assert!(RECIPE_TYPES.contains(&elven_trade::TYPE));
         assert!(RECIPE_TYPES.contains(&elven_trade::LEXICON_TYPE));
         assert!(elven_trade().is_empty());
+        assert!(RECIPE_TYPES.contains(&orechid::TYPE));
+        assert!(RECIPE_TYPES.contains(&orechid::IGNEM_TYPE));
+        assert!(RECIPE_TYPES.contains(&orechid::MARIMORPHOSIS_TYPE));
+        assert!(orechid().is_empty());
     }
 }

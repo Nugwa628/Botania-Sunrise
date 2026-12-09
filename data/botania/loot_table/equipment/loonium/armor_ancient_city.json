@@ -1,0 +1,80 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "weight": 11,
+          "value": "botania:equipment/loonium/armorset/ward_iron"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 5,
+          "value": "botania:equipment/loonium/armorset/ward_diamond"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 3,
+          "value": "botania:equipment/loonium/armorset/silence_gold"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "botania:equipment/loonium/armorset/silence_diamond"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:tipped_arrow",
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 2696993,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:darkness",
+                    "amplifier": 0,
+                    "duration": 200,
+                    "ambient": false,
+                    "show_particles": true,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "rolls": 1.0,
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": [
+                    "minecraft:bow"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.9
+          }
+        ]
+      }
+    }
+  ]
+}
