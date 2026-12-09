@@ -1,6 +1,6 @@
-//! Custom armour models, registered as client item extensions (docs/slices/s7.md §8.4, s8.md §5.5).
+//! Custom armour models, registered as client item extensions (docs/slices/s7.md §8.4, s8.md §5.5, s10.md §7.4).
 use std::collections::HashMap;
-use std::f32::consts::FRAC_PI_6;
+use std::f32::consts::{FRAC_PI_4, FRAC_PI_6};
 use std::sync::{Arc, OnceLock};
 
 use mod_api::{
@@ -362,10 +362,11 @@ const ELEMENTIUM_INSIDE: &[Part] = &[
     ),
 ];
 
-const fn wing(x: f32, y: f32, z: f32, [x_rot, y_rot, z_rot]: [f32; 3]) -> PartPose {
+const fn rotated(x: f32, y: f32, z: f32, [x_rot, y_rot, z_rot]: [f32; 3]) -> PartPose {
     PartPose::offset_and_rotation(x, y, z, x_rot, y_rot, z_rot)
 }
 
+const DEG_5: f32 = 0.087_266_47;
 const TILT: f32 = 0.261_799_4;
 const SWEEP: f32 = FRAC_PI_6;
 const LEFT_UPPER_WING: [f32; 3] = [TILT, SWEEP, TILT];
@@ -391,25 +392,25 @@ const ELEMENTIUM_OUTSIDE: &[Part] = &[
     part(
         "helm_wing_1l",
         "helm",
-        wing(4.5, -6.0, -0.5, LEFT_UPPER_WING),
+        rotated(4.5, -6.0, -0.5, LEFT_UPPER_WING),
         &[mirrored(cube([36, 0], [-1.0, -5.0, 0.0], [1.0, 5.0, 6.0]))],
     ),
     part(
         "helm_wing_2l",
         "helm",
-        wing(4.5, -6.0, -0.5, LEFT_LOWER_WING),
+        rotated(4.5, -6.0, -0.5, LEFT_LOWER_WING),
         &[cube([50, 0], [-1.0, 0.0, 0.0], [1.0, 3.0, 4.0])],
     ),
     part(
         "helm_wing_1r",
         "helm",
-        wing(-4.5, -6.0, -0.5, RIGHT_UPPER_WING),
+        rotated(-4.5, -6.0, -0.5, RIGHT_UPPER_WING),
         &[cube([36, 0], [0.0, -5.0, 0.0], [1.0, 5.0, 6.0])],
     ),
     part(
         "helm_wing_2r",
         "helm",
-        wing(-4.5, -6.0, -0.5, RIGHT_LOWER_WING),
+        rotated(-4.5, -6.0, -0.5, RIGHT_LOWER_WING),
         &[mirrored(cube([50, 0], [0.0, 0.0, 0.0], [1.0, 3.0, 4.0]))],
     ),
     part("body", ROOT, ZERO, &[ANCHOR]),
@@ -441,13 +442,13 @@ const ELEMENTIUM_OUTSIDE: &[Part] = &[
     part(
         "left_arm_wing_1",
         "left_arm_pauldron",
-        wing(6.0, -1.0, 0.0, LEFT_UPPER_WING),
+        rotated(6.0, -1.0, 0.0, LEFT_UPPER_WING),
         &[cube([40, 35], [0.0, -4.0, 0.0], [0.0, 4.0, 5.0])],
     ),
     part(
         "left_arm_wing_2",
         "left_arm_pauldron",
-        wing(6.0, -1.0, 0.0, LEFT_LOWER_WING),
+        rotated(6.0, -1.0, 0.0, LEFT_LOWER_WING),
         &[cube([40, 40], [0.0, 0.0, 0.0], [0.0, 3.0, 4.0])],
     ),
     part("right_arm", ROOT, RIGHT_ARM, &[RIGHT_ARM_ANCHOR]),
@@ -466,13 +467,13 @@ const ELEMENTIUM_OUTSIDE: &[Part] = &[
     part(
         "right_arm_wing_1",
         "right_arm_pauldron",
-        wing(-6.5, -1.0, 0.0, RIGHT_UPPER_WING),
+        rotated(-6.5, -1.0, 0.0, RIGHT_UPPER_WING),
         &[mirrored(cube([40, 35], [0.0, -4.0, 0.0], [0.0, 4.0, 5.0]))],
     ),
     part(
         "right_arm_wing_2",
         "right_arm_pauldron",
-        wing(-6.5, -1.0, 0.0, RIGHT_LOWER_WING),
+        rotated(-6.5, -1.0, 0.0, RIGHT_LOWER_WING),
         &[mirrored(cube([40, 40], [0.0, 0.0, 0.0], [0.0, 3.0, 4.0]))],
     ),
     part(
@@ -488,13 +489,13 @@ const ELEMENTIUM_OUTSIDE: &[Part] = &[
     part(
         "left_boot_wing_1",
         "left_leg",
-        wing(2.5, 8.5, 0.0, LEFT_UPPER_WING),
+        rotated(2.5, 8.5, 0.0, LEFT_UPPER_WING),
         &[cube([40, 40], [0.0, -3.0, 0.0], [0.0, 3.0, 4.0])],
     ),
     part(
         "left_boot_wing_2",
         "left_leg",
-        wing(2.5, 8.5, 0.0, LEFT_LOWER_WING),
+        rotated(2.5, 8.5, 0.0, LEFT_LOWER_WING),
         &[cube([40, 44], [0.0, 0.0, 0.0], [0.0, 2.0, 3.0])],
     ),
     part(
@@ -506,14 +507,242 @@ const ELEMENTIUM_OUTSIDE: &[Part] = &[
     part(
         "right_boot_wing_1",
         "right_leg",
-        wing(-2.6, 8.5, 0.0, RIGHT_UPPER_WING),
+        rotated(-2.6, 8.5, 0.0, RIGHT_UPPER_WING),
         &[mirrored(cube([40, 40], [0.0, -3.0, 0.0], [0.0, 3.0, 4.0]))],
     ),
     part(
         "right_boot_wing_2",
         "right_leg",
-        wing(-2.5, 8.5, 0.0, RIGHT_LOWER_WING),
+        rotated(-2.5, 8.5, 0.0, RIGHT_LOWER_WING),
         &[mirrored(cube([40, 44], [0.0, 0.0, 0.0], [0.0, 2.0, 3.0]))],
+    ),
+    part("hat", ROOT, ZERO, EMPTY),
+];
+
+/// `TerrasteelArmorModel.createInsideMesh`: the leggings (belt and legs).
+const TERRASTEEL_INSIDE: &[Part] = &[
+    part("head", ROOT, ZERO, EMPTY),
+    part("hat", ROOT, ZERO, EMPTY),
+    part("left_arm", ROOT, ZERO, EMPTY),
+    part("right_arm", ROOT, ZERO, EMPTY),
+    part("body", ROOT, ZERO, &[ANCHOR]),
+    part(
+        "belt",
+        "body",
+        ZERO,
+        &[cube([0, 65], [-4.5, 8.0, -3.0], [9.0, 5.0, 6.0])],
+    ),
+    part(
+        "left_leg",
+        ROOT,
+        LEFT_LEG,
+        &[mirrored(cube(
+            [0, 76],
+            [-2.39, -0.01, -2.49],
+            [5.0, 6.0, 5.0],
+        ))],
+    ),
+    part(
+        "right_leg",
+        ROOT,
+        RIGHT_LEG,
+        &[cube([0, 76], [-2.61, -0.01, -2.51], [5.0, 6.0, 5.0])],
+    ),
+];
+
+/// `TerrasteelArmorModel.createOutsideMesh`: leafed helmet, chestplate with pauldrons, and boots.
+const TERRASTEEL_OUTSIDE: &[Part] = &[
+    part("head", ROOT, ZERO, &[HEAD_ANCHOR]),
+    part(
+        "helm",
+        "head",
+        ZERO,
+        &[cube([0, 0], [-4.5, -9.0, -4.5], [9.0, 11.0, 9.0])],
+    ),
+    part(
+        "helm_front",
+        "helm",
+        ZERO,
+        &[cube([36, 0], [-1.5, -10.0, -5.5], [3.0, 8.0, 7.0])],
+    ),
+    part(
+        "helm_leaf_1l",
+        "helm",
+        rotated(4.5, -6.0, -2.5, [-TILT, -TILT, SWEEP]),
+        &[mirrored(cube([56, 14], [0.0, -3.0, -1.0], [2.0, 3.0, 1.0]))],
+    ),
+    part(
+        "helm_leaf_2l",
+        "helm",
+        rotated(4.5, -6.0, -0.5, [-SWEEP, -SWEEP, FRAC_PI_4]),
+        &[mirrored(cube([56, 8], [0.0, -5.0, -1.0], [2.0, 5.0, 1.0]))],
+    ),
+    part(
+        "helm_leaf_3l",
+        "helm",
+        rotated(4.5, -6.0, 2.5, [-FRAC_PI_4, -FRAC_PI_4, FRAC_PI_4]),
+        &[mirrored(cube([56, 0], [0.0, -7.0, -1.0], [2.0, 7.0, 1.0]))],
+    ),
+    part(
+        "helm_leaf_1r",
+        "helm",
+        rotated(-4.5, -6.0, -2.5, [-TILT, TILT, -SWEEP]),
+        &[cube([56, 14], [-2.0, -3.0, -1.0], [2.0, 3.0, 1.0])],
+    ),
+    part(
+        "helm_leaf_2r",
+        "helm",
+        rotated(-4.5, -6.0, -0.5, [-SWEEP, SWEEP, -FRAC_PI_4]),
+        &[cube([56, 8], [-2.0, -5.0, -1.0], [2.0, 5.0, 1.0])],
+    ),
+    part(
+        "helm_leaf_3r",
+        "helm",
+        rotated(-4.5, -6.0, 2.5, [-FRAC_PI_4, FRAC_PI_4, -FRAC_PI_4]),
+        &[cube([56, 0], [-2.0, -7.0, -1.0], [2.0, 7.0, 1.0])],
+    ),
+    part(
+        "helm_branch_1l",
+        "helm",
+        rotated(2.5, -9.0, -3.5, [SWEEP, TILT, 0.0]),
+        &[mirrored(cube([36, 15], [-1.0, -1.0, 0.0], [2.0, 2.0, 7.0]))],
+    ),
+    part(
+        "helm_branch_2l",
+        "helm",
+        rotated(4.5, -3.0, -2.5, [DEG_5, TILT, 0.0]),
+        &[mirrored(cube([36, 15], [-1.0, -1.0, 0.0], [2.0, 2.0, 7.0]))],
+    ),
+    part(
+        "helm_branch_1r",
+        "helm",
+        rotated(-2.5, -9.0, -3.5, [SWEEP, -TILT, 0.0]),
+        &[cube([36, 15], [-1.0, -1.0, 0.0], [2.0, 2.0, 7.0])],
+    ),
+    part(
+        "helm_branch_2r",
+        "helm",
+        rotated(-4.5, -3.0, -2.5, [DEG_5, -TILT, 0.0]),
+        &[cube([36, 15], [-1.0, -1.0, 0.0], [2.0, 2.0, 7.0])],
+    ),
+    part("body", ROOT, ZERO, &[ANCHOR]),
+    part(
+        "body_top",
+        "body",
+        ZERO,
+        &[cube([0, 20], [-5.5, 0.0, -3.0], [11.0, 6.0, 6.0])],
+    ),
+    part(
+        "body_bottom",
+        "body_top",
+        ZERO,
+        &[cube([0, 32], [-4.5, 5.0, -2.5], [9.0, 3.0, 5.0])],
+    ),
+    part("left_arm", ROOT, LEFT_ARM, &[LEFT_ARM_ANCHOR]),
+    part(
+        "left_arm_main",
+        "left_arm",
+        ZERO,
+        &[mirrored(cube([0, 52], [-1.5, 3.0, -2.49], [5.0, 8.0, 5.0]))],
+    ),
+    part(
+        "left_arm_pauldron",
+        "left_arm_main",
+        PartPose::offset(1.5, 0.0, 0.0),
+        &[mirrored(cube([0, 40], [-1.0, -3.0, -3.0], [6.0, 6.0, 6.0]))],
+    ),
+    part(
+        "left_arm_branch_1",
+        "left_arm_pauldron",
+        rotated(4.0, -3.0, -1.0, [SWEEP, SWEEP, 0.0]),
+        &[mirrored(cube([36, 15], [-1.0, -1.0, 0.0], [2.0, 2.0, 7.0]))],
+    ),
+    part(
+        "left_arm_branch_2",
+        "left_arm_pauldron",
+        rotated(5.0, -2.0, 0.0, [DEG_5, FRAC_PI_4, 0.0]),
+        &[mirrored(cube([36, 24], [-1.0, 0.0, 0.0], [2.0, 2.0, 5.0]))],
+    ),
+    part("right_arm", ROOT, RIGHT_ARM, &[RIGHT_ARM_ANCHOR]),
+    part(
+        "right_arm_main",
+        "right_arm",
+        ZERO,
+        &[cube([0, 52], [-3.5, 3.0, -2.51], [5.0, 8.0, 5.0])],
+    ),
+    part(
+        "right_arm_pauldron",
+        "right_arm_main",
+        PartPose::offset(-1.5, 0.0, 0.0),
+        &[cube([0, 40], [-5.0, -3.0, -3.0], [6.0, 6.0, 6.0])],
+    ),
+    part(
+        "right_arm_branch_1",
+        "right_arm_pauldron",
+        rotated(-4.0, -3.0, -1.0, [SWEEP, -SWEEP, 0.0]),
+        &[cube([36, 15], [-1.0, -1.0, 0.0], [2.0, 2.0, 7.0])],
+    ),
+    part(
+        "right_arm_branch_2",
+        "right_arm_pauldron",
+        rotated(-5.0, -2.0, 0.0, [DEG_5, -FRAC_PI_4, 0.0]),
+        &[cube([36, 24], [-1.0, 0.0, 0.0], [2.0, 2.0, 5.0])],
+    ),
+    part(
+        "left_leg",
+        ROOT,
+        LEFT_LEG,
+        &[mirrored(cube(
+            [0, 94],
+            [-2.39, 8.5, -2.49],
+            [5.0, 4.0, 5.0],
+        ))],
+    ),
+    part(
+        "left_boot_top",
+        "left_leg",
+        ZERO,
+        &[mirrored(cube(
+            [0, 87],
+            [-2.39, 6.0, -2.49],
+            [6.0, 2.0, 5.0],
+        ))],
+    ),
+    part(
+        "left_boot_branch_1",
+        "left_boot_top",
+        rotated(3.5, 6.0, 0.0, [TILT, TILT, -DEG_5]),
+        &[mirrored(cube([36, 15], [-1.0, -1.0, 0.0], [2.0, 2.0, 7.0]))],
+    ),
+    part(
+        "left_boot_branch_2",
+        "left_boot_top",
+        rotated(2.5, 9.0, 0.0, [DEG_5, FRAC_PI_4, 0.0]),
+        &[mirrored(cube([36, 24], [-1.0, -1.0, 0.0], [2.0, 2.0, 5.0]))],
+    ),
+    part(
+        "right_leg",
+        ROOT,
+        RIGHT_LEG,
+        &[cube([0, 94], [-2.61, 8.5, -2.51], [5.0, 4.0, 5.0])],
+    ),
+    part(
+        "right_boot_top",
+        "right_leg",
+        ZERO,
+        &[cube([0, 87], [-3.61, 6.0, -2.51], [6.0, 2.0, 5.0])],
+    ),
+    part(
+        "right_boot_branch_1",
+        "right_boot_top",
+        rotated(-3.5, 6.0, 0.0, [TILT, -TILT, DEG_5]),
+        &[cube([36, 15], [-1.0, -1.0, 0.0], [2.0, 2.0, 7.0])],
+    ),
+    part(
+        "right_boot_branch_2",
+        "right_boot_top",
+        rotated(-2.5, 9.0, 0.5, [DEG_5, -FRAC_PI_4, 0.0]),
+        &[cube([36, 24], [-1.0, -1.0, 0.0], [2.0, 2.0, 5.0])],
     ),
     part("hat", ROOT, ZERO, EMPTY),
 ];
@@ -554,7 +783,7 @@ struct Material {
     outside: &'static [Part],
 }
 
-const MATERIALS: [Material; 3] = [
+const MATERIALS: [Material; 4] = [
     Material {
         name: "manasteel",
         inside: MANASTEEL_INSIDE,
@@ -569,6 +798,11 @@ const MATERIALS: [Material; 3] = [
         name: "elementium",
         inside: ELEMENTIUM_INSIDE,
         outside: ELEMENTIUM_OUTSIDE,
+    },
+    Material {
+        name: "terrasteel",
+        inside: TERRASTEEL_INSIDE,
+        outside: TERRASTEEL_OUTSIDE,
     },
 ];
 
@@ -750,7 +984,7 @@ mod tests {
         }
     }
 
-    fn all_tables() -> [(&'static str, &'static [Part]); 6] {
+    fn all_tables() -> [(&'static str, &'static [Part]); 8] {
         [
             ("manasteel inside", MANASTEEL_INSIDE),
             ("manasteel outside", MANASTEEL_OUTSIDE),
@@ -758,6 +992,8 @@ mod tests {
             ("manaweave outside", MANAWEAVE_OUTSIDE),
             ("elementium inside", ELEMENTIUM_INSIDE),
             ("elementium outside", ELEMENTIUM_OUTSIDE),
+            ("terrasteel inside", TERRASTEEL_INSIDE),
+            ("terrasteel outside", TERRASTEEL_OUTSIDE),
         ]
     }
 
@@ -803,7 +1039,7 @@ mod tests {
     #[test]
     fn part_counts_match_the_upstream_trees() {
         let counts = all_tables().map(|(_, t)| flatten(&layer(t).bake_root()).len());
-        assert_eq!(counts, [9, 21, 10, 15, 9, 28]);
+        assert_eq!(counts, [9, 21, 10, 15, 9, 28, 9, 36]);
     }
 
     #[test]
@@ -867,6 +1103,8 @@ mod tests {
             ("manaweave outside", MANAWEAVE_OUTSIDE, [1.9, -1.9]),
             ("elementium inside", ELEMENTIUM_INSIDE, [1.9, -1.9]),
             ("elementium outside", ELEMENTIUM_OUTSIDE, [1.9, -1.9]),
+            ("terrasteel inside", TERRASTEEL_INSIDE, [1.9, -1.9]),
+            ("terrasteel outside", TERRASTEEL_OUTSIDE, [1.9, -1.9]),
         ];
         for (label, table, [left, right]) in pins {
             let root = layer(table).bake_root();
@@ -931,6 +1169,132 @@ mod tests {
     }
 
     #[test]
+    fn terrasteel_foliage_hangs_off_its_upstream_parents() {
+        let root = layer(TERRASTEEL_OUTSIDE).bake_root();
+        let foliage = [
+            ("helm", "helm_leaf_1l", [4.5, -6.0, -2.5]),
+            ("helm", "helm_leaf_3l", [4.5, -6.0, 2.5]),
+            ("helm", "helm_leaf_2r", [-4.5, -6.0, -0.5]),
+            ("helm", "helm_branch_1l", [2.5, -9.0, -3.5]),
+            ("helm", "helm_branch_2r", [-4.5, -3.0, -2.5]),
+            ("left_arm_pauldron", "left_arm_branch_1", [4.0, -3.0, -1.0]),
+            ("left_arm_pauldron", "left_arm_branch_2", [5.0, -2.0, 0.0]),
+            (
+                "right_arm_pauldron",
+                "right_arm_branch_1",
+                [-4.0, -3.0, -1.0],
+            ),
+            ("left_boot_top", "left_boot_branch_2", [2.5, 9.0, 0.0]),
+            ("right_boot_top", "right_boot_branch_2", [-2.5, 9.0, 0.5]),
+        ];
+        for (parent, name, at) in foliage {
+            let part = find(&root, parent).unwrap().get_child(name).unwrap();
+            assert_eq!([part.x, part.y, part.z], at, "{name}");
+        }
+    }
+
+    #[test]
+    fn terrasteel_leaves_fan_out_in_steps_of_15_degrees() {
+        let root = layer(TERRASTEEL_OUTSIDE).bake_root();
+        let helm = root.get_child("head").unwrap().get_child("helm").unwrap();
+        let leaves = [
+            ("helm_leaf_1l", [-TILT, -TILT, FRAC_PI_6]),
+            ("helm_leaf_2l", [-FRAC_PI_6, -FRAC_PI_6, FRAC_PI_4]),
+            ("helm_leaf_3l", [-FRAC_PI_4, -FRAC_PI_4, FRAC_PI_4]),
+            ("helm_leaf_1r", [-TILT, TILT, -FRAC_PI_6]),
+            ("helm_leaf_2r", [-FRAC_PI_6, FRAC_PI_6, -FRAC_PI_4]),
+            ("helm_leaf_3r", [-FRAC_PI_4, FRAC_PI_4, -FRAC_PI_4]),
+        ];
+        for (name, [x, y, z]) in leaves {
+            let leaf = helm.get_child(name).unwrap();
+            assert_eq!([leaf.x_rot, leaf.y_rot, leaf.z_rot], [x, y, z], "{name}");
+        }
+    }
+
+    #[test]
+    fn terrasteel_branch_tilts_mirror_between_the_sides() {
+        let root = layer(TERRASTEEL_OUTSIDE).bake_root();
+        let pairs = [
+            ("helm", "helm_branch_1l", "helm_branch_1r"),
+            ("helm", "helm_branch_2l", "helm_branch_2r"),
+            (
+                "left_arm_pauldron",
+                "left_arm_branch_1",
+                "right_arm_branch_1",
+            ),
+            (
+                "left_arm_pauldron",
+                "left_arm_branch_2",
+                "right_arm_branch_2",
+            ),
+        ];
+        for (parent, left, right) in pairs {
+            let left_part = find(&root, left).unwrap();
+            let right_part = find(&root, right).unwrap();
+            assert_eq!(left_part.x, -right_part.x, "{left}");
+            assert_eq!(left_part.x_rot, right_part.x_rot, "{left}");
+            assert_eq!(left_part.y_rot, -right_part.y_rot, "{left}");
+            assert!(find(&root, parent).is_some(), "{parent}");
+        }
+    }
+
+    #[test]
+    fn terrasteel_helm_is_eleven_tall_and_the_chest_plate_is_wider_than_elementium() {
+        let terra = layer(TERRASTEEL_OUTSIDE).bake_root();
+        let (lo, hi) = extent(find(&terra, "helm").unwrap(), 1);
+        assert!((hi - lo - 11.0 - 2.0 * GROW).abs() < 1e-4);
+        let (lo, hi) = extent(find(&terra, "body_top").unwrap(), 0);
+        assert!((hi - lo - 11.0 - 2.0 * GROW).abs() < 1e-4);
+        let elementium = layer(ELEMENTIUM_OUTSIDE).bake_root();
+        let (lo, hi) = extent(find(&elementium, "body_top").unwrap(), 0);
+        assert!(hi - lo < 11.0);
+    }
+
+    #[test]
+    fn terrasteel_belt_and_leg_cubes_sit_on_the_65_and_76_texture_rows() {
+        let cube_at = |table: &'static [Part], name: &str| {
+            table
+                .iter()
+                .find(|p| p.name == name)
+                .and_then(|p| p.cubes.first().copied())
+                .unwrap()
+        };
+        assert_eq!(cube_at(TERRASTEEL_INSIDE, "belt").tex, [0, 65]);
+        assert_eq!(cube_at(TERRASTEEL_INSIDE, "left_leg").tex, [0, 76]);
+        assert_eq!(cube_at(TERRASTEEL_INSIDE, "right_leg").tex, [0, 76]);
+        assert_eq!(cube_at(TERRASTEEL_OUTSIDE, "left_leg").tex, [0, 94]);
+        assert_eq!(cube_at(TERRASTEEL_OUTSIDE, "left_boot_top").tex, [0, 87]);
+    }
+
+    #[test]
+    fn terrasteel_legs_start_a_hundredth_above_the_hip_like_upstream() {
+        let root = layer(TERRASTEEL_INSIDE).bake_root();
+        let (lo, _) = extent(root.get_child("left_leg").unwrap(), 1);
+        assert!((lo + 0.01 + GROW).abs() < 1e-4);
+    }
+
+    #[test]
+    fn terrasteel_mirrored_cubes_come_in_opposite_pairs() {
+        for (left, right) in [
+            ("left_arm_main", "right_arm_main"),
+            ("left_arm_pauldron", "right_arm_pauldron"),
+            ("left_boot_top", "right_boot_top"),
+            ("helm_leaf_1l", "helm_leaf_1r"),
+            ("helm_branch_2l", "helm_branch_2r"),
+        ] {
+            let mirror_of = |name: &str| {
+                TERRASTEEL_OUTSIDE
+                    .iter()
+                    .find(|p| p.name == name)
+                    .map(|p| p.cubes[0].mirror)
+                    .unwrap()
+            };
+            assert!(mirror_of(left), "{left}");
+            assert!(!mirror_of(right), "{right}");
+        }
+    }
+
+    #[test]
     fn registers_two_trees_and_two_sprites_per_material() {
         let mut reg = Recorder::default();
         let built = build_extensions(&mut reg);
@@ -942,7 +1306,9 @@ mod tests {
                 "botania:manaweave_inside",
                 "botania:manaweave_outside",
                 "botania:elementium_inside",
-                "botania:elementium_outside"
+                "botania:elementium_outside",
+                "botania:terrasteel_inside",
+                "botania:terrasteel_outside"
             ]
         );
         assert_eq!(
@@ -953,12 +1319,14 @@ mod tests {
                 "botania:entity/equipment/humanoid/manaweave",
                 "botania:entity/equipment/humanoid_leggings/manaweave",
                 "botania:entity/equipment/humanoid/elementium",
-                "botania:entity/equipment/humanoid_leggings/elementium"
+                "botania:entity/equipment/humanoid_leggings/elementium",
+                "botania:entity/equipment/humanoid/terrasteel",
+                "botania:entity/equipment/humanoid_leggings/terrasteel"
             ]
         );
         assert_eq!(
             built.iter().map(|(i, _)| *i).collect::<Vec<_>>(),
-            (0..12).collect::<Vec<_>>()
+            (0..16).collect::<Vec<_>>()
         );
     }
 
@@ -996,7 +1364,7 @@ mod tests {
             ..Recorder::default()
         };
         let built = build_extensions(&mut reg);
-        assert_eq!(built.len(), 12);
+        assert_eq!(built.len(), 16);
         assert!(
             built
                 .iter()
@@ -1012,24 +1380,33 @@ mod tests {
         let built = build_extensions(&mut reg);
         assert_eq!(
             built.iter().map(|(i, _)| *i).collect::<Vec<_>>(),
-            (4..12).collect::<Vec<_>>()
+            (4..16).collect::<Vec<_>>()
         );
     }
 
     #[test]
-    fn item_ids_cover_the_twelve_pieces() {
+    fn item_ids_cover_the_sixteen_pieces() {
         let ids = item_ids();
-        assert_eq!(ids.len(), 12);
+        assert_eq!(ids.len(), 16);
         assert_eq!(ids[0], "botania:manasteel_helmet");
         assert_eq!(ids[2], "botania:manasteel_leggings");
         assert_eq!(ids[7], "botania:manaweave_boots");
         assert_eq!(
-            ids[8..],
+            ids[8..12],
             [
                 "botania:elementium_helmet",
                 "botania:elementium_chestplate",
                 "botania:elementium_leggings",
                 "botania:elementium_boots"
+            ]
+        );
+        assert_eq!(
+            ids[12..],
+            [
+                "botania:terrasteel_helmet",
+                "botania:terrasteel_chestplate",
+                "botania:terrasteel_leggings",
+                "botania:terrasteel_boots"
             ]
         );
     }
