@@ -14,6 +14,7 @@ use mod_api::{
     serde_json::{Value, json},
 };
 
+use crate::content::terra_tools::pick;
 use crate::mana_item::{self, ARMOR_SLOTS, OFFHAND_SLOT};
 use crate::module::BotaniaModule;
 
@@ -436,6 +437,8 @@ fn moisten(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
 struct ToolPart {
     mana_per_damage: i32,
     role: Role,
+    /// The Terra Shatterer: a sneaking use at rank C or above is the pick's own toggle, not a torch.
+    ranked_pick: bool,
 }
 
 #[mod_api::sunrise_part]
@@ -506,6 +509,12 @@ impl ItemPart for ToolPart {
         match host {
             HostSide::Client(host) => {
                 let player = host.local_player()?;
+                if self.ranked_pick
+                    && player.entity().is_shift_key_down(&*host) == Some(true)
+                    && pick::stack_rank(event.stack) > 0
+                {
+                    return None;
+                }
                 let off_hand_places =
                     LivingRef::new(player.entity()).with_hand_item(&*host, Hand::Off, |view| {
                         host.item_block(view.item()).is_some()
@@ -518,6 +527,12 @@ impl ItemPart for ToolPart {
             }
             HostSide::Server(host) => {
                 let player = host.player(event.player)?;
+                if self.ranked_pick
+                    && player.entity().is_shift_key_down(&*host) == Some(true)
+                    && pick::stack_rank(event.stack) > 0
+                {
+                    return None;
+                }
                 let off_hand_places =
                     LivingRef::new(player.entity()).with_hand_item(&*host, Hand::Off, |view| {
                         host.item_block(view.item()).is_some()
@@ -789,6 +804,7 @@ impl BotaniaModule for ToolsModule {
                 ToolPart {
                     mana_per_damage: tool.mana_per_damage,
                     role: tool.role,
+                    ranked_pick: tool.id == pick::ID,
                 },
             );
         }
@@ -860,10 +876,13 @@ mod tests {
 
     const MANIFEST: &str = include_str!("../../content/s7-tools.toml");
     const ELEMENTIUM_MANIFEST: &str = include_str!("../../content/s8-tools.toml");
+    const TERRA_MANIFEST: &str = include_str!("../../content/s10-terra.toml");
 
     fn manifest_of(id: &str) -> &'static str {
         if id.starts_with("botania:elementium_") {
             ELEMENTIUM_MANIFEST
+        } else if id.starts_with("botania:terra_") {
+            TERRA_MANIFEST
         } else {
             MANIFEST
         }
@@ -1008,9 +1027,6 @@ mod tests {
     #[test]
     fn the_manifest_authors_every_tool() {
         for tool in &TOOLS {
-            if tool.id.starts_with("botania:terra_") {
-                continue;
-            }
             let name = tool.id.trim_start_matches("botania:");
             let manifest = manifest_of(tool.id);
             assert!(
@@ -1151,7 +1167,7 @@ mod tests {
             "data/botania/loot_table/elementium_axe_beheading.json",
         );
         let pools: Vec<_> = table.split("[[authored.").skip(1).collect();
-        assert_eq!(pools.len(), 6);
+        assert_eq!(pools.len(), 7);
         for (head, chance, per_level) in [
             ("wither_skeleton_skull", "0.1154", "0.0385"),
             ("skeleton_skull", "0.1154", "0.0385"),
@@ -1177,6 +1193,13 @@ mod tests {
                 "{head}"
             );
         }
+        let gaia = pools
+            .iter()
+            .find(|pool| pool.contains("name = \"botania:gaia_head\""))
+            .expect("gaia_head");
+        assert!(gaia.contains("\"minecraft:entity_type\" = \"botania:doppleganger\""));
+        assert!(gaia.contains("unenchanted_chance = 0.0769,"));
+        assert!(gaia.contains("per_level_above_first = 0.0769 "));
     }
 
     #[test]

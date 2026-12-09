@@ -1,0 +1,40 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 8.0,
+        "id": "minecraft:armor.chestplate",
+        "operation": "add_value",
+        "slot": "chest",
+        "type": "minecraft:armor"
+      },
+      {
+        "amount": 3.0,
+        "id": "minecraft:armor.chestplate",
+        "operation": "add_value",
+        "slot": "chest",
+        "type": "minecraft:armor_toughness"
+      },
+      {
+        "amount": 0.4,
+        "id": "minecraft:armor.chestplate",
+        "operation": "add_value",
+        "slot": "chest",
+        "type": "minecraft:knockback_resistance"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 26
+    },
+    "minecraft:equippable": {
+      "asset_id": "botania:terrasteel",
+      "equip_sound": "botania:equip_terrasteel",
+      "slot": "chest"
+    },
+    "minecraft:max_damage": 544,
+    "minecraft:repairable": {
+      "items": "#botania:terrasteel_ingots"
+    }
+  },
+  "template": "minecraft:iron_chestplate"
+}

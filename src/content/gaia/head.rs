@@ -1,5 +1,5 @@
 //! The Gaia head floor and wall blocks and skull model (docs/slices/s10.md §4.3; lane s10-head).
-use mod_api::SkullModel;
+use mod_api::{CreateSkullModelsEvent, RegistrationContext, SkullModel};
 
 use crate::module::BotaniaModule;
 
@@ -25,7 +25,13 @@ impl HeadModule {
     }
 }
 
-impl BotaniaModule for HeadModule {}
+impl BotaniaModule for HeadModule {
+    fn create_skull_models(&self, _: &RegistrationContext, event: &mut CreateSkullModelsEvent<'_>) {
+        for model in Self::skull_models() {
+            event.register(model);
+        }
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -83,7 +89,7 @@ mod tests {
         let body = &body[..body.find("\n\n").unwrap_or(body.len())];
         assert!(body.contains("template = \"minecraft:player_wall_head\""));
         assert!(body.contains("item = false"));
-        assert!(body.contains("block_item = \"gaia_head\""));
+        assert!(body.contains("block_item = \"botania:gaia_head\""));
     }
 
     #[test]

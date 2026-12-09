@@ -3,14 +3,14 @@ use mod_api::{
     AddClientReloadListenersEvent, AttackEntityEvent, BlockDropsEvent, BreakBlockEvent,
     CanPlayerSleepEvent, ClientHost, ClientReloadHost, ClientReloadListenerContext,
     ClientResourcesReloadedEvent, ClientSetupContext, ClientSetupEvent, ClientTickPostEvent,
-    ComponentTypesEvent, CriticalHitEvent, CustomizeBossEventProgressEvent, DataLoadContext,
-    EnderEntityTeleportEvent, EntityInteractEvent, EntityJoinLevelEvent, EntityTickPostEvent,
-    FinalizeSpawnEvent, Flow, HitHost, Host, HostSide, InteractionResult, ItemModelPropertyEvent,
-    LeftClickEmptyEvent, LevelHost, LevelRef, LevelTickPostEvent, LivingDamagePostEvent,
-    LivingDeathEvent, LivingDropsEvent, LivingEntityUseItemFinishEvent, LivingIncomingDamageEvent,
-    LoopContext, LootDropsEvent, LootTableLoadEvent, MobDespawnEvent, MusicEvent, PlaySoundEvent,
-    PlayerStartTrackingEvent, PlayerStopTrackingEvent, PlayerToggleFlightEvent,
-    RegisterBlockTintSourcesEvent, RegisterClientItemExtensionsEvent,
+    ComponentTypesEvent, CreateSkullModelsEvent, CriticalHitEvent, CustomizeBossEventProgressEvent,
+    DataLoadContext, EnderEntityTeleportEvent, EntityInteractEvent, EntityJoinLevelEvent,
+    EntityTickPostEvent, FinalizeSpawnEvent, Flow, HitHost, Host, HostSide, InteractionResult,
+    ItemModelPropertyEvent, LeftClickEmptyEvent, LevelHost, LevelRef, LevelTickPostEvent,
+    LivingDamagePostEvent, LivingDeathEvent, LivingDropsEvent, LivingEntityUseItemFinishEvent,
+    LivingHealEvent, LivingIncomingDamageEvent, LoopContext, LootDropsEvent, LootTableLoadEvent,
+    MobDespawnEvent, MusicEvent, PlaySoundEvent, PlayerStartTrackingEvent, PlayerStopTrackingEvent,
+    PlayerToggleFlightEvent, RegisterBlockTintSourcesEvent, RegisterClientItemExtensionsEvent,
     RegisterClientTooltipComponentFactoriesEvent, RegisterCommandsEvent, RegisterEntityLayersEvent,
     RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
     RegisterParticleProvidersEvent, Registrar, RegistrationContext, ReloadContext,
@@ -276,6 +276,21 @@ pub trait BotaniaModule: Sync {
         event: &mut LivingEntityUseItemFinishEvent<'_>,
     ) {
         let _ = (host, event);
+    }
+
+    /// `Hooks::living_heal` (both sides): every module runs in turn; any cancel cancels the heal.
+    fn living_heal(&self, context: &dyn LoopContext, event: &mut LivingHealEvent<'_>) -> Flow {
+        let _ = (context, event);
+        Flow::Continue
+    }
+
+    /// `Hooks::create_skull_models` (client): every module registers its skull types.
+    fn create_skull_models(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut CreateSkullModelsEvent<'_>,
+    ) {
+        let _ = (cx, event);
     }
 
     /// `Hooks::living_damage_post` (server): every module listens in turn.

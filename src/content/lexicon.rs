@@ -418,9 +418,10 @@ impl Recipe {
             })
         };
         match str_field(object, "type")?.as_str() {
-            "minecraft:crafting_shaped" | "botania:mana_upgrade" | "botania:twig_wand" => {
-                grid(shaped_cells(object)?)
-            }
+            "minecraft:crafting_shaped"
+            | "botania:mana_upgrade"
+            | "botania:armor_upgrade"
+            | "botania:twig_wand" => grid(shaped_cells(object)?),
             "minecraft:crafting_shapeless" | "botania:mana_upgrade_shapeless" => {
                 grid(shapeless_cells(object)?)
             }

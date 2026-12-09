@@ -4,11 +4,11 @@ use std::sync::OnceLock;
 
 use mod_api::text::TextStyle;
 use mod_api::{
-    BlockShapeKind, EntityRef, Host, HostSide, InteractionResult, ItemPart, LevelRef, LivingRef,
-    PlayerRef, Registrar, RegistrationContext, ServerHost, SpawnReason, TagKey, Text, UseOnEvent,
+    BlockShapeKind, Host, HostSide, InteractionResult, ItemPart, LevelRef, LivingRef, PlayerRef,
+    Registrar, RegistrationContext, ServerHost, SpawnReason, TagKey, Text, UseOnEvent,
 };
 
-use super::guardian;
+use super::guardian::{self, GuardianState};
 use crate::content::particles::{WISP, WispData};
 use crate::module::BotaniaModule;
 
@@ -323,11 +323,6 @@ fn mark(host: &mut dyn ServerHost, level: LevelRef, blocks: &[[i32; 3]]) {
     }
 }
 
-/// The seam `s10-integrate` wires to `guardian::set_state` (`GuardianState` from `plan`).
-fn store_state(host: &mut dyn ServerHost, entity: EntityRef, plan: &SpawnPlan) {
-    let _ = (host, entity, plan);
-}
-
 /// `GaiaGuardianEntity.spawn:245–282`, after the checks passed.
 fn summon(host: &mut dyn ServerHost, level: LevelRef, beacon: [i32; 3], hard: bool) -> bool {
     let count = players_around(&*host, level, beacon).len();
@@ -336,7 +331,19 @@ fn summon(host: &mut dyn ServerHost, level: LevelRef, beacon: [i32; 3], hard: bo
     else {
         return false;
     };
-    store_state(host, entity, &plan);
+    guardian::set_state(
+        host,
+        entity,
+        GuardianState {
+            invul_time: plan.invul_time,
+            aggro: false,
+            source: plan.source,
+            mob_spawn_ticks: plan.mob_spawn_ticks,
+            hard_mode: plan.hard_mode,
+            player_count: plan.player_count,
+            ..GuardianState::default()
+        },
+    );
     let living = LivingRef::new(entity);
     let _ = living.set_health(host, plan.health);
     let _ = living.set_attribute_base(host, MAX_HEALTH_ATTRIBUTE, plan.max_health);

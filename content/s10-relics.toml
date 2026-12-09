@@ -6,20 +6,24 @@ items = ["dice", "thor_ring", "odin_ring", "loki_ring", "king_key", "flugel_eye"
 textures = [
   "item/dice", "item/thor_ring", "item/odin_ring", "item/loki_ring", "item/king_key", "item/flugel_eye", "item/infinite_fruit",
   "misc/babylon",
+  "item/gate_weapon_0", "item/gate_weapon_1", "item/gate_weapon_2", "item/gate_weapon_3", "item/gate_weapon_4", "item/gate_weapon_5", "item/gate_weapon_6", "item/gate_weapon_7", "item/gate_weapon_8", "item/gate_weapon_9", "item/gate_weapon_10", "item/gate_weapon_11",
 ]
 sounds = ["babylon_attack", "babylon_spawn", "dice_of_fate", "flugel_eye_bind", "flugel_eye_teleport"]
-
-
 lang = [
   "item.botania.dice", "item.botania.thor_ring", "item.botania.odin_ring", "item.botania.loki_ring",
   "item.botania.king_key", "item.botania.flugel_eye", "item.botania.infinite_fruit",
   "item.botania.dice.poem0", "item.botania.dice.poem1", "item.botania.dice.poem2", "item.botania.dice.poem3",
-  "botaniamisc.relicUnbound", "botaniamisc.relicSoulbound", "botaniamisc.notYourSagittarius", "botaniamisc.diceRoll",
+  "botaniamisc.relicUnbound", "botaniamisc.relicSoulbound", "botaniamisc.notYourSagittarius", "botaniamisc.diceRoll", "botaniamisc.dudDiceRoll",
   "botaniamisc.flugelBound", "botaniamisc.flugelUnbound", "botaniamisc.lokiRingLimitReached",
   "death.attack.botania.relic", "death.attack.botania.key_explosion", "entity.botania.babylon_weapon",
   "botania.subtitle.babylonAttack", "botania.subtitle.babylonSpawn", "botania.subtitle.diceOfFate",
   "botania.subtitle.flugelEyeBind", "botania.subtitle.flugelEyeTeleport",
 ]
+
+# The Babylon weapon's rune sprite is stitched from textures/entity/ (src/client/babylon_render.rs).
+[[files]]
+from = "assets/botania/textures/misc/babylon.png"
+to = "assets/botania/textures/entity/babylon.png"
 
 # Only these four relics are in the jar's tag.
 [[tags]]

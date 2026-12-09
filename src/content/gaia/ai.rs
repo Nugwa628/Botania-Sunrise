@@ -1,7 +1,6 @@
 //! The Gaia Guardian tick, mob waves, teleport, block smash and arena rules (docs/slices/s10.md §2.3, §2.6; lane s10-guardian-ai).
-use std::collections::HashMap;
 use std::ops::ControlFlow;
-use std::sync::{Mutex, OnceLock, PoisonError};
+use std::sync::OnceLock;
 
 use mod_api::{
     ActiveEffect, BlockKey, EntityRef, EntityTickPostEvent, EntityTypeKey, EquipmentSlot, Flow,
@@ -10,7 +9,7 @@ use mod_api::{
     RegistrationContext, ServerHost, SoundSource, SpawnReason, TagKey,
 };
 
-use super::guardian;
+use super::guardian::{self, GuardianState};
 use crate::content::pixie::{self, PixieSpawn};
 use crate::module::BotaniaModule;
 
@@ -52,32 +51,6 @@ const MOB_ATTACK: &str = "minecraft:mob_attack";
 static TYPE: OnceLock<EntityTypeKey> = OnceLock::new();
 static BLACKLIST_TAG: OnceLock<TagKey> = OnceLock::new();
 static PORTAL_PARTICLE: OnceLock<ParticleKey> = OnceLock::new();
-static STORE: Mutex<Option<HashMap<EntityRef, State>>> = Mutex::new(None);
-
-/// The Guardian's saved fields this lane reads and writes (§2.0); s10-integrate points it at `guardian::GuardianState`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct State {
-    pub invul_time: i32,
-    pub aggro: bool,
-    pub source: [i32; 3],
-    pub mob_spawn_ticks: i32,
-    pub hard_mode: bool,
-    pub player_count: i32,
-    pub tp_delay: i32,
-    pub spawn_pixies: bool,
-    pub spawn_landmines: bool,
-}
-
-// s10-integrate: replace both with `guardian::state` / `guardian::set_state`.
-fn load(entity: EntityRef) -> Option<State> {
-    let store = STORE.lock().unwrap_or_else(PoisonError::into_inner);
-    store.as_ref()?.get(&entity).cloned()
-}
-
-fn save(entity: EntityRef, state: State) {
-    let mut store = STORE.lock().unwrap_or_else(PoisonError::into_inner);
-    store.get_or_insert_with(HashMap::new).insert(entity, state);
-}
 
 /// What the tick does to the world, in order (`GG:747–892`).
 #[derive(Clone, Debug, PartialEq)]
@@ -104,7 +77,7 @@ fn dying(env: Env) -> bool {
 }
 
 /// One tick of the Guardian's state machine, after the player pass (§2.3 steps 5–8).
-fn plan(state: &mut State, env: Env) -> Vec<Act> {
+fn plan(state: &mut GuardianState, env: Env) -> Vec<Act> {
     let mut acts = Vec::new();
     let mut missile = state.hard_mode && env.tick % 15 < 4;
     if state.invul_time > 0 && state.mob_spawn_ticks == MOB_SPAWN_TICKS {
@@ -358,28 +331,28 @@ fn is_guardian_entity(host: &dyn ServerHost, entity: EntityRef) -> bool {
 }
 
 /// Every live Guardian of `level` with its state.
-fn live_guardians(host: &dyn ServerHost, level: LevelRef) -> Vec<(EntityRef, State)> {
-    let mut found = Vec::new();
-    let _ = level.visit_all_entities(host, &mut |entity| {
-        if is_guardian_entity(host, entity)
-            && entity.is_alive(host) == Some(true)
-            && let Some(state) = load(entity)
-        {
-            found.push((entity, state));
+fn live_guardians(host: &mut dyn ServerHost, level: LevelRef) -> Vec<(EntityRef, GuardianState)> {
+    let mut entities = Vec::new();
+    let _ = level.visit_all_entities(&*host, &mut |entity| {
+        if is_guardian_entity(&*host, entity) && entity.is_alive(&*host) == Some(true) {
+            entities.push(entity);
         }
         ControlFlow::Continue(())
     });
-    found
+    entities
+        .into_iter()
+        .filter_map(|entity| guardian::state(host, entity).map(|state| (entity, state)))
+        .collect()
 }
 
 /// Whether `player` stands among the players of a live Guardian's arena (`SleepingHandler`).
-fn in_live_arena(host: &dyn ServerHost, player: PlayerRef) -> bool {
+fn in_live_arena(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     let Some(level) = player.level(host) else {
         return false;
     };
     live_guardians(host, level)
         .iter()
-        .any(|(_, state)| players_around(host, level, state.source).contains(&player))
+        .any(|(_, state)| players_around(&*host, level, state.source).contains(&player))
 }
 
 fn random_unit(host: &mut dyn ServerHost, level: LevelRef) -> f64 {
@@ -514,7 +487,7 @@ fn spawn_mobs(
     host: &mut dyn ServerHost,
     level: LevelRef,
     guardian: EntityRef,
-    state: &State,
+    state: &GuardianState,
     players: &[PlayerRef],
 ) {
     for &player in players {
@@ -547,7 +520,13 @@ fn spawn_mobs(
     }
 }
 
-fn spawn_mob(host: &mut dyn ServerHost, level: LevelRef, state: &State, mob: Wave, at: [f64; 3]) {
+fn spawn_mob(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    state: &GuardianState,
+    mob: Wave,
+    at: [f64; 3],
+) {
     let Some(kind) = mob.kind() else {
         return;
     };
@@ -591,7 +570,7 @@ fn spawn_landmines(
     host: &mut dyn ServerHost,
     level: LevelRef,
     guardian: EntityRef,
-    state: &State,
+    state: &GuardianState,
     players: &[PlayerRef],
     count: i32,
 ) {
@@ -609,7 +588,7 @@ fn teleport_randomly(
     host: &mut dyn ServerHost,
     level: LevelRef,
     guardian: EntityRef,
-    state: &State,
+    state: &GuardianState,
 ) {
     let (Some(old), Some([width, height])) =
         (guardian.position(&*host), guardian.dimensions(&*host))
@@ -710,7 +689,7 @@ fn apply(
     host: &mut dyn ServerHost,
     level: LevelRef,
     guardian: EntityRef,
-    state: &State,
+    state: &GuardianState,
     players: &[PlayerRef],
     act: &Act,
 ) {
@@ -757,7 +736,8 @@ fn set_velocity(host: &mut dyn ServerHost, entity: EntityRef, velocity: [f64; 3]
 
 /// `GG.aiStep` on the server (`GG:747–892`).
 fn tick(host: &mut dyn ServerHost, guardian: EntityRef) {
-    let (Some(mut state), Some(level)) = (load(guardian), guardian.level(&*host)) else {
+    let (Some(mut state), Some(level)) = (guardian::state(host, guardian), guardian.level(&*host))
+    else {
         return;
     };
     let living = LivingRef::new(guardian);
@@ -807,7 +787,7 @@ fn tick(host: &mut dyn ServerHost, guardian: EntityRef) {
         tick,
     };
     let acts = plan(&mut state, env);
-    save(guardian, state.clone());
+    guardian::set_state(host, guardian, state.clone());
     for act in &acts {
         apply(host, level, guardian, &state, &players, act);
     }
@@ -840,7 +820,7 @@ impl BotaniaModule for AiModule {
         event: &mut mod_api::CanPlayerSleepEvent<'_>,
     ) {
         if let Some(player) = host.player(event.player)
-            && in_live_arena(&*host, player)
+            && in_live_arena(host, player)
         {
             *event.problem = Some(NOT_SAFE.to_owned());
         }
@@ -854,9 +834,7 @@ impl BotaniaModule for AiModule {
         let Some(player) = host.player(event.player) else {
             return Flow::Continue;
         };
-        if event.flying
-            && player.is_creative(&*host) == Some(false)
-            && in_live_arena(&*host, player)
+        if event.flying && player.is_creative(&*host) == Some(false) && in_live_arena(host, player)
         {
             return Flow::Cancel;
         }
@@ -903,17 +881,13 @@ mod tests {
         }
     }
 
-    fn state() -> State {
-        State {
-            invul_time: 0,
+    fn state() -> GuardianState {
+        GuardianState {
             aggro: true,
             source: [100, 64, 100],
             mob_spawn_ticks: MOB_SPAWN_TICKS,
-            hard_mode: false,
-            player_count: 1,
             tp_delay: 30,
-            spawn_pixies: false,
-            spawn_landmines: false,
+            ..GuardianState::default()
         }
     }
 
@@ -927,7 +901,7 @@ mod tests {
 
     #[test]
     fn spawn_phase_rises_health_and_counts_invulnerability_down() {
-        let mut s = State {
+        let mut s = GuardianState {
             invul_time: 160,
             aggro: false,
             ..state()
@@ -940,7 +914,7 @@ mod tests {
 
     #[test]
     fn spawn_phase_never_fires_a_missile() {
-        let mut s = State {
+        let mut s = GuardianState {
             invul_time: 100,
             hard_mode: true,
             ..state()
@@ -951,7 +925,7 @@ mod tests {
 
     #[test]
     fn spawn_phase_ends_when_invulnerability_runs_out() {
-        let mut s = State {
+        let mut s = GuardianState {
             invul_time: 1,
             ..state()
         };
@@ -963,7 +937,7 @@ mod tests {
 
     #[test]
     fn the_first_aggro_tick_sets_a_delay_of_30() {
-        let mut s = State {
+        let mut s = GuardianState {
             aggro: false,
             tp_delay: 0,
             ..state()
@@ -975,7 +949,7 @@ mod tests {
 
     #[test]
     fn an_idle_delay_counts_down_without_acting() {
-        let mut s = State {
+        let mut s = GuardianState {
             tp_delay: 10,
             invul_time: 3,
             mob_spawn_ticks: 500,
@@ -987,7 +961,7 @@ mod tests {
 
     #[test]
     fn a_zero_delay_resets_to_30() {
-        let mut s = State {
+        let mut s = GuardianState {
             tp_delay: 0,
             ..state()
         };
@@ -997,7 +971,7 @@ mod tests {
 
     #[test]
     fn the_teleport_fires_when_the_delay_reaches_zero() {
-        let mut s = State {
+        let mut s = GuardianState {
             tp_delay: 1,
             spawn_pixies: true,
             spawn_landmines: true,
@@ -1019,7 +993,7 @@ mod tests {
 
     #[test]
     fn the_first_teleport_has_no_landmines() {
-        let mut s = State {
+        let mut s = GuardianState {
             tp_delay: 1,
             ..state()
         };
@@ -1036,7 +1010,7 @@ mod tests {
 
     #[test]
     fn no_teleport_for_a_dead_guardian() {
-        let mut s = State {
+        let mut s = GuardianState {
             tp_delay: 1,
             mob_spawn_ticks: 0,
             ..state()
@@ -1053,7 +1027,7 @@ mod tests {
             (true, 320.0, 45),
             (true, 10.0, 35),
         ] {
-            let mut s = State {
+            let mut s = GuardianState {
                 tp_delay: 1,
                 hard_mode: hard,
                 mob_spawn_ticks: 0,
@@ -1066,7 +1040,7 @@ mod tests {
 
     #[test]
     fn hard_mode_dying_teleport_spawns_seven_landmines() {
-        let mut s = State {
+        let mut s = GuardianState {
             tp_delay: 1,
             hard_mode: true,
             mob_spawn_ticks: 0,
@@ -1082,7 +1056,7 @@ mod tests {
 
     #[test]
     fn easy_dying_teleport_spawns_six_landmines() {
-        let mut s = State {
+        let mut s = GuardianState {
             tp_delay: 1,
             mob_spawn_ticks: 0,
             spawn_landmines: true,
@@ -1103,7 +1077,7 @@ mod tests {
 
     #[test]
     fn the_dying_phase_rises_for_twenty_ticks_and_adds_invulnerability() {
-        let mut s = State {
+        let mut s = GuardianState {
             mob_spawn_ticks: 900,
             ..state()
         };
@@ -1114,7 +1088,7 @@ mod tests {
 
     #[test]
     fn the_rise_stops_after_twenty_ticks() {
-        let mut s = State {
+        let mut s = GuardianState {
             mob_spawn_ticks: 880,
             ..state()
         };
@@ -1127,7 +1101,7 @@ mod tests {
     fn waves_come_every_eighty_ticks_after_forty() {
         let spawned = (1..=MOB_SPAWN_TICKS)
             .filter(|&ticks| {
-                let mut s = State {
+                let mut s = GuardianState {
                     mob_spawn_ticks: ticks,
                     ..state()
                 };
@@ -1139,7 +1113,7 @@ mod tests {
 
     #[test]
     fn hard_waves_add_missiles_per_player_on_two_of_three_ticks() {
-        let mut s = State {
+        let mut s = GuardianState {
             mob_spawn_ticks: 800,
             hard_mode: true,
             player_count: 3,
@@ -1150,7 +1124,7 @@ mod tests {
             acts,
             vec![Act::ZeroVelocity, Act::SpawnMobs, Act::Missiles(3)]
         );
-        let mut s = State {
+        let mut s = GuardianState {
             mob_spawn_ticks: 800,
             hard_mode: true,
             player_count: 3,
@@ -1162,7 +1136,7 @@ mod tests {
 
     #[test]
     fn a_hard_wave_missile_replaces_the_tail_missile() {
-        let mut s = State {
+        let mut s = GuardianState {
             mob_spawn_ticks: 800,
             hard_mode: true,
             ..state()
@@ -1179,7 +1153,7 @@ mod tests {
     #[test]
     fn hard_mode_fires_a_missile_on_the_first_four_ticks_of_fifteen() {
         for tick in 0..30 {
-            let mut s = State {
+            let mut s = GuardianState {
                 hard_mode: true,
                 ..state()
             };
@@ -1198,7 +1172,7 @@ mod tests {
 
     #[test]
     fn a_wave_without_waves_left_falls_back_to_the_teleport_clock() {
-        let mut s = State {
+        let mut s = GuardianState {
             mob_spawn_ticks: 0,
             tp_delay: 5,
             ..state()

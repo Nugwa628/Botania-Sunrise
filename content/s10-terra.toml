@@ -22,7 +22,7 @@ recipes = [
 ]
 sounds = ["terrablade", "terra_pick_mode"]
 lang = [
-  "item.botania.terra_sword", "item.botania.terra_axe", "item.botania.terra_pick", "botaniamisc.toolRank",
+  "item.botania.terra_sword", "item.botania.terra_axe", "item.botania.terra_pick", "botaniamisc.toolRank", "botaniamisc.getALife",
   "botania.rank0", "botania.rank1", "botania.rank2", "botania.rank3", "botania.rank4", "botania.rank5",
   "botania.subtitle.terraBlade", "botania.subtitle.terraPickMode",
 ]

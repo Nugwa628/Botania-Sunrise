@@ -1,10 +1,11 @@
 # s10-terra-armor: Terrasteel armour pieces, Ancient Wills, upgrade recipes and models (docs/slices/s10.md §7.4).
 description = "s10-armor: Terrasteel armour items, textures, upgrade recipes, equip sound and set lang (docs/slices/s10.md §7.4)"
 
-item_models = ["terrasteel_helmet", "terrasteel_chestplate", "terrasteel_leggings", "terrasteel_boots"]
-items = ["terrasteel_helmet", "terrasteel_chestplate", "terrasteel_leggings", "terrasteel_boots"]
+item_models = ["terrasteel_helmet", "terrasteel_chestplate", "terrasteel_leggings", "terrasteel_boots", "ancient_will_ahrim", "ancient_will_dharok", "ancient_will_guthan", "ancient_will_karil", "ancient_will_torag", "ancient_will_verac"]
+items = ["terrasteel_helmet", "terrasteel_chestplate", "terrasteel_leggings", "terrasteel_boots", "ancient_will_ahrim", "ancient_will_dharok", "ancient_will_guthan", "ancient_will_karil", "ancient_will_torag", "ancient_will_verac"]
 textures = [
   "item/terrasteel_helmet", "item/terrasteel_chestplate", "item/terrasteel_leggings", "item/terrasteel_boots",
+  "item/ancient_will_ahrim", "item/ancient_will_dharok", "item/ancient_will_guthan", "item/ancient_will_karil", "item/ancient_will_torag", "item/ancient_will_verac",
   # The 64x128 texture of the custom model (src/client/armor_render.rs).
   "model/armor_terrasteel",
 ]
@@ -12,12 +13,17 @@ textures = [
 recipes = [
   { name = "terrasteel_helmet", transform = "copy" }, { name = "terrasteel_chestplate", transform = "copy" },
   { name = "terrasteel_leggings", transform = "copy" }, { name = "terrasteel_boots", transform = "copy" },
+  { name = "dynamic/ancient_will_attach", transform = "copy" },
 ]
 sounds = ["equip_terrasteel"]
 lang = [
   "item.botania.terrasteel_helmet", "item.botania.terrasteel_chestplate", "item.botania.terrasteel_leggings",
   "item.botania.terrasteel_boots", "botania.armorset.terrasteel.name", "botania.armorset.terrasteel.desc0",
   "botania.armorset.terrasteel.desc1", "botania.armorset.terrasteel.desc2", "botania.subtitle.equipTerrasteel",
+  "item.botania.ancient_will_ahrim", "item.botania.ancient_will_dharok", "item.botania.ancient_will_guthan",
+  "item.botania.ancient_will_karil", "item.botania.ancient_will_torag", "item.botania.ancient_will_verac",
+  "botania.armorset.will_ahrim.desc", "botania.armorset.will_dharok.desc", "botania.armorset.will_guthan.desc",
+  "botania.armorset.will_karil.desc", "botania.armorset.will_torag.desc", "botania.armorset.will_verac.desc",
 ]
 
 [[tags]]

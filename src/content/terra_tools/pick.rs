@@ -215,6 +215,12 @@ pub fn readout(stack: &ItemStackView<'_>) -> String {
     )
 }
 
+/// The stack's rank, for the manasteel torch use that yields to a sneaking ranked pick.
+#[must_use]
+pub fn stack_rank(stack: &ItemStack) -> usize {
+    read(stack).1
+}
+
 /// The stack's saved state and rank.
 fn read(stack: &ItemStack) -> (PickState, usize) {
     (

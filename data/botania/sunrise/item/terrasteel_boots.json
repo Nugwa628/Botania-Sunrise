@@ -1,0 +1,40 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 3.0,
+        "id": "minecraft:armor.boots",
+        "operation": "add_value",
+        "slot": "feet",
+        "type": "minecraft:armor"
+      },
+      {
+        "amount": 3.0,
+        "id": "minecraft:armor.boots",
+        "operation": "add_value",
+        "slot": "feet",
+        "type": "minecraft:armor_toughness"
+      },
+      {
+        "amount": 0.15,
+        "id": "minecraft:armor.boots",
+        "operation": "add_value",
+        "slot": "feet",
+        "type": "minecraft:knockback_resistance"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 26
+    },
+    "minecraft:equippable": {
+      "asset_id": "botania:terrasteel",
+      "equip_sound": "botania:equip_terrasteel",
+      "slot": "feet"
+    },
+    "minecraft:max_damage": 442,
+    "minecraft:repairable": {
+      "items": "#botania:terrasteel_ingots"
+    }
+  },
+  "template": "minecraft:iron_boots"
+}

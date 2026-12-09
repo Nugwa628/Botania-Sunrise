@@ -1,5 +1,6 @@
 //! Gaia Guardian client particles, arena ring and boss music (docs/slices/s10.md §2.5, §8; lane s10-gaia-client).
 use std::ops::ControlFlow;
+use std::sync::{Mutex, PoisonError};
 
 use mod_api::{
     ClientHost, ClientTickPostEvent, EntityRef, Host, LevelRef, Music, MusicEvent, ParticleOptions,
@@ -17,8 +18,7 @@ const PLAYER_BOX: f64 = 15.0;
 const SCAN: f64 = 48.0;
 /// `GaiaGuardianEntity.PYLON_LOCATIONS`.
 const PYLONS: [[i32; 3]; 4] = [[4, 1, 4], [4, 1, -4], [-4, 1, 4], [-4, 1, -4]];
-/// The spawn phase's `invulTime` runs from `SPAWN_TICKS` down; the pylon channel shows above 10.
-const SPAWN_TICKS: i32 = 160;
+/// The pylon channel shows while the spawn phase's `invulTime` is above this.
 const CHANNEL_MIN_INVUL: i32 = 10;
 /// The Guardian is the zombie's 1.95 tall (§2.1), so `fromEntityCenter` is half of it above its feet.
 const GUARDIAN_HALF_HEIGHT: f64 = 0.975;
@@ -187,48 +187,47 @@ fn in_player_box(arena: Arena, at: [f64; 3]) -> bool {
         .all(|(&source, c)| (c - (f64::from(source) + 0.5)).abs() <= PLAYER_BOX)
 }
 
-/// The server's `invulTime` is not synced to the client yet, so the spawn phase is read off the entity's age (`s10-integrate` wires `guardian` state here).
-fn spawn_invul(host: &dyn Host, entity: EntityRef) -> i32 {
-    let age = entity.tick_count(host).unwrap_or(SPAWN_TICKS);
-    (SPAWN_TICKS - age).clamp(0, SPAWN_TICKS)
-}
-
-/// Whether a missile is evil is not synced to the client yet (`s10-gaia-entities` saves it), so every trail is the good one.
-fn is_evil(_: &dyn Host, _: EntityRef) -> bool {
-    false
-}
-
 enum Thing {
-    Guardian(Arena),
+    Guardian { arena: Arena, invul: i32 },
     Mine,
-    Missile,
+    Missile { evil: bool },
 }
 
-fn classify(host: &dyn Host, entity: EntityRef) -> Option<Thing> {
-    if guardian::is_guardian(host, entity) {
-        return guardian::arena_of(host, entity).map(Thing::Guardian);
+/// The arenas the last tick's scan found; `music` has no mutable host to read the synced state with.
+static ARENAS: Mutex<Vec<Arena>> = Mutex::new(Vec::new());
+
+fn classify(host: &mut dyn Host, entity: EntityRef) -> Option<Thing> {
+    if guardian::is_guardian(&*host, entity) {
+        let state = guardian::state(host, entity)?;
+        return Some(Thing::Guardian {
+            arena: state.arena(),
+            invul: state.invul_time,
+        });
     }
-    let kind = entity.kind(host)?;
-    let name = kind.id(host)?;
+    let kind = entity.kind(&*host)?;
+    let name = kind.id(&*host)?;
     match &*name {
         landmine::ID => Some(Thing::Mine),
-        missile::ID => Some(Thing::Missile),
+        missile::ID => Some(Thing::Missile {
+            evil: missile::is_evil(host, entity),
+        }),
         _ => None,
     }
 }
 
 /// Every Guardian, mine and missile within [`SCAN`] of `around`.
-fn scan(host: &dyn Host, level: LevelRef, around: [f64; 3]) -> Vec<(EntityRef, Thing)> {
+fn scan(host: &mut dyn Host, level: LevelRef, around: [f64; 3]) -> Vec<(EntityRef, Thing)> {
     let min = around.map(|c| c - SCAN);
     let max = around.map(|c| c + SCAN);
-    let mut found = Vec::new();
-    let _ = level.visit_entities_in(host, min, max, &mut |entity| {
-        if let Some(thing) = classify(host, entity) {
-            found.push((entity, thing));
-        }
+    let mut entities = Vec::new();
+    let _ = level.visit_entities_in(&*host, min, max, &mut |entity| {
+        entities.push(entity);
         ControlFlow::Continue(())
     });
-    found
+    entities
+        .into_iter()
+        .filter_map(|entity| classify(host, entity).map(|thing| (entity, thing)))
+        .collect()
 }
 
 fn local(host: &dyn ClientHost) -> Option<(LevelRef, [f64; 3])> {
@@ -259,14 +258,22 @@ impl BotaniaModule for GaiaFxModule {
         let Some((level, at)) = local(host) else {
             return;
         };
-        for (entity, thing) in scan(host, level, at) {
+        let things = scan(host, level, at);
+        *ARENAS.lock().unwrap_or_else(PoisonError::into_inner) = things
+            .iter()
+            .filter_map(|(_, thing)| match thing {
+                Thing::Guardian { arena, .. } => Some(*arena),
+                _ => None,
+            })
+            .collect();
+        for (entity, thing) in things {
             let Some(position) = entity.position(host) else {
                 continue;
             };
             match thing {
-                Thing::Guardian(arena) => {
+                Thing::Guardian { arena, invul } => {
                     add_wisps(host, ring(arena.source, math_random));
-                    if spawn_invul(host, entity) > CHANNEL_MIN_INVUL {
+                    if invul > CHANNEL_MIN_INVUL {
                         let tick = entity.tick_count(host).unwrap_or(0);
                         let centre = [
                             position[0],
@@ -282,9 +289,8 @@ impl BotaniaModule for GaiaFxModule {
                         add_wisps(host, mine_burst(position, math_random));
                     }
                 }
-                Thing::Missile => {
+                Thing::Missile { evil } => {
                     let previous = entity.previous_position(host).unwrap_or(position);
-                    let evil = is_evil(host, entity);
                     add_sparkles(host, trail(previous, position, evil, math_random));
                 }
             }
@@ -292,15 +298,15 @@ impl BotaniaModule for GaiaFxModule {
     }
 
     fn music(&self, host: &dyn ClientHost, event: &mut MusicEvent<'_>) {
-        let Some((level, at)) = local(host) else {
+        let Some((_, at)) = local(host) else {
             return;
         };
-        let arena = scan(host, level, at)
-            .into_iter()
-            .find_map(|(_, thing)| match thing {
-                Thing::Guardian(arena) if in_player_box(arena, at) => Some(arena),
-                _ => None,
-            });
+        let arena = ARENAS
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .copied()
+            .find(|arena| in_player_box(*arena, at));
         if let Some(arena) = arena {
             *event.music = Some(Music::new(track(arena.hard), 0, 0, true));
         }

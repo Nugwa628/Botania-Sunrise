@@ -1,0 +1,15 @@
+{
+  "category": "alfhomancy",
+  "icon": "botania:dice",
+  "name": "botania.entry.relicInfo",
+  "pages": [
+    {
+      "text": "botania.page.relicInfo0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.relicInfo1.port",
+      "type": "text"
+    }
+  ]
+}

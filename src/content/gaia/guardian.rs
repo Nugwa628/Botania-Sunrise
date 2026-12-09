@@ -3,9 +3,10 @@ use std::ops::ControlFlow;
 use std::sync::OnceLock;
 
 use mod_api::{
-    AttachmentCodec, AttachmentDescriptor, AttachmentError, AttachmentKey, CodecContext, Compound,
-    EntityPart, EntityRef, EntityTypeKey, EquipmentSlot, Flow, Goal, GoalContext, GoalFlags,
-    Holder, Host, LivingRef, RegisterGoalsEvent, Registrar, RegistrationContext, ServerHost, Tag,
+    AttachmentCodec, AttachmentDescriptor, AttachmentError, AttachmentKey, AttachmentSyncCodec,
+    CodecContext, Compound, EntityPart, EntityRef, EntityTypeKey, EquipmentSlot, Flow, Goal,
+    GoalContext, GoalFlags, Holder, Host, LivingRef, RegisterGoalsEvent, Registrar,
+    RegistrationContext, ServerHost, Tag,
 };
 
 use super::Arena;
@@ -175,6 +176,12 @@ pub fn is_guardian(host: &dyn Host, entity: EntityRef) -> bool {
     TYPE.get().is_some_and(|ty| entity.kind(host) == Some(*ty))
 }
 
+/// Whether `kind` is the Guardian's entity type, for hooks that carry no host.
+#[must_use]
+pub fn is_guardian_type(kind: Option<EntityTypeKey>) -> bool {
+    kind.is_some() && TYPE.get().is_some_and(|ty| kind == Some(*ty))
+}
+
 /// A Guardian's state, `None` for any other entity.
 #[must_use]
 pub fn state(host: &mut dyn Host, entity: EntityRef) -> Option<GuardianState> {
@@ -197,31 +204,46 @@ pub fn set_state(host: &mut dyn ServerHost, entity: EntityRef, state: GuardianSt
         .is_some_and(|key| key.set(host, Holder::Entity(entity.id()), state).is_ok())
 }
 
-/// Read-only seam; an attachment read needs `&mut`, so callers use [`arena_of_mut`] (see the s10-integrate handoff).
+/// A Guardian's arena anchor and mode; on the client it reads the synced state.
 #[must_use]
-pub fn arena_of(host: &dyn Host, entity: EntityRef) -> Option<Arena> {
-    let _ = (host, entity);
-    None
-}
-
-#[must_use]
-pub fn arena_of_mut(host: &mut dyn Host, entity: EntityRef) -> Option<Arena> {
+pub fn arena_of(host: &mut dyn Host, entity: EntityRef) -> Option<Arena> {
     state(host, entity).map(|state| state.arena())
 }
 
-/// Read-only seam; callers use [`readout_mut`] (see the s10-integrate handoff).
 #[must_use]
-pub fn readout(host: &dyn ServerHost, entity: EntityRef) -> Option<String> {
-    let _ = (host, entity);
-    None
-}
-
-#[must_use]
-pub fn readout_mut(host: &mut dyn ServerHost, entity: EntityRef) -> Option<String> {
+pub fn readout(host: &mut dyn ServerHost, entity: EntityRef) -> Option<String> {
     let state = state(host, entity)?;
     let living = LivingRef::new(entity);
     let health = living.health(&*host).zip(living.max_health(&*host));
     Some(state.describe(health))
+}
+
+/// The client needs the spawn phase, the arena anchor and the mode.
+fn encode_sync(
+    state: &GuardianState,
+    _: &CodecContext,
+    _: bool,
+) -> Result<Option<Compound>, AttachmentError> {
+    Ok(Some(compound(vec![
+        (KEY_INVUL, Tag::Int(state.invul_time)),
+        (KEY_SOURCE_X, Tag::Int(state.source[0])),
+        (KEY_SOURCE_Y, Tag::Int(state.source[1])),
+        (KEY_SOURCE_Z, Tag::Int(state.source[2])),
+        (KEY_HARD, Tag::Byte(i8::from(state.hard_mode))),
+    ])))
+}
+
+fn decode_sync(nbt: &Compound, _: &CodecContext) -> Result<GuardianState, AttachmentError> {
+    Ok(GuardianState {
+        invul_time: read_int(nbt, KEY_INVUL),
+        source: [
+            read_int(nbt, KEY_SOURCE_X),
+            read_int(nbt, KEY_SOURCE_Y),
+            read_int(nbt, KEY_SOURCE_Z),
+        ],
+        hard_mode: read_bool(nbt, KEY_HARD, false),
+        ..GuardianState::default()
+    })
 }
 
 /// The goal that keeps the zombie's own goals from ever running (`FloatGoal` and `LookAtPlayerGoal(Player, 18)` inside).
@@ -336,7 +358,8 @@ impl BotaniaModule for GuardianModule {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let _ = TYPE.set(r.entity_type_key(ID));
         let descriptor = AttachmentDescriptor::new(STATE_ID, GuardianState::default)
-            .serialize(AttachmentCodec::new(encode, decode));
+            .serialize(AttachmentCodec::new(encode, decode))
+            .sync(AttachmentSyncCodec::new(encode_sync, decode_sync));
         if let Ok(key) = r.register_attachment_type(descriptor) {
             let _ = STATE.set(key);
         }
@@ -497,6 +520,18 @@ mod tests {
         ] {
             assert!(line.contains(part), "{part} in {line}");
         }
+    }
+
+    #[test]
+    fn the_sync_carries_the_phase_the_anchor_and_the_mode() {
+        let cx = CodecContext::default();
+        let nbt = encode_sync(&sample(), &cx, false).unwrap().unwrap();
+        let read = decode_sync(&nbt, &cx).unwrap();
+        assert_eq!(
+            (read.invul_time, read.source, read.hard_mode),
+            (160, [-4, 70, 9], true)
+        );
+        assert!(!read.aggro && read.attackers.is_empty());
     }
 
     #[test]

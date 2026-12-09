@@ -1,0 +1,10 @@
+{
+  "allowed_in_peaceful": false,
+  "attributes": {
+    "minecraft:attack_damage": 0.0,
+    "minecraft:max_health": 320.0,
+    "minecraft:movement_speed": 0.4,
+    "minecraft:spawn_reinforcements": 0.0
+  },
+  "template": "minecraft:zombie"
+}

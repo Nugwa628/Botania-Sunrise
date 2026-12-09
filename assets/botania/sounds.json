@@ -24,6 +24,18 @@
     ],
     "subtitle": "botania.subtitle.arcane_rose_disenchant"
   },
+  "babylon_attack": {
+    "sounds": [
+      "botania:babylonattack"
+    ],
+    "subtitle": "botania.subtitle.babylonAttack"
+  },
+  "babylon_spawn": {
+    "sounds": [
+      "botania:babylonspawn"
+    ],
+    "subtitle": "botania.subtitle.babylonSpawn"
+  },
   "bifrost_rod": {
     "sounds": [
       {
@@ -33,6 +45,16 @@
       }
     ],
     "subtitle": "botania.subtitle.bifrostRod"
+  },
+  "dice_of_fate": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.arrow.shoot",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "botania.subtitle.diceOfFate"
   },
   "ding": {
     "sounds": [
@@ -113,6 +135,73 @@
     ],
     "subtitle": "botania.subtitle.equipManaweave"
   },
+  "equip_terrasteel": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.armor.equip_diamond"
+      }
+    ],
+    "subtitle": "botania.subtitle.equipTerrasteel"
+  },
+  "flugel_eye_bind": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.enderman.teleport",
+        "pitch": 5
+      }
+    ],
+    "subtitle": "botania.subtitle.flugelEyeBind"
+  },
+  "flugel_eye_teleport": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.enderman.teleport"
+      }
+    ],
+    "subtitle": "botania.subtitle.flugelEyeTeleport"
+  },
+  "gaia_death": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.generic.explode",
+        "volume": 20
+      }
+    ],
+    "subtitle": "botania.subtitle.gaiaDeath"
+  },
+  "gaia_summon": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.ender_dragon.growl",
+        "volume": 10,
+        "pitch": 0.1
+      }
+    ],
+    "subtitle": "botania.subtitle.gaiaSummon"
+  },
+  "gaia_teleport": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.enderman.teleport"
+      }
+    ],
+    "subtitle": "botania.subtitle.gaiaTeleport"
+  },
+  "gaia_trap": {
+    "sounds": [
+      {
+        "name": "botania:gaiatrap",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "botania.subtitle.gaiaTrap"
+  },
   "labellia": {
     "sounds": [
       {
@@ -143,6 +232,31 @@
       }
     ],
     "subtitle": "botania.subtitle.manaPoolCraft"
+  },
+  "missile": {
+    "sounds": [
+      {
+        "name": "botania:missile",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "botania.subtitle.missile"
+  },
+  "music.gaia1": {
+    "sounds": [
+      {
+        "name": "botania:music/endureemptiness",
+        "stream": true
+      }
+    ]
+  },
+  "music.gaia2": {
+    "sounds": [
+      {
+        "name": "botania:music/fightforquiescence",
+        "stream": true
+      }
+    ]
   },
   "narslimmus_eat_big": {
     "sounds": [
@@ -254,6 +368,26 @@
       }
     ],
     "subtitle": "botania.subtitle.spreaderUncover"
+  },
+  "terra_pick_mode": {
+    "sounds": [
+      {
+        "name": "botania:terrapickmode",
+        "volume": 0.5,
+        "pitch": 0.4
+      }
+    ],
+    "subtitle": "botania.subtitle.terraPickMode"
+  },
+  "terrablade": {
+    "sounds": [
+      {
+        "name": "botania:terrablade",
+        "volume": 0.4,
+        "pitch": 1.4
+      }
+    ],
+    "subtitle": "botania.subtitle.terraBlade"
   },
   "terrasteel_craft": {
     "sounds": [

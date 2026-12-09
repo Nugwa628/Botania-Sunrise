@@ -10,6 +10,13 @@
     {
       "text": "botania.page.shulk_me_not1",
       "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/shulk_me_not"
+      ],
+      "text": "botania.page.shulk_me_not2",
+      "type": "petal_apothecary"
     }
   ]
 }

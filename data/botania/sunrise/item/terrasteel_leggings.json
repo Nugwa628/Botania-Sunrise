@@ -1,0 +1,40 @@
+{
+  "components": {
+    "minecraft:attribute_modifiers": [
+      {
+        "amount": 6.0,
+        "id": "minecraft:armor.leggings",
+        "operation": "add_value",
+        "slot": "legs",
+        "type": "minecraft:armor"
+      },
+      {
+        "amount": 3.0,
+        "id": "minecraft:armor.leggings",
+        "operation": "add_value",
+        "slot": "legs",
+        "type": "minecraft:armor_toughness"
+      },
+      {
+        "amount": 0.3,
+        "id": "minecraft:armor.leggings",
+        "operation": "add_value",
+        "slot": "legs",
+        "type": "minecraft:knockback_resistance"
+      }
+    ],
+    "minecraft:enchantable": {
+      "value": 26
+    },
+    "minecraft:equippable": {
+      "asset_id": "botania:terrasteel",
+      "equip_sound": "botania:equip_terrasteel",
+      "slot": "legs"
+    },
+    "minecraft:max_damage": 510,
+    "minecraft:repairable": {
+      "items": "#botania:terrasteel_ingots"
+    }
+  },
+  "template": "minecraft:iron_leggings"
+}

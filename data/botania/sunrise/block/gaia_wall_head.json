@@ -1,0 +1,10 @@
+{
+  "block_item": "botania:gaia_head",
+  "item": false,
+  "properties": {
+    "explosion_resistance": 1.0,
+    "hardness": 1.0,
+    "push_reaction": "POPPED"
+  },
+  "template": "minecraft:player_wall_head"
+}

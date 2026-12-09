@@ -1,0 +1,32 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "modifier": {
+            "count": 6,
+            "type": "minecraft:set_count"
+          },
+          "name": "botania:life_essence",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "chance": 0.2,
+        "type": "minecraft:random_chance"
+      },
+      "entries": [
+        {
+          "name": "botania:record_gaia_1",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "botania:gaia_guardian",
+  "type": "minecraft:entity"
+}

@@ -1,0 +1,34 @@
+{
+  "category": "tools",
+  "icon": "botania:terra_pick",
+  "name": "botania.entry.terraPick",
+  "pages": [
+    {
+      "text": "botania.page.terraPick0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.terraPick1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.terraPick2",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.terraPick3",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.terraPick4",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:terra_pick"
+      ],
+      "text": "botania.page.terraPick5",
+      "type": "crafting"
+    }
+  ]
+}

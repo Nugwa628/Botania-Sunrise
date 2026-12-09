@@ -1,0 +1,40 @@
+{
+  "category": "tools",
+  "icon": "botania:terrasteel_helmet",
+  "name": "botania.entry.terrasteelArmor",
+  "pages": [
+    {
+      "text": "botania.page.terrasteelArmor0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:terrasteel_helmet"
+      ],
+      "text": "botania.page.terrasteelArmor1",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:terrasteel_chestplate"
+      ],
+      "text": "botania.page.terrasteelArmor2",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:terrasteel_leggings"
+      ],
+      "text": "botania.page.terrasteelArmor3",
+      "type": "crafting"
+    },
+    {
+      "recipes": [
+        "botania:terrasteel_boots"
+      ],
+      "text": "botania.page.terrasteelArmor4",
+      "type": "crafting"
+    }
+  ],
+  "priority": true
+}

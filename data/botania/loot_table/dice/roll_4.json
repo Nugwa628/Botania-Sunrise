@@ -1,0 +1,44 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "modifier": {
+            "add": false,
+            "count": {
+              "max": 8.0,
+              "min": 4.0,
+              "type": "minecraft:uniform"
+            },
+            "type": "minecraft:set_count"
+          },
+          "name": "botania:life_essence",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "botania:gaia_guardian/materials"
+        }
+      ],
+      "modifier": {
+        "add": false,
+        "count": {
+          "max": 10.0,
+          "min": 2.0,
+          "type": "minecraft:uniform"
+        },
+        "type": "minecraft:set_count"
+      },
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "botania:dice/roll_4",
+  "type": "minecraft:gift"
+}

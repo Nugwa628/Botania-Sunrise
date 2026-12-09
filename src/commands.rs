@@ -63,7 +63,7 @@ fn run_info(
         return Ok(1);
     }
     let center = pos.map(|c| f64::from(c) + 0.5);
-    let guardians = guardian_readouts(&*host, level, center, 16.0);
+    let guardians = guardian_readouts(host, level, center, 16.0);
     if !guardians.is_empty() {
         for line in guardians {
             feedback(host, line, false);
@@ -86,7 +86,7 @@ fn run_info_self(
     });
     if let Some(entity) = entity {
         if guardian::is_guardian(&*host, entity)
-            && let Some(line) = guardian::readout(&*host, entity)
+            && let Some(line) = guardian::readout(host, entity)
         {
             lines.push(line);
         }
@@ -120,7 +120,7 @@ fn run_info_self(
             .id(&*host)
             .and_then(|id| host.level(id))
     {
-        lines.extend(guardian_readouts(&*host, level, invocation.position, 32.0));
+        lines.extend(guardian_readouts(host, level, invocation.position, 32.0));
     }
     if lines.is_empty() {
         return Err(failure(
@@ -154,23 +154,24 @@ fn helmet_readout(host: &dyn Host, stack: &ItemStackView<'_>) -> Option<String> 
 }
 
 fn guardian_readouts(
-    host: &dyn ServerHost,
+    host: &mut dyn ServerHost,
     level: LevelRef,
     center: [f64; 3],
     radius: f64,
 ) -> Vec<String> {
     let min = center.map(|c| c - radius);
     let max = center.map(|c| c + radius);
-    let mut out = Vec::new();
-    let _ = level.visit_entities_in(host, min, max, &mut |entity| {
-        if guardian::is_guardian(host, entity)
-            && let Some(line) = guardian::readout(host, entity)
-        {
-            out.push(line);
+    let mut guardians = Vec::new();
+    let _ = level.visit_entities_in(&*host, min, max, &mut |entity| {
+        if guardian::is_guardian(&*host, entity) {
+            guardians.push(entity);
         }
         std::ops::ControlFlow::Continue(())
     });
-    out
+    guardians
+        .into_iter()
+        .filter_map(|entity| guardian::readout(host, entity))
+        .collect()
 }
 
 /// The first of `modules` that `read` answers for, in order.

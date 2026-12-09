@@ -2,6 +2,9 @@
 # The killed_by_player and true_guardian_killer conditions and the bind_uuid function are code (§2.4); the true killer's extra Gaia Spirits are added there.
 # The jar's lotus, overgrowth-seed and Pinkinator pools wait for Slice 13 (O3-A); its runes and materials sub-tables are inlined.
 
+# The jar's two sub-tables, which the dice's roll_3..6 name.
+loot_tables = ["gaia_guardian/materials", "gaia_guardian/runes"]
+
 [authored."data/botania/loot_table/gaia_guardian.json"]
 type = "minecraft:entity"
 random_sequence = "botania:gaia_guardian"

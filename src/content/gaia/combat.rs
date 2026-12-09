@@ -5,12 +5,12 @@ use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 use mod_api::{
     BossBarColor, BossBarOverlay, EntityRef, EntityUuid, Flow, HitHost, Holder, HostSide, LevelRef,
-    LevelTickPostEvent, LivingDamagePostEvent, LivingDeathEvent, LivingDropsEvent,
-    LivingIncomingDamageEvent, LivingRef, ParticleKey, ParticleOptions, Reduction, Registrar,
-    RegistrationContext, ServerHost, SoundSource, Text,
+    LevelTickPostEvent, LivingDamagePostEvent, LivingDeathEvent, LivingDropsEvent, LivingHealEvent,
+    LivingIncomingDamageEvent, LivingRef, LoopContext, ParticleKey, ParticleOptions, Reduction,
+    Registrar, RegistrationContext, ServerHost, SoundSource, Text,
 };
 
-use super::guardian;
+use super::guardian::{self, GuardianState};
 use crate::content::pixie;
 use crate::content::relics::relic;
 use crate::module::BotaniaModule;
@@ -47,32 +47,6 @@ const SWEEP_PERIOD: u64 = 100;
 
 static EXPLOSION_EMITTER: OnceLock<ParticleKey> = OnceLock::new();
 static RUNTIME: Mutex<Runtime> = Mutex::new(Runtime::new());
-
-/// The contract of `guardian::GuardianState` (s10-guardian-body); `s10-integrate` rewires `load_state` and `store_state` to it.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(crate) struct GuardianState {
-    pub invul_time: i32,
-    pub aggro: bool,
-    pub source: [i32; 3],
-    pub mob_spawn_ticks: i32,
-    pub hard_mode: bool,
-    pub player_count: i32,
-    pub tp_delay: i32,
-    pub spawn_pixies: bool,
-    pub spawn_landmines: bool,
-}
-
-/// Integration seam: the Guardian's saved state, until `guardian::state` exists.
-fn load_state(host: &dyn mod_api::Host, entity: EntityRef) -> Option<GuardianState> {
-    let _ = (host, entity);
-    None
-}
-
-/// Integration seam: write the Guardian's saved state, until `guardian::set_state` exists.
-fn store_state(host: &mut dyn ServerHost, entity: EntityRef, state: &GuardianState) -> bool {
-    let _ = (host, entity, state);
-    false
-}
 
 /// A hit queued by the damage hooks (no host there) and applied at the next flush.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -346,7 +320,7 @@ fn flush(host: &mut dyn ServerHost) {
         if !hit.survived {
             continue;
         }
-        let Some(mut state) = load_state(&*host, guardian) else {
+        let Some(mut state) = guardian::state(host, guardian) else {
             continue;
         };
         if let Some(direct) = hit.direct.and_then(|id| entity_by_id(&*host, id))
@@ -358,14 +332,14 @@ fn flush(host: &mut dyn ServerHost) {
             }
         }
         apply_hit(&mut state);
-        store_state(host, guardian, &state);
+        guardian::set_state(host, guardian, state);
     }
 }
 
-/// `living_heal` (`GG:468`): cancel while invulnerable. `s10-integrate` forwards the hook here.
+/// `living_heal` (`GG:468`): cancel while invulnerable.
 #[must_use]
-pub fn on_living_heal(kind: &str, entity: u32) -> Flow {
-    if !is_guardian_kind(kind) {
+fn on_living_heal(is_guardian: bool, entity: u32) -> Flow {
+    if !is_guardian {
         return Flow::Continue;
     }
     match runtime().invul().get(&entity) {
@@ -466,7 +440,7 @@ fn on_death(host: &mut dyn ServerHost, event: &LivingDeathEvent<'_>) {
     runtime().stamps().remove(&uuid);
     remove_bar(host, uuid);
     let (Some(state), Some(level), Some(at)) = (
-        load_state(&*host, entity),
+        guardian::state(host, entity),
         entity.level(&*host),
         entity.position(&*host),
     ) else {
@@ -515,7 +489,7 @@ fn on_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow
     let Some(entity) = entity_by_id(&*host, event.entity) else {
         return Flow::Cancel;
     };
-    let (Some(state), Some(level)) = (load_state(&*host, entity), entity.level(&*host)) else {
+    let (Some(state), Some(level)) = (guardian::state(host, entity), entity.level(&*host)) else {
         eprintln!(
             "Gaia Guardian {}: no state or level for its drops",
             event.entity
@@ -568,7 +542,7 @@ fn on_tick(host: &mut dyn ServerHost, entity: u32) {
     let Some(guardian) = entity_by_id(&*host, entity) else {
         return;
     };
-    let Some(state) = load_state(&*host, guardian) else {
+    let Some(state) = guardian::state(host, guardian) else {
         return;
     };
     let uuid = guardian.uuid(host);
@@ -627,6 +601,13 @@ impl BotaniaModule for CombatModule {
         } else {
             Flow::Continue
         }
+    }
+
+    fn living_heal(&self, _: &dyn LoopContext, event: &mut LivingHealEvent<'_>) -> Flow {
+        on_living_heal(
+            guardian::is_guardian_type(event.healed.kind()),
+            event.entity,
+        )
     }
 
     fn living_damage_post(&self, level: &mut dyn HitHost, event: &mut LivingDamagePostEvent<'_>) {
@@ -789,20 +770,17 @@ mod tests {
     fn only_the_guardian_kind_is_handled() {
         assert!(is_guardian_kind("botania:doppleganger"));
         assert!(!is_guardian_kind("minecraft:zombie"));
-        assert!(matches!(
-            on_living_heal("minecraft:zombie", 3),
-            Flow::Continue
-        ));
+        assert!(matches!(on_living_heal(false, 3), Flow::Continue));
     }
 
     #[test]
     fn heal_is_cancelled_until_the_mirror_says_invulnerability_is_over() {
         let id = 9_001;
-        assert!(matches!(on_living_heal(guardian::ID, id), Flow::Cancel));
+        assert!(matches!(on_living_heal(true, id), Flow::Cancel));
         runtime().invul().insert(id, 5);
-        assert!(matches!(on_living_heal(guardian::ID, id), Flow::Cancel));
+        assert!(matches!(on_living_heal(true, id), Flow::Cancel));
         runtime().invul().insert(id, 0);
-        assert!(matches!(on_living_heal(guardian::ID, id), Flow::Continue));
+        assert!(matches!(on_living_heal(true, id), Flow::Continue));
         runtime().invul().remove(&id);
     }
 

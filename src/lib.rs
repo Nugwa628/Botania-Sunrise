@@ -21,13 +21,13 @@ use mod_api::{
     self, AddClientReloadListenersEvent, AttackEntityEvent, BlockDropsEvent, BreakBlockEvent,
     CanPlayerSleepEvent, ClientHost, ClientReloadHost, ClientReloadListenerContext,
     ClientResourcesReloadedEvent, ClientSetupContext, ClientSetupEvent, ClientTickPostEvent,
-    ComponentTypesEvent, CriticalHitEvent, CustomizeBossEventProgressEvent, DataLoadContext,
-    EnderEntityTeleportEvent, EntityInteractEvent, EntityJoinLevelEvent, EntityTickPostEvent,
-    FinalizeSpawnEvent, Flow, HitHost, Hooks, Host, HostSide, InteractionResult,
-    ItemModelPropertyEvent, LeftClickEmptyEvent, LevelHost, LevelTickPostEvent,
+    ComponentTypesEvent, CreateSkullModelsEvent, CriticalHitEvent, CustomizeBossEventProgressEvent,
+    DataLoadContext, EnderEntityTeleportEvent, EntityInteractEvent, EntityJoinLevelEvent,
+    EntityTickPostEvent, FinalizeSpawnEvent, Flow, HitHost, Hooks, Host, HostSide,
+    InteractionResult, ItemModelPropertyEvent, LeftClickEmptyEvent, LevelHost, LevelTickPostEvent,
     LivingDamagePostEvent, LivingDeathEvent, LivingDropsEvent, LivingEntityUseItemFinishEvent,
-    LivingIncomingDamageEvent, LoopContext, LootDropsEvent, LootTableLoadEvent, MobDespawnEvent,
-    MusicEvent, PlaySoundEvent, PlayerStartTrackingEvent, PlayerStopTrackingEvent,
+    LivingHealEvent, LivingIncomingDamageEvent, LoopContext, LootDropsEvent, LootTableLoadEvent,
+    MobDespawnEvent, MusicEvent, PlaySoundEvent, PlayerStartTrackingEvent, PlayerStopTrackingEvent,
     PlayerToggleFlightEvent, RegisterBlockTintSourcesEvent, RegisterClientItemExtensionsEvent,
     RegisterClientTooltipComponentFactoriesEvent, RegisterCommandsEvent, RegisterEntityLayersEvent,
     RegisterEntityRenderersEvent, RegisterGuiLayersEvent, RegisterItemTintSourcesEvent,
@@ -274,6 +274,24 @@ impl Hooks for Botania {
                 break;
             }
         }
+    }
+
+    fn living_heal(&self, context: &dyn LoopContext, event: &mut LivingHealEvent<'_>) -> Flow {
+        let mut flow = Flow::Continue;
+        for module in modules() {
+            if matches!(module.living_heal(context, event), Flow::Cancel) {
+                flow = Flow::Cancel;
+            }
+        }
+        flow
+    }
+
+    fn create_skull_models(
+        &self,
+        cx: &RegistrationContext,
+        event: &mut CreateSkullModelsEvent<'_>,
+    ) {
+        modules().for_each(|module| module.create_skull_models(cx, event));
     }
 
     fn living_damage_post(&self, level: &mut dyn HitHost, event: &mut LivingDamagePostEvent<'_>) {

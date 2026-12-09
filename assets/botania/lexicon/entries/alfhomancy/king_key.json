@@ -1,0 +1,11 @@
+{
+  "category": "alfhomancy",
+  "icon": "botania:king_key",
+  "name": "botania.entry.kingKey",
+  "pages": [
+    {
+      "text": "botania.page.kingKey0",
+      "type": "text"
+    }
+  ]
+}

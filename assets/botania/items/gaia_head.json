@@ -1,0 +1,10 @@
+{
+  "model": {
+    "base": "botania:item/gaia_head",
+    "model": {
+      "kind": "botania:gaia",
+      "type": "minecraft:head"
+    },
+    "type": "minecraft:special"
+  }
+}

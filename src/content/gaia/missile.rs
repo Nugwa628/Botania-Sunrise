@@ -7,8 +7,8 @@ use std::sync::OnceLock;
 use mod_api::{
     AttachmentCodec, AttachmentDescriptor, AttachmentError, AttachmentKey, AttachmentSyncCodec,
     CodecContext, Compound, EntityPart, EntityRef, EntitySpawn, EntityUuid, GeneralEntityCategory,
-    GeneralEntityTickEvent, GeneralSavePolicy, Holder, LevelRef, LivingRef, MobCategory, MoveCause,
-    Registrar, RegistrationContext, ServerHost, SoundSource, SpawnBody, Tag,
+    GeneralEntityTickEvent, GeneralSavePolicy, Holder, Host, LevelRef, LivingRef, MobCategory,
+    MoveCause, Registrar, RegistrationContext, ServerHost, SoundSource, SpawnBody, Tag,
 };
 
 use crate::content::relics::relic;
@@ -58,6 +58,15 @@ pub struct MissileState {
 }
 
 static STATE: OnceLock<AttachmentKey<MissileState>> = OnceLock::new();
+
+/// Whether a missile is evil; on the client it reads the synced flag.
+#[must_use]
+pub fn is_evil(host: &mut dyn Host, entity: EntityRef) -> bool {
+    STATE.get().is_some_and(|key| {
+        key.get(host, Holder::Entity(entity.id()), |state| state.evil)
+            .unwrap_or(false)
+    })
+}
 
 /// What the missile's damage source is, from its owner (`getDamageSource`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

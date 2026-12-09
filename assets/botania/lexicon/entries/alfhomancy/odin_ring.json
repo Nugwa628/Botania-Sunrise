@@ -1,0 +1,11 @@
+{
+  "category": "alfhomancy",
+  "icon": "botania:odin_ring",
+  "name": "botania.entry.odinRing",
+  "pages": [
+    {
+      "text": "botania.page.odinRing0.port",
+      "type": "text"
+    }
+  ]
+}

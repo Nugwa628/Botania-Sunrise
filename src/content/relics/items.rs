@@ -210,7 +210,8 @@ fn dice_tooltip(shift: bool) -> Vec<Text> {
     style.color = Some("gray".into());
     style.italic = Some(true);
     lines.extend((0..DICE_POEM_LINES).map(|line| {
-        Text::translate(format!("botaniamisc.dicePoem{line}"), Vec::new()).with_style(style.clone())
+        Text::translate(format!("item.botania.dice.poem{line}"), Vec::new())
+            .with_style(style.clone())
     }));
     lines
 }
@@ -809,7 +810,7 @@ mod tests {
         let poem = dice_tooltip(true);
         assert_eq!(poem.len(), 1 + DICE_POEM_LINES);
         for (line, text) in poem[1..].iter().enumerate() {
-            assert_eq!(translate_key(text), format!("botaniamisc.dicePoem{line}"));
+            assert_eq!(translate_key(text), format!("item.botania.dice.poem{line}"));
             assert_eq!(text.style.italic, Some(true));
             assert_eq!(text.style.color.as_deref(), Some("gray"));
         }
