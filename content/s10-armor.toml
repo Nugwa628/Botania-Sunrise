@@ -1,1 +1,131 @@
 # s10-terra-armor: Terrasteel armour pieces, Ancient Wills, upgrade recipes and models (docs/slices/s10.md §7.4).
+description = "s10-armor: Terrasteel armour items, textures, upgrade recipes, equip sound and set lang (docs/slices/s10.md §7.4)"
+
+item_models = ["terrasteel_helmet", "terrasteel_chestplate", "terrasteel_leggings", "terrasteel_boots"]
+items = ["terrasteel_helmet", "terrasteel_chestplate", "terrasteel_leggings", "terrasteel_boots"]
+textures = [
+  "item/terrasteel_helmet", "item/terrasteel_chestplate", "item/terrasteel_leggings", "item/terrasteel_boots",
+  # The 64x128 texture of the custom model (src/client/armor_render.rs).
+  "model/armor_terrasteel",
+]
+# The four armor_upgrade recipes keep the jar's JSON: their 26.3 form is src/recipes/armor_upgrade.rs's own decode.
+recipes = [
+  { name = "terrasteel_helmet", transform = "copy" }, { name = "terrasteel_chestplate", transform = "copy" },
+  { name = "terrasteel_leggings", transform = "copy" }, { name = "terrasteel_boots", transform = "copy" },
+]
+sounds = ["equip_terrasteel"]
+lang = [
+  "item.botania.terrasteel_helmet", "item.botania.terrasteel_chestplate", "item.botania.terrasteel_leggings",
+  "item.botania.terrasteel_boots", "botania.armorset.terrasteel.name", "botania.armorset.terrasteel.desc0",
+  "botania.armorset.terrasteel.desc1", "botania.armorset.terrasteel.desc2", "botania.subtitle.equipTerrasteel",
+]
+
+[[tags]]
+registry = "item"
+tag = "botania:mana_using_items"
+values = [
+  "botania:terrasteel_boots", "botania:terrasteel_chestplate", "botania:terrasteel_helmet", "botania:terrasteel_leggings",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:head_armor"
+authored_values = ["botania:terrasteel_helmet"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:chest_armor"
+authored_values = ["botania:terrasteel_chestplate"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:leg_armor"
+authored_values = ["botania:terrasteel_leggings"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:foot_armor"
+authored_values = ["botania:terrasteel_boots"]
+
+# `makesPiglinsNeutral` of every terrasteel piece.
+[[tags]]
+registry = "item"
+tag = "minecraft:piglin_safe_armor"
+authored_values = [
+  "botania:terrasteel_helmet", "botania:terrasteel_chestplate", "botania:terrasteel_leggings", "botania:terrasteel_boots",
+]
+
+[authored."assets/botania/equipment/terrasteel.json".layers]
+humanoid = [{ texture = "botania:terrasteel" }]
+humanoid_baby = [{ texture = "botania:terrasteel" }]
+humanoid_leggings = [{ texture = "botania:terrasteel" }]
+
+[[files]]
+from = "assets/botania/textures/model/armor_terrasteel.png"
+to = "assets/botania/textures/entity/equipment/humanoid/terrasteel.png"
+
+[[files]]
+from = "assets/botania/textures/model/armor_terrasteel.png"
+to = "assets/botania/textures/entity/equipment/humanoid_baby/terrasteel.png"
+
+[[files]]
+from = "assets/botania/textures/model/armor_terrasteel.png"
+to = "assets/botania/textures/entity/equipment/humanoid_leggings/terrasteel.png"
+
+# ArmorMat TERRASTEEL: durability 34x of 13/15/16/11 (feet to head), defence 3/6/8/3 (feet to chest to head), toughness 3.0, enchantability 26.
+# Knockback resistance is defence / 20 per piece (TerrasteelArmorItem); the set bonus is in src/content/terrasteel_armor.rs.
+[authored."data/botania/sunrise/item/terrasteel_helmet.json"]
+template = "minecraft:iron_helmet"
+
+[authored."data/botania/sunrise/item/terrasteel_helmet.json".components]
+"minecraft:max_damage" = 374
+"minecraft:enchantable" = { value = 26 }
+"minecraft:repairable" = { items = "#botania:terrasteel_ingots" }
+"minecraft:equippable" = { slot = "head", equip_sound = "botania:equip_terrasteel", asset_id = "botania:terrasteel" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.helmet", amount = 3.0, operation = "add_value", slot = "head" },
+  { type = "minecraft:armor_toughness", id = "minecraft:armor.helmet", amount = 3.0, operation = "add_value", slot = "head" },
+  { type = "minecraft:knockback_resistance", id = "minecraft:armor.helmet", amount = 0.15, operation = "add_value", slot = "head" },
+]
+
+[authored."data/botania/sunrise/item/terrasteel_chestplate.json"]
+template = "minecraft:iron_chestplate"
+
+[authored."data/botania/sunrise/item/terrasteel_chestplate.json".components]
+"minecraft:max_damage" = 544
+"minecraft:enchantable" = { value = 26 }
+"minecraft:repairable" = { items = "#botania:terrasteel_ingots" }
+"minecraft:equippable" = { slot = "chest", equip_sound = "botania:equip_terrasteel", asset_id = "botania:terrasteel" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.chestplate", amount = 8.0, operation = "add_value", slot = "chest" },
+  { type = "minecraft:armor_toughness", id = "minecraft:armor.chestplate", amount = 3.0, operation = "add_value", slot = "chest" },
+  { type = "minecraft:knockback_resistance", id = "minecraft:armor.chestplate", amount = 0.4, operation = "add_value", slot = "chest" },
+]
+
+[authored."data/botania/sunrise/item/terrasteel_leggings.json"]
+template = "minecraft:iron_leggings"
+
+[authored."data/botania/sunrise/item/terrasteel_leggings.json".components]
+"minecraft:max_damage" = 510
+"minecraft:enchantable" = { value = 26 }
+"minecraft:repairable" = { items = "#botania:terrasteel_ingots" }
+"minecraft:equippable" = { slot = "legs", equip_sound = "botania:equip_terrasteel", asset_id = "botania:terrasteel" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.leggings", amount = 6.0, operation = "add_value", slot = "legs" },
+  { type = "minecraft:armor_toughness", id = "minecraft:armor.leggings", amount = 3.0, operation = "add_value", slot = "legs" },
+  { type = "minecraft:knockback_resistance", id = "minecraft:armor.leggings", amount = 0.3, operation = "add_value", slot = "legs" },
+]
+
+[authored."data/botania/sunrise/item/terrasteel_boots.json"]
+template = "minecraft:iron_boots"
+
+[authored."data/botania/sunrise/item/terrasteel_boots.json".components]
+"minecraft:max_damage" = 442
+"minecraft:enchantable" = { value = 26 }
+"minecraft:repairable" = { items = "#botania:terrasteel_ingots" }
+"minecraft:equippable" = { slot = "feet", equip_sound = "botania:equip_terrasteel", asset_id = "botania:terrasteel" }
+"minecraft:attribute_modifiers" = [
+  { type = "minecraft:armor", id = "minecraft:armor.boots", amount = 3.0, operation = "add_value", slot = "feet" },
+  { type = "minecraft:armor_toughness", id = "minecraft:armor.boots", amount = 3.0, operation = "add_value", slot = "feet" },
+  { type = "minecraft:knockback_resistance", id = "minecraft:armor.boots", amount = 0.15, operation = "add_value", slot = "feet" },
+]

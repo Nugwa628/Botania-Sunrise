@@ -44,7 +44,7 @@ recipes = [
 
 # Still deferred (§9.2), by the slice that ships the recipe (roadmap.md); `*` stays within one directory.
 
-# Slice 10, `life_essence`: petal_apothecary/{dandelifeon,shulk_me_not} (the flowers ship without a recipe, row 9X1).
+# Slice 10's petal_apothecary/{dandelifeon,shulk_me_not} are in `content/s10-deferred.toml`.
 
 # Slice 13, seeds: the other seeds, mana_infusion/{mycel,podzol}_seeds, and {dry,golden,infused,mutated,scorched,vivid}_seeds.
 

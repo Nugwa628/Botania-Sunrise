@@ -19,7 +19,8 @@ lang = [
   "botania.page.elvenLore6", "botania.page.elvenLore7", "botania.entry.elfMessage", "botania.page.elfMessage1",
   "botania.page.elfMessage2", "botania.page.elfMessage3", "botania.page.elfMessage4", "botania.page.elfMessage5",
   "botania.page.elfMessage6", "botania.entry.dreamwoodSpreader", "botania.page.dreamwoodSpreader0",
-  "botania.page.dreamwoodSpreader1", "botania.entry.elfGear", "botania.page.elfGear0", "botania.page.elfGear1",
+  "botania.page.dreamwoodSpreader1", "botania.page.dreamwoodSpreader2", "botania.page.dreamwoodSpreader3",
+  "botania.entry.elfGear", "botania.page.elfGear0", "botania.page.elfGear1",
   "botania.page.elfGear3", "botania.page.elfGear4", "botania.page.elfGear5", "botania.page.elfGear6",
   "botania.page.elfGear7", "botania.page.elfGear7a", "botania.page.elfGear7b", "botania.page.elfGear9",
   "botania.page.elfGear10", "botania.page.elfGear11", "botania.page.elfGear12", "botania.page.elfGear13",
@@ -121,7 +122,6 @@ pages = [
   { type = "lore_page", left_side = true, text = "botania.page.elfMessage6" },
 ]
 
-# The jar's Gaia Spreader pages wait for Slice 10.
 [authored."assets/botania/lexicon/entries/mana/dreamwood_spreader.json"]
 name = "botania.entry.dreamwoodSpreader"
 category = "mana"
@@ -129,6 +129,8 @@ icon = "botania:elven_spreader"
 pages = [
   { type = "text", text = "botania.page.dreamwoodSpreader0" },
   { type = "crafting", text = "botania.page.dreamwoodSpreader1", recipes = ["botania:elven_spreader"] },
+  { type = "text", text = "botania.page.dreamwoodSpreader2" },
+  { type = "crafting", text = "botania.page.dreamwoodSpreader3", recipes = ["botania:gaia_spreader"] },
 ]
 
 [authored."assets/botania/lexicon/entries/tools/elf_gear.json"]
@@ -385,3 +387,7 @@ type = "minecraft:condition"
 property = "botania:elven"
 on_true = { type = "minecraft:model", model = "botania:item/lexicon_elven" }
 on_false = { type = "minecraft:model", model = "botania:item/lexicon" }
+
+[[files]]
+from = "data/botania/recipes/gaia_spreader.json"
+to = "assets/botania/lexicon/recipes/gaia_spreader.json"

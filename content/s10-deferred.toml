@@ -1,1 +1,13 @@
-# s10-deferred: Dandelifeon and Shulk Me Not apothecary recipes and Slice 13 deferrals (docs/slices/s10.md §1, §11.3).
+description = "s10-deferred: Deferred recipes shipped in slice 10 and still-deferred list (docs/slices/s10.md §1, §11.3)."
+
+# Machine recipes keep the jar's spelling for `src/recipes/`; the Gaia ingot is s10-gaia's item.
+recipes = [
+  { name = "petal_apothecary/dandelifeon", transform = "copy" },
+  { name = "petal_apothecary/shulk_me_not", transform = "copy" },
+]
+
+# Still deferred, by the slice that ships the recipe (roadmap.md); `*` stays within one directory.
+
+# Slice 13, Flügel Tiara (O4-A): ender_air_bottle, flighttiara_* (listed with the baubles in `content/s8-deferred.toml`).
+
+# Slice 13, swords (O5-A): star_sword, thunder_sword.

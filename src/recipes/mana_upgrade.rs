@@ -610,6 +610,102 @@ mod tests {
         );
     }
 
+    const L: Option<Input> = Some(Input::Twig);
+
+    fn terra_pick() -> Value {
+        crate::recipes::core::tests::jar_json("data/botania/recipes/terra_pick.json")
+    }
+
+    fn real(id: &str) -> &'static dyn ManaItem {
+        mana_item::mana_item(id).expect("a mana item")
+    }
+
+    #[test]
+    fn the_shatterer_jar_recipe_is_a_shaped_upgrade_of_ingots_tablet_and_twigs() {
+        let recipe = Shaped::parse(&terra_pick()).unwrap();
+        assert_eq!(recipe.result, Output::TerraPick);
+        assert_eq!(recipe.result.id(), TERRA_PICK);
+        assert_eq!(recipe.width, 3);
+        assert_eq!(recipe.cells, vec![S, T, S, S, L, S, E, L, E]);
+    }
+
+    #[test]
+    fn the_shatterer_recipe_matches_as_written_and_mirrored_only() {
+        let recipe = Shaped::parse(&terra_pick()).unwrap();
+        assert!(recipe.matches(3, &[S, T, S, S, L, S, E, L, E], same));
+        assert!(recipe.matches(3, &[S, T, S, S, L, S, E, L, E], same));
+        assert!(!recipe.matches(3, &[S, T, S, S, T, S, E, L, E], same));
+        assert!(!recipe.matches(3, &[S, T, S, S, L, S, E, E, E], same));
+        assert!(!recipe.matches(3, &[I, T, I, I, L, I, E, L, E], same));
+        assert!(!recipe.matches(3, &[S, S, S, S, L, S, E, L, E], same));
+    }
+
+    #[test]
+    fn the_shatterer_recipe_writes_what_it_decodes() {
+        let recipe = Shaped::parse(&terra_pick()).unwrap();
+        let written = recipe.to_json();
+        assert_eq!(written["result"]["id"], TERRA_PICK);
+        assert_eq!(Shaped::parse(&written), Ok(recipe));
+    }
+
+    #[test]
+    fn twigs_are_an_ingredient_and_the_shatterer_a_result_but_other_items_are_not() {
+        assert_eq!(Input::parse(&json!({ "item": TWIG })), Ok(Input::Twig));
+        assert_eq!(Input::Twig.symbol(), 'L');
+        let mut stick = terra_pick();
+        stick["key"]["L"] = json!({ "item": "minecraft:stick" });
+        assert!(Shaped::parse(&stick).is_err());
+        let mut pick = mana_ring();
+        pick["result"] = json!({ "item": TERRA_PICK });
+        assert_eq!(Shaped::parse(&pick).unwrap().result, Output::TerraPick);
+        pick["result"] = json!({ "item": "botania:terra_axe" });
+        assert!(Shaped::parse(&pick).is_err());
+    }
+
+    #[test]
+    fn the_tablets_mana_all_moves_into_the_shatterer() {
+        let pick = real(TERRA_PICK);
+        let tablet = real(TABLET);
+        let mut data = ManaData::default();
+        carry_mana(pick, &mut data, [(tablet, holding(437_500), 1)]);
+        assert_eq!(data, holding(437_500));
+        assert_eq!(pick.mana(&data, 1), 437_500);
+    }
+
+    #[test]
+    fn a_full_tablet_makes_a_rank_c_shatterer() {
+        let pick = real(TERRA_PICK);
+        let mut data = ManaData::default();
+        carry_mana(pick, &mut data, [(real(TABLET), holding(500_000), 1)]);
+        assert_eq!(crate::content::terra_tools::pick::rank(data.mana), 1);
+    }
+
+    #[test]
+    fn a_creative_tablet_gives_the_shatterer_its_full_creative_mana() {
+        let pick = real(TERRA_PICK);
+        let creative = ManaData {
+            creative: true,
+            ..ManaData::default()
+        };
+        let mut data = ManaData::default();
+        carry_mana(pick, &mut data, [(real(TABLET), creative, 1)]);
+        assert_eq!(
+            data.mana,
+            crate::content::mana_items::CREATIVE_TABLET_MAX_MANA
+        );
+    }
+
+    #[test]
+    fn an_empty_tablet_leaves_the_shatterer_without_mana() {
+        let mut data = ManaData::default();
+        carry_mana(
+            real(TERRA_PICK),
+            &mut data,
+            [(real(TABLET), ManaData::default(), 1)],
+        );
+        assert_eq!(data, ManaData::default());
+    }
+
     #[test]
     fn several_inputs_add_up_to_the_result_capacity() {
         let two = [(&BAND, holding(300_000)), (&BAND, holding(150_000))];
