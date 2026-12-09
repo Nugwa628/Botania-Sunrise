@@ -377,7 +377,7 @@ done
 same "10G2 20 teleports were taken" "$L" 20
 same "10G2 the Guardian stood within 12 of the beacon after every one" "$FAR" 0
 same "10G2 a path through the player cost about 6 (4 to 9), nothing else" "$BAD" 0
-between "10G2 and at least 17 of 20 crossings landed" "$HITS" 17 20
+between "10G2 and most of the 20 crossings landed (the destination is random: about 7 in 10)" "$HITS" 9 20
 between "10G3 across the 20 teleports 120 landmines were laid" "$MINES" 100 130
 between "10G3 and at most 4 Gaia pixies came per teleport (the ceiling of the path test keeps most from spawning)" "$PIX" 0 80
 cmd "kill @e[type=botania:magic_landmine]"; cmd "kill @e[type=botania:pixie]"
