@@ -1,1 +1,116 @@
 # s10-terra-data: Terra Blade, Terra Truncator and Terra Shatterer items, models, recipes and tags (docs/slices/s10.md §7.1–7.3).
+description = "s10-terra-data: Terra Blade, Terra Truncator and Terra Shatterer"
+
+# The jar's overrides (botania:active, botania:tipped) become the condition nodes authored below.
+item_models = [
+  "terra_sword",
+  { name = "terra_axe", transform = "drop_overrides" },
+  { name = "terra_pick", transform = "drop_overrides" },
+  "terra_axe_active", "terra_pick_active", "terra_pick_tipped", "terra_pick_tipped_active",
+]
+# The axe and pickaxe have no plain item definition: theirs are authored below.
+items = ["terra_sword"]
+textures = [
+  "item/terra_sword", "item/terra_axe", "item/terra_axe_active", "item/terra_pick", "item/terra_pick_active",
+  "item/terra_pick_tipped", "item/terra_pick_tipped_active",
+]
+# terra_pick and the tipping recipe keep the jar's JSON: their 26.3 form is each kind's own decode.
+recipes = [
+  "terra_sword", "terra_axe",
+  { name = "terra_pick", transform = "copy" },
+  { name = "dynamic/terra_pick_tipping", transform = "copy" },
+]
+sounds = ["terrablade", "terra_pick_mode"]
+lang = [
+  "item.botania.terra_sword", "item.botania.terra_axe", "item.botania.terra_pick", "botaniamisc.toolRank",
+  "botania.rank0", "botania.rank1", "botania.rank2", "botania.rank3", "botania.rank4", "botania.rank5",
+  "botania.subtitle.terraBlade", "botania.subtitle.terraPickMode",
+]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:pickaxes"
+values = ["botania:terra_pick"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:cluster_max_harvestables"
+values = ["botania:terra_pick"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:axes"
+values = ["botania:terra_axe"]
+
+[[tags]]
+registry = "item"
+tag = "minecraft:swords"
+values = ["botania:terra_sword"]
+
+[[tags]]
+registry = "item"
+tag = "botania:mana_using_items"
+values = ["botania:terra_sword", "botania:terra_axe", "botania:terra_pick"]
+
+# s7-mana-items lists the two rings; the jar's tag adds the terrasteel helmet and the spark (merged by the importer).
+[[tags]]
+registry = "item"
+tag = "botania:terra_pick_blacklist"
+values = ["botania:terrasteel_helmet", "botania:spark"]
+
+# Tier TERRASTEEL: 2300 uses, speed 9.0, level 4 (netherite's), enchantability 26, repaired by terrasteel ingots.
+# Attack = class base + tier bonus 4.0: sword 3 + 4, axe 5 + 4, pickaxe 1 + 4; speeds -2.4, -3.0, -2.8.
+# BotaniaItems: unstackable, uncommon (the Shatterer's rank rarity is code).
+[authored."data/botania/sunrise/item/terra_sword.json"]
+template = "minecraft:iron_sword"
+rarity = "uncommon"
+components = { "minecraft:max_damage" = 2300, "minecraft:enchantable" = { value = 26 }, "minecraft:repairable" = { items = "#botania:terrasteel_ingots" }, "minecraft:attribute_modifiers" = [
+  { type = "minecraft:attack_damage", id = "minecraft:base_attack_damage", amount = 7.0, operation = "add_value", slot = "mainhand" },
+  { type = "minecraft:attack_speed", id = "minecraft:base_attack_speed", amount = -2.4, operation = "add_value", slot = "mainhand" },
+] }
+
+[authored."data/botania/sunrise/item/terra_axe.json"]
+template = "minecraft:iron_axe"
+rarity = "uncommon"
+components = { "minecraft:max_damage" = 2300, "minecraft:enchantable" = { value = 26 }, "minecraft:repairable" = { items = "#botania:terrasteel_ingots" }, "minecraft:attribute_modifiers" = [
+  { type = "minecraft:attack_damage", id = "minecraft:base_attack_damage", amount = 9.0, operation = "add_value", slot = "mainhand" },
+  { type = "minecraft:attack_speed", id = "minecraft:base_attack_speed", amount = -3.0, operation = "add_value", slot = "mainhand" },
+], "minecraft:tool" = { default_mining_speed = 1.0, damage_per_block = 1, rules = [
+  { blocks = "#minecraft:incorrect_for_netherite_tool", correct_for_drops = false },
+  { blocks = "#minecraft:mineable/axe", correct_for_drops = true, speed = 9.0 },
+] } }
+
+[authored."data/botania/sunrise/item/terra_pick.json"]
+template = "minecraft:iron_pickaxe"
+rarity = "uncommon"
+components = { "minecraft:max_damage" = 2300, "minecraft:enchantable" = { value = 26 }, "minecraft:repairable" = { items = "#botania:terrasteel_ingots" }, "minecraft:attribute_modifiers" = [
+  { type = "minecraft:attack_damage", id = "minecraft:base_attack_damage", amount = 5.0, operation = "add_value", slot = "mainhand" },
+  { type = "minecraft:attack_speed", id = "minecraft:base_attack_speed", amount = -2.8, operation = "add_value", slot = "mainhand" },
+], "minecraft:tool" = { default_mining_speed = 1.0, damage_per_block = 1, rules = [
+  { blocks = "#minecraft:incorrect_for_netherite_tool", correct_for_drops = false },
+  { blocks = "#minecraft:mineable/pickaxe", correct_for_drops = true, speed = 9.0 },
+] } }
+
+# `botania:active` is the swapper-running flag for the axe (src/content/terra_tools/axe.rs answers it).
+[authored."assets/botania/items/terra_axe.json".model]
+type = "minecraft:condition"
+property = "botania:active"
+on_true = { type = "minecraft:model", model = "botania:item/terra_axe_active" }
+on_false = { type = "minecraft:model", model = "botania:item/terra_axe" }
+
+# `botania:enabled` and `botania:tipped` read the stack's saved `enabled` and `tipped` (src/content/terra_tools/pick.rs).
+[authored."assets/botania/items/terra_pick.json".model]
+type = "minecraft:condition"
+property = "botania:tipped"
+
+[authored."assets/botania/items/terra_pick.json".model.on_true]
+type = "minecraft:condition"
+property = "botania:enabled"
+on_true = { type = "minecraft:model", model = "botania:item/terra_pick_tipped_active" }
+on_false = { type = "minecraft:model", model = "botania:item/terra_pick_tipped" }
+
+[authored."assets/botania/items/terra_pick.json".model.on_false]
+type = "minecraft:condition"
+property = "botania:enabled"
+on_true = { type = "minecraft:model", model = "botania:item/terra_pick_active" }
+on_false = { type = "minecraft:model", model = "botania:item/terra_pick" }
