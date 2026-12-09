@@ -1,0 +1,9 @@
+# probe-s10-gaps on 88b9d50 (same mod code as the final run): the readouts and uses the suite does not drive
+== A: /botania info as the player near a summoned Guardian (arena state at the beacon)
+Gaia Guardian: invul 0, aggro true, tpDelay 25, mobSpawnTicks 0, hardMode false, playerCount 1, source [24, 100, 24], health 320.0/320.0, attackers 0
+== B: a Terra Shatterer with a torch in the inventory, on the top of a stone block (the torch cell is read)
+rank B (mana 1500000) TORCH_UNSNEAKED=minecraft:torch  enabled=false torches=15
+rank B (mana 1500000) TORCH_SNEAKED=minecraft:air  enabled=true torches=15
+rank D (mana 0) TORCH_UNSNEAKED=minecraft:torch  enabled=false torches=15
+rank D (mana 0) TORCH_SNEAKED=minecraft:torch  enabled=false torches=14
+== C: the Dice of Fate tooltip needs a hovered slot, which the control socket cannot drive; the item draws as a die in the hotbar and inventory, and its name shows (screenshots not kept)
