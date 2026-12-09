@@ -16,7 +16,7 @@ manifest(s) it came from.
 
 A manifest string containing {colour} stands for 16 copies, one per DyeColor in vanilla order, so a list entry, lang
 key, [[tags]] or [[files]] table, or [authored] path and body declares all 16 colours at once."""
-import argparse, hashlib, json, os, re, sys, tomllib, urllib.request, zipfile
+import argparse, hashlib, json, os, re, struct, sys, tomllib, urllib.request, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -70,8 +70,10 @@ SNBT_TOKEN = re.compile(r'\s*([{}\[\]:,]|"(?:[^"\\]|\\.)*"|[A-Za-z0-9_.+-]+)')
 FLOATING_LOADER = f"{NS}:floating_flower"
 FLOATING_ISLAND = f"{NS}:block/islands/island_grass"
 FLOATING_SCALE, FLOATING_LIFT = 0.5, (0.0, 0.2, 0.0)
+GUARDIAN_LEFT_OUT_POOLS = {"black_lotuses", "overgrowth_seeds", "pinkinator"}
+JUKEBOX_FIELDS = {"name", "sound_event", "description", "comparator_output"}
 TOP_KEYS = set(SIMPLE_KINDS) | {"description", "items", "floating_item_models", "lang", "lang_authored", "tags",
-                                "sounds", "files", "authored"}
+                                "sounds", "files", "authored", "jukebox_songs"}
 
 
 class ManifestError(Exception):
@@ -136,10 +138,43 @@ def respell_tag_value(value, where: str):
     return {**value, "id": rid} if isinstance(value, dict) else rid
 
 
+def namespaced(rid: str) -> str:
+    """A registry id with the implicit `minecraft:` the 1.20 loot JSON may omit."""
+    return rid if ":" in rid else f"minecraft:{rid}"
+
+
+def is_custom(rid: str) -> bool:
+    return namespaced(rid).startswith(f"{NS}:")
+
+
+def strip_custom_loot(table: dict) -> dict:
+    """A 1.20 loot table without `botania:` conditions and functions (code does their work, D3) and without the
+    pools of unported items; a function guarded by a custom condition goes with it."""
+    def clean(obj: dict) -> dict:
+        out = dict(obj)
+        if "conditions" in out:
+            out["conditions"] = [c for c in out["conditions"] if not is_custom(c["condition"])]
+        if "functions" in out:
+            out["functions"] = [clean(f) for f in out["functions"]
+                                if not is_custom(f["function"])
+                                and not any(is_custom(c["condition"]) for c in f.get("conditions", []))]
+        for key in ("conditions", "functions"):
+            if key in out and not out[key]:
+                del out[key]
+        if "children" in out:
+            out["children"] = [clean(c) for c in out["children"]]
+        if "entries" in out:
+            out["entries"] = [clean(e) for e in out["entries"]]
+        return out
+
+    pools = [clean(p) for p in table.get("pools", []) if p.get("name") not in GUARDIAN_LEFT_OUT_POOLS]
+    return {**clean({k: v for k, v in table.items() if k != "pools"}), "pools": pools}
+
+
 def respell_condition(cond: dict, where: str) -> dict:
     """A 1.20 loot condition ({"condition": id, ...}) as 26.3's {"type": id, ...}; composites recurse."""
     rest = dict(cond)
-    kind = rest.pop("condition")
+    kind = namespaced(rest.pop("condition"))
     if kind == "minecraft:alternative":
         kind = "minecraft:any_of"
     if kind in ("minecraft:any_of", "minecraft:all_of"):
@@ -254,7 +289,7 @@ def components_from_nbt(snbt: str, where: str) -> dict:
 def respell_function(fn: dict, where: str) -> dict:
     """A 1.20 loot function ({"function": id, ...}) as a 26.3 modifier ({"type": id, ...})."""
     rest = dict(fn)
-    kind = rest.pop("function")
+    kind = namespaced(rest.pop("function"))
     if kind not in LOOT_FUNCTIONS or rest.keys() - LOOT_FUNCTIONS[kind] - {"conditions"}:
         raise ManifestError(f"{where}: loot function {kind} with {sorted(rest)} is not re-spelled yet")
     if kind == "minecraft:set_nbt":
@@ -282,6 +317,7 @@ def respell_entry(entry: dict, where: str) -> dict:
     if entry.keys() - known - {"functions"}:
         raise ManifestError(f"{where}: loot entry fields {sorted(entry.keys() - known)} are not re-spelled yet")
     out = respell_conditions(entry, where)
+    out["type"] = namespaced(out["type"])
     if out["type"] == "minecraft:loot_table":
         out["value"] = out.pop("name")
     if "children" in out:
@@ -297,9 +333,9 @@ def respell_loot(table: dict, name: str, sequence: str | None) -> dict:
     out = respell_conditions(table, where)
     pools = []
     for pool in table.get("pools", []):
-        if pool.keys() - {"bonus_rolls", "rolls", "entries", "conditions", "functions"}:
+        if pool.keys() - {"bonus_rolls", "rolls", "entries", "conditions", "functions", "name"}:
             raise ManifestError(f"{where}: pool fields {sorted(pool)} are not re-spelled yet")
-        pool = respell_conditions(pool, where)
+        pool = respell_conditions({k: v for k, v in pool.items() if k != "name"}, where)
         pool["entries"] = [respell_entry(e, where) for e in pool["entries"]]
         pools.append(pool)
     out["pools"] = pools
@@ -308,6 +344,15 @@ def respell_loot(table: dict, name: str, sequence: str | None) -> dict:
     if sequence is not None:
         out.setdefault("random_sequence", sequence)
     return out
+
+
+def ogg_seconds(data: bytes, where: str) -> int:
+    """An Ogg Vorbis stream's length in whole seconds, rounded up: the last page's granule over the sample rate."""
+    header, last = data.find(b"\x01vorbis"), data.rfind(b"OggS")
+    if header < 0 or last < 0:
+        raise ManifestError(f"{where}: not an Ogg Vorbis file")
+    rate = struct.unpack("<I", data[header + 12:header + 16])[0]
+    return -(-struct.unpack("<q", data[last + 6:last + 14])[0] // rate)
 
 
 def respell_item_id(item: str) -> str:
@@ -400,6 +445,7 @@ class Build:
         self.lang = {}
         self.tags = {}
         self.sounds = {}
+        self.songs = {}
 
     def put(self, path: str, data: bytes, manifest: str):
         if path in (LANG, SOUNDS):
@@ -470,6 +516,8 @@ class Build:
                 data = dumps(respell_loot(self.jar.json(src), name, f"{NS}:blocks/{name}"))
             elif kind == "loot_tables" and transform is None:
                 data = dumps(respell_loot(self.jar.json(src), name, None))
+            elif kind == "loot_tables" and transform == "strip_custom":
+                data = dumps(respell_loot(strip_custom_loot(self.jar.json(src)), name, None))
             elif kind == "recipes" and transform is None:
                 data = dumps(respell_recipe(self.jar.json(src), name))
             elif kind == "recipes" and transform == "gog_base":
@@ -494,6 +542,21 @@ class Build:
             self.put(dst, data, manifest)
             if kind == "textures" and src + ".mcmeta" in self.jar.names:
                 self.put(dst + ".mcmeta", self.jar.read(src + ".mcmeta"), manifest)
+
+    def jukebox_song(self, manifest: str, spec: dict):
+        if not isinstance(spec, dict) or spec.keys() != JUKEBOX_FIELDS:
+            raise ManifestError(f"{manifest}: a [[jukebox_songs]] entry is exactly {sorted(JUKEBOX_FIELDS)}")
+        where = f"{manifest}: jukebox song {spec['name']}"
+        jar_sounds = self.jar.json(SOUNDS)
+        files = [s["name"] if isinstance(s, dict) else s for s in jar_sounds.get(spec["sound_event"], {}).get("sounds", [])]
+        if len(files) != 1 or not files[0].startswith(f"{NS}:"):
+            raise ManifestError(f"{where}: {spec['sound_event']} must be a jar sound event playing one botania: file")
+        self.sound(manifest, spec["sound_event"])
+        seconds = ogg_seconds(self.jar.read(f"assets/{NS}/sounds/{files[0].partition(':')[2]}.ogg"), where)
+        self.songs[f"data/{NS}/jukebox_song/{spec['name']}.json"] = spec["description"]
+        self.put(f"data/{NS}/jukebox_song/{spec['name']}.json", dumps({
+            "comparator_output": spec["comparator_output"], "description": {"translate": spec["description"]},
+            "length_in_seconds": float(seconds), "sound_event": f"{NS}:{spec['sound_event']}"}, sort=True), manifest)
 
     def tag(self, manifest: str, spec: dict):
         if not isinstance(spec, dict) or spec.keys() - {"registry", "tag", "values", "authored_values"} \
@@ -569,6 +632,8 @@ class Build:
             self.tag(name, spec)
         for event in m.get("sounds", []):
             self.sound(name, event)
+        for spec in m.get("jukebox_songs", []):
+            self.jukebox_song(name, spec)
         for spec in (s for spec in m.get("files", []) for s in per_colour(spec)):
             if not isinstance(spec, dict) or spec.keys() != {"from", "to"}:
                 raise ManifestError(f"{name}: a [[files]] entry is exactly {{from, to}}")
@@ -637,6 +702,9 @@ class Build:
             for rid in t["authored"]:
                 if rid.startswith(f"#{NS}:"):
                     need(f"data/{NS}/tags/{registry}/{rid[len(NS) + 2:]}.json", path)
+        for path, key in self.songs.items():
+            if key not in self.lang:
+                raise ManifestError(f"{path}: description {key} is in no manifest's lang")
         for event, (spec, _) in self.sounds.items():
             if "subtitle" in spec and spec["subtitle"] not in self.lang:
                 raise ManifestError(f"sound {event}: subtitle {spec['subtitle']} is in no manifest's lang")
