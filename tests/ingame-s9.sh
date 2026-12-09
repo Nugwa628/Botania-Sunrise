@@ -786,7 +786,7 @@ thaw
 
 echo "== 9F9: Dreadthorn hurts adult animals for 30 mana a hit, as the Bellethorn hurts monsters"
 wipe; creative
-cmd "difficulty easy"
+night # the control zombie burns by day
 put botania:dreadthorn $AX $AZ
 fmana $AX $AZ "$(field cap $AX $AZ)"
 m0=$(mana $AX $AZ)
