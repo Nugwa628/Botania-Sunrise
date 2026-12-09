@@ -1,0 +1,22 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:pollidisiac",
+  "name": "botania.entry.pollidisiac",
+  "pages": [
+    {
+      "text": "botania.page.pollidisiac0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/pollidisiac"
+      ],
+      "text": "botania.page.pollidisiac1",
+      "type": "petal_apothecary"
+    },
+    {
+      "text": "botania.page.pollidisiac2.port",
+      "type": "text"
+    }
+  ]
+}

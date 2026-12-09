@@ -1,0 +1,18 @@
+{
+  "category": "generating_flowers",
+  "icon": "botania:rafflowsia",
+  "name": "botania.entry.rafflowsia",
+  "pages": [
+    {
+      "text": "botania.page.rafflowsia0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/rafflowsia"
+      ],
+      "text": "botania.page.rafflowsia1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

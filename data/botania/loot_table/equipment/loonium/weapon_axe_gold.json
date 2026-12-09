@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_axe"
+        }
+      ],
+      "rolls": 1.0,
+      "modifier": {
+        "type": "minecraft:enchant_randomly",
+        "options": "#minecraft:on_random_loot",
+        "condition": {
+          "type": "minecraft:random_chance",
+          "chance": 0.3
+        }
+      }
+    }
+  ]
+}

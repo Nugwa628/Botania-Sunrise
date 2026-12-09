@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:heisei_dream",
+  "name": "botania.entry.heiseiDream",
+  "pages": [
+    {
+      "text": "botania.page.heiseiDream0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/heisei_dream"
+      ],
+      "text": "botania.page.heiseiDream1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

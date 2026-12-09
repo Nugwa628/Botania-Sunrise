@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:crossbow"
+        }
+      ],
+      "rolls": 1.0,
+      "modifier": {
+        "type": "minecraft:enchant_randomly",
+        "options": "#minecraft:on_random_loot"
+      }
+    }
+  ]
+}

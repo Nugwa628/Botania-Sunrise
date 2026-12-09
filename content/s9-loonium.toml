@@ -94,108 +94,108 @@ to = "data/botania/loonium_config/village.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/ancient_city.json"
-to = "data/minecraft/loonium_config/ancient_city.json"
+to = "data/botania/loonium_config/minecraft/ancient_city.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/bastion_remnant.json"
-to = "data/minecraft/loonium_config/bastion_remnant.json"
+to = "data/botania/loonium_config/minecraft/bastion_remnant.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/desert_pyramid.json"
-to = "data/minecraft/loonium_config/desert_pyramid.json"
+to = "data/botania/loonium_config/minecraft/desert_pyramid.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/end_city.json"
-to = "data/minecraft/loonium_config/end_city.json"
+to = "data/botania/loonium_config/minecraft/end_city.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/fortress.json"
-to = "data/minecraft/loonium_config/fortress.json"
+to = "data/botania/loonium_config/minecraft/fortress.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/jungle_pyramid.json"
-to = "data/minecraft/loonium_config/jungle_pyramid.json"
+to = "data/botania/loonium_config/minecraft/jungle_pyramid.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/mansion.json"
-to = "data/minecraft/loonium_config/mansion.json"
+to = "data/botania/loonium_config/minecraft/mansion.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/monument.json"
-to = "data/minecraft/loonium_config/monument.json"
+to = "data/botania/loonium_config/minecraft/monument.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/ocean_ruin_cold.json"
-to = "data/minecraft/loonium_config/ocean_ruin_cold.json"
+to = "data/botania/loonium_config/minecraft/ocean_ruin_cold.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/ocean_ruin_warm.json"
-to = "data/minecraft/loonium_config/ocean_ruin_warm.json"
+to = "data/botania/loonium_config/minecraft/ocean_ruin_warm.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/pillager_outpost.json"
-to = "data/minecraft/loonium_config/pillager_outpost.json"
+to = "data/botania/loonium_config/minecraft/pillager_outpost.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/ruined_portal.json"
-to = "data/minecraft/loonium_config/ruined_portal.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/ruined_portal_desert.json"
-to = "data/minecraft/loonium_config/ruined_portal_desert.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_desert.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/ruined_portal_jungle.json"
-to = "data/minecraft/loonium_config/ruined_portal_jungle.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_jungle.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/ruined_portal_mountain.json"
-to = "data/minecraft/loonium_config/ruined_portal_mountain.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_mountain.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/ruined_portal_nether.json"
-to = "data/minecraft/loonium_config/ruined_portal_nether.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_nether.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/ruined_portal_ocean.json"
-to = "data/minecraft/loonium_config/ruined_portal_ocean.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_ocean.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/ruined_portal_swamp.json"
-to = "data/minecraft/loonium_config/ruined_portal_swamp.json"
+to = "data/botania/loonium_config/minecraft/ruined_portal_swamp.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/shipwreck.json"
-to = "data/minecraft/loonium_config/shipwreck.json"
+to = "data/botania/loonium_config/minecraft/shipwreck.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/shipwreck_beached.json"
-to = "data/minecraft/loonium_config/shipwreck_beached.json"
+to = "data/botania/loonium_config/minecraft/shipwreck_beached.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/stronghold.json"
-to = "data/minecraft/loonium_config/stronghold.json"
+to = "data/botania/loonium_config/minecraft/stronghold.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/trail_ruins.json"
-to = "data/minecraft/loonium_config/trail_ruins.json"
+to = "data/botania/loonium_config/minecraft/trail_ruins.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/village_desert.json"
-to = "data/minecraft/loonium_config/village_desert.json"
+to = "data/botania/loonium_config/minecraft/village_desert.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/village_plains.json"
-to = "data/minecraft/loonium_config/village_plains.json"
+to = "data/botania/loonium_config/minecraft/village_plains.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/village_savanna.json"
-to = "data/minecraft/loonium_config/village_savanna.json"
+to = "data/botania/loonium_config/minecraft/village_savanna.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/village_snowy.json"
-to = "data/minecraft/loonium_config/village_snowy.json"
+to = "data/botania/loonium_config/minecraft/village_snowy.json"
 
 [[files]]
 from = "data/minecraft/loonium_config/village_taiga.json"
-to = "data/minecraft/loonium_config/village_taiga.json"
+to = "data/botania/loonium_config/minecraft/village_taiga.json"

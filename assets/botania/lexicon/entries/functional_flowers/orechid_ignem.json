@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:orechid_ignem",
+  "name": "botania.entry.orechidIgnem",
+  "pages": [
+    {
+      "text": "botania.page.orechidIgnem0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/orechid_ignem"
+      ],
+      "text": "botania.page.orechidIgnem1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

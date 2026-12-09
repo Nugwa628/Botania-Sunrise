@@ -1,0 +1,22 @@
+{
+  "category": "generating_flowers",
+  "icon": "botania:entropinnyum",
+  "name": "botania.entry.entropinnyum",
+  "pages": [
+    {
+      "text": "botania.page.entropinnyum0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/entropinnyum"
+      ],
+      "text": "botania.page.entropinnyum1",
+      "type": "petal_apothecary"
+    },
+    {
+      "text": "botania.page.entropinnyum2",
+      "type": "text"
+    }
+  ]
+}

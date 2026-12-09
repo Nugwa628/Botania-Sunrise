@@ -264,8 +264,37 @@ pub struct FloatingRenderModule;
 
 impl BotaniaModule for FloatingRenderModule {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+        const EXTRA_BE_TYPES: &[&str] = &[
+            "botania:bellethorn_chibi",
+            "botania:hopperhock_chibi",
+            "botania:marimorphosis_chibi",
+            "botania:rannuncarpus_chibi",
+            "botania:solegnolia_chibi",
+            "botania:floating_jaded_amaranthus",
+            "botania:floating_heisei_dream",
+            "botania:floating_tigerseye",
+            "botania:floating_vinculotus",
+            "botania:floating_exoflame",
+            "botania:floating_labellia",
+            "botania:floating_pollidisiac",
+            "botania:floating_spectranthemum",
+            "botania:floating_agricarnation",
+            "botania:floating_agricarnation_chibi",
+            "botania:floating_clayconia",
+            "botania:floating_clayconia_chibi",
+            "botania:floating_bubbell",
+            "botania:floating_bubbell_chibi",
+            "botania:floating_tangleberrie",
+            "botania:floating_tangleberrie_chibi",
+            "botania:floating_jiyuulia",
+            "botania:floating_jiyuulia_chibi",
+        ];
         let special = special_flowers().map(|(flower, _)| format!("botania:{flower}"));
-        for id in std::iter::once(MINI_ISLAND.to_owned()).chain(special) {
+        let extra = EXTRA_BE_TYPES.iter().map(|id| (*id).to_owned());
+        for id in std::iter::once(MINI_ISLAND.to_owned())
+            .chain(special)
+            .chain(extra)
+        {
             let ty = r.block_entity_type_key(&id);
             let _ = r.block_entity_part(&ty, FloatingRenderPart);
         }

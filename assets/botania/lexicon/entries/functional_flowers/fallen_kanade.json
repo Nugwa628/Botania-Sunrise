@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:fallen_kanade",
+  "name": "botania.entry.fallenKanade",
+  "pages": [
+    {
+      "text": "botania.page.fallenKanade0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/fallen_kanade"
+      ],
+      "text": "botania.page.fallenKanade1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

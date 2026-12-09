@@ -1,0 +1,82 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "#minecraft:on_random_loot",
+            "condition": {
+              "type": "minecraft:random_chance",
+              "chance": 0.3
+            }
+          },
+          "condition": {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:nbt": "{VillagerData:{profession:\"minecraft:butcher\"}}"
+            }
+          },
+          "value": "botania:equipment/loonium/weapon_axe"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_hoe",
+          "condition": {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:nbt": "{VillagerData:{profession:\"minecraft:farmer\"}}"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:fishing_rod",
+          "condition": {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:nbt": "{VillagerData:{profession:\"minecraft:fisherman\"}}"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_pickaxe",
+          "condition": {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:nbt": "{VillagerData:{profession:\"minecraft:toolsmith\"}}"
+            }
+          }
+        },
+        {
+          "type": "minecraft:loot_table",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "#minecraft:on_random_loot",
+            "condition": {
+              "type": "minecraft:random_chance",
+              "chance": 0.3
+            }
+          },
+          "condition": {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:nbt": "{VillagerData:{profession:\"minecraft:weaponsmith\"}}"
+            }
+          },
+          "value": "botania:equipment/loonium/weapon_sword"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

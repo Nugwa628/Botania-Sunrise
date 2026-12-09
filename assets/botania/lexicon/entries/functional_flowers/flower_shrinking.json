@@ -1,0 +1,29 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:bellethorn_chibi",
+  "name": "botania.entry.flowerShrinking",
+  "pages": [
+    {
+      "text": "botania.page.flowerShrinking0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:mana_infusion/agricarnation_chibi",
+        "botania:mana_infusion/bellethorn_chibi",
+        "botania:mana_infusion/bubbell_chibi",
+        "botania:mana_infusion/clayconia_chibi",
+        "botania:mana_infusion/hopperhock_chibi",
+        "botania:mana_infusion/jiyuulia_chibi",
+        "botania:mana_infusion/marimorphosis_chibi",
+        "botania:mana_infusion/rannuncarpus_chibi",
+        "botania:mana_infusion/solegnolia_chibi",
+        "botania:mana_infusion/tangleberrie_chibi"
+      ],
+      "text": "botania.page.flowerShrinking1",
+      "title": "botania.page.flowerShrinking2",
+      "type": "mana_infusion"
+    }
+  ],
+  "priority": true
+}

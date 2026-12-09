@@ -1,0 +1,50 @@
+{
+  "category": "generating_flowers",
+  "icon": "botania:dandelifeon",
+  "name": "botania.entry.dandelifeon",
+  "pages": [
+    {
+      "text": "botania.page.dandelifeon0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.dandelifeon1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.dandelifeon2",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.dandelifeon3",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.dandelifeon4",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.dandelifeon5",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.dandelifeon6",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.dandelifeon10",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.dandelifeon7",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:cell_block"
+      ],
+      "text": "botania.page.dandelifeon9",
+      "type": "crafting"
+    }
+  ]
+}

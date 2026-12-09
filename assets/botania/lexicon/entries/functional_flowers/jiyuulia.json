@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:jiyuulia",
+  "name": "botania.entry.jiyuulia",
+  "pages": [
+    {
+      "text": "botania.page.jiyuulia0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/jiyuulia"
+      ],
+      "text": "botania.page.jiyuulia1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "category": "mana",
+  "icon": "botania:manastar",
+  "name": "botania.entry.manastar",
+  "pages": [
+    {
+      "text": "botania.page.manastar0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/manastar"
+      ],
+      "text": "botania.page.manastar1",
+      "type": "petal_apothecary"
+    }
+  ],
+  "priority": true
+}

@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:dreadthorn",
+  "name": "botania.entry.dreadthorne",
+  "pages": [
+    {
+      "text": "botania.page.dreadthorne0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/dreadthorn"
+      ],
+      "text": "botania.page.dreadthorne1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

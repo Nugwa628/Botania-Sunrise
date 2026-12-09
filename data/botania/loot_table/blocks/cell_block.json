@@ -1,0 +1,17 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "condition": "minecraft:tool/can_silk_touch",
+          "name": "botania:cell_block",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "botania:blocks/cell_block",
+  "type": "minecraft:block"
+}

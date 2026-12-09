@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:hyacidus",
+  "name": "botania.entry.hyacidus",
+  "pages": [
+    {
+      "text": "botania.page.hyacidus0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/hyacidus"
+      ],
+      "text": "botania.page.hyacidus1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

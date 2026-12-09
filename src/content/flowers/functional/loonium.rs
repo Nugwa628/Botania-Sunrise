@@ -494,13 +494,23 @@ impl ConfigSet {
 }
 
 /// `ConfigDataManagerImpl`'s id for a resource `ns:loonium_config/path.json`: `ns:path`.
+/// Sunrise mods cannot ship custom folders under `data/minecraft/`, so vanilla structure configs
+/// live at `botania:loonium_config/minecraft/<path>.json` and map back to `minecraft:<path>`.
 fn config_id(resource: &Identifier) -> Option<String> {
     let path = resource
         .path()
         .strip_prefix(CONFIG_DIR)?
         .strip_prefix('/')?;
     let name = path.strip_suffix(".json")?;
-    (!name.is_empty()).then(|| format!("{}:{name}", resource.namespace()))
+    if name.is_empty() {
+        return None;
+    }
+    if resource.namespace() == "botania"
+        && let Some(vanilla) = name.strip_prefix("minecraft/")
+    {
+        return (!vanilla.is_empty()).then(|| format!("minecraft:{vanilla}"));
+    }
+    Some(format!("{}:{name}", resource.namespace()))
 }
 
 fn load_files(cx: &dyn ReloadContext) -> Vec<(String, Result<Value, String>)> {

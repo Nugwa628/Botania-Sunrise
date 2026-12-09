@@ -146,6 +146,15 @@ pub fn read_island(nbt: &Compound) -> IslandType {
     }
 }
 
+/// Copy any saved `floating` compound from `from` onto `out` for `block_entity_update_tag`.
+#[must_use]
+pub(crate) fn with_floating(from: &Compound, mut out: Compound) -> Compound {
+    if let Some(floating) = from.get(&key(KEY_FLOATING)).cloned() {
+        out.insert(key(KEY_FLOATING), floating);
+    }
+    out
+}
+
 /// The saved field for `island`, as `FloatingFlowerImpl.writeNBT` nests it.
 #[must_use]
 pub fn island_field(island: IslandType) -> (&'static str, Tag) {

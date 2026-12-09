@@ -229,7 +229,7 @@ impl<'a> LiveMobs<'a> {
         let key = host.effect_key(dose.effect)?;
         let effect =
             ActiveEffect::new(key, dose.duration, dose.amplifier, dose.ambient, true, true);
-        let mobs = bellethorn::mobs_in_range(host, level, pos, range, select);
+        let mobs = bellethorn::mobs_in_range(host, level, pos, range, |h, e| select(&*h, e));
         Some(Self { host, mobs, effect })
     }
 }

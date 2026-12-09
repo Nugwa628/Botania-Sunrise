@@ -226,7 +226,19 @@ impl BlockEntityPart for FunctionalPart {
         event: &mut BlockEntityUpdateTagEvent<'_>,
     ) -> Option<Compound> {
         let flower = FunctionalFlower::read(event.entity.nbt(), self.0.max_mana);
-        Some(compound(flower.update_fields()))
+        let mut out = compound(flower.update_fields());
+        if let Some(floating) = event
+            .entity
+            .nbt()
+            .get(&key(crate::content::flowers::floating::KEY_FLOATING))
+            .cloned()
+        {
+            out.insert(
+                key(crate::content::flowers::floating::KEY_FLOATING),
+                floating,
+            );
+        }
+        Some(out)
     }
 }
 

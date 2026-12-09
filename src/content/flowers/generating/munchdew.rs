@@ -16,6 +16,7 @@ use crate::module::BotaniaModule;
 use crate::state::{self, compound, read_bool, read_int};
 
 pub const ID: &str = "botania:munchdew";
+const FLOATING_ID: &str = "botania:floating_munchdew";
 const TYPE: &str = "munchdew";
 const NAME: &str = "Munchdew";
 const HUD_COLOUR: u32 = 0x79_C42F;
@@ -34,7 +35,9 @@ pub const KEY_ATE_ONCE: &str = "ateOnce";
 const KEY_TICKS_WITHOUT_EATING: &str = "ticksWithoutEating";
 const KEPT_ON_DROP: &[&str] = &[KEY_COOLDOWN];
 
-pub static BLOCK: ManaBlock = ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt)));
+static FLOATING_BLOCK: ManaBlock = ManaBlock::new(FLOATING_ID, NAME, |nbt| Box::new(read(nbt)));
+pub static BLOCK: ManaBlock =
+    ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt))).with_sibling(&FLOATING_BLOCK);
 static WAND: FlowerWand = FlowerWand {
     block: &BLOCK,
     colour: HUD_COLOUR,
@@ -278,10 +281,12 @@ impl BotaniaModule for MunchdewModule {
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         BLOCK.register(r);
-        let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        let ty = r.block_entity_type(TYPE).blocks(&[ID, FLOATING_ID]).build();
         let _ = r.block_entity_part(&ty, MunchdewPart);
-        let block = r.block_key(ID);
-        r.block_part(block, KeptOnDrop(KEPT_ON_DROP));
+        for id in [ID, FLOATING_ID] {
+            let block = r.block_key(id);
+            r.block_part(block, KeptOnDrop(KEPT_ON_DROP));
+        }
         let _ = LEAVES.set(r.tag_key("minecraft:leaves"));
     }
 }
@@ -301,7 +306,10 @@ impl BlockEntityPart for MunchdewPart {
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
     ) -> Option<Compound> {
-        Some(compound(read(event.entity.nbt()).flower.update_fields()))
+        Some(crate::content::flowers::floating::with_floating(
+            event.entity.nbt(),
+            compound(read(event.entity.nbt()).flower.update_fields()),
+        ))
     }
 }
 

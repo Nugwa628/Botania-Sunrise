@@ -17,6 +17,7 @@ use crate::state::{self, compound, key, saturating_i32, whole_number};
 
 /// `BotaniaFlowerBlocks.ROSA_ARCANA`.
 pub const ID: &str = "botania:rosa_arcana";
+const FLOATING_ID: &str = "botania:floating_rosa_arcana";
 const TYPE: &str = "rosa_arcana";
 const NAME: &str = "Rosa Arcana";
 
@@ -34,7 +35,9 @@ const COMPONENT_STORED: &str = "minecraft:stored_enchantments";
 const COMPONENT_REPAIR_COST: &str = "minecraft:repair_cost";
 const COMPONENT_CUSTOM_NAME: &str = "minecraft:custom_name";
 
-pub static BLOCK: ManaBlock = ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt)));
+static FLOATING_BLOCK: ManaBlock = ManaBlock::new(FLOATING_ID, NAME, |nbt| Box::new(read(nbt)));
+pub static BLOCK: ManaBlock =
+    ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt))).with_sibling(&FLOATING_BLOCK);
 
 /// A saved Rosa Arcana: only the generating-flower base (`tickFlower` adds no keys of its own).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -454,7 +457,7 @@ impl BotaniaModule for RosaArcanaModule {
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         BLOCK.register(r);
-        let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        let ty = r.block_entity_type(TYPE).blocks(&[ID, FLOATING_ID]).build();
         let _ = r.block_entity_part(&ty, RosaPart);
     }
 }
@@ -548,7 +551,10 @@ impl BlockEntityPart for RosaPart {
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
     ) -> Option<Compound> {
-        Some(compound(read(event.entity.nbt()).flower.update_fields()))
+        Some(crate::content::flowers::floating::with_floating(
+            event.entity.nbt(),
+            compound(read(event.entity.nbt()).flower.update_fields()),
+        ))
     }
 }
 

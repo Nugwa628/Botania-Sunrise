@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "botania:floating_flowers",
+  "key": {
+    "D": "minecraft:dirt",
+    "F": "botania:yellow_shiny_flower",
+    "S": "botania:grass_seeds"
+  },
+  "pattern": [
+    "F",
+    "S",
+    "D"
+  ],
+  "result": {
+    "id": "botania:yellow_floating_flower"
+  },
+  "show_notification": true
+}

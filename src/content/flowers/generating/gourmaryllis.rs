@@ -18,6 +18,7 @@ use crate::recipes::core;
 use crate::state::{self, KEY_MANA, compound, key, read_int, whole_number};
 
 pub const ID: &str = "botania:gourmaryllis";
+const FLOATING_ID: &str = "botania:floating_gourmaryllis";
 const TYPE: &str = "gourmaryllis";
 const NAME: &str = "Gourmaryllis";
 const HUD_COLOUR: u32 = 0xD3_D604;
@@ -39,7 +40,9 @@ const KEPT_ON_DROP: &[&str] = &[KEY_LAST_FOODS, KEY_LAST_FOOD_COUNT, KEY_STREAK_
 const EAT_SOUND: &str = "minecraft:entity.generic.eat";
 const BURP_SOUND: &str = "minecraft:entity.player.burp";
 
-pub static BLOCK: ManaBlock = ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt)));
+static FLOATING_BLOCK: ManaBlock = ManaBlock::new(FLOATING_ID, NAME, |nbt| Box::new(read(nbt)));
+pub static BLOCK: ManaBlock =
+    ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt))).with_sibling(&FLOATING_BLOCK);
 static WAND: FlowerWand = FlowerWand {
     block: &BLOCK,
     colour: HUD_COLOUR,
@@ -483,10 +486,12 @@ impl BotaniaModule for GourmaryllisModule {
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         BLOCK.register(r);
-        let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        let ty = r.block_entity_type(TYPE).blocks(&[ID, FLOATING_ID]).build();
         let _ = r.block_entity_part(&ty, GourmaryllisPart);
-        let block = r.block_key(ID);
-        r.block_part(block, KeptOnDrop(KEPT_ON_DROP));
+        for id in [ID, FLOATING_ID] {
+            let block = r.block_key(id);
+            r.block_part(block, KeptOnDrop(KEPT_ON_DROP));
+        }
         let _ = ITEM_PARTICLE.set(r.particle_key("minecraft:item"));
         let _ = MYCELIUM.set(r.block_key("minecraft:mycelium"));
         let _ = PODZOL.set(r.block_key("minecraft:podzol"));
@@ -508,7 +513,10 @@ impl BlockEntityPart for GourmaryllisPart {
         &self,
         event: &mut BlockEntityUpdateTagEvent<'_>,
     ) -> Option<Compound> {
-        Some(compound(read(event.entity.nbt()).flower.update_fields()))
+        Some(crate::content::flowers::floating::with_floating(
+            event.entity.nbt(),
+            compound(read(event.entity.nbt()).flower.update_fields()),
+        ))
     }
 }
 

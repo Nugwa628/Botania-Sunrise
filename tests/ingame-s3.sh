@@ -1005,6 +1005,10 @@ if [ -d data/botania/recipe ]; then
         ok "$row manifest elven_trade $rel covered by slice-8 8R1"
         CRAFTED_RECIPES["$rel"]=1
         ;;
+      ORECHID)
+        ok "$row manifest orechid $rel covered by slice-9 9D1"
+        CRAFTED_RECIPES["$rel"]=1
+        ;;
       *)
         no "$row manifest recipe $rel" "unhandled recipe type: $parsed"
         ;;

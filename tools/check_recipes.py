@@ -104,6 +104,19 @@ def item_tags(files: dict, resources: Path) -> set:
     return tags | set(re.findall(r'from_static\("([^"]+)"\)', items))
 
 
+def block_tags(files: dict, resources: Path) -> set:
+    tags = set()
+    for path in files:
+        m = re.fullmatch(r"data/([^/]+)/tags/block/(.+)\.json", path)
+        if m:
+            tags.add(f"{m[1]}:{m[2]}")
+    vanilla = resources / "data/minecraft/tags/block"
+    tags |= {f"minecraft:{p.relative_to(vanilla).with_suffix('').as_posix()}" for p in vanilla.rglob("*.json")}
+    text = CONVENTION_TAGS.read_text()
+    blocks = text[text.index("pub mod blocks {"):text.index("pub mod items {")]
+    return tags | set(re.findall(r'from_static\("([^"]+)"\)', blocks))
+
+
 def vanilla_refs(recipe: dict):
     """(kind, id) for each item and tag a 26.3 vanilla recipe names."""
     def ingredient(ing):
@@ -125,7 +138,7 @@ def mod_refs(value):
         if isinstance(value.get("item"), str):
             yield "item", value["item"]
         if isinstance(value.get("tag"), str):
-            yield "tag", value["tag"]
+            yield ("block_tag" if value.get("type") == "tag" else "tag"), value["tag"]
         for v in value.values():
             yield from mod_refs(v)
     elif isinstance(value, list):
@@ -144,6 +157,7 @@ def main() -> int:
         types = registered_types(registries)
         items = shipped_items(files, registries)
         tags = item_tags(files, args.resources)
+        btags = block_tags(files, args.resources)
     except (import_assets.ManifestError, OSError, KeyError, ValueError) as e:
         print(f"check_recipes: {e}", file=sys.stderr)
         return 2
@@ -159,9 +173,10 @@ def main() -> int:
             continue
         refs = vanilla_refs(recipe) if kind.startswith("minecraft:") else mod_refs(recipe)
         for ref_kind, ref in refs:
-            known = items if ref_kind == "item" else tags
+            known = items if ref_kind == "item" else (btags if ref_kind == "block_tag" else tags)
             if ref not in known:
-                missing.setdefault((ref_kind, ("#" if ref_kind == "tag" else "") + ref), []).append(rid)
+                prefix = "#" if ref_kind in ("tag", "block_tag") else ""
+                missing.setdefault((ref_kind, prefix + ref), []).append(rid)
     for (kind, ref), by in sorted(missing.items()):
         by = sorted(set(by))
         shown = ", ".join(by[:4]) + (f" and {len(by) - 4} more" if len(by) > 4 else "")

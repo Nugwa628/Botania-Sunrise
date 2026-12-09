@@ -16,6 +16,7 @@ use crate::state::{self, compound, non_negative, read_int, saturating_i32};
 
 /// `BotaniaFlowerBlocks.ENDOFLAME`.
 pub const ID: &str = "botania:endoflame";
+const FLOATING_ID: &str = "botania:floating_endoflame";
 const TYPE: &str = "endoflame";
 const NAME: &str = "Endoflame";
 
@@ -25,7 +26,9 @@ pub const KEY_BURN_TIME: &str = "burnTime";
 /// `EndoflameBlockEntity.getColor`.
 const HUD_COLOUR: u32 = 0x78_5000;
 
-pub static BLOCK: ManaBlock = ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt)));
+static FLOATING_BLOCK: ManaBlock = ManaBlock::new(FLOATING_ID, NAME, |nbt| Box::new(read(nbt)));
+pub static BLOCK: ManaBlock =
+    ManaBlock::new(ID, NAME, |nbt| Box::new(read(nbt))).with_sibling(&FLOATING_BLOCK);
 
 /// A saved endoflame: the generating-flower base and its burn.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -123,7 +126,7 @@ impl BotaniaModule for EndoflameModule {
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         BLOCK.register(r);
-        let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        let ty = r.block_entity_type(TYPE).blocks(&[ID, FLOATING_ID]).build();
         let _ = r.block_entity_part(&ty, EndoflamePart);
     }
 }
@@ -220,7 +223,10 @@ impl BlockEntityPart for EndoflamePart {
         let saved = read(event.entity.nbt());
         let mut out = saved.flower.update_fields();
         out.push((KEY_BURN_TIME, Tag::Int(saturating_i32(saved.burn_time))));
-        Some(compound(out))
+        Some(crate::content::flowers::floating::with_floating(
+            event.entity.nbt(),
+            compound(out),
+        ))
     }
 }
 

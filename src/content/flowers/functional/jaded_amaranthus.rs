@@ -4,6 +4,7 @@ use mod_api::{
     ServerHost,
 };
 
+#[cfg(test)]
 use super::FunctionalBlock;
 use crate::client::hud::WandHudBlock;
 use crate::content::flowers::FunctionalFlower;
@@ -23,25 +24,34 @@ const RANGE: i32 = 4;
 const TOP: i32 = 5;
 const CELLS: i32 = 8;
 
+static SET: super::exoflame::Variants = super::exoflame::Variants::new(
+    "jaded_amaranthus",
+    [NAME, NAME],
+    COLOUR,
+    MAX_MANA,
+    true,
+    bloom,
+);
+#[cfg(test)]
 static BLOCK: FunctionalBlock = FunctionalBlock::new(ID, NAME, COLOUR, MAX_MANA, true, bloom);
 
 pub struct JadedAmaranthusModule;
 
 impl BotaniaModule for JadedAmaranthusModule {
     fn bindable(&self) -> Option<&'static dyn BindableBlock> {
-        Some(&BLOCK)
+        Some(&SET)
     }
 
     fn wand_hud(&self) -> Option<&'static dyn WandHudBlock> {
-        Some(&BLOCK)
+        Some(&SET)
     }
 
     fn readout(&self, host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<String> {
-        BLOCK.readout(host, level, pos)
+        SET.readout(host, level, pos)
     }
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
-        BLOCK.register(r);
+        SET.register(r);
     }
 }
 

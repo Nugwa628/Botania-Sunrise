@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "weight": 4,
+          "value": "botania:equipment/loonium/armorset/snout_gold"
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "botania:equipment/loonium/armorset/snout_netherite"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

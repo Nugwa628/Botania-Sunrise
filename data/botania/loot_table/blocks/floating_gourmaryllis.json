@@ -1,0 +1,40 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "name": "botania:floating_gourmaryllis",
+          "type": "minecraft:item"
+        }
+      ],
+      "modifier": {
+        "ops": [
+          {
+            "op": "replace",
+            "source": "lastFoods",
+            "target": "lastFoods"
+          },
+          {
+            "op": "replace",
+            "source": "lastFoodCount",
+            "target": "lastFoodCount"
+          },
+          {
+            "op": "replace",
+            "source": "streakLength",
+            "target": "streakLength"
+          }
+        ],
+        "source": "block_entity",
+        "type": "minecraft:copy_custom_data"
+      },
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "botania:blocks/floating_gourmaryllis",
+  "type": "minecraft:block"
+}

@@ -1,0 +1,19 @@
+{
+  "components": {
+    "minecraft:lore": [
+      {
+        "color": "gray",
+        "italic": false,
+        "translate": "block.botania.daybloom_motif.description"
+      }
+    ]
+  },
+  "properties": {},
+  "suspicious_stew_effects": [
+    {
+      "duration": 300,
+      "id": "minecraft:blindness"
+    }
+  ],
+  "template": "minecraft:poppy"
+}

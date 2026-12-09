@@ -1,0 +1,30 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:marimorphosis",
+  "name": "botania.entry.marimorphosis",
+  "pages": [
+    {
+      "text": "botania.page.marimorphosis0.port",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.marimorphosis05",
+      "type": "text"
+    },
+    {
+      "images": [
+        "botania:textures/gui/entries/metamorphic_stones_0.png",
+        "botania:textures/gui/entries/metamorphic_stones_1.png"
+      ],
+      "text": "botania.page.marimorphosis1",
+      "type": "image"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/marimorphosis"
+      ],
+      "text": "botania.page.marimorphosis2",
+      "type": "petal_apothecary"
+    }
+  ]
+}

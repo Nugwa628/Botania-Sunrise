@@ -66,6 +66,26 @@
     ],
     "subtitle": "botania.subtitle.enchanterForm"
   },
+  "entropinnyum_angry": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.generic.extinguish_fire",
+        "volume": 0.2
+      }
+    ],
+    "subtitle": "botania.subtitle.entropinnyumAngry"
+  },
+  "entropinnyum_happy": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.generic.explode",
+        "volume": 0.2
+      }
+    ],
+    "subtitle": "botania.subtitle.entropinnyumHappy"
+  },
   "equip_elementium": {
     "sounds": [
       {
@@ -93,6 +113,15 @@
     ],
     "subtitle": "botania.subtitle.equipManaweave"
   },
+  "labellia": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.book.page_turn"
+      }
+    ],
+    "subtitle": "botania.subtitle.labellia"
+  },
   "lexicon_open": {
     "sounds": [
       "botania:lexiconopen"
@@ -115,6 +144,35 @@
     ],
     "subtitle": "botania.subtitle.manaPoolCraft"
   },
+  "narslimmus_eat_big": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.slime.squish",
+        "pitch": 0.02
+      }
+    ],
+    "subtitle": "botania.subtitle.narslimmusEat"
+  },
+  "narslimmus_eat_small": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.slime.squish_small",
+        "pitch": 0.02
+      }
+    ],
+    "subtitle": "botania.subtitle.narslimmusEat"
+  },
+  "orechid": {
+    "sounds": [
+      {
+        "name": "botania:orechid",
+        "volume": 2
+      }
+    ],
+    "subtitle": "botania.subtitle.orechid"
+  },
   "rune_altar_craft": {
     "sounds": [
       "botania:runealtarcraft"
@@ -126,6 +184,16 @@
       "botania:runealtarstart"
     ],
     "subtitle": "botania.subtitle.runeAltarStart"
+  },
+  "shulk_me_not": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.shulker.death",
+        "pitch": 0.1
+      }
+    ],
+    "subtitle": "botania.subtitle.shulkMeNot"
   },
   "spreader_add_lens": {
     "sounds": [
@@ -201,5 +269,14 @@
       }
     ],
     "subtitle": "botania.subtitle.thermalily"
+  },
+  "tigerseye_pacify": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.creeper.hurt"
+      }
+    ],
+    "subtitle": "botania.subtitle.tigerseyePacify"
   }
 }

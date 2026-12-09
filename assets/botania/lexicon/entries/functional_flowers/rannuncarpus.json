@@ -1,0 +1,22 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:rannuncarpus",
+  "name": "botania.entry.rannuncarpus",
+  "pages": [
+    {
+      "text": "botania.page.rannuncarpus0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.rannuncarpus1",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/rannuncarpus"
+      ],
+      "text": "botania.page.rannuncarpus2",
+      "type": "petal_apothecary"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "category": "functional_flowers",
+  "icon": "botania:orechid",
+  "name": "botania.entry.orechid",
+  "pages": [
+    {
+      "text": "botania.page.orechid0",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/orechid"
+      ],
+      "text": "botania.page.orechid1",
+      "type": "petal_apothecary"
+    }
+  ]
+}

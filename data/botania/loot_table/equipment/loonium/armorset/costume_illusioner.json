@@ -1,0 +1,131 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_helmet",
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:trim": {
+                "material": "minecraft:lapis",
+                "pattern": "minecraft:vex"
+              },
+              "minecraft:dyed_color": 3898306
+            }
+          }
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_chestplate",
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:trim": {
+                "material": "minecraft:lapis",
+                "pattern": "minecraft:vex"
+              },
+              "minecraft:dyed_color": 3898306
+            }
+          }
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_leggings",
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:trim": {
+                "material": "minecraft:lapis",
+                "pattern": "minecraft:vex"
+              },
+              "minecraft:dyed_color": 3898306
+            }
+          }
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bow",
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "#minecraft:on_random_loot",
+            "condition": {
+              "type": "minecraft:random_chance",
+              "chance": 0.3
+            }
+          }
+        }
+      ],
+      "rolls": 1.0,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.9
+      }
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:tipped_arrow",
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 2039587,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:blindness",
+                    "amplifier": 0,
+                    "duration": 100,
+                    "ambient": false,
+                    "show_particles": true,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "rolls": 1.0,
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:entity_type": "minecraft:skeleton"
+            }
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.9
+          }
+        ]
+      }
+    }
+  ]
+}

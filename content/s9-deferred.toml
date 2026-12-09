@@ -17,7 +17,6 @@ recipes = [
   { name = "petal_apothecary/marimorphosis", transform = "copy" },
   { name = "petal_apothecary/medumone", transform = "copy" },
   { name = "petal_apothecary/narslimmus", transform = "copy" },
-  { name = "petal_apothecary/orechid", transform = "copy" },
   { name = "petal_apothecary/orechid_ignem", transform = "copy" },
   { name = "petal_apothecary/pollidisiac", transform = "copy" },
   { name = "petal_apothecary/rafflowsia", transform = "copy" },
@@ -41,7 +40,6 @@ recipes = [
   { name = "mana_infusion/solegnolia_chibi", transform = "copy" },
   { name = "mana_infusion/tangleberrie_chibi", transform = "copy" },
   { name = "mana_infusion/hydroangeas_motif", transform = "copy" },
-  { name = "mana_infusion/grass_seeds", transform = "copy" },
 ]
 
 # Still deferred (§9.2), by the slice that ships the recipe (roadmap.md); `*` stays within one directory.

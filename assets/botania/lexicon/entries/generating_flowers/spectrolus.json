@@ -1,0 +1,26 @@
+{
+  "category": "generating_flowers",
+  "icon": "botania:spectrolus",
+  "name": "botania.entry.spectrolus",
+  "pages": [
+    {
+      "text": "botania.page.spectrolus0",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.spectrolus1",
+      "type": "text"
+    },
+    {
+      "text": "botania.page.spectrolus1.5",
+      "type": "text"
+    },
+    {
+      "recipes": [
+        "botania:petal_apothecary/spectrolus"
+      ],
+      "text": "botania.page.spectrolus2",
+      "type": "petal_apothecary"
+    }
+  ]
+}
