@@ -10,9 +10,9 @@ lang = [
   "botania.page.spectrolus2",
   "botania.entry.dandelifeon", "botania.page.dandelifeon0", "botania.page.dandelifeon1", "botania.page.dandelifeon2",
   "botania.page.dandelifeon3", "botania.page.dandelifeon4", "botania.page.dandelifeon5", "botania.page.dandelifeon6",
-  "botania.page.dandelifeon7", "botania.page.dandelifeon9", "botania.page.dandelifeon10",
+  "botania.page.dandelifeon7", "botania.page.dandelifeon8", "botania.page.dandelifeon9", "botania.page.dandelifeon10",
   "botania.entry.rafflowsia", "botania.page.rafflowsia0", "botania.page.rafflowsia1",
-  "botania.entry.shulk_me_not", "botania.page.shulk_me_not0", "botania.page.shulk_me_not1",
+  "botania.entry.shulk_me_not", "botania.page.shulk_me_not0", "botania.page.shulk_me_not1", "botania.page.shulk_me_not2",
   "botania.entry.bergamute", "botania.page.bergamute0", "botania.page.bergamute2",
   "botania.entry.bubbell", "botania.page.bubbell0", "botania.page.bubbell1",
   "botania.entry.dreadthorne", "botania.page.dreadthorne0", "botania.page.dreadthorne1",
@@ -84,7 +84,6 @@ pages = [
   { type = "petal_apothecary", text = "botania.page.spectrolus2", recipes = ["botania:petal_apothecary/spectrolus"] },
 ]
 
-# The jar's apothecary page waits for `life_essence` (Slice 10).
 [authored."assets/botania/lexicon/entries/generating_flowers/dandelifeon.json"]
 name = "botania.entry.dandelifeon"
 category = "generating_flowers"
@@ -99,6 +98,7 @@ pages = [
   { type = "text", text = "botania.page.dandelifeon6" },
   { type = "text", text = "botania.page.dandelifeon10" },
   { type = "text", text = "botania.page.dandelifeon7" },
+  { type = "petal_apothecary", text = "botania.page.dandelifeon8", recipes = ["botania:petal_apothecary/dandelifeon"] },
   { type = "crafting", text = "botania.page.dandelifeon9", recipes = ["botania:cell_block"] },
 ]
 
@@ -111,7 +111,6 @@ pages = [
   { type = "petal_apothecary", text = "botania.page.rafflowsia1", recipes = ["botania:petal_apothecary/rafflowsia"] },
 ]
 
-# The jar's apothecary page waits for `life_essence` (Slice 10).
 [authored."assets/botania/lexicon/entries/generating_flowers/shulk_me_not.json"]
 name = "botania.entry.shulk_me_not"
 category = "generating_flowers"
@@ -119,6 +118,7 @@ icon = "botania:shulk_me_not"
 pages = [
   { type = "text", text = "botania.page.shulk_me_not0" },
   { type = "text", text = "botania.page.shulk_me_not1" },
+  { type = "petal_apothecary", text = "botania.page.shulk_me_not2", recipes = ["botania:petal_apothecary/shulk_me_not"] },
 ]
 
 [authored."assets/botania/lexicon/entries/functional_flowers/bergamute.json"]
@@ -534,6 +534,14 @@ to = "assets/botania/lexicon/recipes/mana_infusion/solegnolia_chibi.json"
 [[files]]
 from = "data/botania/recipes/mana_infusion/tangleberrie_chibi.json"
 to = "assets/botania/lexicon/recipes/mana_infusion/tangleberrie_chibi.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/dandelifeon.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/dandelifeon.json"
+
+[[files]]
+from = "data/botania/recipes/petal_apothecary/shulk_me_not.json"
+to = "assets/botania/lexicon/recipes/petal_apothecary/shulk_me_not.json"
 
 [[files]]
 from = "data/botania/recipes/cell_block.json"
