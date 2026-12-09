@@ -98,7 +98,7 @@ fn setup_anim(model: &mut ModelPart, age: f32) {
     }
 }
 
-/// One renderer for both pixie types: the Gaia pixie's shader is Slice 10.
+/// One renderer for both pixie types: the jar's `PixieRenderer` ignores the type (the doppleganger shader's uniforms are set but it is never bound).
 struct PixieRenderer {
     model: ModelPart,
 }
