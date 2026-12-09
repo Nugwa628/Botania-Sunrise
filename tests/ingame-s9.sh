@@ -838,16 +838,18 @@ frozen
 step 130
 same "9F11 pool mana unchanged for 60+ ticks: state 0 (none)" "$(field state $AX $AZ)" 0
 bmana $((AX + 1)) $AZ 5000
-step 60
+step 1 # the state holds only until the next 60-tick sample
 check "9F11 pool mana up: increasing" "$(field state $AX $AZ)" "^\(increasing\|2\)$"
-ptp "$AX.5" $Y "$((AZ + 3)).5"; thaw; w 2
+ptp "$AX.5" $Y "$((AZ + 3)).5"; thaw
+for m in 6000 7000 8000 9000; do bmana $((AX + 1)) $AZ $m; w 4; done
 shot s9-manastar-up.png
 frozen
 step 70
 bmana $((AX + 1)) $AZ 100
-step 60
+step 1
 check "9F11 pool mana down: decreasing" "$(field state $AX $AZ)" "^\(decreasing\|1\)$"
 thaw
+for m in 80 60 40 20; do bmana $((AX + 1)) $AZ $m; w 4; done
 shot s9-manastar-down.png
 skip "9F11 visual: red and blue wisps (tests/results/s9-manastar-up.png, s9-manastar-down.png)"
 
@@ -882,24 +884,32 @@ skip "9X3 the hurt-by-target ignore list is not edited (D3): not observable"
 echo "== 9M2, 9X6: Tigerseye pacifies creepers (avoid, no player target) for 70 mana; it cannot reset a swell"
 wipe; creative
 night
-put botania:tigerseye $AX $AZ
-same "9M2 the readout shows capacity 1000 and range 10" "$(field cap $AX $AZ)/$(field range $AX $AZ)" 1000/10
 CREEPER='{PersistenceRequired:1b,Tags:["bt_cr"]}'
-survival
-ptp "$AX.5" $Y "$((AZ + 8)).5"; w 4
-cmd "summon minecraft:creeper $AX.5 $Y $((AZ - 4)).5 $CREEPER"
+creeper_at_player(){ # the player 8 south of the flower's cell, a creeper 4 north of it
+  survival
+  ptp "$AX.5" $Y "$((AZ + 8)).5"; w 4
+  cmd "summon minecraft:creeper $AX.5 $Y $((AZ - 4)).5 $CREEPER"
+}
+creepers(){ entity_count 'type=minecraft:creeper,tag=bt_cr'; }
+creeper_at_player
 for _ in $(seq 1 15); do
   w 20
-  [ "$(entity_count 'type=minecraft:creeper,tag=bt_cr')" = 0 ] && break
+  [ "$(creepers)" = 0 ] && break
 done
-same "9M2 control: with no mana a creeper reaches the player and blows up" "$(entity_count 'type=minecraft:creeper,tag=bt_cr')" 0
+same "9M2 control: with no flower a creeper reaches the player and blows up" "$(creepers)" 0
 float_between "9M2 control: and the blast hurts them (health)" "$(data_value "entity @s Health")" 0 19.5
 creative
 cmd "kill @e[type=!minecraft:player]"; cmd "effect give @s minecraft:instant_health 1 4"; w 30
+wipe; creative; night
+put botania:tigerseye $AX $AZ
+same "9M2 the readout shows capacity 1000 and range 10" "$(field cap $AX $AZ)/$(field range $AX $AZ)" 1000/10
+creeper_at_player
+w 280
+same "9M2 with no mana the flower still clears its target: no blast, and no mark" "$(creepers)/$(data_value "entity @s Health")/$(entity_count "type=minecraft:creeper,$(mob_mark botania:pacified)")" 1/20.0/0
+creative
+cmd "kill @e[type=!minecraft:player]"; w 30
 fmana $AX $AZ 1000
-survival
-ptp "$AX.5" $Y "$((AZ + 8)).5"; w 4
-cmd "summon minecraft:creeper $AX.5 $Y $((AZ - 4)).5 $CREEPER"
+creeper_at_player
 w 20
 same "9M2 a creeper in the box is marked botania:pacified and costs 70" "$(entity_count "type=minecraft:creeper,$(mob_mark botania:pacified)")/$((1000 - $(mana $AX $AZ)))" 1/70
 w 280
@@ -978,6 +988,7 @@ w 320
 same "9O2 in the Overworld nothing happens in 320 ticks, and no mana is spent" "$(nores)/$(($(mana $AX $AZ) + $(mana $AX $((AZ + 4)))))" 0/1000000
 cmd "execute in minecraft:the_nether run tp @s 20 $((Y + 1)) 32"; w 60
 ingame_platform -2 -2 44 44 $AX $((AZ + 12))
+cmd "fill $((AX - 6)) $((Y - 4)) $((AZ - 6)) $((AX + 6)) $((Y - 2)) $((AZ + 6)) minecraft:dirt" # in the flower's range, outside the counted box
 cmd "fill $((AX - 5)) $Y $((AZ - 5)) $((AX + 5)) $((Y + 2)) $((AZ + 5)) minecraft:netherrack"
 pool_at $AX $((AZ + 4)) 1000000
 put botania:orechid_ignem $AX $AZ

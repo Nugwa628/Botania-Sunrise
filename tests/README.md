@@ -420,9 +420,9 @@ so it needs the imported assets of the build under test, and it uses the same wi
 - A flower is read through `/botania info` (`<Name> at [x, y, z]: M/MAX mana, binding ..., <key> <value>, t=N`); `field KEY X Z`
   parses one extra key. The key spellings are the ones the flower lane's readouts are specified to print (`nextColor`,
   `streakLength`, `range`, `radius`, `stateSensitive`, `mode`, `state`, `detectedStructure`, `lootTable`, `bind`); a key
-  that does not match reads empty and its check FAILs, which s9-gamerun settles. A flower is filled with
+  that does not match reads empty and its check FAILs. A flower is filled with
   `data merge block x y z {mana:N}` (`fmana`), a pool with `bt mana`.
-- Everything timed runs under `tick freeze` and `step N`, so the Entropinnyum meal (6 500, or 3 for an unethical TNT), the
+- Everything timed runs under `tick freeze` and `step N` (which waits for the game clock), so the Entropinnyum meal (6 500), the
   Narslimmus meal (1 200 x 2^min(size, 4)), the Spectrolus colour cycle, the Dandelifeon's 10-tick generations and the Rafflowsia
   streak table (2 000, 2 100, 2 200, 2 300, each flower paid once) are exact. A slime counts only when it has the
   `botania:narslimmus_natural` tag: summoned slimes are ignored, and one case waits for a natural spawn in a slime chunk found
@@ -431,14 +431,15 @@ so it needs the imported assets of the build under test, and it uses the same wi
   count, that stone and deepslate each give their own ores, and that coal is the commonest, never an exact mix. The Ignem runs in
   the Nether (and does nothing in the Overworld); the Marimorphosis runs in a filled forest and plains to see its biome bonus (11,
   so about 61 % of the stone is the biome's own).
-- The Loonium is run in a placed desert pyramid: the structure and loot table are read from the readout, the spawned mob must carry
-  the drop mark, the team, the config's effects and `multiply_base` 2.0 on max health (3 x the base), and one kill must drop the
-  one loot stack. At most 10 mobs may stand within 9 blocks. The spawn rolls the pyramid's loot, so a skeleton's bow can be the
-  drop (about 3 %): a rerun settles a flake.
+- The Loonium spawns from `botania:default` in the flat arena, then phase 3 opens a fresh overworld (seed 1), finds a generated
+  desert pyramid and runs it on the pyramid's floor: the structure and loot table are read from the readout, the spawned mob must
+  carry the drop mark, the team, the config's effects (an undead mob takes no regeneration) and `multiply_base` 2.0 on max health
+  (3 x the base), and one kill must drop the one loot stack. The later mobs are given `NoAI` as they appear, so the cap of 10 is
+  exact. The spawn rolls the pyramid's loot, so a skeleton's bow can be the drop (about 3 %): a rerun settles a flake.
 - Wand-driven cases (Pollidisiac modes, Rannuncarpus `stateSensitive`, Spectranthemum bind) use the shared helpers. The Shulk Me Not
   driver hurts a shulker `by` a levitated zombie so it takes the zombie as target; if the engine ignores `damage ... by`, 9E6
   FAILs instead of SKIPping.
-- Engine gaps are asserted, not hidden: 9X6 (Tigerseye cannot reset a swell, `docs/issues/creeper-swell.md`), 9X7 (no vibration
+- Engine gaps are asserted, not hidden: 9X2 (a piston duper's TNT pays 6 500, `docs/issues/moving-piston-data.md`), 9X6 (Tigerseye cannot reset a swell, `docs/issues/creeper-swell.md`), 9X7 (no vibration
   occlusion, `docs/issues/vibration-occlusion.md`), 9X8 (the enderman's teleport host and level,
   `docs/issues/ender-teleport-host.md`) and 9X9 (the pot's own content table, `docs/issues/potted-content.md`). When the engine
   gains one, its check FAILs and the row moves to **Same**.
@@ -447,15 +448,16 @@ so it needs the imported assets of the build under test, and it uses the same wi
 - The earlier suites flip with this slice: `ingame-s6.sh` (6C1 117 catalyst and 13 plain infusions ship, 6X2 only the 5 quartz
   deconstructs stay deferred, with the 10 Petite, motif and Pasture Seeds infusions known) and `ingame-s8.sh` (8D1's deferred loop
   lists only those 5). `ingame-s3.sh`'s manifest sweep has no case for `ORECHID` lines: it counts the 27 ore recipes as covered
-  here by 9D1 once `s9-integrate` adds that branch.
+  here by 9D1.
 
 Visual rows record `SKIP` after saving frames to `tests/results/` (the pixel checks catch only gross failures; `drawn_diff` counts
 the pixels that differ inside a box of the frame).
 
 - `s9-bergamute.png` (note particles, 9F10); `s9-manastar-up.png`, `s9-manastar-down.png` (9F11)
-- `s9-floating-empty.png`, `s9-floating-a.png`, `s9-floating-b.png` (the island's bobbing, 9V2)
+- `s9-floating-empty.png`, `s9-floating-a.png`, `s9-floating-b.png` (the island's bobbing, 9V2); `s9-floating-all-1.png`,
+  `-2.png` (all 68); `s9-floating-islands.png` (the ten island types)
+- `s9-potted-all-1.png`, `-2.png` (all 87 pots, 9V3); `s9-dandelifeon.png` (cells, 9E4); `s9-bubbell.png` (the dry sphere, 9F1)
 - `s9-book-<category>-<entry>-0.png` to `-3.png`: each new entry's first four spreads (9L1)
 
-Not covered: the Dandelifeon's, Orechid's and Loonium's particle effects, the Bubbell's bubble rendering, the pot's model for
-each flower, the Spectrolus's coloured sparkles, the Rafflowsia's spit particles, the Tangleberrie and Jiyuulia particle rings,
+Not covered: the Dandelifeon's, Orechid's and Loonium's particle effects, the Bubbell's bubble rendering, the Spectrolus's coloured sparkles, the Rafflowsia's spit particles, the Tangleberrie and Jiyuulia particle rings,
 and the Lexica page layout beyond its first four spreads.
