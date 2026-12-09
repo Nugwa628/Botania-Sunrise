@@ -603,7 +603,9 @@ same "10B1 which lands in the pool" "$(mana $((SX + 4)) $BZ)" 640
 bmana $((SX + 4)) $BZ 1000000
 bmana $SX $BZ 7000
 same "10B1 7000 is clamped to the 6400 capacity" "$(mana $SX $BZ)" 6400
-skip "10B1 colour 0x20FF20, loss 120 / 20.0 and motion 2.0 are not read in game"
+ptp "$SX.5" $Y "$((BZ + 4)).5"; w 4; c look-at "$SX.5" "$Y.5" "$BZ.5" >/dev/null 2>&1; w 4
+hud; shot s10-gaia-spreader.png; hud
+skip "10B1 colour 0x20FF20, loss 120 / 20.0 and motion 2.0 are not read in game; the model is in tests/results/s10-gaia-spreader.png"
 echo "== 10B2: the Gaia pylon: enchanting power 15, lit beside a portal core"
 offer(){ # sets OFFER to the third level cost the table at ETX ETZ offers a diamond sword
   OFFER=
@@ -694,6 +696,8 @@ empty_hand
 click_top $BX $BZ sneak
 click_top $((BX + 2)) $BZ sneak
 click_top $((BX + 2)) $((BZ + 2)) sneak
+ptp "$((BX + 1)).5" $Y "$((BZ + 6)).5"; w 4; c look-at "$((BX + 1)).5" "$Y.5" "$((BZ + 1)).5" >/dev/null 2>&1; w 8
+hud; shot s10-loki-cursors.png; hud
 hold minecraft:cobblestone 20
 M0=$(tab_mana 7); N0=$(inv_count minecraft:cobblestone)
 click_top $BX $BZ sneak
@@ -718,6 +722,19 @@ same "10K5 20 weapons cost 3000 mana" "$((M0 - $(tab_mana 8)))" 3000
 ZH=$(hpof 'type=minecraft:zombie,tag=bt_z')
 same "10K5 the zombie fell to the weapons (20 damage: dead or gone)" "$([ "$ZH" = 0 ] || [ "$ZH" = absent ] && echo down || echo "alive $ZH")" down
 same "10K5 and the power-3 explosion left the ground whole (ExplosionInteraction None)" "$(cell_is $BX $((Y - 1)) $((BZ - 8)) minecraft:dirt)" 1
+tablet 8; hold botania:king_key; w 6
+c look 180 0 >/dev/null; w 3
+c mouse right down >/dev/null; w 30
+cmd "tp @s $BX.5 $Y $((BZ - 10)).5 0 -25"; w 6
+hud; shot s10-babylon-weapons.png; hud
+GOLD=$(python3 -c '
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+print(sum(1 for r, g, b in im.getdata() if r > 210 and 150 < g < 235 and b < 120))' "tests/results/s10-babylon-weapons.png" 2>/dev/null || echo 0)
+check "10K5 the charging weapons are drawn (gold weapon and rune pixels in the frame: $GOLD)" "$([ "${GOLD:-0}" -gt 1500 ] && echo drawn || echo "blank $GOLD")" "drawn"
+c mouse right up >/dev/null; w 10
+quiet; cmd "kill @e[type=botania:babylon_weapon]"
 echo "== 10K6: the Eye of the Flügel binds a block and teleports for distance x 10 mana"
 wipe; fighter
 tablet 8
@@ -906,7 +923,13 @@ wear terrasteel
 slot_set 2 "botania:terrasteel_chestplate[minecraft:damage=100]"
 cmd "item replace entity @s armor.chest with botania:terrasteel_chestplate[minecraft:damage=100]"; tablet 8 100000; w 200
 between "10A1 a worn piece repairs from the inventory tablet (damage left of 100)" "$(slot_damage 102)" 0 99
-skip "10A1 render: TerrasteelArmorModel (tests/results/s10-terrasteel.png is not taken: no third-person view)"
+wipe; creative
+cmd "summon minecraft:armor_stand $BX.5 $Y $((BZ - 6)).5 {ShowArms:1b}"; w 3
+for e in head:helmet chest:chestplate legs:leggings feet:boots; do cmd "item replace entity @e[type=minecraft:armor_stand,limit=1] armor.${e%%:*} with botania:terrasteel_${e#*:}"; done
+cmd "item replace entity @e[type=minecraft:armor_stand,limit=1] weapon.mainhand with botania:terra_sword"; w 4
+ptp "$BX.5" $Y "$((BZ - 2)).5"; w 4; c look-at "$BX.5" "$((Y + 1)).2" "$((BZ - 6)).5" >/dev/null 2>&1; w 6
+hud; shot s10-terrasteel.png; hud
+skip "10A1 visual: TerrasteelArmorModel on an armour stand (tests/results/s10-terrasteel.png)"
 echo "== 10A2: the set bonus: 20 % discount, regeneration, 10 mana every 10 ticks to mana items"
 wipe; cmd "difficulty easy"; fighter
 tablet 8

@@ -36,6 +36,8 @@ pub const LIFETIME: i32 = 200;
 const SWEEP_MARGIN: f64 = 2.0;
 /// `ProjectileUtil.getEntityHitResult`'s grow of an entity's box.
 const HIT_MARGIN: f64 = 0.3;
+/// Upstream is `sized(0, 0)`; the engine never draws an entity with a zero box (checked in game), so give it one.
+const BOX_SIZE: f64 = 1.0;
 const CHARGE_SOUND_ODDS: i32 = 20;
 const WISP_SIZE: f32 = 0.3;
 /// `hurtTime` runs 10 to 0 while the damage cooldown runs 20 to 10, so one reads the other.
@@ -399,9 +401,7 @@ impl EntityPart for WeaponPart {
             state.charging = charging_now;
         }
         let step = phase(state.charging, state.live_ticks, state.delay);
-        let centre = weapon
-            .dimensions(&*host)
-            .map_or(pos, |[_, height]| [pos[0], pos[1] + height / 2.0, pos[2]]);
+        let centre = pos; // upstream's box is 0 high, so its centre is the position
         let mut motion = velocity;
         match step {
             Phase::Charging => {
@@ -493,8 +493,8 @@ pub fn register(r: &mut dyn Registrar) {
     if let Ok(ty) = r.declare_general_entity(
         "babylon_weapon",
         GeneralEntityCategory::Misc,
-        0.0,
-        0.0,
+        BOX_SIZE,
+        BOX_SIZE,
         None,
         GeneralSavePolicy::Save,
         false,
