@@ -1898,4 +1898,78 @@ mod tests {
         assert!(line.starts_with("Elven Mana Spreader at"), "{line}");
         assert!(line.ends_with("variant elven, lens none, t=1"), "{line}");
     }
+
+    #[test]
+    fn the_gaia_spreader_is_a_variant_of_its_block() {
+        assert_eq!(GAIA_ID, "botania:gaia_spreader");
+        let gaia = SpreaderVariant::Gaia;
+        assert_eq!(SpreaderVariant::from_block_id(GAIA_ID), Some(gaia));
+        assert_eq!(gaia.block_id(), GAIA_ID);
+        assert_eq!(gaia.name(), "Gaia Mana Spreader");
+        assert_eq!(gaia.word(), "gaia");
+        assert_eq!(gaia.hud_colour(), 0x00_FF00);
+        assert_eq!(gaia.capacity(), 6_400);
+    }
+
+    #[test]
+    fn the_gaia_burst_is_640_mana_at_motion_two() {
+        let gaia = variant_props(SpreaderVariant::Gaia);
+        assert_eq!((gaia.mana, gaia.pre_loss), (640, 120));
+        assert_eq!((gaia.loss, gaia.gravity, gaia.motion), (20.0, 0.0, 2.0));
+        assert_eq!(gaia.color, 0x20_FF20);
+    }
+
+    #[test]
+    fn lenses_scale_the_gaia_burst_from_its_own_base() {
+        assert_eq!(
+            burst_props(SpreaderVariant::Gaia, None),
+            variant_props(SpreaderVariant::Gaia)
+        );
+        let velocity = burst_props(SpreaderVariant::Gaia, Some(LensKind::Velocity));
+        assert_eq!(velocity.motion, 4.0);
+        let potency = burst_props(SpreaderVariant::Gaia, Some(LensKind::Potency));
+        assert_eq!(potency.mana, 1_280);
+    }
+
+    #[test]
+    fn a_gaia_spreader_gates_like_a_mana_spreader() {
+        use SpreaderVariant::{Gaia, Mana};
+        for (powered, last) in [(false, false), (false, true), (true, false), (true, true)] {
+            assert_eq!(
+                shoots(Gaia, powered, last),
+                shoots(Mana, powered, last),
+                "{powered} {last}"
+            );
+        }
+        let spreader = SpreaderBlock::new(read(&Compound::new()), Gaia);
+        assert!(fire_gate(Gaia, true, Some(&spreader)));
+        assert!(!fire_gate(Gaia, true, None));
+    }
+
+    #[test]
+    fn the_gaia_spreader_holds_6400_mana_and_the_others_1000() {
+        assert_eq!(runtime::SPREADER_CAPACITY, 1000);
+        let nbt = compound(vec![(KEY_MANA, Tag::Int(9_000))]);
+        assert_eq!(read_for(&nbt, SpreaderVariant::Gaia).spreader.mana, 6_400);
+        assert_eq!(
+            read_for(&nbt, SpreaderVariant::Gaia).spreader.capacity,
+            6_400
+        );
+        assert_eq!(read_for(&nbt, SpreaderVariant::Elven).spreader.mana, 1_000);
+        assert_eq!(read(&nbt).spreader.mana, 1_000);
+    }
+
+    #[test]
+    fn a_gaia_spreader_reads_its_variant_in_the_info_line() {
+        let nbt = aim_fields([0, 1, 0]);
+        let line = readout_line(
+            &read_for(&nbt, SpreaderVariant::Gaia),
+            SpreaderVariant::Gaia,
+            [0, 64, 0],
+            None,
+            1,
+        );
+        assert!(line.starts_with("Gaia Mana Spreader at"), "{line}");
+        assert!(line.ends_with("variant gaia, lens none, t=1"), "{line}");
+    }
 }

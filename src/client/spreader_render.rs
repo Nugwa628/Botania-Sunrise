@@ -480,4 +480,28 @@ mod tests {
     fn padding_turns_down_then_about_up() {
         assert_eq!(PADDING_TURNS, [(EAST, -90.0), (UP, 180.0)]);
     }
+
+    #[test]
+    fn the_gaia_spreader_draws_the_gaia_core_and_scaffolding() {
+        assert_eq!(
+            core_model_id(SpreaderVariant::Gaia),
+            "botania:block/gaia_spreader_core"
+        );
+        assert_eq!(
+            scaffolding_model_id(SpreaderVariant::Gaia),
+            "botania:block/gaia_spreader_scaffolding"
+        );
+        assert_eq!(variant_slot(SpreaderVariant::Gaia), 3);
+        assert_eq!(scaffolding_slot(SpreaderVariant::Gaia), 2);
+        assert!(variant_slot(SpreaderVariant::Gaia) < Models::default().cores.len());
+        assert!(scaffolding_slot(SpreaderVariant::Gaia) < Models::default().scaffolding.len());
+    }
+
+    #[test]
+    fn the_gaia_block_id_is_a_spreader_variant() {
+        assert_eq!(
+            SpreaderVariant::from_block_id(spreader::GAIA_ID),
+            Some(SpreaderVariant::Gaia)
+        );
+    }
 }
