@@ -55,9 +55,9 @@ w(){ c wait "$1" >/dev/null; }
 hand(){ cmd "item replace entity @s weapon.mainhand with $1 ${2:-1}"; w 3; c select 1 >/dev/null; }
 
 # ---- The game.
-launch(){ # fresh|again: fresh also sets the world's rules; again reopens the saved world and ticks as soon as it can
-  cargo sunrise-mod run --resources "$RESOURCES" -- --control "${WINDOW_ARGS[@]}" --control-socket "$SOCK" --game-dir "$GAME_DIR" \
-    --world "$WORLD" --creative --test-terrain --render-distance 4 > "$GAMELOG" 2>&1 &
+launch(){ # fresh|again: fresh also sets the world's rules; again reopens the saved world and ticks as soon as it can; LAUNCH_DIR builds another checkout
+  (cd "${LAUNCH_DIR:-$PWD}" && exec cargo sunrise-mod run --resources "$RESOURCES" -- --control "${WINDOW_ARGS[@]}" --control-socket "$SOCK" --game-dir "$GAME_DIR" \
+    --world "$WORLD" --creative --test-terrain --render-distance 4) > "$GAMELOG" 2>&1 &
   GAME_PID=$!
   for _ in $(seq 1 150); do c hello >/dev/null 2>&1 && break; sleep 2; done
   c --timeout 180 wait-ready >/dev/null || { echo "FAIL SETUP the game did not start; see $GAMELOG"; exit 1; }
@@ -114,7 +114,7 @@ parse(){ # KEY TEXT: mana cap burn aim flight receiver binding rotation outputti
               case $r in *none) echo none ;; *\[*\]) echo "$r" | tr -cd '0-9,-' ;; esac ;;
     filter)   echo "$text" | grep -oE '[ ,]filter [0-9]+' | head -1 | grep -oE '[0-9]+$' ;;
     facing)   echo "$text" | grep -oiE '[ ,]facing (north|south|east|west|up|down)' | head -1 | grep -oiE '[a-z]+$' | tr '[:upper:]' '[:lower:]' ;;
-    variant)  echo "$text" | grep -oE '[ ,]variant (mana|redstone|elven)' | head -1 | grep -oE '[a-z]+$' ;;
+    variant)  echo "$text" | grep -oE '[ ,]variant (mana|redstone|elven|gaia)' | head -1 | grep -oE '[a-z]+$' ;;
     state)    echo "$text" | grep -oiE '[ ,]state [a-z0-9_]+' | head -1 | sed -E 's/^.state //' | tr '[:upper:]' '[:lower:]' ;;
     lastFlowers) echo "$text" | sed -nE 's/.*lastFlowers[ =:]+\[([^]]*)\].*/\1/p' | head -1 | sed -E 's/, */,/g; s/^ +| +$//g' ;;
     bind)     r=$(echo "$text" | grep -oE '[ ,]bind[ =:]*(\[[^]]*\]|none)' | head -1)
@@ -843,6 +843,52 @@ import json, sys
 v = str(json.load(sys.stdin).get("block", "")).strip()
 if v and v != ".":
     print(int(v[0], 16))' 2>/dev/null
+}
+
+# ---- Shared by the slice-10+ suites: readouts of held items and mobs, boss bars, UUIDs, frames.
+kv(){ # KEY TEXT: the value after `KEY ` (or `KEY=`, `KEY:`) in a readout, up to the next comma; a [bracketed] value whole; nothing when absent
+  echo "$2" | grep -oE "(^|[ ,(:\"])$1[ =:]+(\[[^]]*\]|[^,;\"]+)" | head -1 | sed -E "s/^[ ,(:\"]?$1[ =:]+//; s/ +\$//"
+}
+self_info(){ bt info; } # `/botania info` as the player: the held relic, Terra Shatterer or helmet, else the Guardian within 32 blocks
+uuid_of(){ # SELECTOR: the hyphenated UUID of the one entity it names
+  say "data get entity $1 UUID" | python3 -c '
+import json, re, sys
+chat = " ".join(str(x) for x in json.load(sys.stdin).get("chat", []))
+m = re.search(r"\[I;\s*(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+)\s*\]", chat)
+if m:
+    h = "".join("%08x" % (int(g) & 0xFFFFFFFF) for g in m.groups())
+    print("-".join((h[:8], h[8:12], h[12:16], h[16:20], h[20:])))' 2>/dev/null
+}
+bar_num(){ # ID WHAT: `bossbar get ID WHAT` (value, max, players) as a number; nothing when the bar does not exist
+  say "bossbar get $1 $2" | python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)
+chat = " ".join(str(x) for x in d.get("chat", []))
+if d.get("success") is False or "No bossbar" in chat or "Unknown" in chat:
+    sys.exit(0)
+if isinstance(d.get("result"), int):
+    print(d["result"])
+else:
+    m = re.search(r"(\d+)", chat)
+    if m:
+        print(m.group(1))' 2>/dev/null
+}
+bar_count(){ say "bossbar list" | grep -oF "$1" | wc -l; } # NAME: how many custom boss bars carry that display name
+drawn_diff(){ # LABEL SHOT REF "BOX" MIN: over MIN pixels of BOX (fractions of the frame) differ between the two shots
+  local box n
+  read -ra box <<< "$4"
+  n=$(python3 - "tests/results/$2" "tests/results/$3" "${box[@]}" <<'PY' 2>/dev/null || echo NaN
+import sys
+from PIL import Image
+a = Image.open(sys.argv[1]).convert("RGB"); b = Image.open(sys.argv[2]).convert("RGB")
+w, h = a.size
+fx0, fy0, fx1, fy1 = (float(v) for v in sys.argv[3:7])
+pa, pb = a.load(), b.load()
+print(sum(1 for y in range(int(h * fy0), int(h * fy1)) for x in range(int(w * fx0), int(w * fx1))
+          if sum(abs(i - j) for i, j in zip(pa[x, y], pb[x, y])) > 48))
+PY
+)
+  if isnum "$n" && [ "$n" -gt "$5" ]; then ok "$1 ($n px differ)"; else no "$1" "got $n px, want over $5"; fi
 }
 
 # ---- The report.

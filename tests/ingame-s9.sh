@@ -88,22 +88,6 @@ vantage(){ # X YY Z LX LY LZ: stand on a glass block under X YY Z and look at LX
 }
 frame(){ hud; shot "$1"; hud; } # FILENAME: a frame without the HUD
 tagged(){ set_at "$1" $AX $AZ; same "9D1 ${1#*:} is in #$2" "$(cell_is $AX $Y $AZ "#$2")" 1; } # BLOCK TAG
-drawn_diff(){ # LABEL SHOT REF "BOX" MIN: over MIN pixels of BOX (fractions of the frame) differ between the two shots
-  local box n
-  read -ra box <<< "$4"
-  n=$(python3 - "tests/results/$2" "tests/results/$3" "${box[@]}" <<'PY' 2>/dev/null || echo NaN
-import sys
-from PIL import Image
-a = Image.open(sys.argv[1]).convert("RGB"); b = Image.open(sys.argv[2]).convert("RGB")
-w, h = a.size
-fx0, fy0, fx1, fy1 = (float(v) for v in sys.argv[3:7])
-pa, pb = a.load(), b.load()
-print(sum(1 for y in range(int(h * fy0), int(h * fy1)) for x in range(int(w * fx0), int(w * fx1))
-          if sum(abs(i - j) for i, j in zip(pa[x, y], pb[x, y])) > 48))
-PY
-)
-  if isnum "$n" && [ "$n" -gt "$5" ]; then ok "$1 ($n px differ)"; else no "$1" "got $n px, want over $5"; fi
-}
 
 launch fresh
 ingame_platform -2 -2 44 44 $AX $((AZ + 12))
@@ -1223,9 +1207,9 @@ click_top $AX $AZ
 check "9X10 a right-click with Pasture Seeds leaves dirt as dirt" "$(block_state $AX $Y $AZ)" "minecraft:dirt"
 creative
 
-echo "== 9X1: Dandelifeon and Shulk Me Not have no recipe until life_essence (Slice 10)"
-same "9X1 no apothecary recipe for the Dandelifeon or Shulk Me Not" "$(recipe_known botania:petal_apothecary/dandelifeon)/$(recipe_known botania:petal_apothecary/shulk_me_not)" no/no
-same "9X1 and no shipped recipe makes either" "$(makes botania:dandelifeon)/$(makes botania:shulk_me_not)" 0/0
+echo "== 9X1: Dandelifeon and Shulk Me Not got their apothecary recipes with life_essence (Slice 10)"
+same "9X1 the Dandelifeon and Shulk Me Not apothecary recipes are known" "$(recipe_known botania:petal_apothecary/dandelifeon)/$(recipe_known botania:petal_apothecary/shulk_me_not)" yes/yes
+same "9X1 and exactly one shipped recipe makes each" "$(makes botania:dandelifeon)/$(makes botania:shulk_me_not)" 1/1
 skip "9X4 Loonium applies its config nbt after finalizeSpawn (D4): not observable"
 
 # ---- The Lexica -----------------------------------------------------------------------------------------------------------
@@ -1247,7 +1231,7 @@ for e in functional_flowers/orechid_gog misc/flower_speed generating_flowers/ore
   if [ ! -f "$ENTRIES/$e.json" ]; then ok "9L1 the book leaves out $e (no Garden of Glass, no flower speed yet)"; else no "9L1 the book leaves out $e" "it ships"; fi
 done
 for e in dandelifeon shulk_me_not; do
-  nocheck "9L1 the $e page has no apothecary recipe until life_essence (9X1)" "$(cat "$ENTRIES/generating_flowers/$e.json" 2>/dev/null)" "petal_apothecary"
+  check "9L1 the $e page has its apothecary recipe page (9X1, Slice 10)" "$(cat "$ENTRIES/generating_flowers/$e.json" 2>/dev/null)" "petal_apothecary"
 done
 nocheck "9L1 no book file was skipped at load" "$(grep -F '[botania] lexicon:' "$GAMELOG")" "skipped"
 for e in "${BOOK9[@]}"; do
