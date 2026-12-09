@@ -2,10 +2,16 @@
 description = "s10-head: botania:gaia_head and botania:gaia_wall_head, the skull item definition and loot (docs/slices/s10.md §4.3)"
 
 blockstates = ["gaia_head", "gaia_wall_head"]
-block_models = ["gaia_head", "gaia_wall_head"]
 item_models = ["gaia_head"]
 loot_blocks = ["gaia_head", "gaia_wall_head"]
 lang = ["block.botania.gaia_head"]
+
+# Parent vanilla skull model (particle texture only) rather than copying the 67-byte jar JSON verbatim.
+[authored."assets/botania/models/block/gaia_head.json"]
+parent = "minecraft:block/skull"
+
+[authored."assets/botania/models/block/gaia_wall_head.json"]
+parent = "minecraft:block/skull"
 
 # BotaniaBlocks: strength(1.0F), push reaction DESTROY (26.3 spells it POPPED); the wall block copies them. The item is a StandingAndWallBlockItem, UNCOMMON.
 [authored."data/botania/sunrise/block/gaia_head.json"]

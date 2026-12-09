@@ -46,7 +46,8 @@ names; a name may be a table `{ name = "...", transform = "..." }` instead.
 | `items` | none | `assets/botania/items/N.json` | 26.3 item definition: `{"model": {"type": "minecraft:model", "model": "botania:item/N"}}` |
 | `floating_item_models` | `assets/botania/models/block/N.json` + `mini_island.json` | `assets/botania/models/item/floating_N.json` | composed static item model combining the jar's flower + mini-island geometry |
 | `loot_blocks` | `data/botania/loot_tables/blocks/N.json` | `data/botania/loot_table/blocks/N.json` | re-spelled (below); `copy` keeps the jar's JSON |
-| `loot_tables` | `data/botania/loot_tables/N.json` | `data/botania/loot_table/N.json` | re-spelled (below); `copy` keeps the jar's JSON |
+| `loot_tables` | `data/botania/loot_tables/N.json` | `data/botania/loot_table/N.json` | re-spelled (below); `copy` keeps the jar's JSON; `strip_custom` removes custom `botania:` conditions/functions and deferred Slice 13 Guardian II pools |
+| `[[jukebox_songs]]` | jar `sounds.json` event + `.ogg` | `data/botania/jukebox_song/N.json`, merged `sounds.json` + `.ogg` | computes duration from `.ogg` and writes 26.3 `jukebox_song` JSON |
 | `recipes` | `data/botania/recipes/N.json` | `data/botania/recipe/N.json` | re-spelled (below); `gog_base` unwraps `botania:gog_alternation`'s `base` and re-spells it; `copy` keeps the jar's JSON; `copy_respell` keeps custom recipe JSON while re-spelling renamed 1.20 item ids (`minecraft:grass` → `minecraft:short_grass`) |
 | `lang` | keys of `assets/botania/lang/en_us.json` | merged into `assets/botania/lang/en_us.json` | the jar's value |
 | `[lang_authored]` | none | merged into the same file | `"key" = "value"` written here |
