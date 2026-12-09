@@ -410,6 +410,7 @@ mod tests {
             ticks_left: 9,
             payload: 160,
             arrival: 160,
+            ..Spreader::default()
         }));
         for (name, tag) in spreader::aim_fields([0, 0, 1]).iter() {
             aimed.insert(name.clone(), tag.clone());

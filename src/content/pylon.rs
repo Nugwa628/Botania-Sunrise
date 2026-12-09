@@ -15,9 +15,12 @@ use crate::state::{self, compound, key, whole_number};
 pub const ID: &str = "botania:mana_pylon";
 /// `BotaniaBlocks.naturaPylon`.
 pub const NATURA_ID: &str = "botania:natura_pylon";
+/// `BotaniaBlocks.gaiaPylon`.
+pub const GAIA_ID: &str = "botania:gaia_pylon";
 const TYPE: &str = "mana_pylon";
 const NAME: &str = "Mana Pylon";
 const NATURA_NAME: &str = "Natura Pylon";
+const GAIA_NAME: &str = "Gaia Pylon";
 /// `PylonBlock$Variant.MANA.getTargetBlock()`, the block an activated pylon glows toward (formed by the s6-enchanter lane).
 pub const ENCHANTER_ID: &str = "botania:enchanter";
 
@@ -25,26 +28,32 @@ pub const ENCHANTER_ID: &str = "botania:enchanter";
 pub const ENCHANT_POWER: f32 = 8.0;
 /// `PylonBlock$Variant.NATURA.enchantPowerBonus`: fifteen bookshelves.
 pub const NATURA_ENCHANT_POWER: f32 = 15.0;
+/// `PylonBlock$Variant.GAIA.enchantPowerBonus`: fifteen bookshelves.
+pub const GAIA_ENCHANT_POWER: f32 = 15.0;
 /// `PylonBlock$Variant.MANA`'s `r`, `g`, `b`: the idle sparkles' colour.
 const MANA_COLOUR: [f32; 3] = [0.5, 0.5, 1.0];
 /// `PylonBlock$Variant.NATURA`'s `r`, `g`, `b`.
 const NATURA_COLOUR: [f32; 3] = [0.5, 1.0, 0.5];
+/// `PylonBlock$Variant.GAIA`'s `r`, `g`, `b`.
+const GAIA_COLOUR: [f32; 3] = [1.0, 0.5, 1.0];
 
-/// `PylonBlock$Variant` (s8.md §3.1).
+/// `PylonBlock$Variant` (s8.md §3.1, s10.md §4.2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PylonVariant {
     Mana,
     Natura,
+    Gaia,
 }
 
 impl PylonVariant {
-    pub const ALL: [Self; 2] = [Self::Mana, Self::Natura];
+    pub const ALL: [Self; 3] = [Self::Mana, Self::Natura, Self::Gaia];
 
     #[must_use]
     pub fn from_block_id(id: &str) -> Option<Self> {
         match id {
             ID => Some(Self::Mana),
             NATURA_ID => Some(Self::Natura),
+            GAIA_ID => Some(Self::Gaia),
             _ => None,
         }
     }
@@ -54,6 +63,7 @@ impl PylonVariant {
         match self {
             Self::Mana => ID,
             Self::Natura => NATURA_ID,
+            Self::Gaia => GAIA_ID,
         }
     }
 
@@ -62,6 +72,7 @@ impl PylonVariant {
         match self {
             Self::Mana => NAME,
             Self::Natura => NATURA_NAME,
+            Self::Gaia => GAIA_NAME,
         }
     }
 
@@ -70,6 +81,7 @@ impl PylonVariant {
         match self {
             Self::Mana => ENCHANT_POWER,
             Self::Natura => NATURA_ENCHANT_POWER,
+            Self::Gaia => GAIA_ENCHANT_POWER,
         }
     }
 
@@ -78,6 +90,7 @@ impl PylonVariant {
         match self {
             Self::Mana => MANA_COLOUR,
             Self::Natura => NATURA_COLOUR,
+            Self::Gaia => GAIA_COLOUR,
         }
     }
 
@@ -86,7 +99,7 @@ impl PylonVariant {
     pub const fn target(self) -> &'static str {
         match self {
             Self::Mana => ENCHANTER_ID,
-            Self::Natura => portal::ID,
+            Self::Natura | Self::Gaia => portal::ID,
         }
     }
 }
@@ -402,7 +415,7 @@ pub fn stays_lit(
 ) -> bool {
     center_block == Some(variant.target())
         && match variant {
-            PylonVariant::Mana => true,
+            PylonVariant::Mana | PylonVariant::Gaia => true,
             PylonVariant::Natura => gateway_open && pool_below,
         }
 }
@@ -424,7 +437,10 @@ impl BotaniaModule for PylonModule {
             let block = r.block_key(variant.block_id());
             r.block_part(block, PylonPower(variant));
         }
-        let ty = r.block_entity_type(TYPE).blocks(&[ID, NATURA_ID]).build();
+        let ty = r
+            .block_entity_type(TYPE)
+            .blocks(&[ID, NATURA_ID, GAIA_ID])
+            .build();
         let _ = r.block_entity_part(&ty, PylonPart);
     }
 
@@ -482,7 +498,7 @@ impl BlockEntityPart for PylonPart {
                 return;
             }
             match variant {
-                PylonVariant::Mana => {
+                PylonVariant::Mana | PylonVariant::Gaia => {
                     if let Some(colour) = block_id(&*host, level, below).and_then(flower_colour) {
                         fx = activated_fx(pos, center, colour, math_random() < 0.25, math_random);
                     }
@@ -737,19 +753,32 @@ mod tests {
 
     #[test]
     fn each_variant_has_its_own_power_colour_name_and_target() {
-        let [mana, natura] = PylonVariant::ALL;
-        assert_eq!((mana.enchant_power(), natura.enchant_power()), (8.0, 15.0));
+        let [mana, natura, gaia] = PylonVariant::ALL;
+        assert_eq!(
+            (
+                mana.enchant_power(),
+                natura.enchant_power(),
+                gaia.enchant_power()
+            ),
+            (8.0, 15.0, 15.0)
+        );
         assert_eq!(natura.colour(), [0.5, 1.0, 0.5]);
+        assert_eq!(gaia.colour(), [1.0, 0.5, 1.0]);
         assert_eq!(natura.name(), "Natura Pylon");
+        assert_eq!(gaia.name(), "Gaia Pylon");
         assert_eq!(mana.target(), "botania:enchanter");
         assert_eq!(natura.target(), "botania:alfheim_portal");
+        assert_eq!(gaia.target(), "botania:alfheim_portal");
         for variant in PylonVariant::ALL {
             assert_eq!(
                 PylonVariant::from_block_id(variant.block_id()),
                 Some(variant)
             );
         }
-        assert_eq!(PylonVariant::from_block_id("botania:gaia_pylon"), None);
+        assert_eq!(
+            PylonVariant::from_block_id("botania:gaia_pylon"),
+            Some(PylonVariant::Gaia)
+        );
     }
 
     #[test]

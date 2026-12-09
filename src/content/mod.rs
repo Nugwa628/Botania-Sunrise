@@ -9,6 +9,7 @@ pub mod cell_block;
 pub mod enchanter;
 pub mod endoflame;
 pub mod flowers;
+pub mod gaia;
 pub mod lens;
 pub mod lexicon;
 pub mod living;
@@ -21,13 +22,17 @@ pub mod pool;
 pub mod portal;
 pub mod pure_daisy;
 pub mod pylon;
+pub mod relics;
 pub mod runic_altar;
 pub mod spark;
 pub mod spark_changer;
 pub mod spreader;
 pub mod terra_plate;
+pub mod terra_tools;
+pub mod terrasteel_armor;
 pub mod tools;
 pub mod wand;
+pub mod wills;
 
 use crate::module::BotaniaModule;
 
@@ -101,4 +106,21 @@ pub const MODULES: &[&dyn BotaniaModule] = &[
     &tools::ToolsModule,
     &armor::ArmorModule,
     &bottle::BottleModule,
+    &gaia::guardian::GuardianModule,
+    &gaia::ritual::RitualModule,
+    &gaia::ai::AiModule,
+    &gaia::combat::CombatModule,
+    &gaia::landmine::LandmineModule,
+    &gaia::missile::MissileModule,
+    &gaia::head::HeadModule,
+    &relics::RelicsModule,
+    &relics::rings::RingsModule,
+    &relics::loki_ring::LokiModule,
+    &relics::king_key::KingKeyModule,
+    &relics::items::RelicItemsModule,
+    &terra_tools::sword::SwordModule,
+    &terra_tools::axe::AxeModule,
+    &terra_tools::pick::PickModule,
+    &terrasteel_armor::TerrasteelArmorModule,
+    &wills::WillsModule,
 ];

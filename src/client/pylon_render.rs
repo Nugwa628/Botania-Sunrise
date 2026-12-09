@@ -19,6 +19,10 @@ pub const CRYSTAL_MODEL: &str = "botania:block/mana_pylon_crystal";
 pub const NATURA_RING_MODEL: &str = "botania:block/natura_pylon_ring";
 /// `NaturaPylonModel`'s eight shards, a top and a bottom half of each.
 pub const NATURA_CRYSTAL_MODEL: &str = "botania:block/natura_pylon_crystal";
+/// `GaiaPylonModel`'s ring plates.
+pub const GAIA_RING_MODEL: &str = "botania:block/gaia_pylon_ring";
+/// `GaiaPylonModel`'s crystal shards.
+pub const GAIA_CRYSTAL_MODEL: &str = "botania:block/gaia_pylon_crystal";
 
 /// The ring and crystal model ids of `variant`.
 #[must_use]
@@ -26,6 +30,7 @@ pub const fn model_ids(variant: PylonVariant) -> [&'static str; 2] {
     match variant {
         PylonVariant::Mana => [RING_MODEL, CRYSTAL_MODEL],
         PylonVariant::Natura => [NATURA_RING_MODEL, NATURA_CRYSTAL_MODEL],
+        PylonVariant::Gaia => [GAIA_RING_MODEL, GAIA_CRYSTAL_MODEL],
     }
 }
 
@@ -68,11 +73,11 @@ struct Models {
 }
 
 /// In `PylonVariant::ALL` order.
-static MODELS: RwLock<[Models; 2]> = RwLock::new(
+static MODELS: RwLock<[Models; 3]> = RwLock::new(
     [Models {
         ring: None,
         crystal: None,
-    }; 2],
+    }; 3],
 );
 
 fn resolve_models(host: &dyn ClientReloadHost) {
@@ -256,6 +261,10 @@ mod tests {
                 [
                     "botania:block/natura_pylon_ring",
                     "botania:block/natura_pylon_crystal"
+                ],
+                [
+                    "botania:block/gaia_pylon_ring",
+                    "botania:block/gaia_pylon_crystal"
                 ],
             ]
         );

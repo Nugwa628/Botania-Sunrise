@@ -31,10 +31,16 @@ pub enum ArmorSet {
     Manasteel,
     Manaweave,
     Elementium,
+    Terrasteel,
 }
 
 impl ArmorSet {
-    const ALL: [Self; 3] = [Self::Manasteel, Self::Manaweave, Self::Elementium];
+    const ALL: [Self; 4] = [
+        Self::Manasteel,
+        Self::Manaweave,
+        Self::Elementium,
+        Self::Terrasteel,
+    ];
 
     /// The set's item ids, in [`SLOTS`] order.
     const fn pieces(self) -> [&'static str; 4] {
@@ -57,13 +63,19 @@ impl ArmorSet {
                 "botania:elementium_leggings",
                 "botania:elementium_boots",
             ],
+            Self::Terrasteel => [
+                "botania:terrasteel_helmet",
+                "botania:terrasteel_chestplate",
+                "botania:terrasteel_leggings",
+                "botania:terrasteel_boots",
+            ],
         }
     }
 
     /// `getManaPerDamage`.
     const fn mana_per_damage(self) -> i32 {
         match self {
-            Self::Manasteel | Self::Elementium => 70,
+            Self::Manasteel | Self::Elementium | Self::Terrasteel => 70,
             Self::Manaweave => 30,
         }
     }
@@ -73,6 +85,7 @@ impl ArmorSet {
         match self {
             Self::Manasteel | Self::Elementium => 0.1,
             Self::Manaweave => 0.4,
+            Self::Terrasteel => 0.2,
         }
     }
 
@@ -81,6 +94,7 @@ impl ArmorSet {
             Self::Manasteel => "botania.armorset.manasteel.name",
             Self::Manaweave => "botania.armorset.manaweave.name",
             Self::Elementium => "botania.armorset.elementium.name",
+            Self::Terrasteel => "botania.armorset.terrasteel.name",
         }
     }
 
@@ -92,6 +106,11 @@ impl ArmorSet {
                 "botania.armorset.manaweave.desc1",
             ],
             Self::Elementium => &["botania.armorset.elementium.desc"],
+            Self::Terrasteel => &[
+                "botania.armorset.terrasteel.desc0",
+                "botania.armorset.terrasteel.desc1",
+                "botania.armorset.terrasteel.desc2",
+            ],
         }
     }
 
@@ -356,10 +375,10 @@ mod tests {
             .into_iter()
             .flat_map(ArmorSet::pieces)
             .collect();
-        assert_eq!(ids.len(), 12);
+        assert_eq!(ids.len(), 16);
         ids.sort_unstable();
         ids.dedup();
-        assert_eq!(ids.len(), 12);
+        assert_eq!(ids.len(), 16);
         assert!(ids.iter().all(|id| id.starts_with("botania:")));
     }
 

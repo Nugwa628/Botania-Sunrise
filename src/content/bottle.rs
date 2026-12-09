@@ -32,6 +32,7 @@ fn pixie_friend_spawn([x, y, z]: [f64; 3]) -> PixieSpawn {
         summoner: None,
         damage: 0.0,
         effect: None,
+        pixie_type: 0,
     }
 }
 
@@ -649,6 +650,7 @@ mod tests {
                 summoner: None,
                 damage: 0.0,
                 effect: None,
+                pixie_type: 0,
             }
         );
     }

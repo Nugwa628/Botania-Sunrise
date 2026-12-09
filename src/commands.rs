@@ -1,10 +1,12 @@
 //! `/botania info|mana|aim|trail`: the harness reads and sets any mana block without a lexicon (precedent: `/powah`).
 use mod_api::{
-    Command, CommandArgumentValue, CommandInvocation, CommandSource, LevelRef,
-    RegisterCommandsEvent, ServerHost, Text,
+    Command, CommandArgumentValue, CommandInvocation, CommandSource, EquipmentSlot, Host,
+    ItemStackView, LevelRef, RegisterCommandsEvent, ServerHost, Text,
 };
 
-use crate::content::{self, particles, spark, spreader};
+use crate::content::gaia::guardian;
+use crate::content::relics::relic;
+use crate::content::{self, particles, spark, spreader, terra_tools, terrasteel_armor, wills};
 use crate::mana;
 use crate::module::BotaniaModule;
 use crate::state;
@@ -14,6 +16,9 @@ pub struct Commands;
 impl BotaniaModule for Commands {
     /// Each command answers its own source: the player who ran it, the console or a command block.
     fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
+        event
+            .commands
+            .push(Command::new("botania info").executes(run_info_self));
         event
             .commands
             .push(Command::new("botania info <pos:block_pos>").executes(run_info));
@@ -57,7 +62,115 @@ fn run_info(
         feedback(host, spark_line, false);
         return Ok(1);
     }
+    let center = pos.map(|c| f64::from(c) + 0.5);
+    let guardians = guardian_readouts(&*host, level, center, 16.0);
+    if !guardians.is_empty() {
+        for line in guardians {
+            feedback(host, line, false);
+        }
+        return Ok(1);
+    }
     Err(not_a(pos, "Botania mana block"))
+}
+
+/// `/botania info`: inspect held relic/Terra Shatterer/Terrasteel helmet and nearby Gaia Guardians (s10.md §1.3).
+fn run_info_self(
+    host: &mut dyn ServerHost,
+    source: &CommandSource,
+    invocation: &CommandInvocation,
+) -> CommandResult {
+    let mut lines = Vec::new();
+    let entity = invocation.entity.or(match source {
+        CommandSource::Player { player, .. } => Some(player.entity()),
+        _ => None,
+    });
+    if let Some(entity) = entity {
+        if guardian::is_guardian(&*host, entity)
+            && let Some(line) = guardian::readout(&*host, entity)
+        {
+            lines.push(line);
+        }
+        if let Some(living) = host.living(entity) {
+            let mut reported_helmet = false;
+            if let Some(line) = living
+                .with_equipment(&*host, EquipmentSlot::MainHand, |stack| {
+                    item_readout(&*host, &stack)
+                })
+                .flatten()
+            {
+                if line.starts_with("Terrasteel Helmet:") {
+                    reported_helmet = true;
+                }
+                lines.push(line);
+            }
+            if !reported_helmet
+                && let Some(line) = living
+                    .with_equipment(&*host, EquipmentSlot::Head, |stack| {
+                        helmet_readout(&*host, &stack)
+                    })
+                    .flatten()
+            {
+                lines.push(line);
+            }
+        }
+    }
+    if lines.is_empty()
+        && let Some(level) = invocation
+            .dimension
+            .id(&*host)
+            .and_then(|id| host.level(id))
+    {
+        lines.extend(guardian_readouts(&*host, level, invocation.position, 32.0));
+    }
+    if lines.is_empty() {
+        return Err(failure(
+            "Nothing to inspect (hold a relic, Terra Shatterer, or Terrasteel Helmet, or stand near a Guardian)."
+                .to_owned(),
+        ));
+    }
+    let count = i32::try_from(lines.len()).unwrap_or(1);
+    for line in lines {
+        feedback(host, line, false);
+    }
+    Ok(count)
+}
+
+fn item_readout(host: &dyn Host, stack: &ItemStackView<'_>) -> Option<String> {
+    let id = stack.item().id(host)?;
+    if relic::is_relic_id(id) {
+        return Some(format!("{id}: {}", relic::readout(stack)));
+    }
+    if id == terra_tools::pick::ID {
+        return Some(terra_tools::pick::readout(stack));
+    }
+    if id == terrasteel_armor::HELMET_ID {
+        return Some(wills::readout(stack));
+    }
+    None
+}
+
+fn helmet_readout(host: &dyn Host, stack: &ItemStackView<'_>) -> Option<String> {
+    (stack.item().id(host) == Some(terrasteel_armor::HELMET_ID)).then(|| wills::readout(stack))
+}
+
+fn guardian_readouts(
+    host: &dyn ServerHost,
+    level: LevelRef,
+    center: [f64; 3],
+    radius: f64,
+) -> Vec<String> {
+    let min = center.map(|c| c - radius);
+    let max = center.map(|c| c + radius);
+    let mut out = Vec::new();
+    let _ = level.visit_entities_in(host, min, max, &mut |entity| {
+        if guardian::is_guardian(host, entity)
+            && let Some(line) = guardian::readout(host, entity)
+        {
+            out.push(line);
+        }
+        std::ops::ControlFlow::Continue(())
+    });
+    out
 }
 
 /// The first of `modules` that `read` answers for, in order.

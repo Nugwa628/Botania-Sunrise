@@ -53,6 +53,7 @@ pub struct PixieSpawn {
     pub summoner: Option<u128>,
     pub damage: f32,
     pub effect: Option<(String, i32, i32)>,
+    pub pixie_type: u8,
 }
 
 /// `botania:pixie_state`: the pixie's own data; only `pixie_type` reaches the client.
@@ -85,6 +86,7 @@ impl Default for PixieState {
 impl PixieState {
     fn of(spawn: &PixieSpawn) -> Self {
         Self {
+            pixie_type: spawn.pixie_type,
             target: spawn.target,
             summoner: spawn.summoner,
             damage: spawn.damage,
@@ -370,6 +372,7 @@ fn spawn_for_hit(host: &mut dyn ServerHost, level: LevelRef, hit: PlayerHit) {
             summoner: Some(uuid),
             damage: pixie_damage(hit.sword),
             effect,
+            pixie_type: 0,
         },
     );
 }
@@ -589,6 +592,7 @@ mod tests {
             summoner: Some(7),
             damage: 6.0,
             effect: Some(("minecraft:wither".to_owned(), 50, 0)),
+            pixie_type: 0,
         };
         let state = PixieState::of(&spawn);
         assert_eq!(state.summoner, Some(7));

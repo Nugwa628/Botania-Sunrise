@@ -28,18 +28,24 @@ pub const ID: &str = "botania:mana_spreader";
 pub const REDSTONE_ID: &str = "botania:redstone_spreader";
 /// `BotaniaBlocks.ELVEN_SPREADER` ("Elven Mana Spreader").
 pub const ELVEN_ID: &str = "botania:elven_spreader";
+/// `BotaniaBlocks.GAIA_SPREADER` ("Gaia Mana Spreader").
+pub const GAIA_ID: &str = "botania:gaia_spreader";
 const TYPE: &str = "mana_spreader";
 const NAME: &str = "Mana Spreader";
 const REDSTONE_NAME: &str = "Pulse Mana Spreader";
 const ELVEN_NAME: &str = "Elven Mana Spreader";
+const GAIA_NAME: &str = "Gaia Mana Spreader";
+/// `ManaSpreaderBlock$Variant.GAIA.manaCapacity`.
+pub const GAIA_CAPACITY: i32 = 6_400;
 
-/// `ManaSpreaderBlock$Variant` (s5.md §5.1, s8.md §3.2).
+/// `ManaSpreaderBlock$Variant` (s5.md §5.1, s8.md §3.2, s10.md §4.1).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SpreaderVariant {
     #[default]
     Mana,
     Redstone,
     Elven,
+    Gaia,
 }
 
 impl SpreaderVariant {
@@ -49,6 +55,7 @@ impl SpreaderVariant {
             ID => Some(Self::Mana),
             REDSTONE_ID => Some(Self::Redstone),
             ELVEN_ID => Some(Self::Elven),
+            GAIA_ID => Some(Self::Gaia),
             _ => None,
         }
     }
@@ -62,6 +69,15 @@ impl SpreaderVariant {
             .unwrap_or_default()
     }
 
+    /// `ManaSpreaderBlock$Variant.manaCapacity`.
+    #[must_use]
+    pub const fn capacity(self) -> i32 {
+        match self {
+            Self::Mana | Self::Redstone | Self::Elven => SPREADER_CAPACITY,
+            Self::Gaia => GAIA_CAPACITY,
+        }
+    }
+
     /// The `variant` word `/botania info` prints.
     #[must_use]
     pub const fn word(self) -> &'static str {
@@ -69,6 +85,7 @@ impl SpreaderVariant {
             Self::Mana => "mana",
             Self::Redstone => "redstone",
             Self::Elven => "elven",
+            Self::Gaia => "gaia",
         }
     }
 
@@ -79,6 +96,7 @@ impl SpreaderVariant {
             Self::Mana => ID,
             Self::Redstone => REDSTONE_ID,
             Self::Elven => ELVEN_ID,
+            Self::Gaia => GAIA_ID,
         }
     }
 
@@ -89,6 +107,7 @@ impl SpreaderVariant {
             Self::Mana => NAME,
             Self::Redstone => REDSTONE_NAME,
             Self::Elven => ELVEN_NAME,
+            Self::Gaia => GAIA_NAME,
         }
     }
 
@@ -96,14 +115,14 @@ impl SpreaderVariant {
     #[must_use]
     pub const fn hud_colour(self) -> u32 {
         match self {
-            Self::Mana => 0x00_FF00,
+            Self::Mana | Self::Gaia => 0x00_FF00,
             Self::Redstone => 0xFF_0000,
             Self::Elven => 0xFF_00AE,
         }
     }
 }
 
-/// Base burst properties for `variant` (`ManaSpreaderBlock$Variant`; s5.md §5.1, s8.md §3.2).
+/// Base burst properties for `variant` (`ManaSpreaderBlock$Variant`; s5.md §5.1, s8.md §3.2, s10.md §4.1).
 #[must_use]
 pub fn variant_props(variant: SpreaderVariant) -> BurstProps {
     match variant {
@@ -130,6 +149,14 @@ pub fn variant_props(variant: SpreaderVariant) -> BurstProps {
             gravity: 0.0,
             motion: 1.25,
             color: 0x00FF_45C4,
+        },
+        SpreaderVariant::Gaia => BurstProps {
+            mana: 640,
+            pre_loss: 120,
+            loss: 20.0,
+            gravity: 0.0,
+            motion: 2.0,
+            color: 0x0020_FF20,
         },
     }
 }
@@ -191,7 +218,18 @@ static REDSTONE_BLOCK: ManaBlock = ManaBlock::new(REDSTONE_ID, REDSTONE_NAME, |n
 .with_sibling(&ELVEN_BLOCK);
 
 static ELVEN_BLOCK: ManaBlock = ManaBlock::new(ELVEN_ID, ELVEN_NAME, |nbt| {
-    Box::new(SpreaderBlock::new(read(nbt), SpreaderVariant::Elven))
+    Box::new(SpreaderBlock::new(
+        read_for(nbt, SpreaderVariant::Elven),
+        SpreaderVariant::Elven,
+    ))
+})
+.with_sibling(&GAIA_BLOCK);
+
+static GAIA_BLOCK: ManaBlock = ManaBlock::new(GAIA_ID, GAIA_NAME, |nbt| {
+    Box::new(SpreaderBlock::new(
+        read_for(nbt, SpreaderVariant::Gaia),
+        SpreaderVariant::Gaia,
+    ))
 });
 
 static ITEM: OnceLock<ItemKey> = OnceLock::new();
@@ -224,9 +262,16 @@ impl SavedSpreader {
 
 #[must_use]
 pub fn read(nbt: &Compound) -> SavedSpreader {
+    read_for(nbt, SpreaderVariant::Mana)
+}
+
+#[must_use]
+pub fn read_for(nbt: &Compound, variant: SpreaderVariant) -> SavedSpreader {
+    let capacity = variant.capacity();
     SavedSpreader {
         spreader: Spreader {
-            mana: read_int(nbt, KEY_MANA).clamp(0, SPREADER_CAPACITY),
+            mana: read_int(nbt, KEY_MANA).clamp(0, capacity),
+            capacity,
             can_shoot: read_bool(nbt, KEY_CAN_SHOOT, true),
             ticks_left: non_negative(read_int(nbt, KEY_TICKS_LEFT)),
             payload: read_int(nbt, KEY_PAYLOAD).max(0),
@@ -360,7 +405,8 @@ pub fn fill(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], offer: i3
     let Some(nbt) = entity.data(&*host) else {
         return 0;
     };
-    let mut spreader = read(&nbt).spreader;
+    let variant = SpreaderVariant::at(&*host, level, pos);
+    let mut spreader = read_for(&nbt, variant).spreader;
     let moved = spreader.receive(offer.min(spreader.room()));
     if moved > 0 && state::merge_data(host, level, pos, state::mana_field(spreader.mana)) {
         let _ = entity.sync(host);
@@ -473,9 +519,10 @@ pub fn readout_line(
     let receiver = receiver.map_or_else(|| "none".to_owned(), |at| format!("{at:?}"));
     let lens = saved.lens.map_or("none", LensKind::item_id);
     format!(
-        "{} at {pos:?}: {}/{SPREADER_CAPACITY} mana, aim {:?}, in flight {}, receiver {receiver}, rotation [{:?}, {:?}], variant {}, lens {lens}, t={time}",
+        "{} at {pos:?}: {}/{} mana, aim {:?}, in flight {}, receiver {receiver}, rotation [{:?}, {:?}], variant {}, lens {lens}, t={time}",
         variant.name(),
         saved.spreader.mana,
+        variant.capacity(),
         saved.aim(),
         !saved.spreader.can_shoot,
         saved.rotation_x,
@@ -517,7 +564,7 @@ impl ManaReceiver for SpreaderBlock {
     }
 
     fn capacity(&self) -> i32 {
-        SPREADER_CAPACITY
+        self.variant.capacity()
     }
 
     fn receive(&mut self, mana: i32) -> i32 {
@@ -559,15 +606,15 @@ impl BotaniaModule for SpreaderModule {
         let _ = ITEM.set(item);
         let ty = r
             .block_entity_type(TYPE)
-            .blocks(&[ID, REDSTONE_ID, ELVEN_ID])
+            .blocks(&[ID, REDSTONE_ID, ELVEN_ID, GAIA_ID])
             .build();
         let _ = r.block_entity_part(&ty, SpreaderPart);
         r.item_part(item, SpreaderPlacementPart);
-        for extra in [REDSTONE_ID, ELVEN_ID] {
+        for extra in [REDSTONE_ID, ELVEN_ID, GAIA_ID] {
             let key = r.item_key(extra);
             r.item_part(key, SpreaderPlacementPart);
         }
-        for block in [ID, REDSTONE_ID, ELVEN_ID] {
+        for block in [ID, REDSTONE_ID, ELVEN_ID, GAIA_ID] {
             let key = r.block_key(block);
             r.block_part(key, SpreaderUsePart);
         }
@@ -664,15 +711,16 @@ impl BlockPart for SpreaderPart {}
 #[mod_api::sunrise_part]
 impl BlockEntityPart for SpreaderPart {
     fn block_entity_tick(&self, event: &mut BlockEntityTickEvent<'_>) {
-        let Some((level, pos, saved, legacy)) = event.subject.with_view(|view| {
+        let Some((level, pos, nbt, legacy)) = event.subject.with_view(|view| {
             let nbt = view.nbt();
             let legacy = LEGACY_KEYS.iter().any(|name| nbt.get(&key(name)).is_some());
-            (view.level(), view.position(), read(nbt), legacy)
+            (view.level(), view.position(), nbt.clone(), legacy)
         }) else {
             return;
         };
         let host = event.subject.host();
         let variant = SpreaderVariant::at(&*host, level, pos);
+        let saved = read_for(&nbt, variant);
         let (mut spreader, mut lock) = (saved.spreader, saved.lock);
         let aim = saved.aim();
         let before = cached_receiver_in(level, pos);
@@ -736,7 +784,7 @@ impl BlockEntityPart for SpreaderPart {
             read_float(nbt, KEY_ROTATION_X),
             read_float(nbt, KEY_ROTATION_Y),
         );
-        tag.insert(key(KEY_MANA), Tag::Int(read(nbt).spreader.mana));
+        tag.insert(key(KEY_MANA), Tag::Int(read_int(nbt, KEY_MANA).max(0)));
         tag.insert(key(KEY_RECEIVER), receiver_tag(cached_receiver(event.pos)));
         // The renderer and the wand HUD draw the lens and padding; the click is predicted from them.
         tag.insert(
@@ -800,7 +848,7 @@ fn migrate_slice1_flight(
 #[must_use]
 pub fn shoots(variant: SpreaderVariant, powered: bool, powered_last_tick: bool) -> bool {
     match variant {
-        SpreaderVariant::Mana | SpreaderVariant::Elven => !powered,
+        SpreaderVariant::Mana | SpreaderVariant::Elven | SpreaderVariant::Gaia => !powered,
         SpreaderVariant::Redstone => powered && !powered_last_tick,
     }
 }
@@ -814,7 +862,9 @@ pub fn fire_gate(
     target: Option<&dyn ManaReceiver>,
 ) -> bool {
     match variant {
-        SpreaderVariant::Mana | SpreaderVariant::Elven => target.is_some_and(mana::takes_burst),
+        SpreaderVariant::Mana | SpreaderVariant::Elven | SpreaderVariant::Gaia => {
+            target.is_some_and(mana::takes_burst)
+        }
         SpreaderVariant::Redstone => trace_valid,
     }
 }

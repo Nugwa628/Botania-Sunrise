@@ -19,6 +19,8 @@ const TERRASTEEL_INGOTS: &str = "botania:terrasteel_ingots";
 const TABLET: &str = "botania:mana_tablet";
 const RING: &str = "botania:mana_ring";
 const GREATER_RING: &str = "botania:mana_ring_greater";
+const TWIG: &str = "botania:livingwood_twig";
+const TERRA_PICK: &str = "botania:terra_pick";
 
 // `decode` cannot resolve an id to a key, so the ingredients and results are the closed sets the jar's recipes name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,14 +29,16 @@ enum Input {
     TerrasteelIngots,
     Tablet,
     Ring,
+    Twig,
 }
 
 impl Input {
-    const ALL: [Self; 4] = [
+    const ALL: [Self; 5] = [
         Self::ManasteelIngot,
         Self::TerrasteelIngots,
         Self::Tablet,
         Self::Ring,
+        Self::Twig,
     ];
 
     const fn id(self) -> &'static str {
@@ -43,6 +47,7 @@ impl Input {
             Self::TerrasteelIngots => "#botania:terrasteel_ingots",
             Self::Tablet => TABLET,
             Self::Ring => RING,
+            Self::Twig => TWIG,
         }
     }
 
@@ -52,6 +57,7 @@ impl Input {
             Self::TerrasteelIngots => 'S',
             Self::Tablet => 'T',
             Self::Ring => 'R',
+            Self::Twig => 'L',
         }
     }
 
@@ -76,6 +82,7 @@ impl Input {
 enum Output {
     Ring,
     GreaterRing,
+    TerraPick,
 }
 
 impl Output {
@@ -83,6 +90,7 @@ impl Output {
         match self {
             Self::Ring => RING,
             Self::GreaterRing => GREATER_RING,
+            Self::TerraPick => TERRA_PICK,
         }
     }
 
@@ -96,7 +104,7 @@ impl Output {
             .or_else(|| result.get("item"))
             .and_then(Value::as_str)
             .ok_or("result has no item")?;
-        [Self::Ring, Self::GreaterRing]
+        [Self::Ring, Self::GreaterRing, Self::TerraPick]
             .into_iter()
             .find(|output| output.id() == id)
             .ok_or_else(|| format!("result {id} is not supported"))
@@ -271,6 +279,8 @@ struct Keys {
     tablet: ItemKey,
     ring: ItemKey,
     greater_ring: ItemKey,
+    twig: ItemKey,
+    terra_pick: ItemKey,
     mana_items: Vec<(ItemKey, &'static dyn ManaItem)>,
 }
 
@@ -282,6 +292,8 @@ impl Keys {
             tablet: r.item_key(TABLET),
             ring: r.item_key(RING),
             greater_ring: r.item_key(GREATER_RING),
+            twig: r.item_key(TWIG),
+            terra_pick: r.item_key(TERRA_PICK),
             mana_items: MANA_ITEMS
                 .iter()
                 .map(|item| (r.item_key(item.id()), *item))
@@ -298,6 +310,7 @@ impl Keys {
             }
             Input::Tablet => item == self.tablet,
             Input::Ring => item == self.ring,
+            Input::Twig => item == self.twig,
         }
     }
 
@@ -312,6 +325,7 @@ impl Keys {
         let key = match result {
             Output::Ring => self.ring,
             Output::GreaterRing => self.greater_ring,
+            Output::TerraPick => self.terra_pick,
         };
         let mut stack = ItemStack::of(key);
         let output = self.mana_item(key)?;
