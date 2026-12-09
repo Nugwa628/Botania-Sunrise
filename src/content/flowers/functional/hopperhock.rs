@@ -6,6 +6,7 @@ use mod_api::{
     RegistrationContext, STORAGE, ServerHost, Tag, Text, TransactionError,
 };
 
+use super::with_range;
 use crate::client::hud::WandHudBlock;
 use crate::content::flowers::{self, BindTarget, FunctionalFlower, flower_readout};
 use crate::content::wand::{BindableBlock, WandableBlock};
@@ -88,7 +89,7 @@ pub fn fields(saved: &SavedHopperhock) -> Vec<(&'static str, Tag)> {
 /// `/botania info`'s line (s5.md §9.1 item 5).
 #[must_use]
 pub fn readout(saved: &SavedHopperhock, petite: bool, pos: [i32; 3], time: i64) -> String {
-    flower_readout(
+    let line = flower_readout(
         name(petite),
         pos,
         saved.flower.mana,
@@ -96,7 +97,8 @@ pub fn readout(saved: &SavedHopperhock, petite: bool, pos: [i32; 3], time: i64) 
         saved.flower.binding,
         &format!("filter {}", saved.filter_type),
         time,
-    )
+    );
+    with_range(&line, saved.range(petite))
 }
 
 /// `canAcceptItem` (`Hopper:230–290`): `same` is `ItemNBTHelper.matchTagAndManaFullness`.
@@ -622,6 +624,7 @@ impl BlockEntityPart for HopperhockPart {
 
 /// What the three s5-func-b flowers share: the block key, the HUD, the item checks and the pool icon.
 pub(super) mod shared {
+    use crate::content::flowers::functional::with_range;
     use std::ops::ControlFlow;
     use std::sync::OnceLock;
 
@@ -734,15 +737,18 @@ pub(super) mod shared {
             }
         }
 
+        /// `ranges` is the normal and the Petite range.
         pub fn readout(
             &self,
             host: &dyn ServerHost,
             level: LevelRef,
             pos: [i32; 3],
+            ranges: [i32; 2],
         ) -> Option<String> {
-            self.blocks
-                .iter()
-                .find_map(|block| block.readout(host, level, pos))
+            self.blocks.iter().enumerate().find_map(|(form, block)| {
+                let line = block.readout(host, level, pos)?;
+                Some(with_range(&line, ranges[form / 2]))
+            })
         }
 
         fn holder(
@@ -1059,11 +1065,11 @@ mod tests {
         let flower = saved(3, 1);
         assert_eq!(
             readout(&flower, false, [0, 64, 0], 5),
-            "Hopperhock at [0, 64, 0]: 3/20 mana, binding [4, 64, -2], filter 1, t=5"
+            "Hopperhock at [0, 64, 0]: 3/20 mana, binding [4, 64, -2], filter 1, range 10, t=5"
         );
         assert_eq!(
             readout(&flower, true, [0, 64, 0], 5),
-            "Petite Hopperhock at [0, 64, 0]: 3/20 mana, binding [4, 64, -2], filter 1, t=5"
+            "Petite Hopperhock at [0, 64, 0]: 3/20 mana, binding [4, 64, -2], filter 1, range 2, t=5"
         );
     }
 
@@ -1163,13 +1169,13 @@ mod tests {
     fn the_readout_matches_the_slice_five_format() {
         assert_eq!(
             readout(&saved(12, 1), false, [1, 64, -3], 99),
-            "Hopperhock at [1, 64, -3]: 12/20 mana, binding [4, 64, -2], filter 1, t=99"
+            "Hopperhock at [1, 64, -3]: 12/20 mana, binding [4, 64, -2], filter 1, range 10, t=99"
         );
         let mut unbound = saved(0, 2);
         unbound.flower.binding = None;
         assert_eq!(
             readout(&unbound, false, [0, 70, 0], 7),
-            "Hopperhock at [0, 70, 0]: 0/20 mana, binding none, filter 2, t=7"
+            "Hopperhock at [0, 70, 0]: 0/20 mana, binding none, filter 2, range 6, t=7"
         );
     }
 

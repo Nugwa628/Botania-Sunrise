@@ -7,7 +7,7 @@ use mod_api::{
     Host, LevelRef, LevelTickPostEvent, LoopContext, Registrar, RegistrationContext, ServerHost,
 };
 
-use super::{FunctionalBlock, FunctionalPart};
+use super::{FunctionalBlock, FunctionalPart, with_range};
 use crate::client::hud::WandHudBlock;
 use crate::content::flowers::{FunctionalFlower, variant};
 use crate::content::particles::math_random;
@@ -48,7 +48,8 @@ impl BotaniaModule for VinculotusModule {
     }
 
     fn readout(&self, host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<String> {
-        BLOCK.readout(host, level, pos)
+        let line = BLOCK.readout(host, level, pos)?;
+        Some(with_range(&line, RANGE))
     }
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {

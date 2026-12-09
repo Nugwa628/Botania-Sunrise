@@ -121,6 +121,14 @@ impl FunctionalBlock {
     }
 }
 
+/// Puts `range` before the trailing `t=` of a [`flower_readout`] line.
+pub(crate) fn with_range(line: &str, range: impl std::fmt::Display) -> String {
+    match line.rsplit_once(", t=") {
+        Some((head, time)) => format!("{head}, range {range}, t={time}"),
+        None => line.to_owned(),
+    }
+}
+
 impl BindableBlock for FunctionalBlock {
     fn is_at(&self, host: &dyn Host, level: LevelRef, pos: [i32; 3]) -> bool {
         self.holds(host, level, pos)

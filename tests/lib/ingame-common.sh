@@ -158,7 +158,7 @@ bt(){ # SUBCOMMAND ARGS: `/botania ...` on the console path; typed as the player
 info(){ # X Z: the raw `/botania info` answer for the block at X Y Z
   local out
   out=$(bt info "$1" $Y "$2")
-  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|fluid |timers |augment |activated |stage |state (off|on_)|not' || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
+  echo "$out" | grep -qE '[0-9]+ *\\?/ *[0-9]+ *mana|fluid |timers |augment |activated |stage |state (off|on_)|not' || echo "$out" | grep -qF " at [$1, $Y, $2]" || out=$(chat_lines 8 | grep -m1 -F "[$1, $Y, $2]")
   echo "$out"
 }
 spark_info(){ # X Z: the spark line `/botania info` adds under the attachable at X Y Z; nothing without a spark

@@ -7,7 +7,7 @@ use mod_api::{
     Registrar, RegistrationContext, ServerHost,
 };
 
-use super::{FunctionalBlock, FunctionalPart};
+use super::{FunctionalBlock, FunctionalPart, with_range};
 use crate::client::hud::WandHudBlock;
 use crate::content::flowers::{FunctionalFlower, variant};
 use crate::content::wand::BindableBlock;
@@ -52,7 +52,8 @@ impl BotaniaModule for TigerseyeModule {
     }
 
     fn readout(&self, host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<String> {
-        BLOCK.readout(host, level, pos)
+        let line = BLOCK.readout(host, level, pos)?;
+        Some(with_range(&line, ABOVE[0] - 1))
     }
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {

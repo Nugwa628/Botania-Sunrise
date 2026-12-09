@@ -6,7 +6,7 @@ use mod_api::{
     ServerHost,
 };
 
-use super::FunctionalBlock;
+use super::{FunctionalBlock, with_range};
 use crate::client::hud::WandHudBlock;
 use crate::content::flowers::FunctionalFlower;
 use crate::content::flowers::variant::{self, Variant};
@@ -328,20 +328,12 @@ impl BotaniaModule for TangleberrieModule {
             .iter()
             .position(|block| block.holds(host, level, pos))?;
         let line = BLOCKS[index].readout(host, level, pos)?;
-        Some(with_range(&line, Spec::of(index)))
+        Some(with_range(&line, Spec::of(index).range()))
     }
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         GROUP.register(r, variant::ids("tangleberrie", true));
         GROUP.register(r, variant::ids("jiyuulia", true));
-    }
-}
-
-/// Puts `range` before the trailing `t=` of a [`flower_readout`] line.
-fn with_range(line: &str, spec: Spec) -> String {
-    match line.rsplit_once(", t=") {
-        Some((head, time)) => format!("{head}, range {}, t={time}", spec.range()),
-        None => line.to_owned(),
     }
 }
 
@@ -499,13 +491,13 @@ mod tests {
         saved.binding = Some([2, 64, 0]);
         let line = BLOCKS[0].line(&saved, [0, 64, 0], 9);
         assert_eq!(
-            with_range(&line, Spec::of(0)),
+            with_range(&line, Spec::of(0).range()),
             "Tangleberrie at [0, 64, 0]: 12/20 mana, binding [2, 64, 0], redstone 0, range 7, t=9"
         );
         assert_eq!(
             with_range(
                 &flower_readout("Jiyuulia Petite", [0, 64, 0], 0, 20, None, "redstone 0", 1),
-                Spec::of(6)
+                Spec::of(6).range()
             ),
             "Jiyuulia Petite at [0, 64, 0]: 0/20 mana, binding none, redstone 0, range 3, t=1"
         );

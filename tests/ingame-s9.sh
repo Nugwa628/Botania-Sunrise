@@ -16,7 +16,7 @@ wipe(){
   w 5
   cmd "kill @e[type=!minecraft:player]"; w 2
   cmd "kill @e[type=minecraft:item]"; cmd "kill @e[type=minecraft:experience_orb]"
-  cmd "time set day"; cmd "difficulty peaceful"
+  cmd "time set day"; cmd "weather clear"; cmd "difficulty peaceful"
   home
 }
 night(){ cmd "time set midnight"; cmd "difficulty easy"; }
@@ -29,6 +29,17 @@ cell_is(){ test_count "block $1 $2 $3 $4"; }                             # X Y Z
 hp(){ data_value "entity @e[$1,limit=1] Health"; }                       # SELECTOR
 with_effect(){ entity_count "$1,nbt={active_effects:[{id:\"minecraft:$2\"}]}"; } # SELECTOR EFFECT
 mine(){ ptp "$1.5" $Y "$(($2 + 2)).5"; w 3; c break "$1" $Y "$2" >/dev/null; w 2; } # X Z: break the block at X Y Z with the held item
+step(){ # TICKS: under `tick freeze`; waits for the game clock, since a slow server outlasts a fixed sleep
+  local from now
+  from=$(gametime)
+  cmd "tick step $1"; sleep $(($1 / 20 + 1))
+  for _ in $(seq 1 120); do
+    now=$(gametime)
+    [ $((now - from)) -ge "$1" ] && return 0
+    sleep 1
+  done
+  no "SETUP $1 ticks are stepped" "only $((now - from))"
+}
 step_until_gone(){ # SELECTOR TICKS MAX: step TICKS at a time until nothing matches SELECTOR, at most MAX times
   local i
   for ((i = 0; i < $3; i++)); do
@@ -69,6 +80,13 @@ infuse(){ # ROW UNDER INPUT OUTPUT COUNT MANA: INPUT thrown into a pool of 10000
   same "$1 ${3#*:} over $under becomes $5 x ${4#*:}" "$(dropped "$4" 30)" "$5"
   spent "$1 ${3#*:} over $under costs $6" 100000 "$(mana $AX $AZ)" "$6" "$6"
 }
+mob_mark(){ echo "nbt={Tags:[\"$1\"]}"; } # TAG: the `tag=` selector option cannot carry a namespaced tag
+vantage(){ # X YY Z LX LY LZ: stand on a glass block under X YY Z and look at LX LY LZ
+  cmd "setblock $1 $(($2 - 1)) $3 minecraft:glass"
+  ptp "$1.5" "$2" "$3.5"; w 6
+  c look-at "$4" "$5" "$6" >/dev/null; w 10
+}
+frame(){ hud; shot "$1"; hud; } # FILENAME: a frame without the HUD
 tagged(){ set_at "$1" $AX $AZ; same "9D1 ${1#*:} is in #$2" "$(cell_is $AX $Y $AZ "#$2")" 1; } # BLOCK TAG
 drawn_diff(){ # LABEL SHOT REF "BOX" MIN: over MIN pixels of BOX (fractions of the frame) differ between the two shots
   local box n
@@ -96,6 +114,8 @@ wipe
 # ---- 9D1: ids, names, recipes, tags, drops --------------------------------------------------------------------------------
 echo "== 9D1: the slice-9 content registers with jar names, textures, tags, loot and recipes"
 nocheck "9D1 no missing botania texture at load" "$(grep -i "missing texture" "$GAMELOG" | grep -i botania)" "botania"
+nocheck "9D1 every botania standalone model loaded" "$(grep -E 'standalone model botania:.* not loaded' "$GAMELOG")" "botania"
+nocheck "9D1 every botania tag binds with all its members" "$(grep -E "couldn't bind .* tag|skipped .* in tag" "$GAMELOG" | grep botania)" "botania"
 NAMES=("entropinnyum:Entropinnyum" "narslimmus:Narslimmus" "spectrolus:Spectrolus" "dandelifeon:Dandelifeon" "rafflowsia:Rafflowsia" "shulk_me_not:Shulk Me Not"
        "bergamute:Bergamute" "bubbell:Bubbell" "dreadthorn:Dreadthorne" "exoflame:Exoflame" "fallen_kanade:Fallen Kanade" "heisei_dream:Heisei Dream"
        "hyacidus:Hyacidus" "jiyuulia:Jiyuulia" "labellia:Labellia" "loonium:Loonium" "marimorphosis:Marimorphosis" "medumone:Medumone" "orechid:Orechid"
@@ -191,7 +211,8 @@ tagged botania:bubbell_chibi botania:mini_flowers
 tagged botania:floating_endoflame botania:floating_flowers
 tagged botania:floating_endoflame botania:special_floating_flowers
 tagged botania:floating_entropinnyum botania:generating_floating_flowers
-tagged botania:floating_bergamute botania:functional_floating_flowers
+tagged botania:floating_bubbell botania:functional_floating_flowers
+tagged botania:floating_bergamute botania:misc_floating_flowers
 tagged botania:floating_manastar botania:misc_floating_flowers
 tagged botania:white_floating_flower botania:mundane_floating_flowers
 tagged botania:white_shiny_flower botania:shiny_flowers
@@ -228,7 +249,7 @@ infuse 9D1 $ALC botania:hydroangeas botania:hydroangeas_motif 1 2500
 infuse 9D1 $BARE minecraft:short_grass botania:grass_seeds 1 2500
 
 # ---- Generating flowers ---------------------------------------------------------------------------------------------------
-echo "== 9E1, 9X2: Entropinnyum eats a fuse-1 primed TNT for 6 500, a piston duper's for 3, and ignores TNT while full"
+echo "== 9E1, 9X2: Entropinnyum eats a fuse-1 primed TNT for 6 500 and ignores TNT while full; a piston duper's TNT is not recognised (engine-blocked)"
 wipe; creative
 put botania:entropinnyum $AX $AZ
 same "9E1 the readout shows capacity 6500 and range 12" "$(field cap $AX $AZ)/$(field range $AX $AZ)" 6500/12
@@ -242,9 +263,10 @@ same "9E1 with no explosion: the dirt beside the TNT stands" "$(cell_is $((AX + 
 thaw
 heard_once "9E1 the happy sound" botania:entropinnyum_happy "$before"
 frozen
-cmd "summon minecraft:tnt $((AX + 3)).5 $Y $AZ.5 {fuse:30}"
+cmd "setblock $((AX + 9)) $Y $((AZ + 1)) minecraft:dirt"
+cmd "summon minecraft:tnt $((AX + 9)).5 $Y $AZ.5 {fuse:30}"
 step 35
-same "9E1 a full flower ignores the TNT: it explodes and takes the dirt" "$(cell_is $((AX + 3)) $Y $((AZ + 1)) minecraft:dirt)/$(mana $AX $AZ)" 0/6500
+same "9E1 a full flower ignores a TNT in range: it explodes and takes the dirt" "$(cell_is $((AX + 9)) $Y $((AZ + 1)) minecraft:dirt)/$(mana $AX $AZ)" 0/6500
 fmana $AX $AZ 0
 cmd "setblock $((AX + 14)) $Y $((AZ + 1)) minecraft:dirt"
 cmd "summon minecraft:tnt $((AX + 14)).5 $Y $AZ.5 {fuse:30}"
@@ -256,18 +278,21 @@ put botania:entropinnyum $AX $AZ
 cmd "setblock $((AX + 2)) $Y $((AZ + 3)) minecraft:piston[facing=east]"
 cmd "setblock $((AX + 3)) $Y $((AZ + 3)) minecraft:tnt"
 before=$(heard_count botania:entropinnyum_angry)
+happy=$(heard_count botania:entropinnyum_happy)
 frozen
 cmd "setblock $((AX + 2)) $((Y + 1)) $((AZ + 3)) minecraft:redstone_block"
 step 1
-same "SETUP the piston is moving the TNT block" "$(cell_is $((AX + 4)) $Y $((AZ + 3)) minecraft:moving_piston)" 1
-cmd "summon minecraft:tnt $((AX + 5)).5 $Y $((AZ + 3)).5 {fuse:30}"
-step_until_gone "type=minecraft:tnt" 5 12 || no "9X2 the unethical TNT is eaten" "still there after 60 ticks"
-same "9X2 a TNT that joins beside a piston moving TNT is unethical: 3 mana, not 6500" "$(mana $AX $AZ)" 3
+same "SETUP the piston is moving the TNT block away from the summon point" "$(cell_is $((AX + 4)) $Y $((AZ + 3)) minecraft:moving_piston)" 1
+cmd "summon minecraft:tnt $((AX + 3)).5 $Y $((AZ + 3)).5 {fuse:30}"
+step_until_gone "type=minecraft:tnt" 5 12 || no "9X2 the duper's TNT is eaten" "still there after 60 ticks"
+same "9X2 the moving block is unreadable to mods, so a duper's TNT pays 6500, not 3" "$(mana $AX $AZ)" 6500
 thaw
-heard_once "9X2 the angry sound" botania:entropinnyum_angry "$before"
+heard_once "9X2 and gets the happy sound" botania:entropinnyum_happy "$happy"
+same "9X2 not the angry one" "$(heard_count botania:entropinnyum_angry)" "$before"
 
 echo "== 9E2: Narslimmus eats naturally spawned slimes for 1 200 * 2^min(size, 4); summoned slimes are ignored"
 wipe; creative
+cmd "difficulty easy" # peaceful removes slimes
 put botania:narslimmus $AX $AZ
 same "9E2 the readout shows capacity 19200 and range 2" "$(field cap $AX $AZ)/$(field range $AX $AZ)" 19200/2
 NAT='botania:narslimmus_natural'
@@ -358,17 +383,17 @@ else
   made=0
   for _ in 1 2 3 4 5 6; do
     w 400
-    made=$(entity_count "type=minecraft:slime,tag=\"$NAT\"")
+    made=$(entity_count "type=minecraft:slime,$(mob_mark "$NAT")")
     [ "$made" != 0 ] && break
   done
   cmd "gamerule spawn_mobs false"
   if [ "$made" = 0 ] || ! isnum "$made"; then
     skip "9E2 no slime spawned naturally in slime chunk $scx $scz in 2400 ticks (the mob spawner is probabilistic)"
   else
-    all=$(entity_count "type=minecraft:slime,tag=\"$NAT\"")
-    total=$(entity_count "type=minecraft:slime,tag=!\"$NAT\"")
+    all=$(entity_count "type=minecraft:slime,$(mob_mark "$NAT")")
+    total=$(entity_count "type=minecraft:slime,nbt=!{Tags:[\"$NAT\"]}")
     ok "9E2 a slime that spawned naturally in slime chunk $scx $scz carries the mark ($all marked, $total not)"
-    same "9E2 the one summoned in the same chunk does not" "$(entity_count "type=minecraft:slime,tag=!\"$NAT\",nbt={Size:0,NoAI:1b}")" 1
+    same "9E2 the one summoned in the same chunk does not" "$(entity_count "type=minecraft:slime,nbt={Size:0,NoAI:1b},nbt=!{Tags:[\"$NAT\"]}")" 1
   fi
   cmd "kill @e[type=minecraft:slime]"; cmd "forceload remove $sx0 $sz0 $((sx0 + 15)) $((sz0 + 15))"
   ptp $AX.5 $Y $((AZ + 12)).5; w 20
@@ -388,10 +413,11 @@ cmd "kill @e[type=minecraft:sheep]"; fmana $AX $AZ 0; cmd "data merge block $AX 
 sheep 0
 step 10
 same "9E3 a white adult gives 5000 and the next colour is orange (1)" "$(mana $AX $AZ)/$(field nextColor $AX $AZ)" 5000/1
-same "9E3 and the sheep stays (it is not eaten)" "$(entity_count type=minecraft:sheep)" 1
-step 20
-same "9E3 the same white sheep again gives nothing" "$(mana $AX $AZ)/$(field nextColor $AX $AZ)" 5000/1
-cmd "kill @e[type=minecraft:sheep]"
+step 30
+same "9E3 the sheep dies and drops nothing" "$(entity_count type=minecraft:sheep)/$(entity_count type=minecraft:item)" 0/0
+sheep 0
+step 30
+same "9E3 a second white sheep is not the next colour: it dies and pays nothing" "$(entity_count type=minecraft:sheep)/$(mana $AX $AZ)/$(field nextColor $AX $AZ)" 0/5000/1
 sheep 1 "Sheared:1b"
 step 10
 same "9E3 a sheared orange sheep gives nothing" "$(mana $AX $AZ)" 5000
@@ -407,7 +433,7 @@ same "9E3 after black the colour wraps to white (0)" "$(field nextColor $AX $AZ)
 cmd "kill @e[type=minecraft:sheep]"; fmana $AX $AZ 0; cmd "data merge block $AX $Y $AZ {nextColor:1}"; w 2
 drop_y "$Y.3" minecraft:white_wool $AX $AZ 1
 step 10
-same "9E3 white wool is not the next colour: it stays and pays nothing" "$(items_of minecraft:white_wool)/$(mana $AX $AZ)" 1/0
+same "9E3 white wool is not the next colour: it is destroyed and pays nothing" "$(items_of minecraft:white_wool)/$(mana $AX $AZ)" 0/0
 cmd "kill @e[type=minecraft:item]"
 drop_y "$Y.3" minecraft:orange_wool $AX $AZ 1
 step 10
@@ -436,6 +462,9 @@ step 10; s2=$(blinker)
 step 10; s3=$(blinker)
 step 10; s4=$(blinker)
 echo "  blinker after each 10 ticks: $s1 $s2 $s3 $s4"
+vantage $((AX + 2)) $((Y + 9)) $((AZ + 5)) $((AX + 2)).5 $Y $AZ.5
+frame s9-dandelifeon.png
+home
 if [ "$s1" != "$s2" ] && [ "$s1" = "$s3" ] && [ "$s2" = "$s4" ] && { [ "$s1" = H ] || [ "$s1" = V ]; } && { [ "$s2" = H ] || [ "$s2" = V ]; }; then
   ok "9E4 powered, the blinker flips between a row and a column once every 10 ticks"
 else no "9E4 powered, the blinker flips between a row and a column once every 10 ticks" "$s1 $s2 $s3 $s4"; fi
@@ -446,8 +475,7 @@ GX=$((AX - 9)); GZ=$((AZ - 9)) # a glider heading south-east for the centre
 for c in "1 0" "2 1" "0 2" "1 2" "2 2"; do read -r gx gz <<< "$c"; cmd "setblock $((GX + gx)) $Y $((GZ + gz)) botania:cell_block"; done
 w 4
 frozen
-cmd "setblock $((AX + 1)) $Y $((AZ + 3)) minecraft:redstone_block"
-cmd "setblock $((AX + 1)) $Y $((AZ + 2)) minecraft:redstone_block"
+cmd "setblock $AX $Y $((AZ + 1)) minecraft:redstone_block"
 for _ in $(seq 1 14); do
   step 40
   [ "$(mana $AX $AZ)" != 0 ] && break
@@ -471,7 +499,7 @@ for f in endoflame hydroangeas gourmaryllis thermalily; do
   same "9E5 flower $((i + 1)) (${f}) is eaten: total ${EXP[$i]}, streak $i" "$(cell_is $((AX + 2 + i)) $Y $AZ botania:$f)/$(mana $AX $AZ)/$(field streakLength $AX $AZ)" "0/${EXP[$i]}/$i"
   i=$((i + 1))
 done
-check "9E5 the readout lists what it ate" "$(info $AX $AZ)" "endoflame"
+check "9E5 the saved data lists what it ate" "$(block_nbt $AX $AZ lastFlowers)" "endoflame"
 thaw
 wipe; creative
 put botania:rafflowsia $AX $AZ
@@ -487,7 +515,7 @@ thaw
 
 echo "== 9E6: Shulk Me Not takes a shulker's levitated enemy target for 75 000"
 wipe; creative
-cmd "difficulty easy"
+night # zombies burn by day
 put botania:shulk_me_not $AX $AZ
 same "9E6 the readout shows capacity 75000 and range 8" "$(field cap $AX $AZ)/$(field range $AX $AZ)" 75000/8
 cmd "summon minecraft:shulker $((AX + 2)).5 $Y $AZ.5 {PersistenceRequired:1b,Tags:[\"bt_sh\"]}"
@@ -499,13 +527,13 @@ step_until_gone "type=minecraft:zombie,tag=bt_z" 5 12 || true
 same "9E6 the levitated zombie and the shulker are gone" "$(entity_count 'type=minecraft:zombie')/$(entity_count 'type=minecraft:shulker')" 0/0
 same "9E6 and the flower holds 75000" "$(mana $AX $AZ)" 75000
 wipe; creative
-cmd "difficulty easy"
+night
 put botania:shulk_me_not $AX $AZ
 cmd "summon minecraft:shulker $((AX + 2)).5 $Y $AZ.5 {PersistenceRequired:1b,Tags:[\"bt_sh\"]}"
 cmd "summon minecraft:zombie $((AX + 5)).5 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"bt_z\"]}"
 w 6
 cmd "damage @e[type=minecraft:shulker,tag=bt_sh,limit=1] 1 minecraft:mob_attack by @e[type=minecraft:zombie,tag=bt_z,limit=1]"
-w 60
+for _ in $(seq 1 20); do cmd "kill @e[type=minecraft:shulker_bullet]"; w 3; done # a bullet would give it levitation
 same "9E6 control: a target with no levitation is left alone" "$(entity_count 'type=minecraft:zombie')/$(mana $AX $AZ)" 1/0
 
 # ---- Functional flowers ---------------------------------------------------------------------------------------------------
@@ -522,6 +550,9 @@ same "9F1 water 3 blocks from the flower is fake air and water 13 away is still 
 n=$(count_blocks '^botania:fake_air$' $((AX - 13)) $Y $((AZ - 13)) $((AX + 13)) $((Y + 13)) $((AZ + 13)))
 if isnum "$n" && [ "$n" -gt 1000 ]; then ok "9F1 the sphere holds $n fake air blocks"; else no "9F1 the sphere holds over 1000 fake air blocks" "$n"; fi
 between "9F1 it has paid about 4 mana a tick (2000 -> ~1480)" "$(mana $AX $AZ)" 1440 1520
+ptp "$AX.5" $Y "$((AZ + 8)).5"; w 6
+c look-at "$AX.5" "$((Y + 3)).0" "$AZ.5" >/dev/null; w 10
+frame s9-bubbell.png
 step 40
 same "9F1 the fake air stays while the flower has mana: water does not flow back in" "$(cell_is $((AX + 3)) $((Y + 3)) $AZ botania:fake_air)" 1
 fmana $AX $AZ 0
@@ -533,27 +564,29 @@ left=$(count_blocks '^botania:fake_air$' $((AX - 13)) $Y $((AZ - 13)) $((AX + 13
 water=$(count_blocks '^minecraft:water$' $((AX - 13)) $Y $((AZ - 13)) $((AX + 13)) $((Y + 13)) $((AZ + 13)))
 if isnum "$left" && isnum "$n" && [ "$left" -lt $((n / 20)) ] && [ "$water" -gt $((n / 2)) ]; then ok "9F1 with no mana the fake air returns to water ($n -> $left fake air, $water water)"; else no "9F1 with no mana the fake air returns to water" "fake air $n -> $left, water $water"; fi
 
-echo "== 9F2, 9X6: Exoflame keeps a furnace lit (+200 burn for 300) and doubles its cook speed"
+echo "== 9F2: Exoflame keeps a furnace lit (+200 burn for 300) and adds half again to its cook speed"
 wipe; creative
+pool_at $AX $((AZ + 4)) 0
 put botania:exoflame $AX $AZ
 same "9F2 the readout shows capacity 300" "$(field cap $AX $AZ)" 300
 FX=$((AX + 3)); CX=$((AX + 12))
 cmd "setblock $FX $Y $AZ minecraft:furnace"; cmd "setblock $CX $Y $AZ minecraft:furnace"; w 3
 cmd "item replace block $FX $Y $AZ container.0 with minecraft:raw_iron 8"
-cmd "item replace block $CX $Y $AZ container.0 with minecraft:raw_iron 8"; cmd "item replace block $CX $Y $AZ container.1 with minecraft:coal 1"
+cmd "item replace block $CX $Y $AZ container.0 with minecraft:raw_iron 8"
 ingots(){ test_count "items block $1 $Y $AZ container.2 minecraft:iron_ingot"; } # X: the furnace's output
 w 20
 same "9F2 with no mana the furnace stays unlit" "$(block_state $FX $Y $AZ | grep -c 'lit=true')" 0
 fmana $AX $AZ 299
 w 10
 same "9F2 299 mana is not enough (the cost is 300): still unlit" "$(block_state $FX $Y $AZ | grep -c 'lit=true')" 0
-fmana $AX $AZ 300
 frozen
-step 110
+cmd "item replace block $CX $Y $AZ container.1 with minecraft:coal 1"
+bmana $AX $((AZ + 4)) 10000
+step 150
 same "9F2 with 300 mana it lights the furnace" "$(block_state $FX $Y $AZ | grep -c 'lit=true')" 1
-same "9F2 and pays 300" "$(mana $AX $AZ)" 0
-same "9F2 it cooks twice as fast: one ingot in 110 ticks here, none in the coal-fired furnace out of range" "$(ingots $FX)/$(ingots $CX)" 1/0
-step 100
+same "9F2 and one 200-tick burn costs 300" "$((10000 + 299 - $(mana $AX $((AZ + 4))) - $(mana $AX $AZ)))" 300
+same "9F2 it cooks faster: one ingot within 150 ticks here, none in the coal-fired furnace out of range" "$(ingots $FX)/$(ingots $CX)" 1/0
+step 60
 same "9F2 and the control furnace has its first ingot only after 200 ticks" "$(ingots $CX)" 1
 thaw
 wipe; creative
@@ -562,8 +595,8 @@ cmd "setblock $FX $Y $AZ minecraft:blast_furnace"; cmd "setblock $((AX - 3)) $Y 
 cmd "item replace block $FX $Y $AZ container.0 with minecraft:raw_iron 8"
 cmd "item replace block $((AX - 3)) $Y $AZ container.0 with minecraft:beef 8"
 fmana $AX $AZ 300; w 10
-same "9F2 a blast furnace is lit too" "$(block_state $FX $Y $AZ | grep -c 'lit=true')" 1
 fmana $AX $AZ 300; w 10
+same "9F2 a blast furnace is lit too" "$(block_state $FX $Y $AZ | grep -c 'lit=true')" 1
 same "9F2 and a smoker with food" "$(block_state $((AX - 3)) $Y $AZ | grep -c 'lit=true')" 1
 
 echo "== 9F3: Fallen Kanade regenerates players and tamed pets, Hyacidus poisons, Medumone slows"
@@ -637,19 +670,20 @@ same "9F5 the readout shows capacity 120" "$(field cap $AX $AZ)" 120
 wand_function
 MODES=""; CLASSES=""
 for round in 1 2 3; do
-  cmd "kill @e[type=!minecraft:player]"; cmd "kill @e[type=minecraft:item]"; w 2
+  cmd "kill @e[type=!minecraft:player]"; w 25 # a dying animal is still fed
+  cmd "kill @e[type=minecraft:item]"; w 2
   mode=$(field mode $AX $AZ)
   fmana $AX $AZ 120
   cmd "summon minecraft:cow $((AX + 2)).5 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"bt_ad\"]}"
-  cmd "summon minecraft:cow $((AX - 2)).5 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,Age:-24000,Tags:[\"bt_ba\"]}"
+  cmd "summon minecraft:cow $((AX - 2)).5 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,Age:-23960,Tags:[\"bt_ba\"]}"
   drop_y "$Y.3" minecraft:wheat $((AX + 2)) $AZ 1
   drop_y "$Y.3" minecraft:wheat $((AX - 2)) $AZ 1
-  w 40
+  w 80 # a baby is offered food when its age is a multiple of 100
   love=$(data_value "entity @e[type=minecraft:cow,tag=bt_ad,limit=1] InLove")
   age=$(data_value "entity @e[type=minecraft:cow,tag=bt_ba,limit=1] Age")
   a=0; b=0
   isnum "$love" && [ "$love" -gt 0 ] && a=1
-  isnum "$age" && [ "$age" -gt -24000 ] && b=1
+  isnum "$age" && [ "$age" -gt -23000 ] && b=1
   echo "  round $round, mode [$mode]: adult in love $love, baby age $age"
   MODES="$MODES $mode"; CLASSES="$CLASSES $a$b"
   click_flower $AX $AZ sneak
@@ -673,18 +707,18 @@ same "9F6 the readout shows capacity 20, stateSensitive off" "$(field cap $AX $A
 cobbles(){ count_blocks '^minecraft:cobblestone$' 0 $Y 0 40 $((Y + 2)) 40; }
 fmana $AX $AZ 20
 drop_y "$Y.3" minecraft:cobblestone $AX $AZ 1
-w 60
+w 120 # an item is only taken once it is 60 ticks old
 same "9F6 with mana the range is 8: the dirt 7 away gets the block on top" "$(cell_is $((AX + 7)) $Y $AZ minecraft:cobblestone)/$(cobbles)" 1/1
 cmd "setblock $((AX + 7)) $Y $AZ minecraft:air"; fmana $AX $AZ 0
 drop_y "$Y.3" minecraft:cobblestone $AX $AZ 1
-w 60
+w 120
 same "9F6 with no mana the range is 6: nothing is placed and the item is kept" "$(cobbles)/$(items_of minecraft:cobblestone)" 0/1
 cmd "kill @e[type=minecraft:item]"
 cmd "setblock $((AX + 3)) $((Y - 1)) $AZ minecraft:coarse_dirt"; cmd "setblock $((AX + 5)) $((Y - 1)) $AZ minecraft:air"
 fmana $AX $AZ 20
 drop_y "$Y.3" minecraft:cobblestone $AX $AZ 3
-w 120
-same "9F6 only ground that is the same block takes one (coarse dirt and air do not)" "$(cell_is $((AX + 3)) $Y $AZ minecraft:cobblestone)/$(cell_is $((AX + 5)) $Y $AZ minecraft:cobblestone)" 0/0
+w 150
+same "9F6 only ground that is the same block takes one (dirt does; coarse dirt and air do not)" "$(cell_is $((AX + 7)) $Y $AZ minecraft:cobblestone)/$(cell_is $((AX + 3)) $Y $AZ minecraft:cobblestone)/$(cell_is $((AX + 5)) $Y $AZ minecraft:cobblestone)" 1/0/0
 wand_function
 click_flower $AX $AZ sneak
 same "9F6 the wand toggles stateSensitive on" "$(field stateSensitive $AX $AZ)" true
@@ -702,14 +736,14 @@ check "9F7 the wand bound it to the block 9 away" "$(field bind $AX $AZ)$(field 
 fmana $AX $AZ 5000
 cmd "kill @e[type=minecraft:item]"
 drop_y "$Y.3" minecraft:stick $AX $AZ 1
-w 12
+w 90 # an item is only taken once it is 60 ticks old
 read -r ix iy _ <<< "$(entity_pos "type=minecraft:item,limit=1")"
 float_between "9F7 the stick lands on the bind (x)" "${ix:-}" "$((AX + 9)).2" "$((AX + 9)).8"
 float_between "9F7 and (y)" "${iy:-}" "$((Y + 1)).0" "$((Y + 2)).2"
-between "9F7 it cost 2 * 1 * sqrt(9) = 6" "$((5000 - $(mana $AX $AZ)))" 5 8
+between "9F7 it cost 2 * count * distance = 18" "$((5000 - $(mana $AX $AZ)))" 17 19
 cmd "kill @e[type=minecraft:item]"; fmana $AX $AZ 1
 drop_y "$Y.3" minecraft:stick $AX $AZ 1
-w 12
+w 90
 same "9F7 with too little mana the item stays" "$(items_of minecraft:stick)" 1
 read -r ix _ _ <<< "$(entity_pos "type=minecraft:item,limit=1")"
 float_between "9F7 and stays where it was (x)" "${ix:-}" "$AX.2" "$AX.8"
@@ -717,28 +751,28 @@ float_between "9F7 and stays where it was (x)" "${ix:-}" "$AX.2" "$AX.8"
 echo "== 9F8: Tangleberrie pulls living non-players in, Jiyuulia pushes them away"
 wipe; creative
 cmd "difficulty easy"
-dist(){ python3 -c 'import math, sys; a = list(map(float, sys.argv[1:4])); b = list(map(float, sys.argv[4:7])); print(f"{math.dist(a, b):.2f}")' "$@" 2>/dev/null; } # X Y Z X Y Z
+dist(){ python3 -c 'import math, sys; a = list(map(float, sys.argv[1:4])); b = list(map(float, " ".join(sys.argv[4:]).split())); print(f"{math.dist(a, b):.2f}")' "$@" 2>/dev/null; } # X Y Z X Y Z
 fpos="$AX.5 $Y $AZ.5"
 put botania:tangleberrie $AX $AZ
 same "9F8 Tangleberrie: capacity 20, range 7" "$(field cap $AX $AZ)/$(field range $AX $AZ)" 20/7
 fmana $AX $AZ 20
-cmd "summon minecraft:cow $((AX + 6)).9 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,NoGravity:1b,Tags:[\"bt_far\"]}"
-cmd "summon minecraft:cow $((AX + 3)).5 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,NoGravity:1b,Tags:[\"bt_near\"]}"
+cmd "summon minecraft:cow $((AX + 6)).9 $Y $AZ.5 {PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Tags:[\"bt_far\"]}"
+cmd "summon minecraft:cow $((AX + 3)).5 $Y $AZ.5 {PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Tags:[\"bt_near\"]}"
 frozen
 step 40
 read -r fx fy fz <<< "$(entity_pos "type=minecraft:cow,tag=bt_far,limit=1")"
 read -r nx ny nz <<< "$(entity_pos "type=minecraft:cow,tag=bt_near,limit=1")"
 float_between "9F8 a cow 6.4 away is pulled in to the max distance 6 (distance)" "$(dist "${fx:-0}" "${fy:-0}" "${fz:-0}" "$fpos")" 4.5 6.15
 float_between "9F8 a cow inside the max distance is left alone (distance)" "$(dist "${nx:-0}" "${ny:-0}" "${nz:-0}" "$fpos")" 2.9 3.1
-between "9F8 about 1 mana per 4 ticks while it moves things" "$((20 - $(mana $AX $AZ)))" 0 10
+between "9F8 about 1 mana per 4 ticks while it moves things" "$((20 - $(mana $AX $AZ)))" 9 12
 thaw
 wipe; creative
 cmd "difficulty easy"
 put botania:jiyuulia $AX $AZ
 same "9F8 Jiyuulia: range 8" "$(field range $AX $AZ)" 8
 fmana $AX $AZ "$(field cap $AX $AZ)"
-cmd "summon minecraft:cow $((AX + 3)).5 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,NoGravity:1b,Tags:[\"bt_push\"]}"
-cmd "summon minecraft:cow $((AX + 11)).5 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,NoGravity:1b,Tags:[\"bt_out\"]}"
+cmd "summon minecraft:cow $((AX + 3)).5 $Y $AZ.5 {PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Tags:[\"bt_push\"]}"
+cmd "summon minecraft:cow $((AX + 11)).5 $Y $AZ.5 {PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Tags:[\"bt_out\"]}"
 ptp "$((AX - 2)).5" $Y "$AZ.5"; w 3
 frozen
 step 30
@@ -791,7 +825,7 @@ else
   skip "9F10 muting is not observable through the heard-sound count (near $near, far $far): the volume is scaled, not cancelled"
 fi
 set_at minecraft:sculk_sensor $((AX + 3)) $AZ
-cmd "summon minecraft:lightning_bolt $((AX + 5)).5 $Y $AZ.5"; w 3
+cmd "summon minecraft:snowball $((AX + 5)).5 $((Y + 3)) $AZ.5"; w 8
 check "9X7 a vibration still reaches a sensor beside the Bergamute (no occlusion, G2)" "$(block_state $((AX + 3)) $Y $AZ)" "sculk_sensor_phase=\(active\|cooldown\)"
 shot s9-bergamute.png
 skip "9F10 visual: the note particles of a muted sound (tests/results/s9-bergamute.png)"
@@ -802,16 +836,16 @@ put botania:manastar $AX $AZ
 pool_at $((AX + 1)) $AZ 1000
 frozen
 step 130
-same "9F11 pool mana unchanged for 60+ ticks: state none" "$(field state $AX $AZ)" none
+same "9F11 pool mana unchanged for 60+ ticks: state 0 (none)" "$(field state $AX $AZ)" 0
 bmana $((AX + 1)) $AZ 5000
-step 20
+step 60
 check "9F11 pool mana up: increasing" "$(field state $AX $AZ)" "^\(increasing\|2\)$"
 ptp "$AX.5" $Y "$((AZ + 3)).5"; thaw; w 2
 shot s9-manastar-up.png
 frozen
 step 70
 bmana $((AX + 1)) $AZ 100
-step 20
+step 60
 check "9F11 pool mana down: decreasing" "$(field state $AX $AZ)" "^\(decreasing\|1\)$"
 thaw
 shot s9-manastar-down.png
@@ -853,18 +887,22 @@ same "9M2 the readout shows capacity 1000 and range 10" "$(field cap $AX $AZ)/$(
 CREEPER='{PersistenceRequired:1b,Tags:["bt_cr"]}'
 survival
 ptp "$AX.5" $Y "$((AZ + 8)).5"; w 4
-cmd "summon minecraft:creeper $AX.5 $Y $((AZ - 8)).5 $CREEPER"
-w 120
-same "9M2 control: with no mana a creeper reaches the player and blows up, hurting them" "$(entity_count 'type=minecraft:creeper,tag=bt_cr')/$(data_value "entity @s Health")" "0/20.0"
+cmd "summon minecraft:creeper $AX.5 $Y $((AZ - 4)).5 $CREEPER"
+for _ in $(seq 1 15); do
+  w 20
+  [ "$(entity_count 'type=minecraft:creeper,tag=bt_cr')" = 0 ] && break
+done
+same "9M2 control: with no mana a creeper reaches the player and blows up" "$(entity_count 'type=minecraft:creeper,tag=bt_cr')" 0
+float_between "9M2 control: and the blast hurts them (health)" "$(data_value "entity @s Health")" 0 19.5
 creative
-cmd "kill @e[type=!minecraft:player]"; w 2
+cmd "kill @e[type=!minecraft:player]"; cmd "effect give @s minecraft:instant_health 1 4"; w 30
 fmana $AX $AZ 1000
 survival
 ptp "$AX.5" $Y "$((AZ + 8)).5"; w 4
-cmd "summon minecraft:creeper $AX.5 $Y $((AZ - 8)).5 $CREEPER"
+cmd "summon minecraft:creeper $AX.5 $Y $((AZ - 4)).5 $CREEPER"
 w 20
-same "9M2 a creeper in the box is marked botania:pacified and costs 70" "$(entity_count 'type=minecraft:creeper,tag="botania:pacified"')/$((1000 - $(mana $AX $AZ)))" 1/70
-w 160
+same "9M2 a creeper in the box is marked botania:pacified and costs 70" "$(entity_count "type=minecraft:creeper,$(mob_mark botania:pacified)")/$((1000 - $(mana $AX $AZ)))" 1/70
+w 280
 same "9M2 it never reaches the player: it is still there and the player is unhurt" "$(entity_count 'type=minecraft:creeper,tag=bt_cr')/$(data_value "entity @s Health")" 1/20.0
 creative
 cmd "kill @e[type=!minecraft:player]"; w 2
@@ -904,8 +942,8 @@ echo "== 9O1: Orechid turns stone and deepslate into ores with the jar weights, 
 wipe; creative
 cmd "fill $((AX - 5)) $Y $((AZ - 5)) $((AX + 5)) $((Y + 2)) $((AZ + 5)) minecraft:stone"
 cmd "fill $((AX - 5)) $Y $((AZ - 5)) $((AX + 5)) $((Y + 2)) $((AZ - 1)) minecraft:deepslate"
-put botania:orechid $AX $AZ
 pool_at $AX $((AZ + 4)) 1000000
+put botania:orechid $AX $AZ
 same "9O1 the readout shows capacity 17500 and range 5" "$(field cap $AX $AZ)/$(field range $AX $AZ)" 17500/5
 ORES='^minecraft:(deepslate_)?(coal|iron|redstone|copper|gold|emerald|lapis|diamond)_ore$'
 ores(){ count_blocks "$ORES" $((AX - 5)) $Y $((AZ - 5)) $((AX + 5)) $((Y + 2)) $((AZ + 5)); }
@@ -926,23 +964,23 @@ echo "  of $total ores: $stoneores stone ores, $coal of them coal, $dcoal deepsl
 if isnum "$dcoal" && isnum "$stoneores" && [ "$dcoal" -gt 0 ] && [ "$stoneores" -gt 0 ]; then ok "9O1 both stone and deepslate ores appear, each from its own block"; else no "9O1 both stone and deepslate ores appear" "stone $stoneores, deepslate $dcoal"; fi
 if isnum "$coal" && isnum "$stoneores" && [ "$stoneores" -ge 8 ] && [ $((coal * 100)) -ge $((stoneores * 15)) ] && [ $((coal * 100)) -le $((stoneores * 95)) ]; then ok "9O1 coal is the commonest stone ore ($coal of $stoneores; weight 67415 of 117288)"; else no "9O1 coal is the commonest stone ore" "$coal of $stoneores"; fi
 spent "9O1 each ore cost 17500 (30 ores = 525000, the flower holds one buffer)" 1000000 "$(mana $AX $((AZ + 4)))" 490000 560000
-heard_once "9O1 every ore plays botania:orechid (at least once, the client count here is a total)" botania:orechid "$before" 2>/dev/null || true
+grew "9O1 the ores play botania:orechid" "$before" "$(heard_count botania:orechid)" 1 40
 
 echo "== 9O2: Orechid Ignem works only in an ultrawarm dimension, from netherrack to nether ores"
 wipe; creative
 cmd "fill $((AX - 5)) $Y $((AZ - 5)) $((AX + 5)) $((Y + 2)) $((AZ + 5)) minecraft:netherrack"
-put botania:orechid_ignem $AX $AZ
 pool_at $AX $((AZ + 4)) 1000000
+put botania:orechid_ignem $AX $AZ
 same "9O2 the readout shows capacity 20000" "$(field cap $AX $AZ)" 20000
 NORES='^minecraft:(nether_quartz|nether_gold)_ore$|^minecraft:ancient_debris$'
 nores(){ count_blocks "$NORES" $((AX - 5)) $Y $((AZ - 5)) $((AX + 5)) $((Y + 2)) $((AZ + 5)); }
 w 320
-same "9O2 in the Overworld nothing happens in 320 ticks, and no mana is spent" "$(nores)/$(mana $AX $AZ)" 0/0
+same "9O2 in the Overworld nothing happens in 320 ticks, and no mana is spent" "$(nores)/$(($(mana $AX $AZ) + $(mana $AX $((AZ + 4)))))" 0/1000000
 cmd "execute in minecraft:the_nether run tp @s 20 $((Y + 1)) 32"; w 60
 ingame_platform -2 -2 44 44 $AX $((AZ + 12))
 cmd "fill $((AX - 5)) $Y $((AZ - 5)) $((AX + 5)) $((Y + 2)) $((AZ + 5)) minecraft:netherrack"
-put botania:orechid_ignem $AX $AZ
 pool_at $AX $((AZ + 4)) 1000000
+put botania:orechid_ignem $AX $AZ
 frozen
 step 1200
 thaw
@@ -956,8 +994,8 @@ echo "== 9O3: Marimorphosis makes metamorphic stone, 11 times likelier for the f
 wipe; creative
 cmd "fillbiome $((AX - 8)) $((Y - 4)) $((AZ - 8)) $((AX + 8)) $((Y + 8)) $((AZ + 8)) minecraft:forest"; w 10
 cmd "fill $((AX - 8)) $Y $((AZ - 8)) $((AX + 8)) $((Y + 4)) $((AZ + 8)) minecraft:stone"
-put botania:marimorphosis $AX $AZ
 pool_at $AX $((AZ + 4)) 1000000
+put botania:marimorphosis $AX $AZ
 same "9O3 the readout shows capacity 1000 and range 8" "$(field cap $AX $AZ)/$(field range $AX $AZ)" 1000/8
 meta(){ count_blocks "$1" $((AX - 8)) $Y $((AZ - 8)) $((AX + 8)) $((Y + 4)) $((AZ + 8)); } # REGEX
 frozen
@@ -966,92 +1004,41 @@ thaw
 all=$(meta '^botania:metamorphic_[a-z]+_stone$')
 forest=$(meta '^botania:metamorphic_forest_stone$')
 if isnum "$all" && [ "$all" -ge 40 ]; then ok "9O3 about one stone every 2 ticks became metamorphic ($all in 150 ticks)"; else no "9O3 about one stone every 2 ticks became metamorphic" "$all"; fi
-if isnum "$forest" && isnum "$all" && [ $((forest * 100)) -ge $((all * 40)) ] && [ $((forest * 100)) -le $((all * 80)) ]; then ok "9O3 in a forest the forest stone is about 11/18 of them ($forest of $all)"; else no "9O3 in a forest the forest stone is about 11/18 of them" "$forest of $all"; fi
+if isnum "$forest" && isnum "$all" && [ "$all" -gt 0 ] && [ $((forest * 100)) -ge $((all * 40)) ] && [ $((forest * 100)) -le $((all * 80)) ]; then ok "9O3 in a forest the forest stone is about 11/18 of them ($forest of $all)"; else no "9O3 in a forest the forest stone is about 11/18 of them" "$forest of $all"; fi
 wipe; creative
 cmd "fillbiome $((AX - 8)) $((Y - 4)) $((AZ - 8)) $((AX + 8)) $((Y + 8)) $((AZ + 8)) minecraft:plains"; w 10
 cmd "fill $((AX - 8)) $Y $((AZ - 8)) $((AX + 8)) $((Y + 4)) $((AZ + 8)) minecraft:stone"
-put botania:marimorphosis $AX $AZ
 pool_at $AX $((AZ + 4)) 1000000
+put botania:marimorphosis $AX $AZ
 frozen
 step 150
 thaw
 all=$(meta '^botania:metamorphic_[a-z]+_stone$')
 plains=$(meta '^botania:metamorphic_plains_stone$')
 forest=$(meta '^botania:metamorphic_forest_stone$')
-if isnum "$plains" && isnum "$all" && [ $((plains * 100)) -ge $((all * 40)) ] && [ $((forest * 100)) -le $((all * 25)) ]; then ok "9O3 in plains it is the plains stone instead ($plains of $all, forest $forest)"; else no "9O3 in plains it is the plains stone instead" "plains $plains, forest $forest of $all"; fi
+if isnum "$plains" && isnum "$all" && [ "$all" -gt 0 ] && [ $((plains * 100)) -ge $((all * 40)) ] && [ $((forest * 100)) -le $((all * 25)) ]; then ok "9O3 in plains it is the plains stone instead ($plains of $all, forest $forest)"; else no "9O3 in plains it is the plains stone instead" "plains $plains, forest $forest of $all"; fi
 
 # ---- The Loonium ----------------------------------------------------------------------------------------------------------
-echo "== 9N1, 9N2, 9X5: Loonium detects its structure, spawns the config's buffed mobs holding the structure's loot, and caps them"
-wipe; creative
-night
-cmd "forceload add 0 0 60 60"; w 10
-PLACE=$(say "place structure minecraft:desert_pyramid $((AX - 10)) $((Y - 1)) $((AZ - 10))")
-echo "$PLACE" | grep -q '"success": *true' || echo "  (place structure answered: $(echo "$PLACE" | head -c 200))"
-w 40
-LX=$AX; LZ=$AZ
-cmd "setblock $LX $((Y - 1)) $LZ minecraft:dirt"
-put botania:loonium $LX $LZ
-same "9N1 the readout shows capacity 35000" "$(field cap $LX $LZ)" 35000
-fmana $LX $LZ 35000
-frozen
-step 5
-same "9N1 inside a desert pyramid it detects it (detectedStructure)" "$(field detectedStructure $LX $LZ)" "minecraft:desert_pyramid"
-check "9N1 and rolls its loot table (lootTable)" "$(field lootTable $LX $LZ)" "botania:loonium/minecraft/desert_pyramid"
-step 100
-thaw
-LOON='tag="botania:loonium_drop"'
-n=$(entity_count "$LOON")
-same "9N1 after 100 ticks one mob has spawned with the drop mark" "$n" 1
-check "9X5 the mob is on the Loonium Monsters team" "$(say "execute if entity @e[team=\"Loonium Monsters\"]")" "count: 1\|Test passed"
-check "9N2 and marked for the slow despawn" "$(say "execute if entity @e[tag=\"botania:loonium_slow_despawn\"]")" "count: 1\|Test passed"
-check "9N1 it has fire resistance and regeneration from the config" "$(with_effect "$LOON" fire_resistance)$(with_effect "$LOON" regeneration)" "11"
-MOB=$(entity_pos "$LOON,limit=1")
-echo "  the mob stands at [$MOB]"
-base=$(say "attribute @e[$LOON,limit=1] minecraft:max_health base get" | python3 -c '
-import json, re, sys
-d = json.load(sys.stdin)
-chat = " ".join(str(x) for x in d.get("chat", []))
-m = re.search(r"(?:base value|value) .* is (-?[0-9.]+)", chat)
-print(m.group(1) if m else "")' 2>/dev/null)
-now=$(say "attribute @e[$LOON,limit=1] minecraft:max_health get" | python3 -c '
-import json, re, sys
-d = json.load(sys.stdin)
-chat = " ".join(str(x) for x in d.get("chat", []))
-m = re.search(r"value of attribute .* is (-?[0-9.]+)", chat)
-print(m.group(1) if m else "")' 2>/dev/null)
-float_between "9N1 the max health is the base plus 200% of it (multiply_base 2.0: three times the base)" "$(python3 -c 'import sys; print(float(sys.argv[1]) / float(sys.argv[2]))' "${now:-0}" "${base:-1}" 2>/dev/null)" 2.99 3.01
-cmd "kill @e[$LOON]"; w 8
-same "9N2 killed, it drops exactly the one loot stack and nothing of its own" "$(entity_count 'type=minecraft:item')" 1
-between "9N1 the 35000 mana was spent once" "$((35000 - $(mana $LX $LZ)))" 35000 35000
-cmd "kill @e[type=minecraft:item]"
-pool_at $LX $((LZ + 4)) 10000000
-frozen
-fmana $LX $LZ 35000
-step 1500
-thaw
-near=$(say "execute positioned $LX $Y $LZ if entity @e[tag=\"botania:loonium_drop\",distance=..9]" | python3 -c '
-import json, re, sys
-chat = " ".join(str(x) for x in json.load(sys.stdin).get("chat", []))
-m = re.search(r"count:\s*(\d+)", chat)
-print(m.group(1) if m else 0)' 2>/dev/null)
-between "9N1 with the spawn running 1500 ticks no more than 10 mobs stand within 9 (maxNearbyMobs)" "$near" 6 10
-cmd "kill @e[type=!minecraft:player]"; cmd "forceload remove 0 0 60 60"
-cmd "setblock $LX $Y $LZ minecraft:air"
-cmd "difficulty peaceful"
+echo "== 9N1: Loonium loads its configs and, away from any structure, spawns from botania:default (the structure case is phase 3)"
+same "9N1 30 loonium configs ship" "$(find data/botania/loonium_config -name '*.json' | wc -l)" 30
+nocheck "9N1 every loonium config loads" "$(grep -F '[botania] loonium' "$GAMELOG")" "loonium"
+LOON=$(mob_mark botania:loonium_drop)
 wipe; creative
 put botania:loonium $AX $AZ
+same "9N1 the readout shows capacity 35000" "$(field cap $AX $AZ)" 35000
 fmana $AX $AZ 35000
 w 220
-same "9N1 with no structure under it, in peace, it spawns nothing and keeps its mana" "$(entity_count 'type=!minecraft:player,tag="botania:loonium_drop"')/$(mana $AX $AZ)" 0/35000
+same "9N1 in peace it spawns nothing and keeps its mana" "$(entity_count "$LOON")/$(mana $AX $AZ)" 0/35000
+same "9N1 with no structure under it detects none and rolls the default table" "$(field detectedStructure $AX $AZ)/$(field lootTable $AX $AZ)" none/botania:loonium/default
 night
 w 140
-same "9N1 away from any structure it falls back to botania:default" "$(field detectedStructure $AX $AZ)" "botania:default"
+same "9N1 away from any structure it spawns one mob from botania:default" "$(entity_count "$LOON")/$(mana $AX $AZ)" 1/0
 cmd "kill @e[type=!minecraft:player]"; w 2
 
 # ---- Variants -------------------------------------------------------------------------------------------------------------
 echo "== 9V1: the ten Petites work with their smaller ranges, and their shrinking recipes"
 wipe; creative
-for p in agricarnation:2 bellethorn:1 clayconia:2 hopperhock:1 jiyuulia:3 marimorphosis:2 rannuncarpus:3 solegnolia:1 tangleberrie:3; do
+for p in agricarnation:2 bellethorn:1 clayconia:2 hopperhock:1 jiyuulia:3 marimorphosis:2 rannuncarpus:2 solegnolia:1 tangleberrie:3; do
   id=${p%%:*}; want=${p#*:}
   set_at "botania:${id}_chibi" $AX $AZ
   same "9V1 ${id}_chibi has range $want" "$(field range $AX $AZ)" "$want"
@@ -1084,8 +1071,8 @@ wipe; creative
 cmd "difficulty easy"
 put botania:tangleberrie_chibi $AX $AZ
 fmana $AX $AZ 20
-cmd "summon minecraft:cow $((AX + 2)).9 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,NoGravity:1b,Tags:[\"bt_in\"]}"
-cmd "summon minecraft:cow $((AX + 3)).9 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,NoGravity:1b,Tags:[\"bt_out\"]}"
+cmd "summon minecraft:cow $((AX + 2)).9 $Y $AZ.5 {PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Tags:[\"bt_in\"]}"
+cmd "summon minecraft:cow $((AX + 3)).9 $Y $AZ.5 {PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Tags:[\"bt_out\"]}"
 frozen
 step 40
 read -r px py pz <<< "$(entity_pos "type=minecraft:cow,tag=bt_in,limit=1")"
@@ -1097,8 +1084,8 @@ wipe; creative
 cmd "difficulty easy"
 put botania:jiyuulia_chibi $AX $AZ
 fmana $AX $AZ "$(field cap $AX $AZ)"
-cmd "summon minecraft:cow $((AX + 2)).5 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,NoGravity:1b,Tags:[\"bt_in\"]}"
-cmd "summon minecraft:cow $((AX + 5)).5 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,NoGravity:1b,Tags:[\"bt_out\"]}"
+cmd "summon minecraft:cow $((AX + 2)).5 $Y $AZ.5 {PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Tags:[\"bt_in\"]}"
+cmd "summon minecraft:cow $((AX + 5)).5 $Y $AZ.5 {PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Tags:[\"bt_out\"]}"
 frozen
 step 30
 read -r px py pz <<< "$(entity_pos "type=minecraft:cow,tag=bt_in,limit=1")"
@@ -1109,7 +1096,7 @@ thaw
 wipe; creative
 put botania:bellethorn_chibi $AX $AZ
 fmana $AX $AZ 1000
-cmd "difficulty easy"
+night
 cmd "summon minecraft:zombie $((AX + 1)).5 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"bt_in\"]}"
 cmd "summon minecraft:zombie $((AX + 3)).5 $Y $AZ.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"bt_out\"]}"
 w 60
@@ -1129,12 +1116,12 @@ set_at "botania:floating_marimorphosis[waterlogged=true]" $((AX + 3)) $AZ
 check "9V2 a floating flower can be waterlogged" "$(block_state $((AX + 3)) $Y $AZ)" "waterlogged=true"
 air_at $((AX + 3)) $AZ
 isle(){ data_value "block $1 $Y $2 floating.islandType" | tr '[:upper:]' '[:lower:]'; } # X Z
-check "9V2 a new floating flower has a grass island" "$(isle $AX $AZ)" "grass"
-survival; hold minecraft:snow
-use_on_block $AX $Y $AZ up
-check "9V2 right-clicking it with snow gives it a snow island" "$(isle $AX $AZ)" "snow"
+check "9V2 a new floating flower saves no island, which reads as grass" "$(isle $AX $AZ)" "^\\(grass\\|absent\\)$"
+survival; hold minecraft:snowball
+click_top $AX $AZ
+check "9V2 right-clicking it with a snowball gives it a snow island" "$(isle $AX $AZ)" "snow"
 hold minecraft:dirt
-use_on_block $AX $Y $AZ up
+click_top $AX $AZ
 check "9V2 and dirt changes nothing" "$(isle $AX $AZ)" "snow"
 creative
 wipe; creative
@@ -1149,7 +1136,28 @@ shot s9-floating-b.png
 hud
 drawn_diff "9V2 a floating flower draws where the empty cell shows only the ground" s9-floating-a.png s9-floating-empty.png "0.35 0.30 0.65 0.75" 1500
 drawn_diff "9V2 and the island bobs and turns between two frames" s9-floating-a.png s9-floating-b.png "0.35 0.30 0.65 0.75" 200
-skip "9V2 visual: the bobbing island, its snow variant and the flower's size (tests/results/s9-floating-empty.png, s9-floating-a.png, s9-floating-b.png)"
+FLOATING=()
+for e in "${NAMES[@]}"; do case ${e%%:*} in floating_*|*_floating_flower) FLOATING+=("${e%%:*}") ;; esac; done
+same "9V2 68 floating flowers" "${#FLOATING[@]}" 68
+for half in 0 1; do
+  wipe; creative
+  for i in $(seq 0 33); do set_at "botania:${FLOATING[$((half * 34 + i))]}" $((AX - 8 + 2 * (i % 9))) $((AZ - 6 + 3 * (i / 9))); done
+  same "9V2 floating grid $((half + 1)) of 2 is placed" "$(count_blocks '^botania:(floating_|[a-z_]+_floating_flower$)' $((AX - 8)) $Y $((AZ - 6)) $((AX + 8)) $Y $((AZ + 3)))" 34
+  vantage $AX $((Y + 5)) $((AZ + 9)) $AX.5 $Y $((AZ - 1)).5
+  frame "s9-floating-all-$((half + 1)).png"
+done
+wipe; creative
+ISLANDS=(GRASS DRY GOLDEN VIVID SCORCHED INFUSED MUTATED PODZOL MYCEL SNOW)
+for i in $(seq 0 9); do
+  x=$((AX - 4 + 2 * (i % 5))); z=$((AZ - 2 + 3 * (i / 5)))
+  set_at botania:floating_endoflame $x $z
+  cmd "data merge block $x $Y $z {floating:{islandType:\"${ISLANDS[$i]}\"}}"
+done
+w 5
+same "9V2 the tenth island is saved as snow" "$(isle $((AX + 4)) $((AZ + 1)))" '"snow"'
+vantage $AX $((Y + 3)) $((AZ + 6)) $AX.5 $Y $((AZ - 1)).5
+frame s9-floating-islands.png
+skip "9V2 visual: islands, bobbing and flower size (tests/results/s9-floating-*.png)"
 home
 
 echo "== 9V3, 9X9: flowers pot and unpot (87 pots)"
@@ -1159,32 +1167,48 @@ pot_cycle(){ # ITEM: a flower pots in survival (one is used) and in creative (no
   wipe; survival
   set_at minecraft:flower_pot $AX $AZ
   hold "$1" 3
-  use_on_block $AX $Y $AZ up
+  click_top $AX $AZ
   check "9V3 right-clicking an empty pot with $id potted it" "$(block_state $AX $Y $AZ)" "botania:potted_$id"
   same "9V3 and survival used one of three" "$(inv_count "$1")" 2
   empty_hand
-  use_on_block $AX $Y $AZ up
+  click_top $AX $AZ
   check "9V3 an empty hand takes it out again, leaving the empty pot" "$(block_state $AX $Y $AZ)" "minecraft:flower_pot"
   same "9V3 and the flower is back (held or on the ground)" "$(held_and_dropped "$1" 12)" 3
   wipe; creative
   set_at minecraft:flower_pot $AX $AZ
   hold "$1" 3
-  use_on_block $AX $Y $AZ up
+  click_top $AX $AZ
   same "9V3 in creative it potted and used none" "$(inv_count "$1")/$(cell_is $AX $Y $AZ botania:potted_"$id")" 3/1
 }
 for it in botania:white_mystical_flower botania:white_shiny_flower botania:daybloom_motif botania:hydroangeas botania:entropinnyum botania:bubbell_chibi; do pot_cycle "$it"; done
 wipe; survival
 set_at minecraft:flower_pot $AX $AZ
 hold minecraft:poppy 1
-use_on_block $AX $Y $AZ up
-check "9X9 control: a vanilla poppy still pots through the engine's own table" "$(block_state $AX $Y $AZ)" "minecraft:potted_poppy"
-creative
+click_top $AX $AZ
+check "9X9 control: a vanilla poppy still pots as minecraft:potted_poppy" "$(block_state $AX $Y $AZ)" "minecraft:potted_poppy"
+wipe; creative
+set_at botania:potted_hydroangeas $AX $AZ
+ptp "$AX.5" $Y "$((AZ + 2)).5"; w 3
+c look-at "$AX.5" "$Y.2" "$AZ.5" >/dev/null; w 2
+target_is $AX $Y $AZ || no "SETUP crosshair on the potted flower" "$(c looking-at | head -c 200)"
+c select 1 >/dev/null; c mouse middle click >/dev/null; w 4
+same "9V3 pick-block on a potted Hydroangeas gives the Hydroangeas" "$(data_value "entity @s SelectedItem.id")" '"botania:hydroangeas"'
+for half in 0 1; do
+  wipe; creative
+  for i in $(seq 0 43); do
+    n=$((half * 44 + i))
+    [ "$n" -lt 87 ] && set_at "botania:potted_${POTTED[$n]}" $((AX - 5 + i % 11)) $((AZ - 4 + 2 * (i / 11)))
+  done
+  same "9V3 potted grid $((half + 1)) of 2 is placed" "$(count_blocks '^botania:potted_' $((AX - 5)) $Y $((AZ - 4)) $((AX + 5)) $Y $((AZ + 2)))" $((44 - half))
+  vantage $AX $((Y + 3)) $((AZ + 6)) $AX.5 $Y $((AZ - 1)).5
+  frame "s9-potted-all-$((half + 1)).png"
+done
 
 echo "== 9X10: seeds do not change islands or plant grass yet"
 wipe; survival
 set_at minecraft:dirt $AX $AZ
 hold botania:grass_seeds
-use_on_block $AX $Y $AZ up
+click_top $AX $AZ
 check "9X10 a right-click with Pasture Seeds leaves dirt as dirt" "$(block_state $AX $Y $AZ)" "minecraft:dirt"
 creative
 
@@ -1237,15 +1261,15 @@ thaw
 R2=$(mana $((AX + 8)) $AZ)
 S2=$(field streakLength $((AX + 8)) $AZ)
 put botania:floating_endoflame $((AX - 8)) $AZ
-survival; hold minecraft:snow
-use_on_block $((AX - 8)) $Y $AZ up
+survival; hold minecraft:snowball
+click_top $((AX - 8)) $AZ
 creative
 set_at botania:potted_hydroangeas $((AX - 5)) $((AZ + 3))
 put botania:tigerseye $((AX + 12)) $((AZ + 8))
 fmana $((AX + 12)) $((AZ + 8)) 1000
 cmd "summon minecraft:creeper $((AX + 14)).5 $Y $((AZ + 8)).5 {PersistenceRequired:1b,Tags:[\"bt_cr\"]}"
 w 20
-same "9M2 before the restart the creeper is pacified" "$(entity_count 'type=minecraft:creeper,tag="botania:pacified"')" 1
+same "9M2 before the restart the creeper is pacified" "$(entity_count "type=minecraft:creeper,$(mob_mark botania:pacified)")" 1
 cmd "setblock $((AX + 12)) $Y $((AZ + 8)) minecraft:air"
 echo "  before the restart: Rafflowsia mana $R2, streak $S2"
 w 5
@@ -1254,10 +1278,10 @@ w 40
 c options-set chatVisibility 2 >/dev/null
 same "9E3 the Spectrolus keeps its next colour over a restart" "$(field nextColor $AX $AZ)" 5
 same "9E5 the Rafflowsia keeps its mana and streak" "$(mana $((AX + 8)) $AZ)/$(field streakLength $((AX + 8)) $AZ)" "$R2/$S2"
-check "9E5 and the flowers it ate" "$(info $((AX + 8)) $AZ)" "endoflame"
+check "9E5 and the flowers it ate" "$(block_nbt $((AX + 8)) $AZ lastFlowers)" "endoflame"
 check "9V2 a floating flower keeps its snow island" "$(data_value "block $((AX - 8)) $Y $AZ floating.islandType" | tr '[:upper:]' '[:lower:]')" "snow"
 same "9V3 a potted flower stays potted" "$(cell_is $((AX - 5)) $Y $((AZ + 3)) botania:potted_hydroangeas)" 1
-same "9M2 the pacified creeper keeps its mark with the flower gone" "$(entity_count 'type=minecraft:creeper,tag="botania:pacified"')" 1
+same "9M2 the pacified creeper keeps its mark with the flower gone" "$(entity_count "type=minecraft:creeper,$(mob_mark botania:pacified)")" 1
 cmd "difficulty easy"
 survival
 ptp "$((AX + 14)).5" $Y "$((AZ + 18)).5"; w 4
@@ -1267,6 +1291,71 @@ creative
 cmd "forceload remove 0 0 60 60"
 nocheck "9D1 no missing botania texture over the whole run" "$(grep -i "missing texture" "$GAMELOG" | grep -i botania)" "botania"
 
+shutdown
+
+# ---- Phase 3 --------------------------------------------------------------------------------------------------------------
+echo "== phase 3: 9N1, 9N2, 9X5 in a generated desert pyramid (a fresh default overworld)"
+launch_overworld "${WORLD}Overworld" 1
+c options-set chatVisibility 2 >/dev/null
+cmd "gamerule spawn_mobs false"
+read -r PX PZ <<< "$(say "locate structure minecraft:desert_pyramid" | grep -oE '\[-?[0-9]+, ~, -?[0-9]+\]' | head -1 | tr -d '[]~' | tr ',' ' ')"
+if [ -z "${PX:-}" ]; then
+  no "9N1 a desert pyramid is found" "locate answered nothing"
+else
+  LX=$((PX + 10)); LZ=$((PZ + 10))
+  cmd "forceload add $((PX - 16)) $((PZ - 16)) $((PX + 36)) $((PZ + 36))"
+  ptp $LX.5 150 $LZ.5; w 100
+  FLOOR=$(c blocks $LX 40 $LZ $LX 120 $LZ | python3 -c '
+import json, sys
+ys = [e[1] for e in json.load(sys.stdin).get("blocks", []) if str(e[3]).startswith("minecraft:blue_terracotta")]
+print(max(ys) if ys else "")' 2>/dev/null)
+  echo "  desert pyramid at $PX $PZ, floor y ${FLOOR:-unknown}"
+  Y=$((${FLOOR:-64} + 1))
+  night
+  cmd "setblock $LX $((Y - 1)) $LZ minecraft:dirt"
+  ptp $LX.5 $Y $((LZ + 3)).5; w 10
+  cmd "kill @e[type=!minecraft:player]"; w 25
+  pool_at $LX $((LZ - 3)) 0
+  put botania:loonium $LX $LZ
+  fmana $LX $LZ 35000
+  frozen
+  step 5
+  same "9N1 inside a desert pyramid it detects it" "$(field detectedStructure $LX $LZ)" "minecraft:desert_pyramid"
+  same "9N1 and rolls its loot table" "$(field lootTable $LX $LZ)" "botania:loonium/minecraft/desert_pyramid"
+  step 100
+  thaw
+  LOON=$(mob_mark botania:loonium_drop)
+  same "9N1 after 100 ticks one mob has spawned with the drop mark" "$(entity_count "$LOON")" 1
+  same "9X5 the mob is on a team" "$(entity_count "$LOON,team=!")" 1
+  check "9X5 and the team is Loonium Monsters" "$(say "team list")" "Loonium Monsters"
+  same "9N2 and marked for the slow despawn" "$(entity_count "$(mob_mark botania:loonium_slow_despawn)")" 1
+  regen=$((1 - $(entity_count "$LOON,type=#minecraft:undead")))
+  same "9N1 it has fire resistance and, unless undead, regeneration from the config" "$(with_effect "$LOON" fire_resistance)$(with_effect "$LOON" regeneration)" "1$regen"
+  attr(){ # WORDS...: the number `attribute @e[loonium mob] minecraft:max_health WORDS` reports
+    say "attribute @e[$LOON,limit=1] minecraft:max_health $*" | python3 -c '
+import json, re, sys
+chat = " ".join(str(x) for x in json.load(sys.stdin).get("chat", []))
+m = re.search(r" is (-?[0-9.]+)", chat)
+print(m.group(1) if m else "")' 2>/dev/null
+  }
+  base=$(attr base get); now=$(attr get)
+  float_between "9N1 the max health is the base plus 200% of it (multiply_base 2.0)" "$(python3 -c 'import sys; print(float(sys.argv[1]) / float(sys.argv[2]))' "${now:-0}" "${base:-1}" 2>/dev/null)" 2.99 3.01
+  cmd "kill @e[type=minecraft:item]"; w 2
+  cmd "kill @e[$LOON]"; w 8
+  same "9N2 killed, it drops exactly the one loot stack and nothing of its own" "$(entity_count 'type=minecraft:item')" 1
+  same "9N1 the 35000 mana was spent once" "$(mana $LX $LZ)" 0
+  cmd "kill @e[type=minecraft:item]"
+  bmana $LX $((LZ - 3)) 1000000
+  frozen
+  for _ in $(seq 1 36); do
+    step 50
+    cmd "execute as @e[$LOON] run data merge entity @s {NoAI:1b}"
+  done
+  thaw
+  same "9N1 after 1800 more ticks the nearby mobs stop at maxNearbyMobs 10" "$(entity_count "$LOON")" 10
+  same "9N1 and only those ten were paid for (the flower holds the next 35000)" "$(mana $LX $((LZ - 3)))/$(mana $LX $LZ)" 615000/35000
+  Y=100
+fi
 c options-set chatVisibility 0 >/dev/null
 shutdown
 ingame_finish

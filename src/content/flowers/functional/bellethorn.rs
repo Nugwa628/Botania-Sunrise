@@ -6,6 +6,7 @@ use mod_api::{
 };
 
 use super::hopperhock::shared::{self, VariantBlock};
+use super::with_range;
 use crate::client::hud::WandHudBlock;
 use crate::content::flowers::{self, BindTarget, FunctionalFlower, flower_readout};
 use crate::content::wand::BindableBlock;
@@ -142,7 +143,7 @@ pub fn fields(saved: &SavedBellethorne) -> Vec<(&'static str, Tag)> {
 /// `/botania info`'s line (s5.md §9.1 item 5).
 #[must_use]
 pub fn readout(saved: &SavedBellethorne, kind: Kind, pos: [i32; 3], time: i64) -> String {
-    flower_readout(
+    let line = flower_readout(
         kind.name,
         pos,
         saved.flower.mana,
@@ -150,7 +151,8 @@ pub fn readout(saved: &SavedBellethorne, kind: Kind, pos: [i32; 3], time: i64) -
         saved.flower.binding,
         &format!("redstone {}", saved.flower.redstone_signal),
         time,
-    )
+    );
+    with_range(&line, kind.range)
 }
 
 /// The damage one hit deals (`Belle:67–70`): 20 to a witch, 4 to anything else.
@@ -597,13 +599,13 @@ mod tests {
         flower.flower.redstone_signal = 7;
         assert_eq!(
             readout(&flower, BELLETHORN, [1, 64, -3], 99),
-            "Bellethorne at [1, 64, -3]: 24/1000 mana, binding [4, 64, -2], redstone 7, t=99"
+            "Bellethorne at [1, 64, -3]: 24/1000 mana, binding [4, 64, -2], redstone 7, range 6, t=99"
         );
         flower.flower.binding = None;
         flower.flower.redstone_signal = 0;
         assert_eq!(
             readout(&flower, BELLETHORN, [0, 70, 0], 7),
-            "Bellethorne at [0, 70, 0]: 24/1000 mana, binding none, redstone 0, t=7"
+            "Bellethorne at [0, 70, 0]: 24/1000 mana, binding none, redstone 0, range 6, t=7"
         );
     }
 
@@ -689,11 +691,11 @@ mod tests {
         let flower = saved(30);
         assert_eq!(
             readout(&flower, BELLETHORN_CHIBI, [0, 64, 0], 1),
-            "Petite Bellethorne at [0, 64, 0]: 30/1000 mana, binding [4, 64, -2], redstone 0, t=1"
+            "Petite Bellethorne at [0, 64, 0]: 30/1000 mana, binding [4, 64, -2], redstone 0, range 1, t=1"
         );
         assert_eq!(
             readout(&flower, DREADTHORN, [0, 64, 0], 1),
-            "Dreadthorn at [0, 64, 0]: 30/1000 mana, binding [4, 64, -2], redstone 0, t=1"
+            "Dreadthorn at [0, 64, 0]: 30/1000 mana, binding [4, 64, -2], redstone 0, range 6, t=1"
         );
     }
 }

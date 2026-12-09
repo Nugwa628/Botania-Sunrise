@@ -3,9 +3,9 @@ use std::sync::OnceLock;
 
 use mod_api::{
     self, BlockEntityPart, BlockEntityTickEvent, BlockEntityUpdateTagEvent, BlockKey, BlockPart,
-    ClientHost, Compound, DrawContext, EntityRef, EntityTypeKey, Host, ItemEntityRef, ItemKey,
-    ItemStack, LevelRef, ParticleKey, ParticleOptions, Registrar, RegistrationContext, ServerHost,
-    Tag,
+    ClientHost, Compound, DrawContext, EntityRef, EntityTypeKey, Flow, Host, ItemEntityRef,
+    ItemKey, ItemStack, LevelRef, LivingDropsEvent, ParticleKey, ParticleOptions, Registrar,
+    RegistrationContext, ServerHost, Tag,
 };
 
 use super::gourmaryllis::{FlowerWand, KeptOnDrop, run_tick};
@@ -26,6 +26,7 @@ pub const ID: &str = "botania:spectrolus";
 const FLOATING_ID: &str = "botania:floating_spectrolus";
 const TYPE: &str = "spectrolus";
 const NAME: &str = "Spectrolus";
+const TAG_NO_DROPS: &str = "botania:spectrolus_taken";
 pub const MAX_MANA: i32 = 16_000;
 
 const RANGE: i32 = 1;
@@ -169,6 +170,8 @@ impl SavedSpectrolus {
         if let Some((colour, _)) = fleece.filter(|_| paid) {
             slaughter_effects(host, level, sheep, colour, baby);
         }
+        // The engine rolls death loot for zero health, vanilla's `setHealth(0)` does not.
+        sheep.add_tag(host, TAG_NO_DROPS);
         living.set_health(host, 0.0);
         paid
     }
@@ -418,6 +421,14 @@ impl BotaniaModule for SpectrolusModule {
 
     fn wand_hud(&self) -> Option<&'static dyn WandHudBlock> {
         Some(&HUD)
+    }
+
+    fn living_drops(&self, host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
+        let taken = host
+            .entity(event.entity)
+            .and_then(|entity| entity.tags(&*host))
+            .is_some_and(|tags| tags.contains(TAG_NO_DROPS));
+        if taken { Flow::Cancel } else { Flow::Continue }
     }
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {

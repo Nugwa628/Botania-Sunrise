@@ -65,7 +65,32 @@ values = ["botania:loonium"]
 [[tags]]
 registry = "item"
 tag = "botania:loonium_blacklist"
-values = "*"
+# The jar also lists #minecraft:music_discs (gone in 26.3, so the discs are listed) and items not ported yet.
+values = ["botania:lexicon"]
+authored_values = [
+  "minecraft:music_disc_11",
+  "minecraft:music_disc_13",
+  "minecraft:music_disc_5",
+  "minecraft:music_disc_blocks",
+  "minecraft:music_disc_bounce",
+  "minecraft:music_disc_cat",
+  "minecraft:music_disc_chirp",
+  "minecraft:music_disc_creator",
+  "minecraft:music_disc_creator_music_box",
+  "minecraft:music_disc_far",
+  "minecraft:music_disc_lava_chicken",
+  "minecraft:music_disc_mall",
+  "minecraft:music_disc_mellohi",
+  "minecraft:music_disc_otherside",
+  "minecraft:music_disc_pigstep",
+  "minecraft:music_disc_precipice",
+  "minecraft:music_disc_relic",
+  "minecraft:music_disc_stal",
+  "minecraft:music_disc_strad",
+  "minecraft:music_disc_tears",
+  "minecraft:music_disc_wait",
+  "minecraft:music_disc_ward",
+]
 
 [[tags]]
 registry = "item"

@@ -216,8 +216,8 @@ impl BotaniaModule for CellBlockModule {
         let block = r.block_key(ID);
         let _ = BLOCK.set(block);
         let ty = r.block_entity_type(TYPE).blocks(&[ID]).build();
+        // The engine also installs a block entity part as the block part of its type's blocks.
         let _ = r.block_entity_part(&ty, CellPart);
-        r.block_part(block, CellPart);
     }
 }
 

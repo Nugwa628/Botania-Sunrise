@@ -1,9 +1,36 @@
 # Slice 9, lane s9-floating: the 68 floating flowers, their island models, tags and recipes (docs/slices/s9.md §4.2).
 description = "s9-floating: Floating flowers (16 coloured, 42 special, 10 petite): blocks, island models, loot, names, tags and recipes (docs/slices/s9.md §4.2)."
 
-# The island and its terrain, drawn by the block entity renderer; the jar's snow island uses vanilla textures.
-block_models = ["islands/island_grass", "islands/island_snow", "shapes/miniisland"]
-textures = ["block/island_top", "block/island_side"]
+# The ten islands the block entity renderer draws; the podzol, mycel and snow ones use vanilla textures.
+block_models = [
+  "islands/island_grass",
+  "islands/island_dry",
+  "islands/island_golden",
+  "islands/island_vivid",
+  "islands/island_scorched",
+  "islands/island_infused",
+  "islands/island_mutated",
+  "islands/island_podzol",
+  "islands/island_mycel",
+  "islands/island_snow",
+  "shapes/miniisland",
+]
+textures = [
+  "block/island_top",
+  "block/island_side",
+  "block/dry_grass_top",
+  "block/dry_grass_side",
+  "block/golden_grass_top",
+  "block/golden_grass_side",
+  "block/vivid_grass_top",
+  "block/vivid_grass_side",
+  "block/scorched_grass_top",
+  "block/scorched_grass_side",
+  "block/infused_grass_top",
+  "block/infused_grass_side",
+  "block/mutated_grass_top",
+  "block/mutated_grass_side",
+]
 
 items = [
   "{colour}_floating_flower",

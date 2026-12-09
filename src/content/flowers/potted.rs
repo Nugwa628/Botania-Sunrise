@@ -2,8 +2,8 @@
 use std::sync::{LazyLock, OnceLock};
 
 use mod_api::{
-    BlockKey, BlockPart, BlockState, BlockUpdateFlags, GameEventContext, Hand, Host,
-    HostBlockStates, HostSide, InteractionResult, ItemKey, ItemStack, LevelRef, LivingRef,
+    BlockKey, BlockPart, BlockState, BlockUpdateFlags, CloneItemStackEvent, GameEventContext, Hand,
+    Host, HostBlockStates, HostSide, InteractionResult, ItemKey, ItemStack, LevelRef, LivingRef,
     PlayerRef, Registrar, RegistrationContext, ServerHost, UseItemOnEvent, UseWithoutItemEvent,
 };
 
@@ -207,6 +207,11 @@ struct PottedPart {
 
 #[mod_api::sunrise_part]
 impl BlockPart for PottedPart {
+    // The engine picks a flower pot by its template's plant (a poppy), over `pick_item`.
+    fn clone_item_stack(&self, _: &dyn Host, _: &mut CloneItemStackEvent<'_>) -> Option<ItemStack> {
+        ItemStack::new(self.flower, 1)
+    }
+
     fn use_without_item(
         &self,
         host: HostSide,
@@ -241,6 +246,11 @@ impl BotaniaModule for PottedModule {
             r.block_part(block, PottedPart { flower: item });
             flowers.push((item, block));
         }
+        // The pots templated on potted_poppy take over the engine's own entry for the poppy.
+        flowers.push((
+            r.item_key("minecraft:poppy"),
+            r.block_key("minecraft:potted_poppy"),
+        ));
         let _ = FLOWERS.set(flowers);
         let empty = r.block_key(FLOWER_POT);
         let _ = EMPTY_POT.set(empty);

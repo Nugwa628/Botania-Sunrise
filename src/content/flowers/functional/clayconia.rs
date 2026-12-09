@@ -56,7 +56,7 @@ impl BotaniaModule for ClayconiaModule {
     }
 
     fn readout(&self, host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<String> {
-        BLOCKS.readout(host, level, pos)
+        BLOCKS.readout(host, level, pos, [RANGE, CHIBI_RANGE])
     }
 
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
