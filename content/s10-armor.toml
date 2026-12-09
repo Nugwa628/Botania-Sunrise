@@ -135,3 +135,34 @@ template = "minecraft:iron_boots"
   { type = "minecraft:armor_toughness", id = "minecraft:armor.boots", amount = 3.0, operation = "add_value", slot = "feet" },
   { type = "minecraft:knockback_resistance", id = "minecraft:armor.boots", amount = 0.15, operation = "add_value", slot = "feet" },
 ]
+
+# AncientWillItem: unstackable, uncommon (BotaniaItems).
+[authored."data/botania/sunrise/item/ancient_will_ahrim.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "uncommon"
+
+[authored."data/botania/sunrise/item/ancient_will_dharok.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "uncommon"
+
+[authored."data/botania/sunrise/item/ancient_will_guthan.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "uncommon"
+
+[authored."data/botania/sunrise/item/ancient_will_karil.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "uncommon"
+
+[authored."data/botania/sunrise/item/ancient_will_torag.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "uncommon"
+
+[authored."data/botania/sunrise/item/ancient_will_verac.json"]
+template = "minecraft:paper"
+max_stack_size = 1
+rarity = "uncommon"
