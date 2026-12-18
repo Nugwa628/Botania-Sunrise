@@ -158,7 +158,7 @@ fn state_of(host: &dyn Host, block: BlockKey) -> Option<BlockState> {
 /// `FlowerPotBlock.use`: the block change event, with the player as its source.
 fn announce(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], player: PlayerRef) {
     let context = GameEventContext {
-        source_entity: player.body(&*host).map(mod_api::PlayerBodyRef::entity),
+        source_entity: Some(player.entity()),
         ..GameEventContext::default()
     };
     let centre = pos.map(|c| f64::from(c) + 0.5);
@@ -167,9 +167,7 @@ fn announce(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], player: P
 
 /// Takes the flower out of `stack`'s hand, as `ItemStack.shrink(1)`.
 fn shrink_hand(host: &mut dyn ServerHost, player: PlayerRef, hand: Hand, stack: &ItemStack) {
-    if let Some(body) = player.body(&*host) {
-        let _ = LivingRef::new(body.entity()).set_hand_item(host, hand, stack.clone().shrink(1));
-    }
+    let _ = LivingRef::new(player.entity()).set_hand_item(host, hand, stack.clone().shrink(1));
 }
 
 /// The empty pot: one of the 87 flowers in hand fills it.

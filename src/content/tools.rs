@@ -320,10 +320,7 @@ fn place_substitute(host: &mut dyn ServerHost, event: &UseOnEvent<'_>, word: &st
     if !host.block_states().replaceable(target_state)? {
         return Some(false);
     }
-    let rotation = player
-        .body(&*host)
-        .and_then(|b| b.entity().rotation(&*host))
-        .unwrap_or_default();
+    let rotation = player.entity().rotation(&*host).unwrap_or_default();
     let sneaking = player.is_secondary_use_active(&*host) == Some(true);
     for (slot, item) in candidates {
         let Some(standing) = host.item_block(item) else {
@@ -512,15 +509,14 @@ impl ItemPart for ToolPart {
         match host {
             HostSide::Client(host) => {
                 let player = host.local_player()?;
-                let entity = player.body(&*host)?.entity();
                 if self.ranked_pick
-                    && entity.is_shift_key_down(&*host) == Some(true)
+                    && player.entity().is_shift_key_down(&*host) == Some(true)
                     && pick::stack_rank(event.stack) > 0
                 {
                     return None;
                 }
                 let off_hand_places =
-                    LivingRef::new(entity).with_hand_item(&*host, Hand::Off, |view| {
+                    LivingRef::new(player.entity()).with_hand_item(&*host, Hand::Off, |view| {
                         host.item_block(view.item()).is_some()
                     }) == Some(true);
                 if event.hand == Hand::Main && off_hand_places {
@@ -531,15 +527,14 @@ impl ItemPart for ToolPart {
             }
             HostSide::Server(host) => {
                 let player = host.player(event.player)?;
-                let entity = player.body(&*host)?.entity();
                 if self.ranked_pick
-                    && entity.is_shift_key_down(&*host) == Some(true)
+                    && player.entity().is_shift_key_down(&*host) == Some(true)
                     && pick::stack_rank(event.stack) > 0
                 {
                     return None;
                 }
                 let off_hand_places =
-                    LivingRef::new(entity).with_hand_item(&*host, Hand::Off, |view| {
+                    LivingRef::new(player.entity()).with_hand_item(&*host, Hand::Off, |view| {
                         host.item_block(view.item()).is_some()
                     }) == Some(true);
                 if event.hand == Hand::Main && off_hand_places {
@@ -648,10 +643,7 @@ pub(crate) fn on_loot_drops(host: &mut dyn ServerHost, event: &mut LootDropsEven
     let Some(breaker) = context.player.and_then(|uuid| host.player(uuid)) else {
         return;
     };
-    let sneaking = breaker
-        .body(&*host)
-        .and_then(|b| b.entity().is_shift_key_down(&*host))
-        == Some(true);
+    let sneaking = breaker.entity().is_shift_key_down(&*host) == Some(true);
     for index in (0..event.drops.len()).rev() {
         let Some(item) = event.drops.get(index).map(|stack| stack.item()) else {
             continue;
@@ -708,9 +700,8 @@ pub(crate) fn on_break_block(host: &mut dyn ServerHost, event: &mut BreakBlockEv
     let Some(player) = host.players().acting_player() else {
         return;
     };
-    let held = player
-        .body(&*host)
-        .and_then(|b| host.living(b.entity()))
+    let held = host
+        .living(player.entity())
         .and_then(|living| living.with_hand_item(&*host, Hand::Main, |stack| stack.item()));
     if held.is_none() || held != ELEMENTIUM_SHOVEL.get().copied() {
         return;

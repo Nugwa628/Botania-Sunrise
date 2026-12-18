@@ -1077,10 +1077,7 @@ impl ItemPart for SpreaderPlacementPart {
         let Some(placer) = event.placer else {
             return;
         };
-        let [yaw, pitch] = placer
-            .body(&*host)
-            .and_then(|b| b.entity().rotation(&*host))
-            .unwrap_or([0.0, 0.0]);
+        let [yaw, pitch] = placer.entity().rotation(&*host).unwrap_or([0.0, 0.0]);
         set_aim(host, event.level, event.pos, aim_away_from(yaw, pitch));
     }
 }
@@ -1260,11 +1257,10 @@ fn plan(
     let states = host.block_states();
     let scaffolded = state.property(&states, HAS_SCAFFOLDING).ok().flatten() == Some("true");
     let held = classify(host, player, click, slot.as_ref(), padding);
-    let entity = player.body(host)?.entity();
-    let main_hand_empty = LivingRef::new(entity)
+    let main_hand_empty = LivingRef::new(player.entity())
         .with_hand_item(host, Hand::Main, |_| ())
         .is_none();
-    let sneaking = entity.is_shift_key_down(host) == Some(true);
+    let sneaking = player.entity().is_shift_key_down(host) == Some(true);
     let contents = Contents {
         has_lens: slot.is_some(),
         padding,
@@ -1327,15 +1323,13 @@ fn act(
     let pos = click.pos;
     let creative = player.is_creative(&*host) == Some(true);
     let held = click.stack.cloned();
-    let living = player.body(&*host).map(|b| LivingRef::new(b.entity()));
+    let living = LivingRef::new(player.entity());
     let shrink_held = |host: &mut dyn ServerHost| {
-        if let Some(living) = living {
-            let _ = living.set_hand_item(
-                host,
-                click.hand,
-                held.clone().and_then(|stack| stack.shrink(1)),
-            );
-        }
+        let _ = living.set_hand_item(
+            host,
+            click.hand,
+            held.clone().and_then(|stack| stack.shrink(1)),
+        );
     };
     let give_back = |host: &mut dyn ServerHost, stack: ItemStack| {
         let _ = player.give_stack(host, stack);

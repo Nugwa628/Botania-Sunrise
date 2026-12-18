@@ -446,7 +446,7 @@ fn drop_input(host: &mut dyn ServerHost, click: &BlockClick<'_>, held: &ItemStac
         return;
     }
     // Upstream splits the held stack in creative too.
-    if let Some(living) = player.body(&*host).and_then(|b| host.living(b.entity())) {
+    if let Some(living) = host.living(player.entity()) {
         let _ = living.set_hand_item(host, click.hand, held.clone().shrink(1));
     }
 }

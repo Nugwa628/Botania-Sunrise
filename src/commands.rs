@@ -1,7 +1,7 @@
 //! `/botania info|mana|aim|trail`: the harness reads and sets any mana block without a lexicon (precedent: `/powah`).
 use mod_api::{
     Command, CommandArgumentValue, CommandInvocation, CommandSource, EquipmentSlot, Host,
-    ItemStackView, LevelRef, PlayerBodyRef, RegisterCommandsEvent, ServerHost, Text,
+    ItemStackView, LevelRef, RegisterCommandsEvent, ServerHost, Text,
 };
 
 use crate::content::gaia::guardian;
@@ -80,8 +80,8 @@ fn run_info_self(
     invocation: &CommandInvocation,
 ) -> CommandResult {
     let mut lines = Vec::new();
-    let entity = invocation.entity.or_else(|| match source {
-        CommandSource::Player { player, .. } => player.body(&*host).map(PlayerBodyRef::entity),
+    let entity = invocation.entity.or(match source {
+        CommandSource::Player { player, .. } => Some(player.entity()),
         _ => None,
     });
     if let Some(entity) = entity {

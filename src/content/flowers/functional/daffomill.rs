@@ -406,11 +406,7 @@ impl ItemPart for DaffomillPlacementPart {
         let Some(placer) = event.placer else {
             return;
         };
-        let Some(facing) = placer
-            .body(&*host)
-            .and_then(|b| b.entity().direction(&*host))
-            .and_then(facing_from_name)
-        else {
+        let Some(facing) = placer.entity().direction(&*host).and_then(facing_from_name) else {
             return;
         };
         let face = compound(vec![(KEY_ORIENTATION, Tag::Int(to_3d_data(facing)))]);

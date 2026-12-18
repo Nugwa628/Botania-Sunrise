@@ -232,7 +232,7 @@ fn key_place(
     prefer: Option<Hand>,
 ) -> Option<(ItemPlace, KeyState)> {
     let item = *KEY_ITEM.get()?;
-    let living = LivingRef::new(player.body(host)?.entity());
+    let living = LivingRef::new(player.entity());
     let hands = prefer
         .into_iter()
         .chain([Hand::Main, Hand::Off])

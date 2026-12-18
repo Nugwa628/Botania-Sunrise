@@ -1801,7 +1801,7 @@ impl ItemPart for LexiconPart {
             HostSide::Server(host) => {
                 let player = host.player(event.player)?;
                 let level = player.level(&*host)?;
-                let at = player.body(&*host)?.entity().position(&*host)?;
+                let at = player.entity().position(&*host)?;
                 let pitch = 0.7
                     + 0.4
                         * level

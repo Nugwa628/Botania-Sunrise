@@ -86,11 +86,8 @@ const fn cancels_damage(active: bool, in_immune_tag: Option<bool>) -> bool {
 }
 
 fn modifier_present(host: &dyn Host, player: PlayerRef) -> bool {
-    let Some(body) = player.body(host) else {
-        return false;
-    };
     let mut present = false;
-    let _ = LivingRef::new(body.entity()).visit_attribute_modifiers(
+    let _ = LivingRef::new(player.entity()).visit_attribute_modifiers(
         host,
         MAX_HEALTH,
         &mut |modifier| {
@@ -102,10 +99,7 @@ fn modifier_present(host: &dyn Host, player: PlayerRef) -> bool {
 }
 
 fn apply_modifier(host: &mut dyn ServerHost, player: PlayerRef, active: bool) {
-    let Some(body) = player.body(&*host) else {
-        return;
-    };
-    let living = LivingRef::new(body.entity());
+    let living = LivingRef::new(player.entity());
     let Ok(id) = Identifier::parse(ODIN_MODIFIER_ID) else {
         return;
     };
@@ -142,11 +136,8 @@ fn tick_odin(host: &mut dyn ServerHost, player: PlayerRef) {
     let active = has_odin(&*host, player);
     publish_active(host, player, active);
     apply_modifier(host, player, active);
-    if active
-        && let Some(body) = player.body(&*host)
-        && body.entity().is_on_fire(&*host) == Some(true)
-    {
-        let _ = body.entity().extinguish_fire(host);
+    if active && player.entity().is_on_fire(&*host) == Some(true) {
+        let _ = player.entity().extinguish_fire(host);
     }
 }
 

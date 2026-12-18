@@ -170,10 +170,9 @@ fn snapshot(host: &dyn ClientHost) -> Option<Carried> {
             .filter_map(|slot| inventory.get(slot)?.project())
             .collect::<Vec<_>>()
     })?;
-    let entity = player.body(host)?.entity();
     Some(Carried {
-        entity: entity.id().get(),
-        invisible: entity.is_invisible(host).unwrap_or(false),
+        entity: player.entity().id(),
+        invisible: player.entity().is_invisible(host).unwrap_or(false),
         tablets,
     })
 }

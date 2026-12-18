@@ -237,9 +237,7 @@ fn clicker(host: &dyn Host, player: u128) -> Option<PlayerRef> {
 }
 
 fn write_hand(host: &mut dyn ServerHost, player: PlayerRef, hand: Hand, stack: Option<ItemStack>) {
-    if let Some(body) = player.body(&*host) {
-        let _ = LivingRef::new(body.entity()).set_hand_item(host, hand, stack);
-    }
+    let _ = LivingRef::new(player.entity()).set_hand_item(host, hand, stack);
 }
 
 fn wisp_options(data: WispData) -> Option<mod_api::ParticleOptions> {
@@ -374,12 +372,7 @@ fn eye_bind(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<Interac
     if stack.set(&CustomData, data).is_ok() {
         write_hand(host, player, event.hand, Some(stack));
     }
-    if let (Some(level), Some(at)) = (
-        player.level(&*host),
-        player
-            .body(&*host)
-            .and_then(|b| b.entity().position(&*host)),
-    ) {
+    if let (Some(level), Some(at)) = (player.level(&*host), player.entity().position(&*host)) {
         level.play_sound(
             host,
             EYE_BIND_SOUND,
@@ -529,8 +522,7 @@ fn held_relics(host: &mut dyn ServerHost, player: PlayerRef) -> [bool; 6] {
 fn dice_roll(host: &mut dyn ServerHost, event: &UseItemEvent<'_>) -> Option<InteractionResult> {
     let player = clicker(&*host, event.player)?;
     let level = player.level(&*host)?;
-    let entity = player.body(&*host)?.entity();
-    let at = entity.position(&*host)?;
+    let at = player.entity().position(&*host)?;
     let pitch = level.with_random(host, |random| dice_pitch(random.next_float()))?;
     level.play_sound(host, DICE_SOUND, at, SoundSource::Players, 1.0, pitch, None);
     let candidates = dice_candidates(&held_relics(host, player));
@@ -552,7 +544,7 @@ fn dice_roll(host: &mut dyn ServerHost, event: &UseItemEvent<'_>) -> Option<Inte
         random.next_int_bound(DICE_FALLBACK_ROLLS) + 1
     })?;
     let drops = level
-        .roll_loot(host, &dice_table(roll), at, None, Some(entity), 0.0)
+        .roll_loot(host, &dice_table(roll), at, None, Some(player.entity()))
         .ok()
         .flatten()
         .unwrap_or_default();

@@ -409,13 +409,13 @@ pub fn state_of(host: &mut dyn Host, entity: EntityRef) -> Option<SparkState> {
     }
     STATE
         .get()?
-        .get(host, Holder::Entity(entity.id().get()), SparkState::clone)
+        .get(host, Holder::Entity(entity.id()), SparkState::clone)
         .ok()
 }
 
 fn write_state(host: &mut dyn ServerHost, entity: EntityRef, value: SparkState) {
     if let Some(key) = STATE.get() {
-        let _ = key.set(host, Holder::Entity(entity.id().get()), value);
+        let _ = key.set(host, Holder::Entity(entity.id()), value);
     }
 }
 
@@ -965,7 +965,7 @@ fn can_attach_at(host: &dyn Host, level: LevelRef, block: [i32; 3]) -> bool {
 
 /// The dye in `player`'s off hand, as a network and the stack to shrink.
 fn off_hand_dye(host: &dyn Host, player: PlayerRef) -> Option<i32> {
-    LivingRef::new(player.body(host)?.entity())
+    LivingRef::new(player.entity())
         .with_hand_item(host, Hand::Off, |view| {
             view.item().id(host).and_then(dye_network)
         })
@@ -974,9 +974,7 @@ fn off_hand_dye(host: &dyn Host, player: PlayerRef) -> Option<i32> {
 
 /// Shrink the held stack in `hand` by one.
 fn shrink_hand(host: &mut dyn ServerHost, player: PlayerRef, hand: Hand, stack: &ItemStack) {
-    if let Some(body) = player.body(&*host) {
-        let _ = LivingRef::new(body.entity()).set_hand_item(host, hand, stack.clone().shrink(1));
-    }
+    let _ = LivingRef::new(player.entity()).set_hand_item(host, hand, stack.clone().shrink(1));
 }
 
 /// `SparkItem.useOn` (`SparkItem:35–65`) and `SparkDisp`.
@@ -1032,10 +1030,7 @@ impl ItemPart for SparkItemPart {
 }
 
 fn consume_off_hand_dye(host: &mut dyn ServerHost, player: PlayerRef) {
-    let Some(body) = player.body(&*host) else {
-        return;
-    };
-    let dye = LivingRef::new(body.entity())
+    let dye = LivingRef::new(player.entity())
         .with_hand_item(&*host, Hand::Off, |view| view.project())
         .flatten();
     if let Some(dye) = dye {

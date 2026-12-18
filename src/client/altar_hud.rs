@@ -72,18 +72,15 @@ fn item_key(host: &dyn Host, id: &str) -> Option<ItemKey> {
 
 /// The first stack matching any of `items` in a hand, else in the inventory.
 fn carried_any(host: &dyn Host, player: PlayerRef, items: &[ItemKey]) -> Option<ItemStack> {
-    let held = player.body(host).and_then(|body| {
-        let entity = body.entity();
-        [Hand::Main, Hand::Off].into_iter().find_map(|hand| {
-            LivingRef::new(entity)
-                .with_hand_item(host, hand, |stack| {
-                    items
-                        .contains(&stack.item())
-                        .then(|| stack.project())
-                        .flatten()
-                })
-                .flatten()
-        })
+    let held = [Hand::Main, Hand::Off].into_iter().find_map(|hand| {
+        LivingRef::new(player.entity())
+            .with_hand_item(host, hand, |stack| {
+                items
+                    .contains(&stack.item())
+                    .then(|| stack.project())
+                    .flatten()
+            })
+            .flatten()
     });
     held.or_else(|| {
         player
@@ -98,12 +95,8 @@ fn carried_any(host: &dyn Host, player: PlayerRef, items: &[ItemKey]) -> Option<
 }
 
 fn holds(host: &dyn Host, player: PlayerRef, item: ItemKey) -> bool {
-    let Some(body) = player.body(host) else {
-        return false;
-    };
-    let entity = body.entity();
     [Hand::Main, Hand::Off].into_iter().any(|hand| {
-        LivingRef::new(entity)
+        LivingRef::new(player.entity())
             .with_hand_item(host, hand, |stack| stack.item() == item)
             .unwrap_or(false)
     })

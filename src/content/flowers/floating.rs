@@ -269,9 +269,7 @@ impl BlockPart for FloatingPart {
                 let player = host.player(click.player)?;
                 if player.is_creative(&*host) != Some(true) {
                     let held = click.stack?.clone().shrink(1);
-                    if let Some(body) = player.body(&*host) {
-                        let _ = LivingRef::new(body.entity()).set_hand_item(host, click.hand, held);
-                    }
+                    let _ = LivingRef::new(player.entity()).set_hand_item(host, click.hand, held);
                 }
             }
         }

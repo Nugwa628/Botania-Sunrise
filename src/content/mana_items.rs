@@ -391,7 +391,7 @@ fn bind(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<Interaction
     if !mana_item::edit(&hand, host, |data| data.pos = Some(bound)) {
         return Some(InteractionResult::Fail);
     }
-    let at = player.body(&*host)?.entity().position(&*host)?;
+    let at = player.entity().position(&*host)?;
     level.play_sound(host, wand::DING, at, SoundSource::Players, 1.0, 1.0, None);
     Some(InteractionResult::Success)
 }
@@ -454,10 +454,7 @@ impl ItemPart for AuraPart {
         let Some(player) = host.player(*player) else {
             return;
         };
-        let Some(tick) = player
-            .body(&*host)
-            .and_then(|b| b.entity().tick_count(&*host))
-        else {
+        let Some(tick) = player.entity().tick_count(&*host) else {
             return;
         };
         if aura_due(event.slot, tick, self.interval) {

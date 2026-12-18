@@ -49,14 +49,10 @@ impl ItemPart for HelmetPart {
         if armor::pieces_worn(&*host, player, ArmorSet::Terrasteel) != 4 {
             return;
         }
-        let Some(body) = player.body(&*host) else {
+        let Some(tick) = player.entity().tick_count(&*host) else {
             return;
         };
-        let entity = body.entity();
-        let Some(tick) = entity.tick_count(&*host) else {
-            return;
-        };
-        let living = LivingRef::new(entity);
+        let living = LivingRef::new(player.entity());
         let hurt = living
             .health(&*host)
             .zip(living.max_health(&*host))

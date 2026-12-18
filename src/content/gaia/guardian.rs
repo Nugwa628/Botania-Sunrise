@@ -190,11 +190,7 @@ pub fn state(host: &mut dyn Host, entity: EntityRef) -> Option<GuardianState> {
     }
     STATE
         .get()?
-        .get(
-            host,
-            Holder::Entity(entity.id().get()),
-            GuardianState::clone,
-        )
+        .get(host, Holder::Entity(entity.id()), GuardianState::clone)
         .ok()
 }
 
@@ -203,10 +199,9 @@ pub fn set_state(host: &mut dyn ServerHost, entity: EntityRef, state: GuardianSt
     if !is_guardian(&*host, entity) {
         return false;
     }
-    STATE.get().is_some_and(|key| {
-        key.set(host, Holder::Entity(entity.id().get()), state)
-            .is_ok()
-    })
+    STATE
+        .get()
+        .is_some_and(|key| key.set(host, Holder::Entity(entity.id()), state).is_ok())
 }
 
 /// A Guardian's arena anchor and mode; on the client it reads the synced state.
@@ -300,9 +295,7 @@ fn nearest_player_eye(host: &dyn Host, entity: EntityRef) -> Option<[f64; 3]> {
     let level = entity.level(host)?;
     let mut best: Option<(f64, [f64; 3])> = None;
     let _ = level.visit_online_players(host, &mut |player| {
-        let Some(other) = player.body(host).map(mod_api::PlayerBodyRef::entity) else {
-            return ControlFlow::Continue(());
-        };
+        let other = player.entity();
         if let (Some(at), Some(eye)) = (other.position(host), other.eye_position(host))
             && other.level(host) == Some(level)
         {

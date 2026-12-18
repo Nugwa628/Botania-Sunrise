@@ -51,10 +51,7 @@ pub fn spawn(
     let summoner = summoner.uuid(host);
     let entity = level.spawn_entity(host, ID, at, &EntitySpawn::new(SpawnBody::General))?;
     let mine = MineState { age: 0, summoner };
-    if state
-        .set(host, Holder::Entity(entity.id().get()), mine)
-        .is_err()
-    {
+    if state.set(host, Holder::Entity(entity.id()), mine).is_err() {
         entity.discard(host);
         return None;
     }
@@ -140,7 +137,7 @@ impl EntityPart for MinePart {
         let Some(level) = entity.level(&*host) else {
             return;
         };
-        let holder = Holder::Entity(entity.id().get());
+        let holder = Holder::Entity(entity.id());
         let Ok(mut state) = key.get(host, holder, MineState::clone) else {
             entity.discard(host);
             return;

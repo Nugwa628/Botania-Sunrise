@@ -744,10 +744,7 @@ fn clicker(host: &dyn Host, player: u128) -> Option<(PlayerRef, LevelRef, bool, 
     let player = host.player(player)?;
     let level = player.level(host)?;
     let secondary = player.is_secondary_use_active(host) == Some(true);
-    let shift = player
-        .body(host)
-        .and_then(|b| b.entity().is_shift_key_down(host))
-        == Some(true);
+    let shift = player.entity().is_shift_key_down(host) == Some(true);
     Some((player, level, secondary, shift))
 }
 
@@ -759,10 +756,8 @@ fn server_use_on(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<In
     let attempt = data.binding_attempt();
     let save = |host: &mut dyn ServerHost, data: WandData| {
         let mut stack = event.stack.clone();
-        if stack.set(&WandComponent, data).is_ok()
-            && let Some(body) = player.body(&*host)
-        {
-            let _ = LivingRef::new(body.entity()).set_hand_item(host, event.hand, Some(stack));
+        if stack.set(&WandComponent, data).is_ok() {
+            let _ = LivingRef::new(player.entity()).set_hand_item(host, event.hand, Some(stack));
         }
     };
     if secondary {
@@ -870,11 +865,12 @@ impl ItemPart for WandPart {
                     bind_mode: Some(!data.bind_mode()),
                     ..data
                 };
-                if stack.set(&WandComponent, flipped).is_ok()
-                    && let Some(body) = player.body(&*host)
-                {
-                    let _ =
-                        LivingRef::new(body.entity()).set_hand_item(host, event.hand, Some(stack));
+                if stack.set(&WandComponent, flipped).is_ok() {
+                    let _ = LivingRef::new(player.entity()).set_hand_item(
+                        host,
+                        event.hand,
+                        Some(stack),
+                    );
                 }
                 player.play_sound(host, DING, SoundSource::Players, 0.1, 1.0);
                 Some(InteractionResult::Success)
@@ -1003,10 +999,7 @@ pub fn holds_wand(host: &dyn Host, player: PlayerRef, hand: Hand) -> bool {
     let Some(wands) = WANDS.get() else {
         return false;
     };
-    let Some(body) = player.body(host) else {
-        return false;
-    };
-    LivingRef::new(body.entity())
+    LivingRef::new(player.entity())
         .with_hand_item(host, hand, |stack| wands.contains(&stack.item()))
         .unwrap_or(false)
 }

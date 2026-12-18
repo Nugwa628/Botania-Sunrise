@@ -202,13 +202,11 @@ pub fn tick_binding(host: &mut dyn ServerHost, event: &InventoryTickEvent<'_>) {
         return;
     };
     let creative = player.is_creative(&*host) == Some(true);
-    let Some(body) = player.body(&*host) else {
-        return;
-    };
-    let entity = body.entity();
-    let tick_count = entity.tick_count(&*host).unwrap_or(0);
+    let tick_count = player.entity().tick_count(&*host).unwrap_or(0);
     if should_hurt_wrong_holder(owner, holder_uuid, creative, tick_count) {
-        let _ = entity.hurt(host, RELIC_DAMAGE_TYPE, RELIC_DAMAGE_AMOUNT, None, None);
+        let _ = player
+            .entity()
+            .hurt(host, RELIC_DAMAGE_TYPE, RELIC_DAMAGE_AMOUNT, None, None);
     }
 }
 

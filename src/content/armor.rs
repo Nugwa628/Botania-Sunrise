@@ -124,10 +124,7 @@ impl ArmorSet {
 }
 
 fn worn_by(host: &dyn Host, player: PlayerRef) -> Worn {
-    let Some(body) = player.body(host) else {
-        return [None; 4];
-    };
-    let living = LivingRef::new(body.entity());
+    let living = LivingRef::new(player.entity());
     SLOTS.map(|slot| {
         let item = living.with_equipment(host, slot, |stack| stack.item())?;
         PIECES

@@ -198,10 +198,7 @@ impl SavedRosa {
             ControlFlow::Continue(())
         });
         for player in players {
-            let Some(body) = player.body(&*host) else {
-                continue;
-            };
-            let entity = body.entity();
+            let entity = player.entity();
             let in_box = entity
                 .bounding_box(&*host)
                 .is_some_and(|bounds| overlaps(bounds, min, max));

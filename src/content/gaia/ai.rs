@@ -408,10 +408,7 @@ fn smash_one(host: &mut dyn ServerHost, level: LevelRef, source: [i32; 3], pos: 
 }
 
 fn clear_potions(host: &mut dyn ServerHost, player: PlayerRef) {
-    let Some(body) = player.body(&*host) else {
-        return;
-    };
-    let living = LivingRef::new(body.entity());
+    let living = LivingRef::new(player.entity());
     let mut buffs = Vec::new();
     let _ = living.visit_effects(&*host, &mut |effect| {
         let harmful = effect.id.category(&*host) == Some(mod_api::EffectCategory::Harmful);
@@ -426,10 +423,7 @@ fn clear_potions(host: &mut dyn ServerHost, player: PlayerRef) {
 }
 
 fn keep_inside_arena(host: &mut dyn ServerHost, source: [i32; 3], player: PlayerRef) {
-    let Some(body) = player.body(&*host) else {
-        return;
-    };
-    let entity = body.entity();
+    let entity = player.entity();
     let Some(at) = entity.position(&*host) else {
         return;
     };
@@ -455,7 +449,7 @@ fn clear_flight(host: &mut dyn ServerHost, player: PlayerRef) {
 }
 
 fn feet(host: &dyn ServerHost, player: PlayerRef) -> Option<[f64; 3]> {
-    player.body(host).and_then(|b| b.entity().position(host))
+    player.entity().position(host)
 }
 
 /// A Gaia pixie beside `player` aimed at `target`, summoned by the Guardian.
@@ -469,9 +463,6 @@ fn spawn_pixie(
     let Some([x, y, z]) = feet(&*host, player) else {
         return;
     };
-    let Some(target_body) = target.body(&*host) else {
-        return;
-    };
     let summoner = guardian.uuid(host);
     let spawn = PixieSpawn {
         at: [
@@ -479,7 +470,7 @@ fn spawn_pixie(
             y + PIXIE_LIFT,
             z + PLAYER_WIDTH / 2.0,
         ],
-        target: Some(target_body.entity()),
+        target: Some(target.entity()),
         summoner,
         damage: PIXIE_DAMAGE,
         effect: None,
@@ -648,15 +639,12 @@ fn teleport_randomly(
     );
     if distance_squared(from, to) > 1.0 {
         for player in players_around(&*host, level, state.source) {
-            let Some(entity) = player.body(&*host).map(mod_api::PlayerBodyRef::entity) else {
-                continue;
-            };
-            let Some([[ax, ay, az], [bx, by, bz]]) = entity.bounding_box(&*host) else {
+            let Some([[ax, ay, az], [bx, by, bz]]) = player.entity().bounding_box(&*host) else {
                 continue;
             };
             let m = TELEPORT_HIT_MARGIN;
             if segment_meets_box([ax - m, ay - m, az - m], [bx + m, by + m, bz + m], from, to) {
-                entity.hurt(
+                player.entity().hurt(
                     host,
                     MOB_ATTACK,
                     TELEPORT_DAMAGE,
@@ -777,11 +765,9 @@ fn tick(host: &mut dyn ServerHost, guardian: EntityRef) {
         return;
     }
     for &player in &players {
-        if let Some(body) = player.body(&*host) {
-            let sleeper = LivingRef::new(body.entity());
-            if sleeper.is_sleeping(&*host) == Some(true) {
-                sleeper.stop_sleeping(host);
-            }
+        let sleeper = LivingRef::new(player.entity());
+        if sleeper.is_sleeping(&*host) == Some(true) {
+            sleeper.stop_sleeping(host);
         }
         clear_potions(host, player);
         keep_inside_arena(host, state.source, player);

@@ -304,10 +304,7 @@ fn place_at(
     if !host.block_states().replaceable(target_state)? {
         return Some(false);
     }
-    let rotation = player
-        .body(&*host)
-        .and_then(|b| b.entity().rotation(&*host))
-        .unwrap_or_default();
+    let rotation = player.entity().rotation(&*host).unwrap_or_default();
     let sneaking = player.is_secondary_use_active(&*host) == Some(true);
     let mut context = PlacementContext::new(
         BlockPos::new(target[0], target[1], target[2]),
@@ -427,11 +424,7 @@ fn on_server(host: &mut dyn ServerHost, event: &mut RightClickBlockEvent<'_>) ->
     let Some(player) = host.player(click.player) else {
         return Flow::Continue;
     };
-    if player
-        .body(&*host)
-        .and_then(|b| b.entity().is_shift_key_down(&*host))
-        != Some(true)
-    {
+    if player.entity().is_shift_key_down(&*host) != Some(true) {
         return Flow::Continue;
     }
     let Some((slot, mut data)) = ring_of(&*host, player) else {
@@ -468,11 +461,7 @@ fn on_client(host: &dyn Host, event: &RightClickBlockEvent<'_>) -> Flow {
     let Some(player) = host.player(click.player) else {
         return Flow::Continue;
     };
-    if player
-        .body(host)
-        .and_then(|b| b.entity().is_shift_key_down(host))
-        != Some(true)
-    {
+    if player.entity().is_shift_key_down(host) != Some(true) {
         return Flow::Continue;
     }
     let Some((_, data)) = ring_of(host, player) else {

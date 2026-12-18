@@ -358,7 +358,7 @@ fn on_living_heal(is_guardian: bool, entity: u32) -> Flow {
 
 fn on_hurt(level: &mut dyn HitHost, event: &mut LivingIncomingDamageEvent<'_>) -> Flow {
     let causing = level.causing().and_then(|view| match view.holder() {
-        Some(Holder::Player(_)) => Some(view.id().get()),
+        Some(Holder::Player(_)) => Some(view.id()),
         _ => None,
     });
     let invul = runtime().invul().get(&event.entity.unsigned_abs()).copied();
@@ -424,10 +424,8 @@ fn clear_arena(host: &mut dyn ServerHost, level: LevelRef, source: [i32; 3]) {
 fn is_gaia_pixie(host: &mut dyn ServerHost, entity: EntityRef) -> bool {
     pixie::state_key()
         .and_then(|key| {
-            key.get(host, Holder::Entity(entity.id().get()), |state| {
-                state.pixie_type
-            })
-            .ok()
+            key.get(host, Holder::Entity(entity.id()), |state| state.pixie_type)
+                .ok()
         })
         .is_some_and(|ty| ty == 1)
 }
@@ -462,9 +460,7 @@ fn on_death(host: &mut dyn ServerHost, event: &LivingDeathEvent<'_>) {
     };
     if let Some(wither) = host.effect_key(WITHER) {
         for player in players_in(&*host, level, players_box(state.source)) {
-            if let Some(body) = player.body(&*host) {
-                LivingRef::new(body.entity()).remove_effect(host, wither);
-            }
+            LivingRef::new(player.entity()).remove_effect(host, wither);
         }
     }
     clear_arena(host, level, state.source);
@@ -522,23 +518,17 @@ fn on_drops(host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow
             continue;
         };
         let true_killer = fight.killer == Some(uuid);
-        let stacks = match level.roll_loot(
-            host,
-            loot_table(state.hard_mode),
-            at,
-            None,
-            Some(entity),
-            0.0,
-        ) {
-            Ok(Some(stacks)) => stacks,
-            other => {
-                eprintln!(
-                    "Gaia Guardian loot {} failed: {other:?}",
-                    loot_table(state.hard_mode)
-                );
-                continue;
-            }
-        };
+        let stacks =
+            match level.roll_loot(host, loot_table(state.hard_mode), at, None, Some(entity)) {
+                Ok(Some(stacks)) => stacks,
+                other => {
+                    eprintln!(
+                        "Gaia Guardian loot {} failed: {other:?}",
+                        loot_table(state.hard_mode)
+                    );
+                    continue;
+                }
+            };
         for mut stack in stacks {
             let id = stack.item().id(&*host).map(str::to_owned);
             match id.as_deref() {

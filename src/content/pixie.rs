@@ -144,7 +144,7 @@ pub fn spawn_typed(
     if state
         .set(
             host,
-            Holder::Entity(entity.id().get()),
+            Holder::Entity(entity.id()),
             PixieState::of_typed(&spawn, pixie_type),
         )
         .is_err()
@@ -449,7 +449,7 @@ impl EntityPart for PixiePart {
         let Some(level) = entity.level(&*host) else {
             return;
         };
-        let holder = Holder::Entity(entity.id().get());
+        let holder = Holder::Entity(entity.id());
         let Ok(mut state) = key.get(host, holder, PixieState::clone) else {
             entity.discard(host);
             return;
@@ -490,7 +490,7 @@ impl EntityPart for PixiePart {
         let Some(level) = entity.level(&*host) else {
             return;
         };
-        let holder = Holder::Entity(entity.id().get());
+        let holder = Holder::Entity(entity.id());
         let Ok(mut state) = key.get(host, holder, PixieState::clone) else {
             return;
         };
