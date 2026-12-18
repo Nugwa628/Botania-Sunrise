@@ -69,7 +69,7 @@ impl BotaniaModule for VinculotusModule {
         if event.kind == ENDERMAN
             && let Some(level) = event.subject.level(&*host)
         {
-            lock().place(event.subject.id(), level.dimension(), event.subject);
+            lock().place(event.subject.id().get(), level.dimension(), event.subject);
         }
         Flow::Continue
     }

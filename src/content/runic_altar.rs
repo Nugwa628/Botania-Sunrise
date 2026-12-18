@@ -559,7 +559,8 @@ fn plan(host: &dyn Host, event: &BlockClick<'_>) -> Option<Planned> {
     let player = host.player(event.player)?;
     let level = player.level(host)?;
     let altar = altar_at(host, level, event.pos)?;
-    let main_hand_empty = LivingRef::new(player.entity())
+    let entity = player.body(host)?.entity();
+    let main_hand_empty = LivingRef::new(entity)
         .with_hand_item(host, Hand::Main, |_| ())
         .is_none();
     let held = event
@@ -613,7 +614,7 @@ fn use_held(host: &mut dyn ServerHost, planned: Planned, event: &BlockClick<'_>)
         game_event(host, level, pos, BLOCK_CHANGE);
     }
     if player.is_creative(&*host) != Some(true)
-        && let Some(living) = host.living(player.entity())
+        && let Some(living) = player.body(&*host).and_then(|b| host.living(b.entity()))
     {
         let _ = living.set_hand_item(host, event.hand, held.clone().shrink(1));
     }

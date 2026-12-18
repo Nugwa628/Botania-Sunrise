@@ -273,7 +273,7 @@ fn worn_wills(host: &dyn mod_api::Host, player: PlayerRef) -> Option<Wills> {
     if armor::pieces_worn(host, player, ArmorSet::Terrasteel) != FULL_SET {
         return None;
     }
-    LivingRef::new(player.entity())
+    LivingRef::new(player.body(host)?.entity())
         .with_equipment(host, EquipmentSlot::Head, |stack| {
             stack.get(&WillsComponent)
         })
@@ -289,8 +289,10 @@ fn flush(host: &mut dyn ServerHost) {
     let Some((heal, effects)) = attack.aftermath() else {
         return;
     };
-    if heal > 0.0 {
-        LivingRef::new(attack.player.entity()).heal(host, heal);
+    if heal > 0.0
+        && let Some(body) = attack.player.body(&*host)
+    {
+        LivingRef::new(body.entity()).heal(host, heal);
     }
     let Some(target) = u32::try_from(attack.target)
         .ok()
@@ -345,8 +347,10 @@ impl BotaniaModule for WillsModule {
 
     fn attack_entity(&self, host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow {
         flush(host);
-        if let Some(player) = host.players().acting_player() {
-            let player_id = i32::try_from(player.entity().id()).unwrap_or(-1);
+        if let Some(player) = host.players().acting_player()
+            && let Some(body) = player.body(&*host)
+        {
+            let player_id = body.wire_id();
             *record() = Some(Attack::new(player, player_id, event.entity));
         }
         Flow::Continue
@@ -367,7 +371,10 @@ impl BotaniaModule for WillsModule {
         let Some(wills) = worn_wills(host, attack.player) else {
             return;
         };
-        let wearer = LivingRef::new(attack.player.entity());
+        let Some(body) = attack.player.body(host) else {
+            return;
+        };
+        let wearer = LivingRef::new(body.entity());
         if let (Some(health), Some(max)) = (wearer.health(host), wearer.max_health(host)) {
             event.damage_multiplier *= crit_multiplier(wills, health, max);
         }

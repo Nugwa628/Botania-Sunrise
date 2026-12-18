@@ -353,7 +353,7 @@ impl WandHudEntity for SparkHud {
     }
 
     fn draw(&self, _: &dyn ClientHost, draw: &mut dyn DrawContext, _: LevelRef, entity: EntityRef) {
-        let Some(look) = seen().get(&entity.id()).map(|(look, _)| *look) else {
+        let Some(look) = seen().get(&entity.id().get()).map(|(look, _)| *look) else {
             return;
         };
         let Some(items) = ITEM_KEYS.get() else {

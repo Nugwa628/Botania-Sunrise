@@ -11,3 +11,6 @@ exclude = ["/docs/", "/tests/", "/tools/", "/ref/", "/PARITY.md", "/content/"]
 # The pinned SDK's API crate, fetched into .sunrise/sdk/ by any `cargo sunrise-mod` command. Any other
 # registry dependency is pinned in Cargo.lock by `cargo sunrise-mod build`.
 sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }
+
+[dev-dependencies]
+sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api", features = ["testing"] }

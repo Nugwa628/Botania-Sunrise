@@ -237,7 +237,7 @@ pub fn spawn_with_props(
     spawn.velocity = state.velocity;
     spawn.rotation = Some(runtime::burst_rotation(aim));
     let entity = level.spawn_entity(host, KIND, runtime::burst_origin(spreader_pos), &spawn)?;
-    let holder = Holder::Entity(entity.id());
+    let holder = Holder::Entity(entity.id().get());
     let uuid = key
         .set(host, holder, state)
         .ok()
@@ -282,7 +282,7 @@ pub fn spawn_from_entity(
     let mut spawn = EntitySpawn::new(SpawnBody::General);
     spawn.velocity = velocity;
     let entity = level.spawn_entity(host, KIND, origin, &spawn)?;
-    let holder = Holder::Entity(entity.id());
+    let holder = Holder::Entity(entity.id().get());
     let uuid = key
         .set(host, holder, state)
         .ok()
@@ -305,7 +305,7 @@ pub fn spawn_from_entity(
 #[must_use]
 pub fn thrower_of(host: &mut dyn Host, burst: EntityRef) -> Option<u128> {
     META.get()?
-        .get_existing(host, Holder::Entity(burst.id()), |meta| {
+        .get_existing(host, Holder::Entity(burst.id().get()), |meta| {
             meta.and_then(|m| m.thrower)
         })
         .ok()
@@ -471,7 +471,7 @@ impl EntityPart for BurstPart {
         else {
             return;
         };
-        let holder = Holder::Entity(entity.id());
+        let holder = Holder::Entity(entity.id().get());
         let host = subject.host();
         let Some(level) = entity.level(&*host) else {
             return;

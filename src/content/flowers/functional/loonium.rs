@@ -1006,11 +1006,14 @@ impl LevelArena<'_> {
     /// One stack of `table` (the default table when `table` is not there), the way `pickRandomLootItem` picks it.
     fn pick(&mut self, table: &str) -> Option<ItemStack> {
         let origin = self.origin.map(f64::from);
-        let rolled = match self.level.roll_loot(self.host, table, origin, None, None) {
+        let rolled = match self
+            .level
+            .roll_loot(self.host, table, origin, None, None, 0.0)
+        {
             Ok(Some(stacks)) => stacks,
             Ok(None) if table != DEFAULT_LOOT => self
                 .level
-                .roll_loot(self.host, DEFAULT_LOOT, origin, None, None)
+                .roll_loot(self.host, DEFAULT_LOOT, origin, None, None, 0.0)
                 .ok()
                 .flatten()?,
             Ok(None) => return None,
@@ -1072,7 +1075,7 @@ impl LevelArena<'_> {
         let origin = self.host_position(mob);
         let rolled = match self
             .level
-            .roll_loot(self.host, table, origin, None, Some(mob))
+            .roll_loot(self.host, table, origin, None, Some(mob), 0.0)
         {
             Ok(Some(stacks)) => stacks,
             Ok(None) => {
@@ -1154,7 +1157,7 @@ impl LevelArena<'_> {
             override_drop: true,
             slow_despawn: true,
         };
-        let _ = attachment.set(self.host, Holder::Entity(mob.id()), data);
+        let _ = attachment.set(self.host, Holder::Entity(mob.id().get()), data);
         mob.add_tag(self.host, TAG_SLOW_DESPAWN);
         mob.add_tag(self.host, TAG_DROP);
     }
@@ -1612,7 +1615,7 @@ impl BotaniaModule for LooniumModule {
         };
         let mut nearest: Option<f64> = None;
         let _ = level.visit_online_players(host, &mut |player| {
-            if let Some(at) = player.entity().position(host) {
+            if let Some(at) = player.body(host).and_then(|b| b.entity().position(host)) {
                 let squared: f64 = (0..3)
                     .map(|axis| (at[axis] - event.pos[axis]).powi(2))
                     .sum();
@@ -1625,7 +1628,7 @@ impl BotaniaModule for LooniumModule {
             nearest,
             event.mob.no_action_time(host).unwrap_or(0),
             event.mob.persistence_required(host).unwrap_or(false),
-            despawn_roll(event.mob.entity().id(), time),
+            despawn_roll(event.mob.entity().id().get(), time),
         );
     }
 }

@@ -233,7 +233,7 @@ fn scan(host: &mut dyn Host, level: LevelRef, around: [f64; 3]) -> Vec<(EntityRe
 fn local(host: &dyn ClientHost) -> Option<(LevelRef, [f64; 3])> {
     let player = host.local_player()?;
     let level = player.level(host)?;
-    Some((level, player.entity().position(host)?))
+    Some((level, player.body(host)?.entity().position(host)?))
 }
 
 fn add_wisps(host: &mut dyn ClientHost, wisps: Vec<Wisp>) {
@@ -366,8 +366,8 @@ mod tests {
                 (rise.data.r, rise.data.g, rise.data.b),
                 (flow.data.r, flow.data.g, flow.data.b)
             );
-            for axis in 0..3 {
-                let want = (centre[axis] - flow.at[axis]) * 0.04;
+            for (axis, &c) in centre.iter().enumerate() {
+                let want = (c - flow.at[axis]) * 0.04;
                 assert!((flow.velocity[axis] - want).abs() < 1e-6);
             }
             let (dx, dz) = (rise.at[0] - 0.5, rise.at[2] - 0.5);

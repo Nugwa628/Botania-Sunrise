@@ -15,6 +15,5 @@ side = "both"
 
 [native]
 game = "26.3"
-# Pinned to Sunrise Dev 2026-12-02 (814d486), the newest published Dev build on 2026-12-07; the tool's default
-# "current Nightly" was the older 9425651 (2026-11-19).
-sunrise = "814d486a73389a36d02a4e5b1e04e43edd13a439"
+# Pinned to Sunrise main (608da278, #8317 core triad / exact entity & player handles).
+sunrise = "608da278572b173ce8ad16035da8e1691347cd08"

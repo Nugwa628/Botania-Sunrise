@@ -348,7 +348,7 @@ fn interact(host: HostSide<'_>, event: &BlockClick<'_>) -> InteractionResult {
         let mut one = held.clone();
         if one.set_count(1).is_ok()
             && set_slot(host, handle, Some(one))
-            && let Some(living) = host.living(player.entity())
+            && let Some(living) = player.body(&*host).and_then(|b| host.living(b.entity()))
         {
             let _ = living.set_hand_item(host, event.hand, held.clone().shrink(1));
         }

@@ -253,7 +253,11 @@ fn on_break_block(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) {
     let Some(player) = host.players().acting_player() else {
         return;
     };
-    let Some(living) = host.living(player.entity()) else {
+    let Some(body) = player.body(&*host) else {
+        return;
+    };
+    let entity = body.entity();
+    let Some(living) = host.living(entity) else {
         return;
     };
     let Some(axe) = AXE.get().copied() else {
@@ -265,7 +269,7 @@ fn on_break_block(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) {
     let Some(Some(stack)) = held else {
         return;
     };
-    let sneaking = player.entity().is_shift_key_down(&*host) == Some(true);
+    let sneaking = entity.is_shift_key_down(&*host) == Some(true);
     if sneaking {
         loki_ring::break_on_all_cursors(
             host,

@@ -260,8 +260,8 @@ fn players_around(host: &dyn Host, level: LevelRef, beacon: [i32; 3]) -> Vec<Pla
     let mut found = Vec::new();
     let _ = level.visit_online_players(host, &mut |player| {
         let inside = player
-            .entity()
-            .position(host)
+            .body(host)
+            .and_then(|b| b.entity().position(host))
             .is_some_and(|at| in_arena_box(beacon, at));
         if inside && player.is_spectator(host) != Some(true) {
             found.push(player);
@@ -369,8 +369,10 @@ fn server_use_on(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) -> Option<In
                 return Some(InteractionResult::Fail);
             }
             // Creative keeps its stack: vanilla restores the count after `useOn`.
-            if player.is_creative(&*host) != Some(true) {
-                let _ = LivingRef::new(player.entity()).set_hand_item(
+            if player.is_creative(&*host) != Some(true)
+                && let Some(body) = player.body(&*host)
+            {
+                let _ = LivingRef::new(body.entity()).set_hand_item(
                     host,
                     event.hand,
                     event.stack.clone().shrink(1),

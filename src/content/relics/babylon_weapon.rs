@@ -226,13 +226,17 @@ pub fn spawn(
     let key = STATE.get()?;
     let mut spawn = EntitySpawn::new(SpawnBody::General);
     spawn.rotation = Some([yaw, 0.0]);
-    spawn.owner = Some(owner.entity());
+    let owner_entity = owner.body(&*host)?.entity();
+    spawn.owner = Some(owner_entity);
     let entity = level.spawn_entity(host, ID, at, &spawn)?;
     let state = WeaponState {
         owner: Some(owner.uuid()),
         ..state
     };
-    if key.set(host, Holder::Entity(entity.id()), state).is_err() {
+    if key
+        .set(host, Holder::Entity(entity.id().get()), state)
+        .is_err()
+    {
         entity.discard(host);
         return None;
     }
@@ -244,7 +248,10 @@ fn owner_is_charging(host: &dyn Host, owner: PlayerRef) -> bool {
     let Some(item) = KING_KEY.get() else {
         return false;
     };
-    let living = LivingRef::new(owner.entity());
+    let Some(body) = owner.body(host) else {
+        return false;
+    };
+    let living = LivingRef::new(body.entity());
     [Hand::Main, Hand::Off]
         .into_iter()
         .find_map(|hand| {
@@ -260,7 +267,7 @@ fn hit_ahead(
     host: &dyn Host,
     level: LevelRef,
     weapon: EntityRef,
-    owner: PlayerRef,
+    owner: EntityRef,
     from: [f64; 3],
     to: [f64; 3],
 ) -> bool {
@@ -278,7 +285,6 @@ fn hit_ahead(
     if block {
         return true;
     }
-    let owner = owner.entity();
     let mut accept = |entity: EntityRef| {
         entity != owner
             && entity.is_alive(host) == Some(true)
@@ -296,12 +302,12 @@ fn hit_ahead(
 fn victims(
     host: &dyn Host,
     level: LevelRef,
-    owner: PlayerRef,
+    owner: EntityRef,
     bounds: ([f64; 3], [f64; 3]),
 ) -> Vec<EntityRef> {
     let mut found = Vec::new();
     let _ = level.visit_entities_in(host, bounds.0, bounds.1, &mut |entity| {
-        if entity != owner.entity()
+        if entity != owner
             && entity.is_alive(host) == Some(true)
             && host.living(entity).is_some()
             && entity.damage_cooldown_time(host).unwrap_or(0) <= HURT_TIME_COOLDOWN
@@ -321,7 +327,7 @@ fn retire(weapon: EntityRef, blast: Option<[f64; 3]>) {
     RETIRING
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
-        .push((weapon.id(), blast));
+        .push((weapon.id().get(), blast));
 }
 
 /// Run the queued retirements: `explodeAndDie` (power 3, no block damage, damage type `botania:key_explosion`) or a discard.
@@ -383,7 +389,7 @@ impl EntityPart for WeaponPart {
         let Some(level) = weapon.level(&*host) else {
             return;
         };
-        let holder = Holder::Entity(weapon.id());
+        let holder = Holder::Entity(weapon.id().get());
         let Ok(mut state) = key.get(host, holder, WeaponState::clone) else {
             retire(weapon, None);
             return;
@@ -391,8 +397,11 @@ impl EntityPart for WeaponPart {
         let owner = state
             .owner
             .and_then(|uuid| host.player(uuid))
-            .filter(|owner| owner.entity().is_alive(&*host) == Some(true));
-        let Some(owner) = owner else {
+            .and_then(|owner| {
+                let body = owner.body(&*host)?;
+                (body.entity().is_alive(&*host) == Some(true)).then_some((owner, body.entity()))
+            });
+        let Some((owner, owner_entity)) = owner else {
             retire(weapon, None);
             return;
         };
@@ -425,13 +434,9 @@ impl EntityPart for WeaponPart {
             }
             Phase::Waiting => motion = [0.0; 3],
             Phase::Launch => {
-                let look = owner
-                    .entity()
-                    .view_vector(&*host)
-                    .unwrap_or([0.0, 0.0, 1.0]);
-                let feet = owner.entity().position(&*host).unwrap_or(pos);
-                let block = owner
-                    .entity()
+                let look = owner_entity.view_vector(&*host).unwrap_or([0.0, 0.0, 1.0]);
+                let feet = owner_entity.position(&*host).unwrap_or(pos);
+                let block = owner_entity
                     .pick(&*host, REACH, true)
                     .filter(|hit| !hit.miss)
                     .map(|hit| hit.block);
@@ -452,13 +457,15 @@ impl EntityPart for WeaponPart {
         if step != Phase::Charging {
             state.live_ticks += 1;
             let previous = previous_position(pos, velocity, step);
-            if let Some(victim) = victims(&*host, level, owner, sweep_box(pos, previous)).first() {
+            if let Some(victim) =
+                victims(&*host, level, owner_entity, sweep_box(pos, previous)).first()
+            {
                 let _ = victim.hurt(
                     host,
                     PLAYER_ATTACK,
                     DAMAGE,
-                    Some(owner.entity()),
-                    Some(owner.entity()),
+                    Some(owner_entity),
+                    Some(owner_entity),
                 );
                 let _ = key.set(host, holder, state);
                 retire(weapon, Some(pos));
@@ -466,7 +473,7 @@ impl EntityPart for WeaponPart {
             }
         }
         let next = add(pos, motion);
-        if motion != [0.0; 3] && hit_ahead(&*host, level, weapon, owner, pos, next) {
+        if motion != [0.0; 3] && hit_ahead(&*host, level, weapon, owner_entity, pos, next) {
             let _ = key.set(host, holder, state);
             retire(weapon, Some(pos));
             return;

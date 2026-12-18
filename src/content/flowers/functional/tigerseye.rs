@@ -170,7 +170,7 @@ impl Pen for Field<'_> {
             .unwrap_or(1.0);
         let _ = entity.play_sound(self.host, SOUND, 1.0, pitch);
         if let Some(block) = self.level.block(&*self.host, self.pos) {
-            let id = i32::try_from(entity.id()).unwrap_or(0);
+            let id = entity.wire_id();
             let _ = self.level.block_event(self.host, self.pos, block, 0, id);
         }
     }

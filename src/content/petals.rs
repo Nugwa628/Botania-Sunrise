@@ -233,11 +233,13 @@ fn fertilize(host: &mut dyn ServerHost, event: &UseOnEvent<'_>) {
             let _ = level.set_block(host, cell, state, UPDATE_ALL);
         }
     }
-    let _ = LivingRef::new(player.entity()).set_hand_item(
-        host,
-        event.hand,
-        event.stack.clone().shrink(1),
-    );
+    if let Some(body) = player.body(&*host) {
+        let _ = LivingRef::new(body.entity()).set_hand_item(
+            host,
+            event.hand,
+            event.stack.clone().shrink(1),
+        );
+    }
     send_wisps(host, level, event.pos);
 }
 

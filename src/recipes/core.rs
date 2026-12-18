@@ -281,7 +281,7 @@ pub fn flags(host: &mut dyn Host, item: ItemEntityRef) -> ItemFlags {
     ITEM_FLAGS
         .get()
         .and_then(|key| {
-            key.get_existing(host, Holder::Entity(item.entity().id()), |flags| {
+            key.get_existing(host, Holder::Entity(item.entity().id().get()), |flags| {
                 flags.copied()
             })
             .ok()
@@ -302,7 +302,7 @@ pub fn set_flag(host: &mut dyn ServerHost, item: ItemEntityRef, by: Machine) {
         Machine::RunicAltar => flags.runic_altar_spawned = true,
         Machine::ElvenPortal => flags.elven_portal_spawned = true,
     }
-    let _ = key.set(host, Holder::Entity(item.entity().id()), flags);
+    let _ = key.set(host, Holder::Entity(item.entity().id().get()), flags);
 }
 
 /// Spawn a craft's output at `(x + 0.5, y + 1.5, z + 0.5)` above `pos`, flagged by `by`.

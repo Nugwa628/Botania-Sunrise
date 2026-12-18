@@ -172,7 +172,7 @@ impl Apothecary {
 
     fn game_event(&self, host: &mut dyn ServerHost, event: &str, source: Option<PlayerRef>) {
         let context = GameEventContext {
-            source_entity: source.map(PlayerRef::entity),
+            source_entity: source.and_then(|p| p.body(&*host)).map(|b| b.entity()),
             ..GameEventContext::default()
         };
         self.level
@@ -780,7 +780,7 @@ impl Apothecary {
         action: BucketAction,
     ) {
         let creative = player.is_creative(&*host) == Some(true);
-        let Some(living) = host.living(player.entity()) else {
+        let Some(living) = player.body(&*host).and_then(|b| host.living(b.entity())) else {
             return;
         };
         match action {
@@ -879,7 +879,10 @@ impl Apothecary {
         }
         if placed {
             self.dirty = true;
-            let at = player.entity().position(&*host).unwrap_or(centre(self.pos));
+            let at = player
+                .body(&*host)
+                .and_then(|b| b.entity().position(&*host))
+                .unwrap_or(centre(self.pos));
             self.play(host, SPLASH_SOUND, at, 0.1, 10.0);
         }
         placed

@@ -212,7 +212,7 @@ fn blade_key(host: &dyn mod_api::Host) -> Option<mod_api::ItemKey> {
 
 fn held_blade(host: &dyn mod_api::Host, player: PlayerRef) -> Option<ItemStack> {
     let blade = blade_key(host)?;
-    LivingRef::new(player.entity())
+    LivingRef::new(player.body(host)?.entity())
         .with_hand_item(host, Hand::Main, |stack| {
             (stack.item() == blade).then(|| stack.project()).flatten()
         })
@@ -227,10 +227,14 @@ pub fn try_spawn_burst(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
     if !may_swing(spectator, stack.is_some(), strength) {
         return false;
     }
+    let Some(body) = player.body(&*host) else {
+        return false;
+    };
+    let entity = body.entity();
     let (Some(level), Some(eye), Some([yaw, pitch])) = (
         player.level(&*host),
-        player.entity().eye_position(&*host),
-        player.entity().rotation(&*host),
+        entity.eye_position(&*host),
+        entity.rotation(&*host),
     ) else {
         return false;
     };
@@ -242,13 +246,13 @@ pub fn try_spawn_burst(host: &mut dyn ServerHost, player: PlayerRef) -> bool {
         swing_velocity(yaw, pitch),
         blade_props(),
         stack,
-        player.entity(),
+        entity,
     );
     if fired.is_none() {
         return false;
     }
-    let _ = LivingRef::new(player.entity()).hurt_and_break(host, EquipmentSlot::MainHand, 1);
-    let at = player.entity().position(&*host).unwrap_or(origin);
+    let _ = LivingRef::new(entity).hurt_and_break(host, EquipmentSlot::MainHand, 1);
+    let at = entity.position(&*host).unwrap_or(origin);
     level.play_sound(host, SOUND, at, SoundSource::Players, 1.0, 1.0, None);
     true
 }
@@ -320,7 +324,6 @@ impl BotaniaModule for SwordModule {
 mod tests {
     use super::*;
     use crate::runtime;
-    use mod_api::WorldEpoch;
 
     fn close(a: [f64; 3], b: [f64; 3]) {
         for i in 0..3 {
@@ -448,7 +451,9 @@ mod tests {
 
     #[test]
     fn damage_types_follow_the_thrower() {
-        let e = EntityRef::new(WorldEpoch::new(1), 7);
+        let mut host = mod_api::testing::FakeHost::new();
+        host.level.entity(7, "minecraft:pig");
+        let e = <dyn mod_api::Host>::entity(&host, 7).unwrap();
         assert_eq!(Source::Player(e).damage_type(), "minecraft:player_attack");
         assert_eq!(Source::Mob(e).damage_type(), "minecraft:mob_attack");
         assert_eq!(Source::Generic.damage_type(), "minecraft:generic");

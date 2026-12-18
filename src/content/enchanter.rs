@@ -1220,7 +1220,7 @@ fn apply_click(host: &mut dyn ServerHost, planned: Planned, event: &BlockClick<'
             };
             saved.item = Some(item);
             if store(host, level, event.pos, &saved)
-                && let Some(living) = host.living(player.entity())
+                && let Some(living) = player.body(&*host).and_then(|b| host.living(b.entity()))
             {
                 let _ = living.set_hand_item(host, event.hand, None);
             }

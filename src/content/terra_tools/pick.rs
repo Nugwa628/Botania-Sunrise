@@ -266,15 +266,18 @@ fn owner_of(place: &ItemPlace) -> Option<u128> {
 }
 
 fn off_hand_filled(host: &dyn Host, player: PlayerRef) -> bool {
-    LivingRef::new(player.entity())
+    let Some(body) = player.body(host) else {
+        return false;
+    };
+    LivingRef::new(body.entity())
         .with_hand_item(host, Hand::Off, |_| ())
         .is_some()
 }
 
 fn block_in_reach(host: &dyn Host, player: PlayerRef) -> bool {
     player
-        .entity()
-        .pick(host, REACH, false)
+        .body(host)
+        .and_then(|b| b.entity().pick(host, REACH, false))
         .is_some_and(|hit| !hit.miss)
 }
 
@@ -288,7 +291,8 @@ impl ItemPart for PickPart {
         match host {
             HostSide::Server(host) => {
                 let player = host.player(event.player)?;
-                let sneaking = player.entity().is_shift_key_down(&*host) == Some(true);
+                let entity = player.body(&*host)?.entity();
+                let sneaking = entity.is_shift_key_down(&*host) == Some(true);
                 if !toggles(
                     event.hand,
                     off_hand_filled(&*host, player),
@@ -302,13 +306,9 @@ impl ItemPart for PickPart {
                 let mut state = stack.get(&PickComponent).unwrap_or_default();
                 state.enabled = !state.enabled;
                 if stack.set(&PickComponent, state).is_ok() {
-                    let _ = LivingRef::new(player.entity()).set_hand_item(
-                        host,
-                        event.hand,
-                        Some(stack),
-                    );
+                    let _ = LivingRef::new(entity).set_hand_item(host, event.hand, Some(stack));
                 }
-                let at = player.entity().position(&*host)?;
+                let at = entity.position(&*host)?;
                 player.level(&*host)?.play_sound(
                     host,
                     MODE_SOUND,
@@ -322,7 +322,8 @@ impl ItemPart for PickPart {
             }
             HostSide::Client(host) => {
                 let player = host.player(event.player)?;
-                let sneaking = player.entity().is_shift_key_down(host) == Some(true);
+                let entity = player.body(host)?.entity();
+                let sneaking = entity.is_shift_key_down(host) == Some(true);
                 let toggled = toggles(
                     event.hand,
                     off_hand_filled(host, player),
@@ -347,14 +348,20 @@ impl ItemPart for PickPart {
                 let player = host.player(event.player)?;
                 (
                     off_hand_filled(&*host, player),
-                    player.entity().is_shift_key_down(&*host) == Some(true),
+                    player
+                        .body(&*host)
+                        .and_then(|b| b.entity().is_shift_key_down(&*host))
+                        == Some(true),
                 )
             }
             HostSide::Client(host) => {
                 let player = host.player(event.player)?;
                 (
                     off_hand_filled(host, player),
-                    player.entity().is_shift_key_down(host) == Some(true),
+                    player
+                        .body(host)
+                        .and_then(|b| b.entity().is_shift_key_down(host))
+                        == Some(true),
                 )
             }
         };
@@ -412,9 +419,8 @@ impl ItemPart for PickPart {
         event: &mut ShouldCauseReequipAnimationEvent<'_>,
     ) {
         let enabled = |stack: &ItemStack| stack.get(&PickComponent).unwrap_or_default().enabled;
-        event.reequip = event.old.is_none_or(|old| {
-            old.item() != event.stack.item() || enabled(old) != enabled(event.stack)
-        });
+        event.reequip =
+            event.old.item() != event.stack.item() || enabled(event.old) != enabled(event.stack);
     }
 
     fn tooltip(&self, _: &dyn ClientHost, event: &mut TooltipEvent<'_, '_>) {
@@ -565,7 +571,11 @@ fn on_break_block(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) {
     let Some(player) = host.players().acting_player() else {
         return;
     };
-    let held = host.living(player.entity()).and_then(|living| {
+    let Some(body) = player.body(&*host) else {
+        return;
+    };
+    let entity = body.entity();
+    let held = host.living(entity).and_then(|living| {
         living.with_hand_item(&*host, Hand::Main, |view| (view.item(), view.project()))
     });
     let Some((item, Some(tool))) = held else {
@@ -577,11 +587,7 @@ fn on_break_block(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) {
     let (Some(level), Some(_guard)) = (player.level(&*host), AreaGuard::enter()) else {
         return;
     };
-    let Some(hit) = player
-        .entity()
-        .pick(&*host, 10.0, false)
-        .filter(|hit| !hit.miss)
-    else {
+    let Some(hit) = entity.pick(&*host, 10.0, false).filter(|hit| !hit.miss) else {
         return;
     };
     break_area(
@@ -593,7 +599,7 @@ fn on_break_block(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) {
         event.pos,
         face_normal(hit.face),
     );
-    if player.entity().is_shift_key_down(&*host) == Some(true) {
+    if entity.is_shift_key_down(&*host) == Some(true) {
         loki_ring::break_on_all_cursors(host, player, event.pos, &ItemStackView::from_stack(&tool));
     }
 }
@@ -646,7 +652,10 @@ impl BotaniaModule for PickModule {
         let Some(breaker) = context.player.and_then(|uuid| host.player(uuid)) else {
             return;
         };
-        let sneaking = breaker.entity().is_shift_key_down(&*host) == Some(true);
+        let sneaking = breaker
+            .body(&*host)
+            .and_then(|b| b.entity().is_shift_key_down(&*host))
+            == Some(true);
         for index in (0..event.drops.len()).rev() {
             let Some(item) = event.drops.get(index).map(|stack| stack.item()) else {
                 continue;

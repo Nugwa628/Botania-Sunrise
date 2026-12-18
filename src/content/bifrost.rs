@@ -251,7 +251,10 @@ fn use_rod(host: &mut dyn ServerHost, event: &UseItemEvent<'_>) {
     if !mana_item::request_mana_exact_for_tool(host, event.stack, None, player, MANA_COST, false) {
         return;
     }
-    let entity = player.entity();
+    let Some(body) = player.body(&*host) else {
+        return;
+    };
+    let entity = body.entity();
     let (Some(origin), Some(look)) = (entity.position(&*host), entity.view_vector(&*host)) else {
         return;
     };

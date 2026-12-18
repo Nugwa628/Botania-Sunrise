@@ -63,7 +63,7 @@ static STATE: OnceLock<AttachmentKey<MissileState>> = OnceLock::new();
 #[must_use]
 pub fn is_evil(host: &mut dyn Host, entity: EntityRef) -> bool {
     STATE.get().is_some_and(|key| {
-        key.get(host, Holder::Entity(entity.id()), |state| state.evil)
+        key.get(host, Holder::Entity(entity.id().get()), |state| state.evil)
             .unwrap_or(false)
     })
 }
@@ -216,7 +216,7 @@ pub fn spawn(
     };
     let entity = level.spawn_entity(host, ID, at, &EntitySpawn::new(SpawnBody::General))?;
     if state
-        .set(host, Holder::Entity(entity.id()), missile)
+        .set(host, Holder::Entity(entity.id().get()), missile)
         .is_err()
     {
         entity.discard(host);
@@ -417,7 +417,7 @@ impl EntityPart for MissilePart {
         let Some(level) = entity.level(&*host) else {
             return;
         };
-        let holder = Holder::Entity(entity.id());
+        let holder = Holder::Entity(entity.id().get());
         let Ok(mut state) = key.get(host, holder, MissileState::clone) else {
             entity.discard(host);
             return;
